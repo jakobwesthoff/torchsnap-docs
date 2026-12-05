@@ -1,0 +1,41 @@
+---
+title: "Document that the theme follows the operating system"
+kind: docs
+component: docs
+origin: discussion
+tags: [gpui-rewrite]
+---
+# Document that the theme follows the operating system
+
+Valid for the GPUI build, written on 2026-11-15. The rewritten Torchsnap has no theme choice. Light or dark follows the operating system, so the docs must stop describing a Theme setting. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); the public wording stays unchanged until then.
+
+## Decision this rests on
+
+- 2026-11-15, Jakob (rewrite ground rules, 19:18): the theme follows the OS only, provided Linux and Windows can supply the OS theme later. This is a precondition for keeping the decision, not a settled risk. If it turns out Linux or Windows cannot supply it, the decision is reopened and this todo with it.
+
+## What is true after the rewrite
+
+- There is no Theme row in Settings. The app is light or dark as the system is, and changes when the system changes.
+- Nothing else in the app offers a Light, Dark or System choice.
+
+## Pages that change
+
+- `src/content/docs/start/settings.mdx`, section "Appearance": delete the table row `**Theme**` ("Choose between System, Light, and Dark."). The "Appearance" section stays for the mascot settings. Replace the deleted row with one sentence that the theme follows the system.
+- `src/content/docs/start/settings.mdx`, the whole Appearance screenshot: it shows the Theme row, so it is retaken (see below).
+- `src/content/docs/style-reference.mdx`, the settings JSON example around `"theme": "system"`: drop or replace the key. `src/content/docs/development/frontend/settings-panels.mdx` (`theme = "auto"`) and `development/interfaces/imports.mdx` use a gadget's own `theme` setting as an example and are unrelated.
+- `docs/documentation-writing-howto.md` (screenshots section) and `README.md` mention light and dark themes for screenshots; read them for any instruction to set the theme in the app.
+- The Screenshot component keeps showing a light and a dark file for every picture. That is unrelated to the app's theme setting and stays.
+
+## Screenshots
+
+- `settings-appearance-light.png` and `settings-appearance-dark.png` in `src/assets/screenshots/`: retake after the settings shell look is frozen (see the todo about the Settings window screenshots).
+- Light and dark pairs are now made by switching the operating system appearance, not a setting. Any instruction in `docs/documentation-writing-howto.md` or the README on how to make dark screenshots must say so.
+
+## Facts to verify before writing
+
+- torchsnap: how the GPUI app reads the OS appearance and whether it updates live (source of the new "changes when the system changes" claim).
+- The `theme` key in `settings.json` (the "Settings file" section of `settings.mdx` lists no keys, only the path): check whether the key is gone or ignored, and fix the `style-reference.mdx` example accordingly.
+
+## Open edges
+
+- Whether the Appearance section keeps its name once only mascot settings remain.
