@@ -48,3 +48,9 @@ Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 - The control socket (`control.sock`) serves only processes that run as the same user as Torchsnap (effective uid), on top of the socket's 0600 mode. A client of another user is closed right after connect, before its request is read: it sees the connection end with no response line (end of file, or a broken pipe on write). The refusal is logged at warn level: `control: refused a connection, its user <uid> is not the server's user <uid>`. The single-instance socket logs `single instance: refused a connection, ...`.
 - The control API pages state that only the user running Torchsnap can connect. Tools that run under `sudo` or as another user cannot drive the launcher.
 - The snapshot object of each window goes on the pages with the window: for the update window `state`, `title`, `subtitle`, `choices`, `primary`, `releases` (the number of release notes) and `progress` (see the update window todo).
+
+## Added on 2026-11-17 from the launcher open fix (torchsnap gpui-rewrite 11462cfb)
+
+- `window.open` for the launcher answers `{"ok": true}` once the open is scheduled, a turn of the app's event loop before the panel is on screen. Errors: unknown `id`, a window the build lacks or a non-string `section` answer `-1`; a window GPUI could not open answers `-3`. Opening `main` shows the launcher and counts in `status.shownCount`.
+- A launcher panel whose native show is refused is removed and logged; the answer does not report it and `status.shownCount` does not rise. A client that needs a newly created launcher on screen waits for `status.shownCount` to rise. `show` and `toggle` are unchanged: they never reported a failed open.
+- The app repository's `docs/control-api.md` (`window.open` section) holds the same text; the site page must say the same.
