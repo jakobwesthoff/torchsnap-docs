@@ -143,7 +143,7 @@ Type the target into the text filter to find them:
 |---|---|---|
 | `gadget.load` | Info or Error | The gadget was loaded, with `version`, `source` and `path`, or could not be loaded. |
 | `gadget.enable`, `gadget.disable` | Info or Error | `enable` or `disable` returned or failed. |
-| `gadget.update` | Debug or Error | The gadget took its events in an `update` call, with the `events` count, or answered with an error or trapped. |
+| `gadget.update` | Debug or Error | The gadget took its events in an `update` call, or answered with an error or trapped. The message names how many events it took and the `events` field lists them, for example `action open:42, setting manual_token=abc, tick refresh, completed #12`: an event is its kind (`action`, `settings-action`, `setting`, `shortcut`, `scheduled`, `completed`, `tick`) and its identifying part, written as it arrived. Commands and setting values are not redacted. A call that started requests lists them in its own record, for example `requests=#12, #13`, so a `completed #12` in a later update leads back to the call that started it; search for `#12` to see both. |
 | `gadget.crash` | Error | The gadget crashed and was turned off, with `cause` and `trap`. |
 | `gadget.ui` | Warn | Torchsnap refused a rows tree, a view or an inline view, naming the rule and, for a row, its path. Also a view's image key that came with other bytes than the picture Torchsnap holds under it, which replaces the picture with the new bytes (once per key and session). |
 | `gadget.effect` | Warn | An effect was dropped because its entry point does not honour it, with `effect`. |
