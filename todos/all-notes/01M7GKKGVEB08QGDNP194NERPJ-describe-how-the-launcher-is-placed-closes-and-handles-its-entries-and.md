@@ -34,3 +34,13 @@ Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 - The launcher window keeps one size while it shows (room for the card with a full page of results, the mascot above it and the shadow pad), and typing changes the card inside it. Nothing new to say for users.
 - A click anywhere in the launcher window outside the card dismisses the launcher, also in the empty area below a short card. If the launcher page says "click outside the launcher to close it", that stays true. Whether macOS also passes that click to the app below has not been checked on screen: do not claim either (a later todo in torchsnap covers it).
 - A double click on the mascot shows its description over the card for three seconds. This stays out of the user docs (see the mascot settings todo).
+
+## Footer after a failed action
+
+Added 2026-11-24 from the batch-6 doc notes. When a gadget action panics, the launcher stays open and the footer reads "<title> failed: a background task failed". Before, the app closed. A result that arrives after its launcher was hidden does not close the next launcher and does not clear a query that hide kept.
+
+A gadget that crashes during an action shows one footer line "call the gadget's <step>(): <trap cause>", for example "call the gadget's execute(): wasm trap: wasm `unreachable` instruction executed". The backtrace goes only to the console record of that call and to the log.
+
+Escape clears the query first, and a second Escape on an empty query hides the launcher. A click anywhere in the launcher window outside the card dismisses it, also in the empty area below a short card. Whether macOS also passes that click on to the app below is not checked, so do not claim either way.
+
+The launcher opened from the menu bar's Open Launcher, or by the control channel's window.open, shows its mascot and follows Reduce Motion, like a launcher opened by the hotkey.

@@ -31,6 +31,22 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 - Re-check every sentence against the final windows before writing. Several keyboard rules changed on 2026-11-16 and the VoiceOver pass may change more.
 
+## Keyboard and focus facts
+
+Added 2026-11-24 from the batch-6 doc notes.
+
+- After a footer button that had focus goes away with a phase change in the update window, Escape, Return and Tab keep working, and focus returns to the window.
+- In Settings, Tab keeps working after Retry turns into the Retrying notice and after the restart bar goes.
+- Closing the install review returns focus to the control that had it.
+- An open select closes when focus leaves it or when it is disabled.
+- Every slider takes PageUp and PageDown next to the arrows, Home and End. A page is a tenth of the range in whole steps, at least one and at most ten. Examples: 1 to 90 by 1 moves 8 steps, 0 to 1000 by 1 moves 10, 0 to 100 by 25 moves 1.
+- Focus rings stand 2 px outside the control with the surface in the gap. The ring is #9c3900 in the light theme and #ffb86a in the dark theme, and only keyboard focus shows it. A text field has no ring of its own.
+- Muted text is darker in the light theme (#6e7787).
+- In the VoiceOver and Zoom case, the cursor box and magnifier follow the caret in the launcher query, the console filter and the settings text and number fields. Password fields expose none of this.
+- Only the first line of a wrapped link in the update window's release notes is the VoiceOver target. A link that takes focus scrolls its line into view.
+- A failed settings save is announced when the bar or notice first appears, again after each failed Retry, and again for a later failed change at most once every 30 seconds. The launcher's notice is read in full.
+- Do not claim VoiceOver behaviour beyond these.
+
 ## Relations
 
 - Relates to: [Document the standard shortcuts in every window and the Accessory app behavior](01M7G8812ZTPQA6KC3MJBWY9PJ-document-the-standard-shortcuts-in-every-window-and-the-accessory-app.md)

@@ -46,3 +46,19 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 - The file joins the third-party notices, the Inter licence (SIL OFL 1.1), the Heroicons licence (MIT) and the licence texts of every Rust crate in the app and the shipped gadgets. The separate licence files stay in `Contents/Resources/licenses/`.
 - A debug build outside a bundle opens the checkout's `THIRD-PARTY-NOTICES`. A release binary outside a bundle hides the link.
 - Add the link to the General description in `start/settings.mdx`. If the site has a licences or about page, point it to this link. None exists in `src/content/docs` on 2026-11-17, so no new page is implied.
+
+## Settings window facts
+
+Added 2026-11-24 from the batch-6 doc notes. The General page has an emblem (the owl, Snappy) at the bottom right above the build line "Build: v<version> (<hash>)". It is a link to https://torchsnap.app/. A click, or Enter or Space with focus on it, opens the site in the default browser. On hover, and with keyboard focus, the owl rises a few points and the address "torchsnap.app" shows to its left. With Reduce Motion on the owl does not move. The link is a tab stop with the focus ring, and screen readers read it as a link named "torchsnap.app".
+
+The General page has an About section between Advanced and the emblem, with one row "Acknowledgements" and the text "The licences of the software Torchsnap is built from.", and an Open button that opens ACKNOWLEDGEMENTS.txt from the app bundle in the default text viewer. The two link buttons at the bottom of the page are gone.
+
+A failed save shows an error bar above every page with "Could not save the settings: <cause>" and a Retry button. The launcher shows a notice "Settings could not be saved" with Retry and Dismiss. Both go away after the next save that works. Changes are kept in memory and written again with the next change, on Retry and at quit. A change that still cannot be saved at quit is lost. Do not say that closing a window retries the save. A Retry in progress reads "Retrying to save the settings..." without its Retry button.
+
+The settings file settings.json is parsed at start. If it is not a flat JSON object, it is moved to settings.json.broken-<YYYYMMDD-HHMMSS> in the same folder (with -1 or -2 when that name exists). Torchsnap starts on the defaults and writes a fresh file, and the broken copy is never deleted by Torchsnap. The launcher then shows "Settings were damaged and reset" with Show file and Dismiss. A recovery does not open the welcome window. A file that exists but cannot be read at all still stops the start. settings.json is written with mode 0600 because it can hold tokens.
+
+A start that fails writes the reason to the log file and shows an alert "Torchsnap could not start" with the error chain and a Quit button.
+
+The Developer page is the last fixed page of the sidebar (id developer). It holds the log level select (error, warn, info, debug, trace, default warn, key logFile.level in settings.json), the path of the log file with Show in Finder, and the Control API and Developer console switches. The switches are no longer on General. A debug build writes no log file, and the page says "Debug builds log to stderr and write no file."
+
+Also, the sidebar order is General, Gadgets, the Customization group (Appearance, Frecency, Website Metadata), then one item per gadget.

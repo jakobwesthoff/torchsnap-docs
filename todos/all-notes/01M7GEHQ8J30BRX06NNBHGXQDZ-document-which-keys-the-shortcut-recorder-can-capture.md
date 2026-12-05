@@ -45,6 +45,14 @@ The problem note under the row (settings page): a red sentence says why the shor
 
 Developer-facing facts are in the module documentation of `crates/torchsnap-ui/src/controls/shortcut_recorder.rs` and `shortcut_combo.rs`.
 
+## Recording and registration
+
+Added 2026-11-24 from the batch-6 doc notes. While a shortcut is being recorded in Settings or in the welcome window, every global shortcut is off. When the recording ends, each one registers again on its own. A combination that another app took meanwhile shows the refusal reason next to that shortcut in Settings, and the shortcuts after it in the list stay active. A gadget's shortcut item behaves the same.
+
+When the app does not answer a shortcut registration in time, Settings keeps the state of every shortcut whose combination did not change. A shortcut whose combination was just changed, or that is new, shows "the app did not answer in time" as its problem, and the app tries the registration once more at once. If that fails too, the shown state can differ from what the system holds until the next change of a shortcut setting.
+
+Note: the relation to the welcome page's Almost set text is in its own todo.
+
 ## Relations
 
-- Relates to: [Document the shortcut-pressed export for WASM gadgets](01M7GEG26RB38ZEF0868T8JC87-document-the-shortcut-pressed-export-for-wasm-gadgets.md)
+- Relates to: [Document the shortcut-pressed export for WASM gadgets](01M7GEG26RB38ZEF0868T8JC87-document-how-a-wasm-gadget-receives-its-shortcut-presses.md)

@@ -76,6 +76,22 @@ What gadget authors see:
 
 Gadgets limited by the removal, for the lists on the gadget pages: calculator, emoji picker, clipboard history (launcher views) and ZeroTier (settings). This replaces the statement above that the gadgets under `gadgets/` were not scanned.
 
+## Notes that feed this rewrite
+
+Added 2026-11-24 from the batch-6 doc notes, for gadget API 0.11. Source notes are in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`.
+
+These notes describe the view model before gadget API 0.11, so every fact is re-checked against `gadgets/gadget-ui/vocabulary.json` before a page is written.
+
+- `detailpane.md`: detail pane room, facts and loading state.
+- `imagelayout.md`: images in views.
+- `rw-u3inline.md`: inline view and rows as trees, calculator prefix mode.
+- `rw-u5early.md` and `u5fix.md`: picture limits and the decode hang rule.
+- `u5b.md`: groups, split, code, markdown, images in views.
+- `u5d1.md`: emoji picker as a grid view.
+- `u5d2.md`: clipboard history view.
+- `rw-u6tasks.md`: tasks in views, stamp lifetime of 30 minutes in the code.
+- `validator.md` and `valnits.md`: markdown link hosts, refusal texts, fallback for requires-ui.
+
 ## Relations
 
 - Depends on: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0114

@@ -23,7 +23,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 
 - `src/content/docs/development/your-first-gadget.mdx` (line 445, "In debug builds, the host automatically discovers every directory under `gadgets/` that contains a `manifest.toml`", and the `just start` block above it, which is still the right command): verify that statement for the GPUI app (the notes confirm the dev root `gadgets/`, `TORCHSNAP_REPO_ROOT` and the resource directory, not the exact discovery rule) and change the start command to the final recipe.
 - `src/content/docs/development/packaging.mdx`, "Testing the install flow" (line 186): "run a release build (`just build --release`), which does not load development gadgets" needs the recipe of the GPUI build (`just bundle`, see the torchsnap README, "Building from source", for the bundle recipes).
-- `src/content/docs/development/frontend/index.mdx` (line 162, `just build-gadget` with bun): stays for as long as the React frontends stay. See the custom views todo.
+- `src/content/docs/development/frontend/index.mdx` (line 162, `just build-gadget` with bun): the gadget is built and stamped with `cargo torchsnap build`. This is the author tool. It writes `api` and `level`, checks the manifest, builds the `wasm32-wasip2` component and packs the archive. `just build-gadget <name>` and `just package-gadget <name>` run it for `gadgets/<name>`. The stamp script `tools/stamp-gadget-api` is gone.
 - New short section on the development pages or in `README.md` of torchsnap-docs: the environment variables above. Only list variables the code still reads.
 
 ## Relations

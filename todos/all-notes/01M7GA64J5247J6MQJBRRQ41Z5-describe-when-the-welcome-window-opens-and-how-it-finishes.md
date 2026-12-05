@@ -49,6 +49,14 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 - Size 640x520, minimum 560x480. Tab and Shift+Tab walk the buttons and switches.
 - Differences the docs may mention: the shortcut keys on page 4 are drawn at normal size, and the picture on page 1 shows two results and no footer so the page fits the minimum height.
 
+## Welcome window facts
+
+Added 2026-11-24 from the batch-6 doc notes. On the third page, a red line "Launch at login could not be changed: <reason>" appears below the launch-at-login row when macOS refuses the change. The switch goes back to its earlier state, and the line goes with the next change of the switch.
+
+The last page shows either "Press <shortcut> now to open the launcher." (the shortcut is stored and works), or, when the launcher shortcut has a problem or none is set, the same sentence the shortcut page shows for that problem, a button "Go back to choose another shortcut" (which leads to the shortcut page with focus on the recorder's Change button), and the "Open the launcher" link. The last page's heading is announced as a heading that Tab skips, so Tab reaches the buttons and a second Return does not finish the welcome. The last page is headed "Almost set" while the launcher shortcut has a problem or none is set, and "You're set" otherwise.
+
+When the control with keyboard focus goes away in the welcome or the developer console, focus returns to the window. After a new combination is recorded on the shortcut page, a problem sentence of the earlier combination can stay until the system has registered the new one and reported.
+
 ## Relations
 
 - Relates to: [Screenshots for updating and the welcome window](01M3A79BY72PDRSQTK5HBD4K77-screenshots-for-updating-and-the-welcome-window.md)

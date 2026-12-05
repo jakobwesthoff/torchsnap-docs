@@ -36,6 +36,16 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 - The note lists open checks without a running app: a real Finder drop, "Open With" of a `.torchsnap` file, a second launch with an archive argument and Restart now from an installed app. Do not claim them as tried.
 
+## Further review rules
+
+Added 2026-11-24 from the batch-6 doc notes, for gadget API 0.11.
+
+- A file read the gadget can use on this Mac is always listed. The "+N for other systems" count holds only for grants that cannot exist on macOS (Windows drive paths, `/proc`, `/sys`, `/run`). `/etc`, `/var/lib` and `/usr/share` are listed on macOS.
+- Command rules show a limits line, for example "limited to 1 minute, 1 MiB of output per stream and 4 KiB of input". A replace review lists a raised limit as new.
+- Network entries get an extension line: "<origin> on your local network" (a warning) and "<origin> on this Mac" for localhost.
+- A seventh group, "Shows content in the launcher", holds the entry "an answer above the results, without you asking for the gadget" for the inline-view permission.
+- The review refuses a gadget whose name has control or invisible characters, is longer than 40 characters, or reads like Torchsnap, a native gadget or a bundled gadget.
+
 ## Relations
 
 - Relates to: [Describe the restart marker and the end of undo in the gadget install docs](01M7GA52B8XWR4JTP719PQVCE4-describe-the-restart-marker-and-the-end-of-undo-in-the-gadget-install.md)

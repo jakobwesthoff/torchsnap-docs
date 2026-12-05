@@ -37,6 +37,14 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 - `start/installation.mdx`, "Updating": every button and sentence against the list above. Screenshots: see the update screenshots todo.
 
+## Update window facts
+
+Added 2026-11-24 from the batch-6 doc notes. A copy that runs from a read-only volume that is not a disk image (a network share) reads "Torchsnap runs from a read-only volume. Move it to Applications to update." The disk image keeps its own sentence.
+
+Escape, Return and Tab keep working after a phase change, and focus returns to the window. Return presses the primary button of the new phase.
+
+Release notes: only the first line of a wrapped link is the VoiceOver target. A link that takes focus scrolls its line into view when it is not fully visible. A link is clickable only with an http or https URL, and any other target leaves the text as plain text.
+
 ## Relations
 
 - Relates to: [Describe the app's own updater in the installation docs](01M7G86Z67TFP2XTA1DTWTXC9R-describe-the-apps-own-updater-in-the-installation-docs.md)

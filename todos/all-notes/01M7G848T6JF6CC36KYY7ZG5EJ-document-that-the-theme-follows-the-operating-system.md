@@ -45,7 +45,13 @@ Valid for the GPUI build, written on 2026-11-15. The rewritten Torchsnap has no 
 Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-f2a-theme-follows-os.md` (torchsnap branch `rw-f2a`, commit `d703f671`), `rw-f2b-fonts-and-icons.md` (branch `rw-f2b`, commits `a71bded9`, `d3263881`; ADR 0076), `rw-f3a-component-set-and-focus.md`. All merged into `gpui-rewrite` via `rw-f1-batch`; status "rough".
 
 - The launcher and every window follow the OS appearance, light or dark, and switch live when the OS does. There is no theme setting and no toggle; the React `ThemeToggle` and the `torchsnap_theme` setting are gone. This confirms the claims above and settles the "reads the OS appearance and updates live" fact to verify.
-- Reduce Motion in the OS switches animations off in components that animate: the switch thumb jumps instead of sliding and the pulsing progress bar shows a still full bar (`crates/torchsnap-ui/src/controls/progress_bar.rs` around line 97, checked 2026-11-17). The app also follows a change of the setting while it runs: a macOS observer of the accessibility display options updates the theme live (torchsnap `gpui-rewrite` 44f30a6b, merged 2026-11-17).
+- Reduce Motion in the OS switches animations off in components that animate: the switch thumb jumps instead of sliding and the pulsing progress bar is still under Reduce Motion, because it consults the setting (`crates/torchsnap-ui/src/controls/progress_bar.rs` around line 97, checked 2026-11-17). The app also follows a change of the setting while it runs: a macOS observer of the accessibility display options updates the theme live (torchsnap `gpui-rewrite` 44f30a6b, merged 2026-11-17).
 - Fonts: Inter (Regular and SemiBold) in every window, embedded in the binary. Nothing is read from disk for fonts or icons, so the docs may say the app needs no extra files for its look. Key caps use Menlo.
 - Gadget frontends still get their tokens from `packages/gadget-sdk/theme.css` while the React host exists; the Rust `Colors` mirror that file token for token and a test fails when either side changes alone. That matters for the custom views todo, not for this page.
 - Developers: `cargo run -p torchsnap-ui --example gallery` shows every registered story, in the OS appearance. For screenshots of both appearances switch the operating system appearance (see Screenshots above).
+
+## Reduce Motion
+
+Added 2026-11-24 from the batch-6 doc notes.
+
+Torchsnap follows the Reduce Motion switch of macOS live. Switching it on or off changes the animations of open windows and of a launcher opened from the tray or the control channel, without a restart. The docs name the setting in System Settings > Accessibility and name no pane path. The earlier claim that the pulsing progress bar ignores Reduce Motion is stale, because the progress bar consults it. The docs may say the pulsing progress bar is still under Reduce Motion.

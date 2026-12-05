@@ -142,6 +142,19 @@ Keys, in a hint strip under the list that shows them as key caps (the page has n
 
 A gadget that crashes during an action: the record of that call in the console carries the trap cause in the field `trap`, and the backtrace is there (the launcher footer shows one line, see the launcher behaviour todo).
 
+## Console behaviour added from the batch-6 notes
+
+Added 2026-11-24 from the batch-6 doc notes.
+
+- Pressing the operation chip `operation #17 x` with the keyboard or the mouse removes the operation filter and puts focus on the record list.
+- Escape in the record list clears the operation filter and the source filter together and leaves the selected record selected. Escape does nothing in the filter field, the Sources menu or the toolbar buttons.
+- The key strip shows `Esc Show all` only while a source or operation filter is active.
+- The key `w` in the list returns the Source column to the width of its longest source name, after a drag of the column edge. The strip shows `W, Fit source column` at all times. Typing w into the filter types the letter.
+- The day change row reads `Date changed: <YYYY-MM-DD>` on a full-width tinted band, announced to screen readers the same way.
+- After a crash, the next console window shows one Error row with the time of the crash and the path of `crash.log`.
+- A stack is shown for an error (always) or a warning (console on) as a chip named `stack` after the fields. Copy copies the line followed by `  stack:` and the frames indented by four spaces.
+- Host records about capability failures are Warn records with target `gadget.cap.<name>`, and read `<call> failed: <chain>`. They reach only this console, not the log file.
+
 ## Relations
 
 - Relates to: [Retake window screenshots for native title bars](01M7G854YQRNZ78T9BVYEZSYME-retake-window-screenshots-for-native-title-bars.md)

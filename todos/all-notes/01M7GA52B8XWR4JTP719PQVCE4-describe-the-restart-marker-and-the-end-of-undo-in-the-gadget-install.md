@@ -42,6 +42,15 @@ The install review, the pending-changes list (`settings-gadgets-pending`) and th
 
 Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s6-restart-bar.md`. Start-up cleanup that `installing.mdx` can state: before the gadget host starts, each launch finishes the uninstalls of the last session (the gadget's data folder and its `enabled.<id>` and `gadgets.<id>.*` settings are removed), deletes replace backups, so undo works only until the restart, and clears the staging folder of copies made for reviews. A step that fails is logged and does not stop the others. The restart bar and the failure banner are in the todo `Document the GPUI Gadgets settings page and its changes that wait for a restart`.
 
+## Gadgets that no longer load
+
+Added 2026-11-24 from the batch-6 doc notes, for gadget API 0.11.
+
+- A gadget in the gadgets directory that does not load (for example a manifest version that is no semantic version) shows an error banner on the Gadgets page with an Uninstall button, when the file is `<gadgets directory>/<id>.torchsnap`.
+- Uninstall keeps the archive as a backup until the restart. The gadget's data and settings are deleted at the next start. The page shows a row "Removed on restart" with Undo, and Undo restores the archive byte for byte and keeps the data.
+- Installing a new version over such a gadget keeps its data and keeps the old archive as backup until the restart.
+- Start-up cleanup at each launch: the uninstalls of the last session are finished before the gadget host starts, replace backups are deleted, and the staging folder of copies made for reviews is cleared. A step that fails is logged and does not stop the others.
+
 ## Relations
 
 - Relates to: [Retake the Settings window screenshots for the native GPUI look](01M7G84WSETVTZX28BVPNMCQQS-retake-the-settings-window-screenshots-for-the-native-gpui-look.md)

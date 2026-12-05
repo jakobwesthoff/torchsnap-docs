@@ -69,6 +69,19 @@ Windows (put once under a window behaviour heading):
 
 Launcher placement and closing are in the launcher behaviour todo (`Describe how the launcher is placed, closes and handles its entries and footer errors`).
 
+## Show in Dock
+
+Added 2026-11-24 from the batch-6 doc notes.
+
+- Settings, General, Startup has a Show in Dock switch, off by default, stored as `showInDock` in `settings.json`.
+- Off: Torchsnap is an Accessory app (no Dock icon, no Cmd-Tab entry, no menu bar), reached through the shortcut and the tray icon.
+- On: a regular app with a Dock icon, a Cmd-Tab entry and a menu bar. The switch applies at once without a restart.
+- With the switch on and no Torchsnap window visible, a click on the Dock icon shows the launcher. With a window visible it brings that window forward.
+- The Dock menu lists Open Launcher and Settings, and Developer Tools while the developer console is on.
+- With the switch on, the menu bar has the Torchsnap menu (About Torchsnap, Settings, Check for Updates, Services, Hide, Hide Others, Show All, Quit), a Launcher menu (Open Launcher, and Developer Tools while the console is on), Edit and Window.
+- Cmd-H hides Torchsnap and Opt-Cmd-H hides the other apps, both only with the switch on.
+- The launcher shows even while Torchsnap is hidden.
+
 ## Relations
 
 - Relates to: [Retake window screenshots for native title bars](01M7G854YQRNZ78T9BVYEZSYME-retake-window-screenshots-for-native-title-bars.md)
