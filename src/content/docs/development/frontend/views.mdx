@@ -547,8 +547,9 @@ starts at its top.
   way. They show after 150 ms and pulse. Under the system's Reduce Motion
   setting they stand still.
 - `ui::button(ui::Button::new(key, label, actions))` is an outline button of
-  the regular size. `kind` (`Primary`, `Destructive`, `Quiet`, `Outline` or
-  `Filled(scale)`), `size`, `icon` and `disabled` change it. Buttons and tab
+  the regular size. `kind` (`Quiet`, `Outline` or `Filled(scale)`, where `Filled(Accent)` is
+  the one action a view suggests and `Filled(Danger)` one that cannot be
+  undone), `size`, `icon` and `disabled` change it. Buttons and tab
   groups are covered in [Keyboard and focus](/development/frontend/keyboard/).
 
 ## Dialogs

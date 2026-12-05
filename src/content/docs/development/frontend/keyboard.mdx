@@ -55,7 +55,7 @@ A toolbar of two buttons in one tab group, one above the other:
 ```rust
 fn toolbar() -> ui::Primitive<Msg> {
     let new = ui::button(ui::Button {
-        kind: ui::ButtonKind::Primary,
+        kind: ui::ButtonKind::Filled(ui::tokens::Scale::Accent),
         ..ui::Button::new("new", "New Note", Actions::new().primary("New Note", Msg::New))
     });
     let retry = ui::button(ui::Button::new(
