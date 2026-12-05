@@ -23,7 +23,7 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 ## Pages that change
 
 - A place for bug reports: there is no troubleshooting page. The crash.log todo already asks where bug reports go (ask Jakob, do not invent a channel). Whatever page results says to attach `torchsnap.log` and `crash.log` (app data directory) to a bug report.
-- A privacy statement, if the site has a privacy page (none in `src/content/docs` on 2026-11-17, check torchsnap-web): the log stays on the machine. Verify that nothing uploads it before writing so; the note says the file stays on the machine.
+- A privacy sentence on this page (Jakob, 2026-11-17): the log file stays on the machine and Torchsnap sends it nowhere. Verify in the code that nothing uploads it before writing so. A privacy page for the site is being written separately, so this todo does not wait for it.
 - `development/devtools.mdx`: one sentence that warnings and errors of a release build are in the file even with the console off. Gadget authors also see their `warn!` and `error!` records there.
 
 ## Relations

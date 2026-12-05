@@ -1,16 +1,18 @@
 ---
-title: "Decide how the docs treat gadget custom views that fall back to result rows"
+title: "Rewrite the gadget view docs once gadgets have their own UI again"
 kind: docs
 component: docs
-status: needs-discussion
+status: blocked
 origin: discussion
 tags: [gpui-rewrite]
 ---
-# Decide how the docs treat gadget custom views that fall back to result rows
+# Rewrite the gadget view docs once gadgets have their own UI again
 
 Valid for the GPUI build, written on 2026-11-15. The first GPUI release does not run gadget React frontends. A gadget that returns a custom or inline view falls back to plain result rows. Every docs page that teaches custom views, inline views or React settings panels describes something the app no longer does. How the docs say so (mark as planned, remove, or keep) is open, so this todo needs a decision before anyone edits pages. Apply it when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
 
 ## Decisions this rests on
+
+- 2026-11-17, Jakob (asqr 01M7MQ56X70H2BPZ45TT9ZN1ED): there is no release before gadgets can show their own UI again in some form. Custom views as these pages describe them no longer work and will come back with a new design and a new method; when that exists, these pages are rewritten for it. Until then this todo records that the pages describe the old way, and nothing is published (option 1 in spirit, without editing the pages now).
 
 - 2026-11-15, Jakob (updater, gadget views and docs rule, 19:25): accept the loss of gadget custom views for now. Before a real release the gadget UI design must be solved anyway. Everything else must run; calculator and clipboard may not work for now.
 - 2026-11-15, Jakob (round 2c, confirmed): public wording in torchsnap-docs and the website stays unchanged now and is adapted later through the doc todos.
@@ -41,7 +43,6 @@ All under `src/content/docs/`:
 
 ## Open edges
 
-- Which of the three options. Ask Jakob.
 - `clipboard-manager` is inferred to have a frontend from Jakob's note; verify in torchsnap.
 - Whether the control API pages mention the launcher's "frontend" (`control-api/commands.mdx`); that wording is about the launcher window, not gadget frontends, and needs its own check once the control API changes.
 
@@ -74,3 +75,7 @@ What gadget authors see:
 - Messages from a settings page use the `settings_` prefix. The old names the React panels sent (`stats`, `clear_history`, `refresh`) are gone.
 
 Gadgets limited by the removal, for the lists on the gadget pages: calculator, emoji picker, clipboard history (launcher views) and ZeroTier (settings). This replaces the statement above that the gadgets under `gadgets/` were not scanned.
+
+## Relations
+
+- Blocked by: torchsnap todo 01M7G96Y9FAEZ0CXSZ261GQ37P (Decide how gadgets provide UI without a WebView)

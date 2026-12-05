@@ -35,4 +35,4 @@ All under `src/content/docs/`:
 
 ## Relations
 
-- Relates to: [Decide how the docs treat gadget custom views that fall back to result rows](01M7G85QPHCDY3NHXJP4NEE0Q2-decide-how-the-docs-treat-gadget-custom-views-that-fall-back-to-result.md)
+- Relates to: [Rewrite the gadget view docs once gadgets have their own UI again](01M7G85QPHCDY3NHXJP4NEE0Q2-rewrite-the-gadget-view-docs-once-gadgets-have-their-own-ui-again.md)
