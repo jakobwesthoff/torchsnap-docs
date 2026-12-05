@@ -84,7 +84,11 @@ those citations change with it (`rg -i <ulid>` finds them).
 
 ## Tags
 
-None yet. Add a tag here before the first todo uses it.
+- `gpui-rewrite`: documentation changes that follow from the GPUI rewrite
+  of Torchsnap. Each such todo says what the docs must change once the
+  GPUI release ships; the page wording stays as it is until then.
+
+Add a tag here before the first todo uses it.
 
 ## Related repositories
 
