@@ -6,6 +6,9 @@ sidebar:
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import consoleDark from '../../../assets/screenshots/devtools-console-dark.png';
+import consoleLight from '../../../assets/screenshots/devtools-console-light.png';
 
 The developer console is a window that lists the log records of Torchsnap and
 of every gadget as they are written: your gadget's own
@@ -14,7 +17,7 @@ Torchsnap writes about your gadget, such as a tree it refused or an effect it
 dropped. Use it to see what your gadget did during a call, how long the call
 took, and why Torchsnap did not show what you expected.
 
-{/* TODO: Take new light and dark screenshots of the console window. */}
+<Screenshot dark={consoleDark} light={consoleLight} alt="Developer console listing debug and info records of the calculator, bangs and open-url gadgets, with level filters, a source select and a filter field above and the console's keys below" maxWidth="820px" />
 
 ## Turning the console on
 
