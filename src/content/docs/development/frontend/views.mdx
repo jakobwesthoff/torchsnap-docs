@@ -506,6 +506,18 @@ starts at its top.
   <kbd>Enter</kbd> pass it by. Wrapped (`wrap: true`), the text is one `text`
   as tall as its lines, which scrolls with what holds it, such as a scroll
   area.
+- `ui::long_text(ui::LongText::new(key, text))` shows a text of many lines in
+  the normal font, or in the monospaced one with `family:
+  ui::tokens::Family::Mono`. It is the list of lines of `code`, without
+  wrapping: each line is a row that scrolls sideways, only the lines in view
+  are drawn, and the search field's arrows and <kbd>Enter</kbd> pass it by.
+  `ui::LongText::new` takes a `ui::Block`, at most 128 000 characters.
+  `ui::LongText::from_lines(key, lines)` takes one string a line, as a
+  `Vec<String>` or a `ui::RowSource` that builds the lines of the range it is
+  asked for, such as a log read from a file. The whole text is never held, so
+  it has no bound: the 512 KiB of text in one tree apply to the excerpt in
+  view. A line break inside a string is drawn as a space. A long text that
+  wraps has no component, because a list's rows have one height.
 - A `markdown` (`ui::primitives::MarkdownProps { source }`) is drawn from
   Torchsnap's own parse of the source. A link opens only when the gadget's
   [`[permissions.opener]`](/development/manifest/#opener) schemes include its

@@ -57,7 +57,7 @@ that return a tree of primitives, and Torchsnap builds its own screens from the
 same components. The SDK's `ui` module has them all: `list_entry`, `list`,
 `grid`, `list_with_detail`, `column`, `scroll_area`, `group`,
 `horizontal_divider`, `vertical_divider`, `spacer`, `facts`, `status_line`,
-`badge`, `code`, `button`, `empty_state`, `dialog`, `progress`, `spinner`,
+`badge`, `code`, `long_text`, `button`, `empty_state`, `dialog`, `progress`, `spinner`,
 `card` and the placeholders.
 
 ### One calling convention
@@ -67,7 +67,7 @@ Every component is called the same way:
 - A component with more than two inputs takes a struct of the same name.
   Its `new` takes what the component needs, the other fields start at their
   defaults, and a struct update sets them. The structs are `ui::List`,
-  `ui::Grid`, `ui::Code`, `ui::Column`, `ui::ListWithDetail`,
+  `ui::Grid`, `ui::Code`, `ui::LongText`, `ui::Column`, `ui::ListWithDetail`,
   `ui::ListEntry`, `ui::Button`, `ui::EmptyState` and `ui::Dialog`.
 - A text input takes anything that converts into a `ui::Line` or a
   `ui::Block`. An optional one takes an `Option<ui::Line>`.
@@ -234,7 +234,7 @@ inline view costs the gadget none of its result rows.
 | Limit | Value |
 |---|---|
 | Nodes in one tree | 2 000 |
-| Text in one tree | 512 KiB, every string of every node together |
+| Text in one tree | 512 KiB, every string of every node together. A [long text as lines](/development/frontend/views/#other-components) is cut to the excerpt in view first, so its whole text has no bound |
 | Depth of a tree | 24 levels |
 | Children of one container | 256 |
 | A key | 1 to 128 bytes |
