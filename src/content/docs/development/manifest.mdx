@@ -86,7 +86,7 @@ settings namespace (`gadgets.<id>.*`), its storage directory, and how other
 parts of the system reference it. Choose it carefully, because changing it
 later means losing existing user settings and data.
 
-All fields except `api` are required.
+All fields are required. `cargo torchsnap build` writes `api` for you.
 
 | Field | Type | Description |
 |---|---|---|
@@ -128,7 +128,8 @@ Install an updated version of the gadget.", and the install review refuses it
 with the same sentence. A gadget built for a newer API than the host's reads
 "`<Gadget>` needs a newer version of Torchsnap. Update Torchsnap." The host
 checks `api` before anything else in the manifest, so a gadget for another API
-gets this message and no other error.
+gets this message and no other error. A manifest without `api` does not load:
+the error names the key and says that `cargo torchsnap build` writes it.
 
 ## Settings defaults
 
