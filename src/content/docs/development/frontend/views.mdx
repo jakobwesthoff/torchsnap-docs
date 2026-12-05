@@ -299,15 +299,18 @@ or a byte range into the UTF-16 offsets that highlights take.
 `view` returns every row of its lists and grids. The SDK cuts the finished
 tree before it sends it, and you do not see the threshold:
 
-- A list or grid of at most 300 items whose items hold fewer than 1 000 nodes
-  goes whole.
-- A longer one is cut to the excerpt the launcher asked for, at most 512 items
-  within 1 000 nodes. The launcher asks for other excerpts as the user
-  scrolls.
+- Every list or grid is cut to the excerpt the launcher asked for, at most 512
+  items within 1 000 nodes, and carries the count of all its items as `total`
+  and the index of its first sent item as `offset`. A short collection is one
+  excerpt from the top with all its items. The launcher asks for other
+  excerpts as the user scrolls.
+- A `RowSource` builds only the rows the excerpt sends, plus the one that did
+  not fit the node budget.
 - An excerpt centres on the key of a `select` effect; else it starts at the
   top after a query change; else, as the view opens, it centres on the item
   the launcher remembered; else it starts where the launcher asked. A
-  collection the launcher has not asked about sends its first 50 items.
+  collection the launcher has not asked about sends the items from the top that
+  the node budget holds, at most 512: all of a short one.
 - A row must stay under the excerpt's budget of 1 000 nodes. An excerpt whose
   first wanted row alone is over it sends no row, and the SDK writes a warning
   with the row's node count and the budget.
@@ -345,12 +348,14 @@ range inside `0..total`, which answers one row per index, in order. The
 closure owns what it reads and is `Send` and `Sync`. The SDK calls it as
 follows:
 
-- A source of at most 300 rows is built whole, so the SDK can count its nodes
-  and send it whole.
-- A longer one is asked once per `view` call for the most the excerpt can
-  send: `count` rows from where the excerpt starts, or the last `count` rows
-  when the excerpt would run past the end. The SDK keeps what the 1 000-node
-  budget takes and drops the rest.
+- The excerpt's rows are built a few at a time, from where it starts: one row
+  first, as its nodes are known only once it is built, then as many as the
+  rest of the 1 000-node budget holds at that row's size, and so on until a
+  row does not fit or the excerpt has `count` rows. A call of `view` builds
+  the rows sent and at most one more. `build` has to answer a range of any
+  length, down to one row.
+- When the excerpt would run past the end, the SDK builds the last rows from
+  the back, up to `count`, and keeps what the budget takes.
 - To centre on the key of a `select` effect, or on the remembered item as the
   view opens, the SDK builds rows 256 at a time from the top until it finds
   the key, and keeps none of them.
