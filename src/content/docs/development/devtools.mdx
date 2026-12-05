@@ -151,7 +151,7 @@ threads, and its row lists them as `kind:id`. The kind is one of `request`,
 text. Click a thread, or press <kbd>T</kbd> on the row, to see every record of
 that thread. Your gadget's own records are in no thread: they cannot set one.
 
-Torchsnap puts four things into threads. Every record about a request
+Torchsnap puts six things into threads. Every record about a request
 your gadget started is in `request:<n>`. Every record about one open view is
 in `session:<n>`: the open, each `update` of the view, the close, and the
 warnings about the view's tree and images. Two sessions of the same view have
@@ -166,6 +166,26 @@ through the install window. An update of Torchsnap itself is
 `update:<version>`, with the version on offer: the check that found it, the
 download, the install and the restart, and any failure on the way. A check
 that finds nothing has no version and no thread.
+
+A timer is `timer:<key>`, with the key your gadget gave it: every `update`
+call that takes a tick of it is in the thread. A scheduled task is
+`task:<name>`, with its name from the manifest: every `update` call that takes
+it, and its `gadget.task` record, are in the thread. Setting or stopping a
+timer writes no record. The timers of a view are no thread.
+
+The records Torchsnap writes after a call about what it caused share that
+call's operation: the `gadget.task` record, the warning about an event your
+gadget could not take, the record of an action that answered after the
+launcher stopped waiting, and the dropped effects. Click the operation number
+or press <kbd>O</kbd> to see them next to the call. A call that started while
+the console was off has no operation. The dropped effects of a search that
+succeeded have none.
+
+Opening your gadget's database is the operation `gadget.database`. It ends
+with a Debug record and its duration, and the notes about slow migrations
+share its operation. The warnings about one view that the lane writes, such as
+the limit of 16 timers or a footer line held back, are in the thread
+`session:<n>` of that view.
 
 A crash is no thread, as a trap is exactly one call. The error record of the
 call that trapped, the `gadget.crash` record and, if the switch of the gadget
@@ -193,6 +213,7 @@ Type the target into the text filter to find them:
 | `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), or that note went. |
 | `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
 | `gadget.cap.sql` | Info or Warn | The gadget's database is still opening while its migrations run, then opened or failed. |
+| `gadget.database` | Debug | The open of the gadget's database ended, with its duration. |
 
 [Gadget UI](/development/frontend/#the-host-checks-every-tree) describes the
 refusals, and [Effects](/development/interfaces/exports/#effects) which effects
