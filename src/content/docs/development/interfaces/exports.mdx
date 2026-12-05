@@ -315,7 +315,7 @@ list and stops when it leaves it:
 ```rust
 fn subscriptions(&self) -> Sub<Command> {
     if self.polling {
-        Sub::every("poll", Duration::from_secs(5), Command::Poll)
+        Sub::every("poll", Duration::from_secs(5), Command::Poll).exactly()
     } else {
         Sub::none()
     }
@@ -323,8 +323,12 @@ fn subscriptions(&self) -> Sub<Command> {
 ```
 
 `Sub::every(key, interval, msg)` delivers a copy of `msg` (so `Msg` is `Clone`
-here) to `update` as `GadgetEvent::Msg` every `interval`. A timer that stays
-in the list with the same interval keeps its phase. An interval shorter than
+here) to `update` as `GadgetEvent::Msg` every `interval`, on fixed points of the
+wall clock that Torchsnap computes from the gadget id and the key (see
+[periodic work](/development/manifest/#periodic-work)). `.exactly()` counts the
+interval from the start of the timer instead, as the poll above does: a short
+poll in an open view wants evenly spaced ticks. A timer that stays in the list
+with the same interval and placement keeps its phase. An interval shorter than
 50 ms runs at 50 ms, a gadget keeps at most 16 timers, and of two timers with
 the same key the first counts. `Sub::batch` joins several lists. A tick
 carries no user action, so its `Cmd` honours `rerun_query`, `report_problem`

@@ -676,7 +676,8 @@ for a [timer](/development/interfaces/exports/#timers) in its code:
 ```rust
 fn subscriptions(&self) -> Sub<Command> {
     Sub::batch([
-        Sub::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp),
+        Sub::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp)
+            .soon_after_start(),
         Sub::every("sync", Duration::from_secs(6 * 60 * 60), Command::Sync),
     ])
 }
@@ -693,14 +694,31 @@ GadgetEvent::Msg(Command::CleanUp) => {
 }
 ```
 
-- The first tick is one interval after the gadget starts. There is no tick
-  when the gadget is enabled, so do startup work in `start`.
+- `Sub::every` spreads. Torchsnap runs the timer on fixed points of the wall
+  clock, `k * interval + offset`, where the offset is a hash of the gadget id
+  and the timer key spread over one interval. The same timer has the same
+  offset after every restart, and two timers with the same interval have
+  different ones, so recurring work does not run all at once. Nothing is
+  drawn at random.
+- `.soon_after_start()` adds a first tick 1 to 10 minutes after the timer
+  started, cut to the interval. Use it for retention work, so rows that
+  outgrew their period while Torchsnap was off do not wait for the first
+  slot. The first slot can fall a few minutes after that early tick, so the
+  work can run twice in a short time. Without it, the first tick is the first
+  slot after the start.
+- `.exactly()` counts the interval from the start of the timer, with no
+  offset. It is the exception, for a clock face in a view that must tick on
+  the second or a short poll in an open view.
+- A Mac that slept runs the work at the next slot after it woke. Missed slots
+  are not made up and do not run in a burst.
 - A timer ticks while the gadget is on, with no view open and the launcher
   hidden.
 - A tick cannot ask the launcher for anything: its `Cmd` honours
   `rerun_query`, `report_problem` and `clear_problem` only. Log a failure
   yourself; it does not turn the gadget off.
 - Ticks missed while Torchsnap was not running are not made up.
+- A cleanup that deletes many rows can call `vacuum()` on its SQL handle
+  afterwards, so the file shrinks.
 - A time of day is an interval your gadget works out to the next occurrence
   and returns again after each tick.
 
