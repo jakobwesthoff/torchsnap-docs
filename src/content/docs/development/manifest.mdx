@@ -387,7 +387,7 @@ with a `kind` field:
 |---|---|---|
 | `literal` | `value` | Exact string match. Supports [substitution variables](#substitution-variables). |
 | `enum` | `values` | Argument must equal one of the listed strings. |
-| `glob` | `pattern` | Argument must match the glob pattern. A pattern that does not compile fails the manifest. |
+| `glob` | `pattern` | Argument must match the glob pattern. `*` and `?` stay within one path segment, `**` crosses segments. A pattern that does not compile fails the manifest. |
 | `regex` | `pattern` | Argument must match the regex (anchored to the full string automatically). |
 | `path-under` | `root` | Argument must be an absolute path without `..` that canonicalizes to a path under `root`. Symlinks are resolved before checking, and a path through a symlink whose target does not exist is rejected. The path must neither lie in nor contain Torchsnap's data folder (see [Files your gadget can write](#files-your-gadget-can-write)). `root` starts with `/` or a variable and supports [substitution variables](#substitution-variables). |
 | `any-string` | (none) | Accepts any value unconditionally. |
