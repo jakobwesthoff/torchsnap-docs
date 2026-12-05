@@ -52,9 +52,33 @@ Once the launcher is open, these shortcuts are available:
 |---|---|
 | <kbd>Enter</kbd> | Execute the primary action on the selected result. |
 | <kbd>Cmd</kbd>+<kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Execute the secondary action (shown in the footer bar). |
+| <kbd>Cmd</kbd>+<kbd>C</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | Copy, reveal or delete, when the selected result offers it (shown in the footer bar). On other platforms, <kbd>Ctrl</kbd> takes the place of <kbd>Cmd</kbd>. |
+| <kbd>Cmd</kbd>+<kbd>,</kbd> / <kbd>Ctrl</kbd>+<kbd>,</kbd> | Open the settings of the selected result when it offers them, and Torchsnap's settings otherwise. |
 | <kbd>↓</kbd> / <kbd>↑</kbd> | Move selection down or up. |
-| <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move selection down or up by 8 rows. |
-| <kbd>Escape</kbd> | Clear the search query. If already empty, close the launcher. |
+| <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move the selection by the rows in view, at most 8. |
+| <kbd>Escape</kbd> | Clear the search query. If already empty, close the launcher. This is the default; **Escape key** under **General** in [Settings](/start/settings/) changes it. |
+
+A shortcut that runs an action runs it once per press. Holding the key down
+does not run it again.
+
+### In a gadget view
+
+Some gadgets show a view of their own in place of the result list, such as the
+[Emoji Picker](/start/gadgets/emoji-picker/)'s grid or the
+[Clipboard Manager](/start/gadgets/clipboard-manager/)'s history. The focus
+stays in the search field, and the keys above reach the view:
+
+| Shortcut | Action |
+|---|---|
+| <kbd>↓</kbd> / <kbd>↑</kbd> | Move the selection in the view's list or grid. |
+| <kbd>←</kbd> / <kbd>→</kbd> | Move the selection by one cell in a grid with more than one column. Otherwise they move the cursor in the search field. |
+| <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move the selection by the rows in view. |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move the focus between the parts of the view: its lists, grids, groups of buttons, scrolling areas and links. The arrows then work in the part that has the focus. |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd> | Scroll the view's detail or text down or up by half its height, while it holds more than it shows. The footer names the keys then. |
+| <kbd>Escape</kbd> | Close the view's dialog when one shows. With the focus on a part of the view, bring the focus back to the search field. Otherwise as in the result list; a view a result opened goes back to the result list. |
+
+Typing a character while a part of the view has the focus types it into the
+search field.
 
 ### Text editing
 
@@ -67,6 +91,9 @@ The search field supports Emacs-style text editing shortcuts:
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Delete from cursor to end of line. |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> | Move cursor to beginning of line. |
 | <kbd>Ctrl</kbd>+<kbd>E</kbd> | Move cursor to end of line. |
+
+While a gadget view's detail holds more than it shows,
+<kbd>Ctrl</kbd>+<kbd>U</kbd> scrolls it instead of deleting.
 
 ## Gadget shortcuts
 

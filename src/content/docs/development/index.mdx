@@ -8,19 +8,19 @@ sidebar:
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 Torchsnap is extensible through **gadgets**: sandboxed WebAssembly components
-that plug into the launcher's search pipeline. A gadget can provide search
-results, render custom UI inside the launcher, store data in a local SQLite
-database, make HTTP requests, and run system commands. All of this runs within
-a permission sandbox controlled by the gadget's [manifest](/development/manifest/).
+that plug into the launcher. A gadget can answer searches with rows, show an
+answer above the results, open views of its own in the launcher, store data in
+a local SQLite database, make HTTP requests, and run system commands. All of
+this runs within a permission sandbox controlled by the gadget's
+[manifest](/development/manifest/).
 
-<Aside type="caution" title="Breaking changes before 1.0.0">
-  The gadget API can still change in incompatible ways until the Torchsnap
-  1.0.0 release. This applies to the [WIT contract](/development/interfaces/),
-  the `torchsnap-gadget-sdk` Rust crate, and the `@torchsnap/gadget-sdk`
-  TypeScript package. When the API changes, you may need to update your
-  gadget's code and rebuild it against the new SDK.
-  The gadget API is at 0.11, and the `api` key of the manifest's `[gadget]`
-  table names the version a gadget is built for.
+<Aside type="caution" title="Gadget API 0.12">
+  The gadget API is at 0.12, and the `api` key of the manifest's `[gadget]`
+  table names the version a gadget is built for. Before 1.0, each new minor
+  version is a hard cut: Torchsnap refuses a gadget built for an older minor
+  when it loads, and you rebuild the gadget against the current SDK. This
+  applies to the [WIT contract](/development/interfaces/) and the
+  `torchsnap-gadget-sdk` Rust crate.
 </Aside>
 
 ## How gadgets work
@@ -35,22 +35,21 @@ The boundary between host and gadget is defined by a
 [WIT](https://component-model.bytecodealliance.org/design/wit.html)
 (WebAssembly Interface Types) contract. WIT is a typed interface definition
 language that specifies exactly what the gadget implements and what the host
-provides. The full contract lives in a single file
-(`gadgets/gadget-sdk/wit/torchsnap-gadget.wit`) and is reproduced in the
-[Interfaces](/development/interfaces/) section for reference.
-
-The contract is organized into two sides.
+provides. The contract is two packages: `torchsnap:host` holds the services a
+gadget calls, and `torchsnap:gadget` holds what a gadget exports. The
+[Interfaces](/development/interfaces/) section describes both.
 
 ### Exports
 
-Exports are interfaces the gadget implements and the host calls into:
+Exports are interfaces the gadget implements and the host calls into. Only
+`lifecycle` is required:
 
 | Interface | Purpose |
 |---|---|
-| [`lifecycle`](/development/interfaces/exports/#lifecycle) | Activation, deactivation, and settings change notifications. |
-| [`search`](/development/interfaces/exports/#search) | Catalog entries, query-driven search, and result execution. |
-| [`messaging`](/development/interfaces/exports/#messaging) | Custom RPC between the gadget's frontend view and its backend. |
-| [`tasks`](/development/interfaces/exports/#tasks) | Cron-scheduled background work. |
+| [`lifecycle`](/development/interfaces/exports/#lifecycle) | Turning the gadget on and off. |
+| [`gadget-events`](/development/interfaces/exports/#gadget-events) | Actions on rows, settings page actions and statistics, setting changes, shortcuts, schedules, finished requests and timers. |
+| [`query`](/development/interfaces/exports/#query) | The gadget's prefixes and its answer to each keystroke. |
+| [`ui`](/development/interfaces/exports/#ui) | The gadget's [views](/development/frontend/views/). |
 
 ### Imports
 
@@ -58,80 +57,76 @@ Imports are capabilities the host provides to the gadget:
 
 | Interface | Purpose |
 |---|---|
-| [`logging`](/development/interfaces/imports/#logging) | Structured log output with timing spans. |
+| [`logging`](/development/interfaces/imports/#logging) | Structured log records. |
 | [`settings`](/development/interfaces/imports/#settings) | Read settings scoped to the gadget's namespace. |
 | [`assets`](/development/interfaces/imports/#assets) | Read files bundled inside the gadget archive. |
 | [`platform`](/development/interfaces/imports/#platform) | Detect the host OS and CPU architecture. |
 | [`path-resolver`](/development/interfaces/imports/#path-resolver) | Resolve substitution variables to host paths. |
 | [`clipboard`](/development/interfaces/imports/#clipboard) | Write text to the system clipboard. |
-| [`frecency`](/development/interfaces/imports/#frecency) | Query the gadget's own frecency ranking data. |
+| [`frecency`](/development/interfaces/imports/#frecency) | Read the gadget's own frecency ranking data. |
 | [`sql-storage`](/development/interfaces/imports/#sql-storage) | Per-gadget SQLite database with managed migrations. |
-| [`http`](/development/interfaces/imports/#http) | Synchronous HTTP requests. |
+| [`http`](/development/interfaces/imports/#http) | HTTP requests, awaited in a task. |
 | [`filesystem`](/development/interfaces/imports/#filesystem) | Read host files. |
 | [`opener`](/development/interfaces/imports/#opener) | Open URLs and file paths via OS default handlers. |
-| [`command`](/development/interfaces/imports/#command) | Run system processes. |
-| [`website-metadata`](/development/interfaces/imports/#website-metadata) | Look up cached website titles and favicons. |
+| [`command`](/development/interfaces/imports/#command) | Run system processes, awaited in a task. |
+| [`website-metadata`](/development/interfaces/imports/#website-metadata) | Look up website titles and favicons. |
+| `requests` | Sleeps and the cancelling of requests a task waits on. |
 
-Every import except [`logging`](/development/interfaces/imports/#logging),
-[`assets`](/development/interfaces/imports/#assets), and
-[`platform`](/development/interfaces/imports/#platform) requires an
-explicit permission grant in the gadget's
-[manifest](/development/manifest/). Capabilities not declared are
-unreachable at runtime. The host returns a permission error if the gadget
-tries to call them. Permissions that go beyond a simple boolean toggle are
-scoped further: HTTP requests are restricted to declared origins, filesystem
-reads to declared glob patterns, and command execution to per-binary
-argv-shape rules. See the [Permissions](/development/manifest/#permissions)
-section in the manifest reference for the full model.
+`logging`, `platform`, `assets`, `requests`, `settings` and `frecency` need no
+permission. Every other import requires an explicit grant in the gadget's
+[manifest](/development/manifest/): a component that imports a service its
+manifest does not grant does not start. Permissions that go beyond a simple
+boolean toggle are scoped further: HTTP requests are restricted to declared
+origins, filesystem reads to declared glob patterns, and command execution to
+per-binary argv-shape rules. See the
+[Permissions](/development/manifest/#permissions) section of the manifest
+reference for the full model.
 
 ## Rust SDK
 
-The Rust SDK covers the gadget's core logic: search, execution, lifecycle,
-and communication with host capabilities.
+The `torchsnap-gadget-sdk` crate covers the whole gadget, its UI included. It
+generates the WIT bindings and puts its own types in front of them: a gadget
+implements one trait,
+[`Gadget`](/development/interfaces/exports/#the-gadget-trait), and
+`define_gadget!` answers every export from it. All bundled gadgets are built
+with it. The [Getting Started](/development/your-first-gadget/) tutorial walks
+through building a gadget with the SDK step by step.
 
 Any language that can compile to `wasm32-wasip2` and produce a valid component
 can be used to write gadgets. The WIT contract is language-agnostic, and the
 host does not care what language produced the WASM binary.
 
-For [Rust](https://www.rust-lang.org/), the `torchsnap-gadget-sdk` crate
-provides a convenience layer: it handles WIT binding generation and adds
-ergonomic helpers on top of the raw interfaces. Its prelude brings the traits
-a gadget implements
-([`LifecycleGuest`](/development/interfaces/exports/#lifecycle),
-[`Search`](/development/interfaces/exports/#search),
-[`Messaging`](/development/interfaces/exports/#messaging),
-[`TasksGuest`](/development/interfaces/exports/#tasks)), all search-related
-types, host import functions, and registration macros into scope. All bundled
-gadgets are built with it. The [Getting Started](/development/your-first-gadget/)
-tutorial walks through building a gadget with the SDK step by step.
+## Gadget UI
 
-## React SDK
+A gadget that needs more than rows in the result list builds its UI in Rust,
+as a tree of layout primitives that the host draws with the same renderer as
+its own screens. The SDK's UI kit has the components to build them: lists,
+grids, a list with a detail pane, buttons, dialogs and more. Three parts of
+Torchsnap take such a tree:
 
-The React SDK covers the gadget's UI: custom views rendered inside the
-launcher and settings panels for configuration.
+- a [view](/development/frontend/views/) in place of the result list, like the
+  [Emoji Picker](/start/gadgets/emoji-picker/)'s grid;
+- an [inline view](/development/frontend/inline-views/) above the results, like
+  the [Calculator](/start/gadgets/calculator/)'s answer;
+- the statistics of a [settings page](/development/frontend/settings-panels/),
+  which Torchsnap draws from the manifest.
 
-Gadgets that only provide search results through the [catalog or query](/development/search/) interface
-do not need a frontend at all. A frontend is only required for gadgets that
-render custom views in the launcher (like the [Calculator](/start/gadgets/calculator/)'s history view or the
-[Emoji Picker](/start/gadgets/emoji-picker/)'s grid) or provide their own settings panel. Both use the same
-[React](https://react.dev/)-based frontend SDK.
-
-The `@torchsnap/gadget-sdk` TypeScript package provides types, hooks, and
-shared components for building these views. The host owns the
-[React](https://react.dev/) instance. Gadget frontends import React and all
-SDK hooks through the SDK's shims, which resolve to the host's implementations
-at runtime. This keeps gadget bundles small and guarantees a single React
-context across host and gadgets.
-
-Frontend development is covered in the [Frontend](/development/frontend/)
-section.
+There is no separate frontend: no React, no TypeScript and no `frontend/`
+folder. The [Gadget UI](/development/frontend/) section covers all of it.
 
 ## The template gadget
 
-The `gadgets/template/` directory in the [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap) is a complete
-starting point for new gadgets. It demonstrates [catalog entries](/development/search/), prefix-routed
-custom UI, [settings](/development/interfaces/imports/#settings), [SQLite storage](/development/interfaces/imports/#sql-storage), [messaging](/development/interfaces/exports/#messaging) RPC, and [scheduled tasks](/development/interfaces/exports/#tasks). Copy
-it, rename the gadget ID, and start from there.
+The `gadgets/template/` directory in the
+[Torchsnap repository](https://github.com/jakobwesthoff/torchsnap) is a working
+starting point for new gadgets. It has a
+[catalog entry](/development/search/#catalog-mode), results behind the `tpl:`
+[prefix](/development/search/#prefix-routing), actions, a
+[task](/development/interfaces/exports/#work-that-takes-time) that waits for
+the user to stop typing, [settings](/development/interfaces/imports/#settings),
+a [settings page](/development/frontend/settings-panels/) with a statistics
+block, [SQLite storage](/development/interfaces/imports/#sql-storage), a
+[scheduled task](/development/manifest/#scheduled-work), and tests that run on
+the host target. Copy it, rename the gadget ID, and start from there.
 
 ## Next steps
 
@@ -143,17 +138,17 @@ it, rename the gadget ID, and start from there.
   />
   <LinkCard
     title="Search"
-    description="Catalog mode, query mode, and result execution."
+    description="Rows, catalog entries, prefixes and actions."
     href="/development/search/"
   />
   <LinkCard
     title="Manifest"
-    description="Declare metadata, permissions, and frontend bundles."
+    description="Declare metadata, permissions, settings and the settings page."
     href="/development/manifest/"
   />
   <LinkCard
-    title="Interfaces"
-    description="The complete WIT contract reference."
-    href="/development/interfaces/"
+    title="Gadget UI"
+    description="Views, inline views and settings pages from layout primitives."
+    href="/development/frontend/"
   />
 </CardGrid>

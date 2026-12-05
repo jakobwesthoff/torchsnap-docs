@@ -58,7 +58,7 @@ The build output contains:
 - The LLM-oriented text files from starlight-llms-txt: `llms.txt`,
   `llms-small.txt`, `llms-full.txt`, and one file per custom set in
   `_llms-txt/` (`user-guide.txt`, `gadget-api.txt`,
-  `gadget-frontend.txt`, `packaging.txt`, `devtools.txt`,
+  `gadget-ui.txt`, `packaging.txt`, `devtools.txt`,
   `control-api.txt`). The sets are configured in `astro.config.mjs`.
 - Everything in `public/`, including the favicons and `manifest.json`.
 

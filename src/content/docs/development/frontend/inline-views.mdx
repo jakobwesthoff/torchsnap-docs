@@ -1,0 +1,103 @@
+---
+title: Inline views
+description: One framed answer of a gadget above the launcher's search results.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+An inline view is one framed answer above the search results, such as the
+[Calculator](/start/gadgets/calculator/)'s value of `2+2`. A gadget answers a
+query with it from [`query`](/development/search/#query-mode), beside its
+rows or instead of them. Its content is a tree of primitives, as
+[Gadget UI](/development/frontend/) describes, but display only.
+
+An inline view needs `inline-view = true` under
+[`[permissions]`](/development/manifest/#boolean-flags). Without it, Torchsnap
+drops the view and writes a warning to the developer console. The install
+review lists the permission as "an answer above the results, without you
+asking for the gadget".
+
+## Building an inline view
+
+`ui::InlineTree::new(key, title, content)` takes a key, the title a screen
+reader and the footer name the view by, and the content. `with_actions` gives
+it the action slots of a row, and their messages reach the gadget's `update`
+as `GadgetEvent::Msg`. `scored(score)` ranks it from 0 to 1 000. An answer of
+the value of `2+2` that copies it on <kbd>Enter</kbd> and on
+<kbd>Cmd</kbd>+<kbd>C</kbd>:
+
+```rust
+let value = ui::Primitive::from(ui::primitives::TextProps {
+    text: ui::Block::sanitized("4"),
+    size: ui::tokens::TextSize::ThreeXl,
+    weight: ui::tokens::Weight::Semibold,
+    ..Default::default()
+});
+let caption = ui::Primitive::from(ui::primitives::TextProps {
+    text: ui::Block::sanitized("2+2"),
+    size: ui::tokens::TextSize::Sm,
+    color: ui::tokens::Color::TextSecondary,
+    ..Default::default()
+});
+let content = ui::column(ui::Column {
+    gap: 2.0,
+    ..ui::Column::new(vec![value, caption])
+});
+let view = ui::InlineTree::new("result", "4", content)
+    .with_actions(
+        Actions::new()
+            .primary("Copy to Clipboard", Command::Copy("4".into()))
+            .copy(Action::new(Command::Copy("4".into()))),
+    )
+    .scored(1_000);
+(QueryResponse::inline(view), Cmd::none())
+```
+
+`QueryResponse::inline(view)` answers with the inline view and no rows.
+`.with_inline(view)` adds one to an answer with rows:
+`QueryResponse::results(rows).with_inline(view)`.
+
+The content is display only. Torchsnap refuses an inline view whose content
+holds an actionable, a tab group, an overlay, a list, a grid or a scrolling
+`div`, and one with a blank title or a score above 1 000. It never repairs an
+inline view.
+
+## How the launcher shows it
+
+The launcher draws the view above the results in the kit's `card`, 56 to 140
+points high (`ui::CARD_MIN_HEIGHT` and `ui::CARD_MAX_HEIGHT`). The card centres
+a short content at its least height and grows with a taller one. Content that
+does not fit 140 points keeps its start, and the card cuts its end.
+
+The inline view is the first entry of the results' selection, and the focus
+stays in the search field. On a new query the view holds the selection:
+<kbd>↓</kbd> moves to the first row, <kbd>↑</kbd> from the first row moves back
+to the view, and the slot keys run the view's actions while it is selected.
+
+One inline view shows at a time. The highest score wins, a tie goes to a
+gadget that ships with Torchsnap, then to the lower gadget id.
+
+An answer without an inline view takes the gadget's view back for that query,
+on a [rerun](/development/search/#running-the-query-again) too. A gadget that
+wants to keep its view sends it again with every answer.
+
+<Aside type="note" title="Pictures and links in an inline view">
+  An inline view has no session, so only `ImageSource::Asset(..)` pictures,
+  files of the gadget's package, reach it. A picture given by key shows the
+  placeholder, and the SDK writes a warning when a query answer names one.
+  Markdown links in an inline view show as text and open nothing.
+</Aside>
+
+## When Torchsnap refuses it
+
+A refused inline view costs the gadget none of its rows. The launcher's footer
+names the gadget and the rule for four seconds or until the next key, at most
+once every two seconds per gadget, and the developer console names the node's
+path and the reason.
+
+In a test, `testing::query` fails when Torchsnap would refuse the inline view,
+and when the gadget answers with an inline view its manifest does not grant.
+`testing::dump(&inline)` writes the view as the indented JSON Torchsnap
+receives, for snapshot tests.

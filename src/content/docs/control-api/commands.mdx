@@ -241,11 +241,11 @@ frontend for these, so the answer can take up to two seconds.
 |---|---|---|
 | `query` | string | Text in the search input. A gadget can change it without a new search, so it can differ from the text the results belong to. |
 | `searching` | boolean | The last search started has not finished. |
-| `results` | array | The result list on screen, in display order, each with `source`, `id`, `title` and `subtitle` (string or null). Empty while a gadget view replaces the list. |
+| `results` | array | The result list on screen, in display order, each with `source`, `id`, `title`, `subtitle` (string or null), `icon` (`asset:<path>`, `heroicon:<name>` or `emoji:<text>`, or null) and `actions`, the names of the filled action slots (`primary`, `secondary`, `copy`, `reveal`, `delete`, `open_settings`). Empty while a gadget view replaces the list. |
 | `selectedIndex` | number or null | Index into `results`; `null` when no list is shown, the inline view holds the selection, or nothing is selected. |
-| `inlineView` | object or null | The inline gadget view above the list, with `gadgetId` and `view`. |
+| `inlineView` | object or null | The gadget's inline view above the list, with `gadgetId`, `view` (the inline view's key) and `title`. |
 | `inlineViewSelected` | boolean | The inline view holds the selection. |
-| `gadgetView` | object or null | The gadget view that replaces the list, with `gadgetId` and `view`. |
+| `gadgetView` | object or null | The gadget view that replaces the list, with `gadgetId` and `view` (the view's name). |
 | `contentVisible` | boolean | The launcher's content is not blanked. On Linux the launcher blanks it while hiding and shows it again after showing; on other platforms it is always `true`. |
 | `inputFocused` | boolean | The search input is the page's active element. It stays `true` while the window is hidden or unfocused, so read it together with `visible` and `focused` from `status`. |
 

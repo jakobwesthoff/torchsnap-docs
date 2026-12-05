@@ -1,262 +1,239 @@
 ---
-title: Frontend SDK
-description: Build React frontends for Torchsnap gadgets.
+title: Gadget UI
+description: How gadgets build views, inline views and settings statistics from layout primitives.
 sidebar:
   order: 0
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-<Aside type="caution" title="Work in progress">
-  The Frontend SDK and its API are still in flux and incomplete. Both the
-  documentation and the SDK itself will see significant changes before a stable
-  1.0.0 release. For the most up-to-date usage patterns, look at how the bundled
-  gadgets ([Calculator](/start/gadgets/calculator/),
-  [Emoji Picker](/start/gadgets/emoji-picker/)) use the SDK in their `frontend/`
-  directories in the
-  [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap).
+A gadget draws its own UI as a tree of layout primitives that its Rust code
+returns. Torchsnap draws every tree with one renderer, the same one that draws
+the launcher's own screens. There is no separate frontend: no React, no
+TypeScript and no `frontend/` folder.
+
+Three parts of Torchsnap take such a tree:
+
+| Root | What it is | Where it shows |
+|---|---|---|
+| [View](/development/frontend/views/) | A screen of the gadget's own, with lists, grids, buttons and dialogs. | In the launcher, in place of the result list. |
+| [Inline view](/development/frontend/inline-views/) | One framed answer, display only, such as the Calculator's value of `2+2`. | In the launcher, above the search results. |
+| [Settings statistics](/development/frontend/settings-panels/#statistics) | A display-only tree, built with the kit's `facts`. | In a statistics block of the gadget's settings page. |
+
+Search results and catalog entries are not trees of primitives. They are rows
+of data (title, subtitle, icon, keywords and actions) that the launcher draws
+with its shared list entry, as [Search](/development/search/) describes.
+
+<Aside type="caution" title="Gadget API 0.12 is a new API">
+  The gadget UI is part of gadget API 0.12. Before 1.0, each new minor version
+  of the gadget API is a hard cut: Torchsnap refuses a gadget built for an
+  older minor when it loads, so you rebuild your gadget against the current
+  SDK. These pages describe 0.12 as it is and list no changes against older
+  versions.
 </Aside>
 
-Most gadgets only need a WASM backend: they provide
-[search results](/development/search/) and the host renders them in the
-launcher's built-in result list. A frontend is only required when your gadget
-needs custom UI beyond that: a grid view for emoji, a history panel for the
-calculator, or a settings panel for configuration.
+## Primitives and components
 
-Gadget frontends are built with [React](https://react.dev/) and
-[TypeScript](https://www.typescriptlang.org/) using the `@torchsnap/gadget-sdk`
-package. This page covers how to set up, build, and connect a gadget frontend to
-the host.
+The host draws a small set of primitives, and only primitives travel from the
+gadget to the host:
 
-<Aside type="caution" title="TODO: Out-of-tree development">
-  Gadget frontend development currently requires working inside the
-  [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap). The SDK
-  package uses a `file:` reference to the monorepo. A published npm package is
-  planned but not yet available.
-</Aside>
+| Primitive | What it is |
+|---|---|
+| `div` | A flex or grid container with its layout, its look, a look per state and overflow per axis. |
+| `text` | Text with a size, weight, family, colour, line limit, highlights and alignment, which wraps or not. |
+| `time` | A point in time, written relative, as a date, or as date and time, and kept current by the host. |
+| `icon` | A [Heroicons](https://heroicons.com/) icon, an emoji, a picture or an application's icon. |
+| `image` | A picture from the gadget's package or from bytes the view gives. |
+| `markdown` | Markdown drawn from Torchsnap's own parse of the source, with links. |
+| `virtual_list` | A list that draws only the rows in view. |
+| `virtual_grid` | A grid that draws only the cells in view. |
+| `actionable` | Makes its subtree one entry that can be selected and clicked, with a key, actions and a screen reader label. |
+| `tabgroup` | Groups the actionables inside it into one stop of <kbd>Tab</kbd>. |
+| `overlay` | A modal dialog over the view. |
+| `animate` | Pulses, slides or spins its one child. |
 
-## The shared React model
+You rarely write primitives by hand. The UI kit's components are functions
+that return a tree of primitives, and Torchsnap builds its own screens from the
+same components. The SDK's `ui` module has them all: `list_entry`, `list`,
+`grid`, `list_with_detail`, `column`, `scroll_area`, `group`,
+`horizontal_divider`, `vertical_divider`, `spacer`, `facts`, `status_line`,
+`badge`, `code`, `button`, `empty_state`, `dialog`, `progress`, `spinner`,
+`card` and the placeholders.
 
-Gadgets do not bundle their own copy of React. The host owns the React instance
-and exposes it to gadgets at runtime through the SDK's shim modules. This keeps
-gadget bundles small and guarantees a single React context across the host and
-all loaded gadgets.
+### One calling convention
 
-In practice, this means:
+Every component is called the same way:
 
-- **Do not add React to your `dependencies`.** Only `@types/react` goes in
-  `devDependencies` for type checking.
-- **Import React normally** in your code (`import { useState } from "react"`).
-  The SDK's Vite plugin redirects these imports to shims that resolve to the
-  host's React instance at runtime.
+- A component with more than two inputs takes a struct of the same name.
+  Its `new` takes what the component needs, the other fields start at their
+  defaults, and a struct update sets them. The structs are `ui::List`,
+  `ui::Grid`, `ui::Code`, `ui::Column`, `ui::ListWithDetail`,
+  `ui::ListEntry`, `ui::Button`, `ui::EmptyState` and `ui::Dialog`.
+- A text input takes anything that converts into a `ui::Line` or a
+  `ui::Block`. An optional one takes an `Option<ui::Line>`.
+- A length is a number of points (`f32`).
 
-## Render errors
+A list of two-line entries under section headers is a `ui::List` whose `size`
+and `sections` the struct update sets:
 
-If a view, inline view or settings panel throws while rendering, the host
-shows an error card with your gadget's id and the error message in its place.
-The rest of the window keeps working, and a full-screen view's card offers a
-**Go back** button. The error is logged under your gadget's id, so it shows up
-in the [devtools](/development/devtools/) console.
-
-The same card appears when `manifest.toml` names a view or settings component
-that your bundle does not export. Its message names the bundle and the missing
-export, for example `gadget weather: bundle … has no export "Forcast"`.
-
-## Project setup
-
-A gadget frontend lives in a `frontend/` directory inside the gadget folder.
-The typical structure is:
-
-```
-my-gadget/
-  manifest.toml
-  src/              # Rust WASM source
-  frontend/
-    package.json
-    vite.config.ts
-    src/
-      launcher.tsx  # Entry point for custom/inline views
-      settings.tsx  # Entry point for settings panel
-    styles/
-      launcher.css
-      settings.css
+```rust
+ui::list(ui::List {
+    size: ui::EntrySize::Double,
+    sections,
+    ..ui::List::new("notes", "Notes", rows)
+})
 ```
 
-### Dependencies
+A primitive that no component wraps, such as a `text`, a `markdown` or an
+`image`, is its props type from `ui::primitives`, turned into a node with
+`ui::Primitive::from(..)`. The tokens (sizes, colours, axes) are in
+`ui::tokens`:
 
-Your `package.json` should reference the SDK and build tools as dev
-dependencies. React is provided by the host at runtime and must not be a direct
-dependency:
-
-```json title="frontend/package.json"
-{
-  "devDependencies": {
-    "@torchsnap/gadget-sdk": "file:../../../packages/gadget-sdk",
-    "@vitejs/plugin-react": "^6",
-    "@tailwindcss/vite": "^4",
-    "tailwindcss": "^4",
-    "typescript": "^6",
-    "vite": "^8",
-    "@types/react": "^19"
-  }
-}
-```
-
-### Vite configuration
-
-The `@torchsnap/gadget-sdk/vite` subpath exports the `torchsnap()` Vite plugin.
-This plugin sets up the resolve aliases that redirect React imports to the host's
-runtime shims. It must be listed before the React plugin:
-
-```ts title="frontend/vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { torchsnap } from "@torchsnap/gadget-sdk/vite";
-
-const entryName = process.env.PLUGIN_ENTRY ?? "launcher";
-
-export default defineConfig({
-  plugins: [torchsnap(), react(), tailwindcss()],
-  build: {
-    lib: {
-      entry: { [entryName]: `src/${entryName}.tsx` },
-      formats: ["es"],
-    },
-    rolldownOptions: {
-      output: {
-        codeSplitting: false,
-        assetFileNames: `${entryName}.[ext]`,
-      },
-    },
-    cssCodeSplit: false,
-    outDir: "dist",
-    emptyOutDir: entryName === "launcher",
-  },
+```rust
+let caption = ui::Primitive::from(ui::primitives::TextProps {
+    text: ui::Block::sanitized("2+2"),
+    size: ui::tokens::TextSize::Sm,
+    color: ui::tokens::Color::TextSecondary,
+    ..Default::default()
 });
 ```
 
-### Building
+The heights the components draw at are constants beside them, such as
+`ui::SECTION_HEIGHT` (28 points), and `ui::EntrySize::height()` gives a list
+entry's.
 
-The frontend is built twice: once for the launcher entry point (custom and
-inline views) and once for the settings entry point (settings panel). The build
-script in `package.json` runs both:
+### Text
 
-```json
-{
-  "scripts": {
-    "build": "PLUGIN_ENTRY=launcher vite build && PLUGIN_ENTRY=settings vite build"
-  }
-}
-```
+Every text in a tree is a `ui::Line` (a label, a title, an alt text) or a
+`ui::Block` (the text of a `text`, the source of a `markdown`). A line holds
+at most 256 graphemes, a block at most 128 000 characters, and neither holds
+control, bidi or invisible characters. A block keeps line breaks and tabs.
 
-This produces four files in `frontend/dist/`:
+- A `&str` or a `String` converts into a line with `.into()`, which cleans it
+  and cuts it to 256 graphemes.
+- `ui::Line::sanitized(text)` and `ui::Block::sanitized(text)` make text from
+  data, such as a copied clip, fit: they clean it and cut it to the limit,
+  ending in an ellipsis.
+- `ui::Line::new(text)` and `ui::Block::new(text)` take a text that already
+  fits and give the reason when it does not.
 
-| File | Contains |
+## Layout and look
+
+The layout is CSS flexbox as [taffy](https://github.com/DioxusLabs/taffy)
+implements it, with no rules of Torchsnap's own:
+
+- Every item starts at grow 0, shrink 1 and basis auto, and does not shrink
+  below its content. A scroll container and a list have the minimum size 0,
+  and so does the width of a `text` that wraps.
+- In a row, a wrapping text shrinks to the room its neighbours leave and
+  wraps there. A short label does too and then breaks mid-word, so put a
+  label that must stay whole in a `div` with `shrink: 0`.
+- Sizes are points, a fraction of the parent, or auto. Gap and padding are
+  points or a fraction.
+- A `div` lays out as flex or as a grid of equal columns or rows. An
+  `aspect` (width over height) keeps its proportion when one side comes from
+  the layout.
+- `overflow` is set per axis: `visible` (the default), `hidden`, `scroll` or
+  `auto`. A `div` that scrolls is a stop of <kbd>Tab</kbd>, and the host draws
+  its scrollbar.
+- A view is as high as its content, at most as high as the area it is shown
+  in, and the launcher's height follows.
+
+The look is set only through tokens, which the host maps to its light and
+dark appearance:
+
+- Text sizes run from `2xs` (10 px) through `xs`, `sm`, `md`, `base`
+  (14 px), `lg`, `xl` and `2xl` to `3xl` (28 px). Weights are `regular`,
+  `medium` and `semibold`, families `sans` and `mono`.
+- A colour is a role, such as `text`, `text_secondary`, `text_muted`,
+  `selection`, `border` or `placeholder`, or a step from 1 to 12 of one of
+  the scales `neutral`, `accent`, `danger`, `warning`, `success` and `info`.
+  Steps 1 and 2 are backgrounds, 3 to 5 fills, 6 to 8 borders, 9 and 10 the
+  solid colour and its hover, 11 and 12 text.
+- A `div` has a fill, a border per side, a border width of 0 to 4 points and
+  a radius from `sm` (4 px) to `xl` (12 px), or `full`.
+
+A `div` can name how it looks while the nearest actionable above it is
+hovered, selected, focused, pressed or disabled, so the text inside a row can
+change its colour when the row is selected. A `text`, `time` or `icon` names
+its colour per state the same way. Torchsnap decides which state applies, and
+the gadget decides how each state looks. With `focus_ring` set on a `div`,
+the host draws its focus ring around the `div` while the actionable above is
+focused. The kit's buttons use it.
+
+## The host checks every tree
+
+Before Torchsnap shows a tree, it checks the tree against the rules of the
+primitives and against its limits. It repairs nothing: a tree that breaks a
+rule is refused as a whole. Among the reasons for a refusal:
+
+- a list or grid that sends more than 512 rows or cells at once;
+- two siblings with the same key, or two lists, grids, tab groups or
+  scrolling `div`s with the same key path;
+- text with control, bidi or invisible characters;
+- an actionable in a row of a list anywhere but at the row's root;
+- a value outside its bounds, such as a row height of 2 points.
+
+The developer console names the node's path and the rule (see
+[Devtools](/development/devtools/)). For a view, the launcher keeps the last
+tree it showed, and its footer says `<gadget>: <reason>`. When the refused
+tree answered a new query, the launcher shows the reason alone. A refused
+inline view costs the gadget none of its result rows.
+
+<Aside type="tip">
+  The SDK's test harness checks every tree with the host's own rules, so a
+  test of a view or an inline view fails where Torchsnap would refuse it.
+</Aside>
+
+### Limits
+
+| Limit | Value |
 |---|---|
-| `launcher.js` | ES module with named exports for each view component |
-| `launcher.css` | Styles for the launcher views |
-| `settings.js` | ES module with the settings panel component |
-| `settings.css` | Styles for the settings panel |
+| Nodes in one tree | 2 000 |
+| Text in one tree | 512 KiB, every string of every node together |
+| Depth of a tree | 24 levels |
+| Children of one container | 256 |
+| A key | 1 to 128 bytes |
+| A line of text | 256 graphemes |
+| A block of text | 128 000 characters |
+| An action's command | 4 KiB |
+| Rows or cells one list or grid sends at once | 512, within 1 000 nodes |
+| Height of one list or grid | 2^24 (16 777 216) points |
+| Row and section height of a list | 16 to 400 points |
+| Minimum cell width of a grid | 16 to 400 points |
+| Aspect of a grid's cells | 0.25 to 4 |
+| Sections of one list | 4 096; later ones join the last |
+| Markdown links one tree opens | 200; later links keep their text |
+| Images one tree names | 256 |
+| Overlays | One per tree |
+| Scroll areas that <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll | One per view |
 
-The `just build-gadget` recipe runs `bun install && bun run build` in the
-frontend directory automatically before compiling the WASM binary.
+A list or grid with more rows than it sends at once is no problem: the SDK
+cuts it into excerpts, as [Long lists](/development/frontend/views/#long-lists)
+describes. The height limit allows 1 048 576 rows of 16 points, or 299 593
+rows of 56 points, the height of a list entry with one line of subtitle.
 
-## Connecting to the manifest
+## Next steps
 
-The [manifest](/development/manifest/#frontend-bundles) wires the built
-frontend bundles to the host. Reference the output files from the build:
-
-```toml title="manifest.toml"
-[frontend]
-launcher-bundle = "frontend/dist/launcher.js"
-launcher-css = "frontend/dist/launcher.css"
-settings-bundle = "frontend/dist/settings.js"
-settings-css = "frontend/dist/settings.css"
-
-[frontend.views]
-history = "CalculatorView"
-
-[frontend.inline-views]
-result = "CalculatorInline"
-
-[frontend.settings]
-component = "CalculatorSettings"
-```
-
-The `[frontend.views]` and `[frontend.inline-views]` keys are view names
-(referenced by your `search()` return values). The values are the JavaScript
-named exports in the launcher bundle. The `[frontend.settings]` component is the
-named export in the settings bundle.
-
-### Entry points
-
-Each entry point file exports the components the manifest references:
-
-```tsx title="frontend/src/launcher.tsx"
-export { HistoryView as CalculatorView } from "./views/HistoryView";
-export { InlineResult as CalculatorInline } from "./views/InlineResult";
-```
-
-```tsx title="frontend/src/settings.tsx"
-export { Settings as CalculatorSettings } from "./settings/Settings";
-```
-
-## Design tokens and theming
-
-The SDK provides a `theme.css` file with [Tailwind CSS](https://tailwindcss.com/)
-v4 design tokens that match the host's look and feel. Import it in your CSS
-entry point:
-
-```css title="frontend/styles/launcher.css"
-@import "@torchsnap/gadget-sdk/theme.css";
-@import "tailwindcss";
-```
-
-This gives you access to semantic color tokens like `text-text-primary`,
-`bg-surface`, `border-border`, and `text-accent` that automatically adapt to
-light and dark themes. The full token set covers text colors, surface
-backgrounds, borders, accent colors, and selection highlights.
-
-### CSS scoping
-
-The host wraps each of your launcher views and inline views, and your settings
-component on the gadget's settings page, in a scoped container
-(`<div data-gadget="<gadget-id>">`). Your CSS is automatically wrapped in an
-`@scope` rule targeting that container, so your styles cannot leak into other
-gadgets or the host UI, such as the header and the Enable switch above your
-settings. The host's design tokens still cascade in, which is why your Tailwind
-utilities resolve to the correct theme colors.
-
-## SDK subpath exports
-
-The `@torchsnap/gadget-sdk` package exposes its API through subpath exports.
-Import from the specific path you need:
-
-| Import path | Provides |
-|---|---|
-| `@torchsnap/gadget-sdk` | Type definitions only (`GadgetViewProps`, `InlineViewProps`, `GadgetSettingsProps`, etc.) |
-| `@torchsnap/gadget-sdk/hooks` | React hooks: `useGadgetInfo`, `useGadgetRuntime`, `useLauncher`, `useGadgetSetting`, `useWindowedList` |
-| `@torchsnap/gadget-sdk/components` | Shared UI components: `Switch`, `Slider`, `Section`, `Entry`, `List` |
-| `@torchsnap/gadget-sdk/keybindings` | `useKeyBindings` hook and `LAYER` constants |
-| `@torchsnap/gadget-sdk/utils` | `highlightText` utility |
-| `@torchsnap/gadget-sdk/vite` | `torchsnap()` Vite plugin |
-| `@torchsnap/gadget-sdk/theme.css` | Tailwind v4 design tokens |
-| `@torchsnap/gadget-sdk/testing` | Test utilities |
-
-## How gadgets are loaded
-
-When Torchsnap starts, it reads every gadget's manifest and registers their
-frontend bundles in a component registry. The host serves gadget bundles through
-a custom `torchsnap-gadget://` protocol and loads them as ES module dynamic
-imports. Each named export is mapped to the view or settings component name
-declared in the manifest.
-
-When a gadget's `search()` returns a `CustomUi` or `InlineUi` response, the
-host looks up the view name in the registry and mounts the corresponding React
-component inside a scoped container. Settings panels are mounted in the
-Torchsnap settings window when the user navigates to the gadget's
-configuration, inside a scoped container of their own.
-
-All gadget components are wrapped in React `Suspense` boundaries and a
-`GadgetContextProvider` that makes the gadget's hooks available.
+<CardGrid>
+  <LinkCard
+    title="Views"
+    description="Screens of a gadget's own in place of the result list."
+    href="/development/frontend/views/"
+  />
+  <LinkCard
+    title="Inline views"
+    description="One framed answer above the search results."
+    href="/development/frontend/inline-views/"
+  />
+  <LinkCard
+    title="Settings pages"
+    description="The settings page Torchsnap draws from the manifest."
+    href="/development/frontend/settings-panels/"
+  />
+  <LinkCard
+    title="Keyboard and focus"
+    description="Tab stops, the search field's keys and the slot keys in a view."
+    href="/development/frontend/keyboard/"
+  />
+</CardGrid>

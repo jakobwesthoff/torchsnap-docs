@@ -20,44 +20,54 @@ The host uses it to generate the Rust code that calls into gadgets. Gadgets use
 it (through the SDK or directly) to generate the code that implements those
 calls and reaches back into the host. Both sides agree on the same types, the
 same function signatures, and the same error variants because they are generated
-from the same file.
+from the same files.
 
 <Aside type="caution" title="Breaking changes before 1.0.0">
-  The WIT contract can still change in incompatible ways until the Torchsnap
-  1.0.0 release. When it changes, you may need to update your gadget's code
-  and rebuild it against the new SDK.
+  Before 1.0, each new minor version of the gadget API is a hard cut:
+  Torchsnap refuses a gadget built for an older minor when it loads. Rebuild
+  your gadget against the current SDK when the API moves to a new minor.
 </Aside>
 
 This page covers the WIT syntax itself and how bindings are generated from the
 contract. If you are already familiar with WIT and want to jump straight to the
 available APIs, see the [Imports](/development/interfaces/imports/) and
-[Exports](/development/interfaces/exports/) reference pages, which document
-every interface with its WIT definition, SDK helpers, and code examples.
+[Exports](/development/interfaces/exports/) reference pages.
 
-## Worlds
+## Packages and worlds
+
+The contract is two WIT packages. `torchsnap:host` holds the services a gadget
+calls, and `torchsnap:gadget` holds what a gadget exports and the types the
+exports share.
 
 WIT organizes contracts into **worlds**. A world declares which interfaces the
-component imports (calls into) and which it exports (implements). The Torchsnap
-gadget contract defines a single world called `gadget`:
+component imports (calls into) and which it exports (implements). The gadget
+contract defines a single world called `gadget`:
 
 ```wit
 world gadget {
-  // Host capabilities the gadget can call
-  import logging;
-  import clipboard;
-  import sql-storage;
-  // ... (14 imports total)
+  // Services of the host the gadget can call
+  import torchsnap:host/logging@0.12.0;
+  import torchsnap:host/clipboard@0.12.0;
+  import torchsnap:host/sql-storage@0.12.0;
+  // ... (15 interfaces of torchsnap:host in all)
 
-  // Interfaces the gadget must implement
+  // Interfaces of the gadget's own package it uses
+  import tree;
+  import ui-types;
+  import catalog;
+  import ui-host;
+
+  // Interfaces the gadget implements; only lifecycle is required
   export lifecycle;
-  export search;
-  export messaging;
-  export tasks;
+  export gadget-events;
+  export query;
+  export ui;
 }
 ```
 
-The `import` and `export` lines reference named interfaces defined elsewhere in
-the same file. What each interface contains is covered in the sections below.
+The `import` and `export` lines reference named interfaces defined in the two
+packages. What each interface contains is covered in the sections below and on
+the reference pages.
 
 ## Interfaces and functions
 
@@ -78,34 +88,42 @@ takes a string and returns either success or a `clipboard-error`.
 A `record` is a named struct with typed fields:
 
 ```wit
-record action {
-  label: option<string>,
-  command: string,
+record query-request {
+  query: string,
+  matched-prefix: option<string>,
+  props: list<prop>,
 }
 ```
+
+Many records end in `props`, a list of named values. A record can gain a
+property in a later minor version without a new field: the host ignores a
+property it does not know, and a gadget ignores one it does not know.
 
 ## Variants
 
 A `variant` is a tagged union. Each case can optionally carry data:
 
 ```wit
-variant entry-icon {
-  hero-icon(string),
-  data-url(string),
-  asset-icon(string),
-  emoji(string),
+variant clipboard-error {
+  permission-denied(string),
+  other(string),
 }
 ```
 
-Each case names the kind of icon and carries the value (a Heroicons name, a
-base64 data URL, a bundled asset path, or an emoji character).
+Every error variant of the host package ends in `other(string)`.
 
 ## Enums
 
 An `enum` is a variant where no case carries data:
 
 ```wit
-enum post-action { nothing, dismiss, keep-open, open-settings }
+enum level {
+  trace,
+  debug,
+  info,
+  warn,
+  error,
+}
 ```
 
 ## Resources
@@ -115,8 +133,9 @@ holds a reference and calls methods on it:
 
 ```wit
 resource sql-handle {
-  execute: func(sql: string, params: list<sql-value>) -> result<u64, string>;
-  query: func(sql: string, params: list<sql-value>) -> result<list<list<sql-value>>, string>;
+  execute: func(sql: string, params: list<sql-value>) -> result<u64, sql-error>;
+  query: func(sql: string, params: list<sql-value>) -> result<list<list<sql-value>>, sql-error>;
+  vacuum: func() -> result<_, sql-error>;
 }
 ```
 
@@ -128,8 +147,7 @@ behind the handle.
 
 WIT provides a set of generic types used throughout the contract:
 
-- `option<T>`: a value that may be absent (like Rust's `Option` or
-  TypeScript's `T | undefined`)
+- `option<T>`: a value that may be absent (like Rust's `Option`)
 - `result<T, E>`: success or failure (like Rust's `Result`)
 - `list<T>`: a variable-length sequence
 - `tuple<T, U>`: a fixed-size pair (or triple, etc.)
@@ -141,19 +159,36 @@ WIT provides a set of generic types used throughout the contract:
 The `use` keyword imports types from another interface so they can be shared:
 
 ```wit
-interface search {
-  use types.{entry-icon, entry-actions};
+interface gadget-events {
+  use ui-types.{effect, extension, setting-change, subscription, session-id};
+  use tree.{tree, prop};
   // ...
 }
 ```
 
-This allows `search` to reference `entry-icon` and `entry-actions` without
-redefining them. The `types` interface exists specifically to hold shared
-type definitions used by both imports and exports.
+This allows `gadget-events` to reference `effect` and `tree` without
+redefining them. The type-only interfaces `tree` and `ui-types` exist to hold
+the types the exports share.
+
+## Trees
+
+A gadget's [UI](/development/frontend/) does not travel as WIT records. A view,
+an inline view, the rows of a query answer, a published catalog and the
+statistics of a settings page are each a `tree`, the JSON text of the typed
+tree:
+
+```wit
+type tree = string;
+```
+
+The SDK writes the JSON with the types of the UI kit, and the host reads it
+with the same types. A tree the host cannot read is refused, with the path and
+the reason in the gadget's console. Every name in the JSON is snake_case, such
+as `open_settings` or `hero_icon`, while the WIT keeps its kebab-case names.
 
 ## Generating bindings
 
-The WIT file is language-agnostic. Any language that can compile to
+The WIT files are language-agnostic. Any language that can compile to
 `wasm32-wasip2` and produce a valid WebAssembly component can implement the
 gadget contract. What differs between languages is how you turn the WIT
 definitions into callable code.
@@ -162,43 +197,23 @@ definitions into callable code.
 
 For Rust, the
 [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) project provides
-a procedural macro that reads the WIT file at compile time and generates Rust
+a procedural macro that reads the WIT files at compile time and generates Rust
 traits, structs, and function stubs matching the contract. The
-`torchsnap-gadget-sdk` crate runs this generation once:
+`torchsnap-gadget-sdk` crate runs this generation once, inside the crate.
 
-```rust
-// Inside torchsnap-gadget-sdk (gadgets/gadget-sdk/src/lib.rs)
-wit_bindgen::generate!({
-    path: "wit",
-    world: "gadget",
-    pub_export_macro: true,
-    default_bindings_module: "::torchsnap_gadget_sdk",
-});
-```
-
-This produces the four guest traits (`LifecycleGuest`, `SearchGuest`,
-`MessagingGuest`, `TasksGuest`), all the WIT record and variant types
-(`CatalogEntry`, `ScoredEntry`, `SearchResponse`, `EntryIcon`, etc.), and the
-host import modules (`clipboard`, `http`, `opener`, and so on).
-
-For search and messaging, the SDK adds typed `Search` and `Messaging` traits
-that implement `SearchGuest` and `MessagingGuest` for you, and its own entry
-and response types that carry your gadget's command type. Its prelude exports
-these together with `LifecycleGuest`, `TasksGuest`, `EntryIcon`, `PostAction`,
-the host import modules and the SDK's helper modules, so your gadget code only
-needs:
+The generated bindings are hidden: no public item of the SDK names a generated
+type. The SDK puts its own types in front of them, one module per host service
+(`clipboard`, `http`, `opener`, `sql_storage` and the others), the
+[`Gadget` trait](/development/interfaces/exports/#the-gadget-trait) a gadget
+implements, and `define_gadget!`, which answers every export of the world from
+it. Its prelude brings all of this into scope, so your gadget code only needs:
 
 ```rust
 use torchsnap_gadget_sdk::prelude::*;
 ```
 
-On top of the raw generated bindings, the SDK adds convenience helpers like
-typed settings access, SQL row parsing, and structured logging. These are
-covered in the [Imports](/development/interfaces/imports/) reference alongside
-the underlying WIT interfaces.
-
-You do not need to run `wit-bindgen` yourself or reference the WIT file directly
-when using the SDK. The bindings are pre-generated inside the crate.
+You do not need to run `wit-bindgen` yourself or reference the WIT files
+directly when using the SDK.
 
 ### Other languages
 
@@ -206,24 +221,23 @@ when using the SDK. The bindings are pre-generated inside the crate.
   The WIT contract is language-agnostic. If your language has a
   [Component Model bindings generator](https://component-model.bytecodealliance.org/language-support.html)
   (Go, C, C++, JavaScript, and others have varying levels of support), you can
-  generate bindings from the WIT file in the SDK repository and implement the
+  generate bindings from the WIT files in the SDK repository and implement the
   gadget world directly. The Rust SDK is a convenience layer, not a requirement.
+  Your code then writes the JSON trees itself, in the form the UI kit's types
+  define.
 </Aside>
 
-## Full WIT contract
+## The WIT files
 
-The complete interface definition for the `gadget` world. This is the
-source of truth for what gadgets must implement and what the host provides. The
-canonical copy lives at
-[`gadgets/gadget-sdk/wit/torchsnap-gadget.wit`](https://github.com/jakobwesthoff/torchsnap/blob/main/gadgets/gadget-sdk/wit/torchsnap-gadget.wit)
-in the [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap).
+The two packages live in the
+[Torchsnap repository](https://github.com/jakobwesthoff/torchsnap):
+`gadgets/gadget-sdk/wit/torchsnap-gadget.wit` holds `torchsnap:gadget`, and
+`gadgets/gadget-sdk/wit/deps/host/host.wit` holds `torchsnap:host`. They are
+the source of truth for what gadgets implement and what the host provides.
 
-<Aside type="note" title="Documentation version: torchsnap:gadget@0.2.0">
-  This documentation reflects the `torchsnap:gadget@0.2.0` WIT contract. The
-  Rust SDK (`torchsnap-gadget-sdk`) and the TypeScript SDK
-  (`@torchsnap/gadget-sdk`) share its version number. The
-  pages in this section cannot be automatically generated from the WIT file. While
-  we keep them in sync with each release, the canonical WIT file in the SDK
-  repository always takes precedence if you notice a discrepancy.
+<Aside type="note" title="Documentation version: gadget API 0.12">
+  This documentation reflects gadget API 0.12: the WIT packages
+  `torchsnap:gadget@0.12.0` and `torchsnap:host@0.12.0`, and the Rust SDK
+  `torchsnap-gadget-sdk` 0.12.0. A manifest declares `api = "0.12"`. When
+  these pages and the WIT files disagree, the WIT files win.
 </Aside>
-

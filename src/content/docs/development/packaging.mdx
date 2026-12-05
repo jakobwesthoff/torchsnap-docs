@@ -9,8 +9,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 Gadgets are distributed as `.torchsnap` archives. A `.torchsnap` file is a
 standard zip archive containing the gadget's [manifest](/development/manifest/), compiled WASM binary,
-and any additional files the gadget needs (frontend bundles, SQL migrations,
-bundled assets). This page covers what goes into an archive, how to create one,
+and any additional files the gadget needs (SQL migrations, bundled assets). This page covers what goes into an archive, how to create one,
 and how gadgets are loaded by the host.
 
 ## Archive contents
@@ -23,10 +22,6 @@ references:
 | File | Manifest field | Required |
 |---|---|---|
 | WASM binary | `[gadget] wasm` | Yes |
-| Launcher JS bundle | `[frontend] launcher-bundle` | If views are declared |
-| Launcher CSS | `[frontend] launcher-css` | Optional |
-| Settings JS bundle | `[frontend] settings-bundle` | If settings panel is declared |
-| Settings CSS | `[frontend] settings-css` | Optional |
 | SQL migrations | `[storage.sql] migrations` | If SQL storage is used |
 | Bundled assets | (any path used with [`assets::read`](/development/interfaces/imports/#assets)) | Optional |
 
@@ -51,16 +46,42 @@ gadgets are untrusted code.
 
 ## Creating an archive
 
-A `.torchsnap` archive is a zip file with `manifest.toml` at the root. To
-create one manually:
+`cargo torchsnap build [<dir>]` builds the gadget in `<dir>` (default: the
+current directory), stamps its manifest and packs it. It is a cargo subcommand
+from the `torchsnap-gadget-tool` crate of the
+[Torchsnap repository](https://github.com/jakobwesthoff/torchsnap):
 
-1. Build the WASM binary (targeting `wasm32-wasip2`).
-2. Build the frontend bundles if your gadget has a UI (typically via
-   [Vite](https://vite.dev/)).
-3. Collect the manifest, WASM binary, frontend output, migration files, and
-   any bundled assets into a directory.
-4. Zip the directory contents (not the directory itself) into a file named
-   `<gadget-id>.torchsnap`.
+```sh
+cargo install --git https://github.com/jakobwesthoff/torchsnap torchsnap-gadget-tool
+```
+
+In the repository, `just build-gadget <gadget-id>` runs
+`cargo torchsnap build gadgets/<gadget-id>` without installing anything. The
+command works in this order, and writes nothing before the manifest check
+passes:
+
+1. It reads the gadget API from the `torchsnap-gadget-sdk` the gadget
+   resolves: `major.minor` of the SDK's WIT package.
+2. It sets [`api`](/development/manifest/#gadget-identity) in `[gadget]` to
+   that number. Comments and key order stay, and a second run changes
+   nothing.
+3. It checks the stamped manifest with the rules Torchsnap applies when it
+   enables a gadget or reviews an install. Whatever Torchsnap would refuse
+   stops the command with the same words. A key Torchsnap ignores prints a
+   `warning:` line and does not stop the build.
+4. It runs `cargo build --release --target wasm32-wasip2` for the gadget's
+   crate and copies the component to the path `[gadget] wasm` names. The
+   target must be installed (`rustup target add wasm32-wasip2`), and the crate
+   needs `crate-type = ["cdylib"]` in its `[lib]`.
+5. It writes `<dir>.torchsnap` next to the directory, for example
+   `gadgets/mygadget.torchsnap`.
+
+`cargo torchsnap pack [<dir>]` runs the check and the packing for a gadget
+that is built already. It does not run cargo and does not change the manifest.
+`just package-gadget <gadget-id>` runs it.
+
+A plain `cargo build --release` compiles the component but copies nothing to
+the path the manifest names, so the app does not see it.
 
 <Aside type="note" title="Compression">
   Archives must use **Deflate** compression or be stored uncompressed. Most zip
@@ -74,38 +95,16 @@ The manifest's `[gadget] wasm` field must match the WASM binary's filename
 inside the archive. Cargo converts hyphens to underscores in crate names, so a
 crate named `my-gadget` produces `my_gadget.wasm`.
 
-<Aside type="caution" title="TODO: Out-of-tree build tooling">
-  Gadget development currently requires working inside the
-  [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap). The
-  in-tree build system provides `just build-gadget <id>` (compiles frontend +
-  WASM) and `just package-gadget <id>` (creates the `.torchsnap` archive). A
-  standalone build workflow with published SDK crates and proper CLI tooling is
-  planned but not yet available.
-</Aside>
-
 ### What goes into the archive
 
-The archive should contain only the files the gadget needs at runtime, not the
-source code or build tooling used to produce them. The general rule: if the host
-or the gadget reads the file, it belongs in the archive. If it's only needed
-during compilation, it doesn't.
+The archive holds the files the gadget needs at runtime, not the source code
+or build tooling used to produce them. `cargo torchsnap build` and
+`cargo torchsnap pack` put every file under the gadget's directory into the
+archive except `target/`, `Cargo.toml`, `Cargo.lock`, `src/`, `.gitignore`
+and `.git/` at the top of the directory, and any `*.torchsnap` file.
 
-**Include:**
-- `manifest.toml`
-- The compiled `.wasm` binary (output of `cargo build`)
-- Frontend bundles (the built JS/CSS output from Vite, not the source)
-- SQL migration files
-- Bundled assets (icons, data files, templates)
-
-**Exclude:**
-- Rust source (`src/`, `Cargo.toml`, `Cargo.lock`, `target/`)
-- Frontend source and tooling (`frontend/src/`, `frontend/node_modules/`,
-  `frontend/package.json`, `frontend/vite.config.ts`, etc.)
-- Version control files (`.git/`, `.gitignore`)
-
-The in-tree `just package-gadget` recipe applies this distinction automatically
-using a blacklist. Any new file you add to the gadget directory (migrations,
-assets, data files) is included by default without recipe changes.
+A new file you add to the gadget directory (migrations, assets, data files) is
+included without any change to the command.
 
 ## Development
 
@@ -116,8 +115,11 @@ without creating a zip file on every change.
 
 The typical development cycle is:
 
-1. Edit your gadget's Rust source or frontend code.
-2. Rebuild with `just build-gadget <gadget-id>`.
+1. Edit your gadget's Rust source.
+2. Rebuild with `just build-gadget <gadget-id>`, which writes both the
+   component in the gadget's directory and `gadgets/<gadget-id>.torchsnap`.
+   In the `gadgets/` directory, the archive wins over the directory of the
+   same id.
 3. Restart the app to pick up the changes.
 
 <Aside type="caution" title="No hot reload">
@@ -213,8 +215,7 @@ purposes.
 ### Gadget archive (read-only)
 
 The `.torchsnap` archive (or directory during development) contains everything
-you ship: the compiled WASM binary, frontend bundles, migration files, and
-bundled assets. This is static, read-only data. Your gadget reads from it
+you ship: the compiled WASM binary, migration files, and bundled assets. This is static, read-only data. Your gadget reads from it
 through the [`assets`](/development/interfaces/imports/#assets) import to access
 bundled files like word lists, icon sets, or configuration templates.
 

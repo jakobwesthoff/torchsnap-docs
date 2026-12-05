@@ -32,12 +32,23 @@ There are two ways to access the clipboard history:
 
 The clipboard is monitored continuously in the background. Every time you copy
 something — text, code, images, file paths — it is captured and stored
-locally. The history view shows all entries with a preview, and you can search
-through them using full-text search.
+locally. The history view lists every entry, newest first, with an icon for
+its kind and how long ago you copied it. Type to search the entries with
+full-text search; the list shows "No matches found" when nothing matches.
 
-Selecting an entry shows its full content in the preview pane. Pressing
-<kbd>Enter</kbd> pastes it back to the clipboard with all original formats
-preserved and dismisses the launcher.
+The entry you select shows in the detail pane beside the list:
+
+- **Text** shows in full, wrapped.
+- **Images** show across the pane's width.
+- **Files** show their count and each file's name and folder.
+
+Below that, the pane names the entry's type, when you copied it and, for an
+image, its size in pixels. A long entry scrolls inside the pane: press
+<kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> to scroll it
+down and up without leaving the search field.
+
+Pressing <kbd>Enter</kbd> pastes the entry back to the clipboard with all
+original formats preserved and dismisses the launcher.
 
 ## Actions
 
@@ -57,5 +68,5 @@ The Clipboard Manager has its own settings panel in [Settings](/start/settings/)
 | **Retention** | How long entries are kept before automatic cleanup, from 1 day to 1 year (default: 30 days). |
 | **Bring to front on paste** | When enabled, pasting an entry moves it to the top of the history list (default: on). |
 | **Open Clipboard History shortcut** | The global shortcut for direct access (default: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>). |
-| **Statistics** | The number of entries per format and the storage they use. Shown while the gadget is on. |
+| **Statistics** | The total number of entries, the number per format from the most to the least used, and the storage they use. A button loads the figures again. Shown while the gadget is on. |
 | **Clear history** | **Clear All** deletes every entry after you confirm. Available while the gadget is on and the history has entries. |

@@ -14,46 +14,34 @@ available, and a usage example. For background on the WIT notation, see the
 
 ## Shared types
 
-The `types` interface holds type definitions shared across both imports and
-exports. It is imported into the `gadget` world so that interfaces on both sides
-resolve to the same generated types.
+The services of `torchsnap:host` share the type-only `props` interface:
 
 ```wit
-interface types {
-  variant entry-icon {
-    hero-icon(string),
-    data-url(string),
-    asset-icon(string),
-    emoji(string),
-    app-icon(string),
+interface props {
+  variant value {
+    text(string),
+    int(s64),
+    float(f64),
+    flag(bool),
+    texts(list<string>),
+    data(list<u8>),
   }
 
-  record action {
-    label: option<string>,
-    command: string,
-  }
-
-  record entry-actions {
-    primary: option<action>,
-    secondary: option<action>,
-    copy: option<action>,
-    reveal: option<action>,
-    delete: option<action>,
-    open-settings: option<action>,
+  record prop {
+    name: string,
+    value: value,
   }
 }
 ```
 
-| Type | Description |
-|---|---|
-| `EntryIcon` | Icon for a search result. `HeroIcon` takes a [Heroicons](https://heroicons.com/) name, `DataUrl` a base64-encoded inline image, `AssetIcon` a path relative to the gadget archive, `Emoji` a Unicode emoji character, and `AppIcon` a platform application identifier (for example a macOS bundle ID) whose real icon the launcher looks up. `AppIcon` requires the `icon-cache = true` permission and shows the entry without an icon if the application cannot be found. |
-| `Action` | One action on an entry: an optional label and a command. The host stores the command, never inspects it, and hands it back unchanged to `execute()`. Without a label, the launcher shows the slot's default label. |
-| `EntryActions` | The actions of an entry, one optional field per slot. The slot decides the key that runs the action. See [Actions](/development/search/#actions). |
+A record that ends in `props` can gain a property in a later minor version
+without a new field: the host ignores a property it does not know, and a
+gadget ignores one it does not know.
 
-The SDK prelude exports `EntryIcon` as generated. For actions, it exports the
-SDK's own `Action` and `Actions` types, which carry your gadget's command type
-instead of a string. The [Exports](/development/interfaces/exports/#types)
-reference describes them.
+Icons and actions are not WIT types of their own. They travel inside the JSON
+trees of rows and views, which the SDK writes from its `Icon`, `Action` and
+`Actions` types. See [Icons](/development/search/#icons) and
+[Actions and messages](/development/search/#actions-and-messages).
 
 ## Logging
 

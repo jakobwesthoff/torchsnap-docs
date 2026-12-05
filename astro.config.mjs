@@ -116,11 +116,11 @@ export default defineConfig({
             "## Documentation structure",
             "This documentation is organized into three areas, each available as a separate subset file for targeted retrieval:",
             "**User Guide** covers installation, configuration, keyboard shortcuts, and the built-in gadgets. Start here if you need to understand what Torchsnap does and how end users interact with it.",
-            "**Gadget development** is split across multiple subsets. The **Gadget API** subset covers the core development workflow: a step-by-step tutorial for building a first gadget, the search pipeline (catalog mode for static entries, query mode for dynamic results, prefix routing for dedicated UI), the manifest format (metadata, permissions, settings schema, storage, tasks, frontend bundles, keyboard shortcuts), and the WIT interface contract that defines the boundary between host and gadget. The **Gadget Frontend** subset covers the React-based frontend SDK for gadgets that need custom views inside the launcher or settings panels for configuration. The **Packaging** subset covers building `.torchsnap` archives for distribution. The **Devtools** subset covers the built-in devtools panel used for debugging gadgets during development.",
+            "**Gadget development** is split across multiple subsets. The **Gadget API** subset covers the core development workflow: a step-by-step tutorial for building a first gadget, the search pipeline (catalog mode for static entries, query mode for dynamic results, prefix routing), the manifest format (metadata, permissions, settings, storage, schedules, the settings page, keyboard shortcuts), and the WIT interface contract that defines the boundary between host and gadget. The **Gadget UI** subset covers views, inline views and settings pages, which a gadget builds in Rust as trees of layout primitives that the host draws, and the keyboard rules of views. The **Packaging** subset covers building `.torchsnap` archives for distribution. The **Devtools** subset covers the built-in devtools panel used for debugging gadgets during development.",
             "**Control API** covers driving Torchsnap programmatically from external programs via JSON-RPC over a Unix domain socket.",
             "## Technical context",
-            "Gadgets compile to the `wasm32-wasip2` target using the WebAssembly Component Model. The host loads them at runtime via wasmtime. The host-gadget boundary is defined by a WIT (WebAssembly Interface Types) contract specifying what the gadget exports (lifecycle, search, messaging, tasks) and what the host provides (logging, settings, clipboard, SQLite storage, HTTP, filesystem, command execution, and more). Every host capability beyond a minimal baseline requires an explicit permission grant in the gadget's manifest.",
-            "The backend (gadget logic) is written in Rust using the `torchsnap-gadget-sdk` crate. The frontend (custom views and settings panels) is written in React/TypeScript using the `@torchsnap/gadget-sdk` package. Gadgets that only provide search results do not need a frontend.",
+            "Gadgets compile to the `wasm32-wasip2` target using the WebAssembly Component Model. The host loads them at runtime via wasmtime. The host-gadget boundary is defined by a WIT (WebAssembly Interface Types) contract specifying what the gadget exports (lifecycle, gadget-events, query, ui) and what the host provides (logging, settings, clipboard, SQLite storage, HTTP, filesystem, command execution, and more). Every host capability beyond a minimal baseline requires an explicit permission grant in the gadget's manifest.",
+            "A gadget is written in Rust using the `torchsnap-gadget-sdk` crate, its UI included: views, inline views and settings statistics are trees of layout primitives built with the SDK's UI kit, and the host draws them with one renderer. There is no separate frontend.",
           ].join("\n\n"),
           exclude: ["style-reference"],
           promote: ["start/**", "development/**"],
@@ -144,8 +144,9 @@ export default defineConfig({
               ],
             },
             {
-              label: "Gadget Frontend",
-              description: "React-based views, settings panels, and frontend-to-backend messaging",
+              label: "Gadget UI",
+              description:
+                "views, inline views and settings pages built from layout primitives, and their keyboard rules",
               paths: ["development/frontend/**"],
             },
             {
@@ -208,7 +209,7 @@ export default defineConfig({
               ],
             },
             {
-              label: "Frontend",
+              label: "Gadget UI",
               items: [
                 {
                   autogenerate: {

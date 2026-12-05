@@ -1,455 +1,346 @@
 ---
 title: Search
-description: How gadgets participate in the search pipeline.
+description: How gadgets answer what the user types, with rows, catalog entries, inline views and views.
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every gadget participates in the launcher's search pipeline through the
-[`search`](/development/interfaces/exports/#search) interface. This page covers
-the two search modes, how results flow from your gadget to the launcher, and
-what happens when the user activates one.
+A gadget answers what the user types in the launcher. This page covers the ways
+it can answer, how its rows reach the result list, and what happens when the
+user runs one of a row's actions. The gadget's code implements the SDK's
+[`Gadget` trait](/development/interfaces/exports/#the-gadget-trait); the parts
+of it this page uses are `query`, `catalog`, `PREFIXES` and `update`.
 
-## The Search trait
+A gadget can answer in three ways, in any combination:
 
-In Rust, a gadget implements the SDK's `Search` trait. Besides its three
-functions, the trait has an associated type, `Command`, that you define: each
-action on an entry carries a `Command` value, and when the user runs the
-action, `execute()` receives that value. [Commands](#commands) explains the
-details.
-
-```rust
-use serde::{Deserialize, Serialize};
-use torchsnap_gadget_sdk::prelude::*;
-
-#[derive(Serialize, Deserialize)]
-enum Command {
-    LockScreen,
-}
-
-impl Search for ScreenTools {
-    type Command = Command;
-
-    fn entries() -> Vec<CatalogEntry<Command>> { /* catalog mode */ }
-    fn search(query: String, matched_prefix: Option<String>) -> SearchResponse<Command> { /* query mode */ }
-    fn execute(command: Command) -> Result<PostAction, String> { /* run an action */ }
-}
-```
-
-`entries()` has a default implementation that returns no entries, so a gadget
-that only uses query mode can leave it out.
-
-## Catalog mode
-
-Catalog mode is for gadgets with a finite, pre-known set of items: application
-launchers, system commands, preference panes, bookmarks. You return the full
-list once from `entries()` and the host handles all fuzzy matching, scoring,
-and highlighting. The [App Launcher](/start/gadgets/app-launcher/) and
-[System Commands](/start/gadgets/system-commands/) are built this way.
-
-```rust
-fn entries() -> Vec<CatalogEntry<Command>> {
-    vec![CatalogEntry {
-        id: "lock-screen".into(),
-        title: "Lock Screen".into(),
-        subtitle: Some("Lock the display immediately".into()),
-        icon: Some(EntryIcon::HeroIcon("lock-closed".into())),
-        keywords: vec!["lock".into(), "security".into()],
-        actions: Actions::new().primary("Lock", Command::LockScreen),
-    }]
-}
-```
-
-On every keystroke, the host fuzzy-matches the user's query against both
-`title` and `keywords` for every catalog entry across all active gadgets. Match
-positions on `title` are highlighted in the UI. Keyword matches contribute to
-the score but are not highlighted.
-
-Use catalog mode whenever the full set of items is known upfront and the host's
-built-in fuzzy matcher is sufficient.
-
-<Aside type="note" title="When is entries() called?">
-  The host calls `entries()` on **every keystroke**, not just once at startup.
-  Each search invocation re-fetches the full list from every active gadget,
-  so changes take effect immediately. If a background task updates your data,
-  the next search will pick it up without any cache invalidation. Keep
-  `entries()` fast: return a pre-built list rather than computing it on
-  every call.
-</Aside>
-
-### CatalogEntry fields
-
-| Field | Type | Description |
+| Mode | Implements | When to use |
 |---|---|---|
-| `id` | `string` | Unique within this gadget. The host records which entries the user picks by this ID ([frecency](/development/interfaces/imports/#frecency)). |
-| `title` | `string` | Display text, highlighted by the host on match. |
-| `subtitle` | `option<string>` | Secondary text below the title. |
-| `icon` | `option<entry-icon>` | See [Icons](#icons). |
-| `keywords` | `list<string>` | Extra match terms. Score without highlighting. |
-| `actions` | `entry-actions` | One optional action per slot. `primary` runs on <kbd>Enter</kbd>. See [Actions](#actions). |
+| [Catalog](#catalog-mode) | `catalog()` | A finite, known set of entries, such as applications or system commands. Torchsnap matches them itself. |
+| [Query](#query-mode) | `query()` | Results the gadget computes or fetches, merged with the rows of all other gadgets. |
+| [Prefix](#prefix-routing) | `query()` and `PREFIXES` | The launcher to itself while the query starts with the gadget's prefix. |
+
+Beside rows, a query can answer with an
+[inline view](/development/frontend/inline-views/) above the results, and a
+prefix can open a [view](/development/frontend/views/) of the gadget's own in
+place of the result list.
 
 ## Query mode
 
-Query mode is for gadgets where results are computed, fetched from an external
-source, or need matching logic the host's fuzzy matcher cannot express:
-evaluating math expressions, searching a database, resolving URL shortcuts,
-calling an API. The host calls `search()` on every keystroke and the gadget
-returns its own scored results. The [Calculator](/start/gadgets/calculator/)
-and [Bangs](/start/gadgets/bangs/) are built this way.
+`query(&self, request)` runs on every keystroke without a matching prefix, and
+behind one of the gadget's `PREFIXES`. `request.query` is the text, without
+the prefix, and `request.matched_prefix` is the prefix or `None`. `query`
+answers from the gadget's state at once. Work that waits (a request, a
+command, a timer) runs in a
+[task](/development/interfaces/exports/#work-that-takes-time) that `query` may
+start in the `Cmd` it returns. Torchsnap honours no effect from `query`.
+
+The answer is a `QueryResponse<Msg>`:
+
+- `QueryResponse::nothing()`: the gadget takes no part in this query. On a
+  [rerun](#running-the-query-again) the rows it sent before stay.
+- `QueryResponse::results(rows)`: the gadget's rows for this query.
+- `QueryResponse::inline(view)`: an
+  [inline view](/development/frontend/inline-views/) and no rows;
+  `.with_inline(view)` adds one to an answer with rows.
+
+`nothing()` and `results(vec![])` differ: an empty `results` says the gadget
+took part and has no rows, which removes its earlier rows from the launcher.
+Use `nothing()` when the query does not concern your gadget, and an empty
+`results` when it does but nothing matches.
+
+A row is built with `ui::item(key, title)` and ranked with `.scored(score)`:
 
 ```rust
-fn search(query: String, matched_prefix: Option<String>) -> SearchResponse<Command> {
-    if query.is_empty() {
-        return SearchResponse::Nothing;
+fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
+    let query = request.query.as_str();
+    if request.matched_prefix.is_none() || query.is_empty() {
+        return (QueryResponse::nothing(), Cmd::none());
     }
-
-    let results = find_matches(&query);
-
-    if results.is_empty() {
-        SearchResponse::Nothing
-    } else {
-        SearchResponse::Results(results)
-    }
+    let row = ui::item("template-echo", query)
+        .subtitle("Typed after the tpl: prefix")
+        .icon(Icon::HeroIcon("puzzle-piece".into()))
+        .primary("Run demo", Command::Demo)
+        .scored(1000);
+    (QueryResponse::results(vec![row]), Cmd::none())
 }
 ```
 
-Unlike catalog mode, you receive the raw query string and are responsible for
-matching, scoring, and producing `ScoredEntry` values. This gives you full
-control: call an API, query a database, run a custom matching algorithm, or use
-a library like [nucleo](https://docs.rs/nucleo-matcher/) for fuzzy matching.
+`key` identifies the row within the gadget's rows, and Torchsnap records which
+rows the user picks by it ([frecency](/development/interfaces/imports/#frecency)).
+`title` is what the user reads. The other builders are `subtitle`, `icon`,
+`keywords`, `title_highlights` and `subtitle_highlights`, the
+[action slots](#slots) and `with_actions`, which sets every slot at once.
+Highlights are strictly ascending UTF-16 code unit offsets that the launcher
+draws in bold. A row's fields are private, so a row can grow without a change
+to gadget code.
 
-Use query mode for computed results, external data sources, or any matching
-logic beyond what the host's fuzzy matcher provides.
+`query` takes `&self`. A gadget that changes state while it answers keeps that
+state behind a `RefCell`, as the [ZeroTier](/start/gadgets/zerotier/) gadget
+does for its network list.
 
-Both modes can coexist in the same gadget. The host calls both `entries()` and
-`search()` on every keystroke. Results from both are merged into the same
-result list.
+### Scores
 
-### ScoredEntry fields
+The gadget scores its rows and computes their highlights. Torchsnap sorts the
+rows of all gadgets by score, and adds a frecency bonus after `query` returns,
+so rows the user picks often rise over time. The bundled gadgets score a bang
+match 1 000 ([Bangs](/start/gadgets/bangs/)) and a recognized URL 500
+([Open URL](/start/gadgets/open-url/)). There is no enforced range.
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `string` | Unique within this gadget. The host records which entries the user picks by this ID ([frecency](/development/interfaces/imports/#frecency)). |
-| `title` | `string` | Display text. |
-| `subtitle` | `option<string>` | Secondary text below the title. |
-| `icon` | `option<entry-icon>` | See [Icons](#icons). |
-| `score` | `u32` | Higher ranks higher in the result list. |
-| `title_highlight_positions` | `list<u32>` | UTF-16 code unit offsets to highlight in the title. |
-| `subtitle_highlight_positions` | `list<u32>` | UTF-16 code unit offsets to highlight in the subtitle. |
-| `actions` | `entry-actions` | One optional action per slot. `primary` runs on <kbd>Enter</kbd>. See [Actions](#actions). |
+### What Torchsnap checks in rows
 
-<Aside type="tip" title="Score ranges">
-  Scores are relative: the host sorts all results from all gadgets by score
-  descending, so your gadget's scores compete with scores from catalog entries
-  (produced by the host's nucleo fuzzy matcher) and from other query gadgets.
+Torchsnap checks every answer against its limits: at most 512 rows, and within
+2 000 nodes and 512 KiB of text. Unlike a view's tree, rows are repaired where
+they can be: rows past 512 are cut, a text is cut to its length, and a row with
+an unusable or repeated key is dropped. Each repair is a warning in the
+developer console. Rows that do not decode as the types declare are refused,
+and the gadget's rows for that query show as if it had answered `nothing()`.
 
-  The bundled gadgets use roughly these ranges as a reference:
+In a test, `testing::query` and `testing::query_with_prefix` fail on a repair,
+so the rows a test sees are the rows the user sees.
 
-  - **1000** — [Bangs](/start/gadgets/bangs/): high-confidence exact match on a
-    bang shortcut.
-  - **500** — [Open URL](/start/gadgets/open-url/): a recognized URL in the
-    query.
-  - **100–400** — fuzzy match scores from the host's catalog matcher (nucleo),
-    depending on match quality.
-  - **0** — [Calculator](/start/gadgets/calculator/): results shown exclusively
-    in a custom view, so the score is irrelevant.
+## Catalog mode
 
-  There is no enforced range. Pick values that position your results reasonably
-  relative to other gadgets. The host also applies frecency bonuses on top of
-  your scores, so frequently activated results rise over time.
-</Aside>
+`catalog()` returns the gadget's whole list of always-on entries, each a
+`ui::Item` like a row. Torchsnap keeps the list and matches it against every
+query without a prefix itself, by fuzzy matching across `title` and
+`keywords`, without calling the gadget. The matches join the rest of the
+result list. The [App Launcher](/start/gadgets/app-launcher/) and
+[System Commands](/start/gadgets/system-commands/) work this way.
+
+```rust
+fn catalog(&self) -> Vec<ui::Item<Command>> {
+    vec![
+        ui::item("template-demo", "Template Demo")
+            .subtitle("Template WASM gadget demo")
+            .icon(Icon::HeroIcon("puzzle-piece".into()))
+            .keywords(["template", "demo"])
+            .primary("Open", Command::Demo),
+    ]
+}
+```
+
+The SDK asks for the list after `start` and at the end of every call that ran
+`update`, and publishes it to Torchsnap when it differs from the list it
+published last. The list is a function of the gadget's value as `update`
+leaves it, so keep the state it reads in the value and change it in `update`.
+A list that depends on the query belongs in `query`.
+
+Torchsnap scores each entry itself, so a score and highlights on an entry are
+ignored. It keeps at most 512 entries and cuts the rest. A list over 2 000
+nodes or 512 KiB of text is refused, and the entries Torchsnap had stay. A new
+list counts from the next keystroke.
+
+When Torchsnap refused the list or cut it, the SDK passes the outcome to
+`catalog_published(&mut self, outcome)`, which writes a warning by default.
+`outcome` holds `accepted`, `cut` and `reason`.
 
 ## Prefix routing
 
-A query-mode gadget can declare exclusive prefixes in its
-[manifest](/development/manifest/):
-
-```toml title="manifest.toml"
-[gadget]
-prefixes = ["="]
-```
-
-When the user's query starts with a declared prefix, only that gadget's
-`search()` runs. No other gadgets participate, and no catalog matching happens.
-The prefix is stripped from the query before it reaches your gadget, and
-`matched_prefix` carries the original prefix string so you know which one
-triggered:
+`const PREFIXES` lists the prefixes a gadget answers behind. When a query
+starts with one, Torchsnap strips the prefix and routes the query only to
+that gadget: no catalog runs and no other gadget is asked. `matched_prefix` is
+`Some(prefix)` then. The longest matching prefix wins.
 
 ```rust
-fn search(query: String, matched_prefix: Option<String>) -> SearchResponse<Command> {
-    if let Some(prefix) = &matched_prefix {
-        // Prefix-exclusive mode: only this gadget is running.
-        // `query` has the prefix stripped (e.g. "42+23" not "=42+23").
-        return handle_prefix_query(&query, prefix);
-    }
-
-    // Normal mode: all gadgets are running.
-    handle_normal_query(&query)
+impl Gadget for TemplatePlugin {
+    type Msg = Command;
+    const PREFIXES: &'static [&'static str] = &["tpl:"];
+    // ...
 }
 ```
 
-The longest matching prefix wins. A gadget can declare multiple prefixes.
-Prefix routing is what the [Calculator](/start/gadgets/calculator/) uses for
-`=` and the [Emoji Picker](/start/gadgets/emoji-picker/) uses for `:`.
+The prefixes live only in the gadget's code. A manifest with a
+`[gadget] prefixes` key does not load. A gadget that answers only behind its
+prefix returns `QueryResponse::nothing()` when `matched_prefix` is `None`, as
+the example under [Query mode](#query-mode) does.
 
-Gadgets that declare prefixes also participate in normal (non-prefix) searches.
-If the query does not start with any declared prefix, `search()` is called
-with `matched_prefix: None` alongside all other gadgets. If your gadget only
-makes sense in prefix mode, return `Nothing` when no prefix matched:
+A prefix follows these rules, which Torchsnap checks when the gadget starts.
+A prefix that breaks one keeps the gadget from starting, and Settings show the
+reason under its switch.
+
+- 1 to 8 characters and at most 16 bytes, not blank, and without control or
+  invisible characters.
+- It does not start and end with a letter or digit, so plain typing never
+  reaches it: `=`, `!g`, `tpl:` and `gh ` pass, `gh` does not.
+- No prefix twice in one gadget.
+- A gadget that does not ship with Torchsnap may not claim a prefix that
+  starts with one a bundled gadget claims, such as `:s` under the Emoji
+  Picker's `:`.
+
+When two running gadgets claim the same prefix, a bundled gadget owns it, else
+the one that started first, and the other keeps its other prefixes. The
+gadget's Settings page lists its prefixes.
+
+A [view](/development/frontend/views/) can claim a prefix of its own with
+`const PREFIX`: typing it opens the view. The [Emoji Picker](/start/gadgets/emoji-picker/)'s
+`:` is a view prefix, and so is the [Calculator](/start/gadgets/calculator/)'s
+`=`. The same rules apply to it.
+
+## Actions and messages
+
+Every action carries a message: a value of the gadget's own `Msg` type that
+says what running the action does. A message holds whatever `update` needs.
+The [Bangs](/start/gadgets/bangs/) gadget puts the resolved search URL into
+`Command::OpenUrl(url)`:
 
 ```rust
-fn search(query: String, matched_prefix: Option<String>) -> SearchResponse<Command> {
-    if matched_prefix.is_none() {
-        return SearchResponse::Nothing;
-    }
-
-    // Only reached in prefix-exclusive mode.
-    evaluate(&query)
+#[derive(Serialize, Deserialize)]
+enum Command {
+    OpenUrl(String),
+    CopyUrl(String),
 }
-```
 
-## Search responses
+impl Gadget for BangsPlugin {
+    type Msg = Command;
 
-`search()` returns a `SearchResponse` variant that tells the host what to do
-with the results:
+    // query() builds each row's actions from these messages.
 
-| Variant | When to use |
-|---|---|
-| `Nothing` | The gadget has nothing for this query. The host skips it. |
-| `Results(list)` | Standard scored results merged into the result list. |
-| `CustomUi(view_response)` | Replace the result list with a custom React view. Only allowed in prefix mode. See [Frontend Views](/development/frontend/views/). |
-| `InlineUi(view_response)` | Render a React component above the result list. One gadget per search wins the slot. See [Frontend Views](/development/frontend/views/). |
-
-### Nothing vs empty Results
-
-`Nothing` and `Results(vec![])` are semantically different. `Nothing` means the
-gadget is not participating in this query at all. `Results(vec![])` means the
-gadget participated and explicitly produced zero results, which causes the host
-to clear any previous results from this gadget in the UI. Use `Nothing` when
-the query is irrelevant to your gadget. Use empty `Results` when the query is
-relevant but has no matches.
-
-### Custom and inline views
-
-Beyond returning a list of scored entries, a gadget can take over part of the
-launcher UI with its own React component. There are two levels:
-
-**`CustomUi` views** replace the entire result list with a gadget-owned surface.
-The [Calculator](/start/gadgets/calculator/) uses this to show its history view
-when triggered via the `=` prefix, and the
-[Emoji Picker](/start/gadgets/emoji-picker/) uses it to render a browsable
-emoji grid. Custom views are only available in prefix mode, because they take
-over the full launcher content area and it would be disruptive to do that
-during a normal search where the user expects a mixed result list.
-
-**`InlineUi` views** render a small component above the standard result list. The
-result list stays visible below. The
-[Calculator](/start/gadgets/calculator/) uses this to show a quick result
-preview when it detects a math expression during normal (non-prefix) search.
-Inline views work in both prefix and normal mode, but only one gadget can claim
-the inline slot per search. If multiple gadgets return `InlineUi`, the first
-to arrive wins.
-
-Both variants carry a `ViewResponse` that tells the host which React component
-to mount and what data to pass it:
-
-```rust
-SearchResponse::CustomUi(ViewResponse {
-    view: "history".into(),
-    data: Some(serde_json::to_string(&payload).unwrap()),
-    results: vec![],
-})
-```
-
-| Field | Description |
-|---|---|
-| `view` | Name matching a key in `[frontend.views]` (for custom) or `[frontend.inline-views]` (for inline) in the [manifest](/development/manifest/). |
-| `data` | Optional JSON-encoded string forwarded to the React component as a prop. The gadget serializes whatever the view needs; the host passes it through without inspecting it. |
-| `results` | Scored entries to display alongside the view. Custom views typically pass an empty list for a full takeover. Inline views can include results that appear in the list below. |
-
-If `CustomUi` is returned outside of prefix mode, the host drops the view
-reference and logs a warning. The `results` are still merged into the result
-list, so results are not lost.
-
-For details on building the React components themselves, see
-[Frontend Views](/development/frontend/views/).
-
-## Execution
-
-When the user runs an action, the host calls `execute()` with that action's
-command. The [Bangs](/start/gadgets/bangs/) gadget, for example, opens or copies
-the URL its command carries:
-
-```rust
-fn execute(command: Command) -> Result<PostAction, String> {
-    match command {
-        Command::OpenUrl(url) => {
-            opener::open_url(&url).map_err(|e| format!("open URL: {e}"))?;
-        }
-        Command::CopyUrl(url) => {
-            clipboard::write_text(&url).map_err(|e| format!("copy URL to clipboard: {e}"))?;
+    fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
+        match event {
+            GadgetEvent::Msg(Command::OpenUrl(url)) => match opener::open_url(&url) {
+                Ok(()) => Cmd::dismiss(),
+                Err(e) => Cmd::show_message(format!("open URL: {e}")),
+            },
+            GadgetEvent::Msg(Command::CopyUrl(url)) => match clipboard::write_text(&url) {
+                Ok(()) => Cmd::dismiss(),
+                Err(e) => Cmd::show_message(format!("copy URL to clipboard: {e}")),
+            },
+            _ => Cmd::none(),
         }
     }
-    Ok(PostAction::Dismiss)
 }
 ```
 
-`execute()` receives only the command. It does not see the entry or the slot the
-action sits in. Put everything the action needs into the command.
+`Msg` implements serde's `Serialize` and `Deserialize`. The SDK encodes the
+message to JSON when rows leave the gadget, and Torchsnap stores it with the
+row without looking into it. When the user runs the action, Torchsnap hands
+it back, and the SDK decodes it before `update` gets `GadgetEvent::Msg`.
+`update` receives only the message, not the row's key and not the slot, so put
+everything the action needs into the message.
 
-Returning `Err(string)` logs the error on the host side. The launcher stays
-open so the user can try again, and its footer shows `<entry title> failed:
-<message>` until the user's next key press or action. A command that does not decode into your
-`Command` type becomes an `Err` before your `execute()` runs.
-
-### PostAction
-
-| Variant | Effect |
-|---|---|
-| `Dismiss` | Hide the launcher (same as pressing <kbd>Escape</kbd>). |
-| `Nothing` | Leave the launcher as-is. |
-| `KeepOpen` | Same as `Nothing`. Exists as a semantic signal for multi-select workflows. |
-| `OpenSettings` | Hide the launcher and open the Settings window on this gadget's section. A gadget without a settings section of its own gets the Gadgets page. |
-
-## Actions
-
-An entry's `actions` field holds up to six actions, one per slot. The slot
-decides which key runs the action and which label the launcher shows if you
-give none. The launcher's footer bar shows the selected entry's primary action
-and a hint for every other filled slot.
+- A row whose message fails to encode is dropped, and the SDK logs a warning.
+- A message that fails to decode fails the action without calling `update`.
 
 ### Slots
 
-| Slot | Key | Default label |
+A row's actions sit in fixed slots, one optional action per slot. The slot
+alone decides the key that runs the action. An empty slot has no key and no
+footer hint. A slot's key runs the action once per press: the repeats of a key
+held down run nothing.
+
+| Slot | Key | Label when none is given |
 |---|---|---|
-| `primary` | <kbd>Enter</kbd>, or a click on the entry | None. Give a label. |
-| `secondary` | <kbd>Cmd</kbd>+<kbd>Enter</kbd> | None. Give a label. |
+| `primary` | <kbd>Enter</kbd>, or a click on the row | the entry's title |
+| `secondary` | <kbd>Cmd</kbd>+<kbd>Enter</kbd> | the entry's title |
 | `copy` | <kbd>Cmd</kbd>+<kbd>C</kbd> | "Copy" |
 | `reveal` | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | "Reveal in Finder" |
 | `delete` | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | "Delete" |
 | `open_settings` | <kbd>Cmd</kbd>+<kbd>,</kbd> | "Open settings" |
 
-On platforms other than macOS, <kbd>Ctrl</kbd> takes the place of
-<kbd>Cmd</kbd>. The WIT names the last slot `open-settings`. The default labels
-are the same English text on every platform.
-
-Gadgets do not set keybindings. An empty slot has no key and no footer hint. A
-`primary` or `secondary` action without a label is shown with the entry's
-title.
+Outside macOS, <kbd>Ctrl</kbd> takes the place of <kbd>Cmd</kbd>. The default
+labels are the same English text on every platform. `primary` and `secondary`
+mean something different in each gadget, so always give them a label.
+<kbd>Cmd</kbd>+<kbd>,</kbd> runs the `open_settings` slot while the selected
+row fills it, and opens Torchsnap's settings otherwise.
 
 ### Building actions
 
-`Actions::new()` starts with every slot empty. Each slot has a builder method
-that fills it:
-
-- `.primary(label, command)` and `.secondary(label, command)` take a label, as
-  these two slots have no default.
-- `.copy(action)`, `.reveal(action)`, `.delete(action)` and
-  `.open_settings(action)` take an `Action`. `Action::new(command)` shows the
-  slot's default label, and `Action::labeled(label, command)` shows your own.
-
-The [Bangs](/start/gadgets/bangs/) gadget gives each result two actions:
+Each action is an `Action<Msg>`. `Action::new(msg)` leaves the label to the
+slot's default, `Action::labeled(label, msg)` sets it, and a bare message
+converts into an action with the default label. The slot builders on
+`ui::item` and on `Actions` take a label for `primary` and `secondary` and an
+action for the other slots:
 
 ```rust
-actions: Actions::new()
-    .primary("Open in Browser", Command::OpenUrl(url.to_string()))
-    .copy(Action::labeled("Copy URL", Command::CopyUrl(url.to_string()))),
-```
-
-The user sees "Open in Browser" as the primary action on <kbd>Enter</kbd>, and
-"Copy URL" as a hint with <kbd>Cmd</kbd>+<kbd>C</kbd>.
-
-The same command can fill several slots. When copying is an entry's main
-action, put it in `primary` and in `copy`, and both <kbd>Enter</kbd> and
-<kbd>Cmd</kbd>+<kbd>C</kbd> copy:
-
-```rust
-actions: Actions::new()
-    .primary("Copy", Command::CopyName(name.to_string()))
-    .copy(Action::new(Command::CopyName(name.to_string()))),
-```
-
-Calling a builder method twice for the same slot replaces the first action.
-`Actions` is also a struct with one public `Option` field per slot, so you can
-write it as a struct literal with `..Default::default()` instead. There,
-filling a slot twice does not compile.
-
-`actions.iter()` yields the filled slots as `(Slot, &Action)` pairs, in the
-order of the table above.
-
-### Commands
-
-A command is a value of your gadget's `Command` type. It says what running an
-action does and carries the data the action needs, such as a URL or a network
-ID. The host stores it with the entry, never inspects it, and hands it back
-unchanged to `execute()`.
-
-`Command` must implement serde's `Serialize` and `Deserialize`. The SDK encodes
-each command to JSON when your entries leave the gadget and decodes it again
-before `execute()` runs. If a command fails to encode, the SDK logs a warning
-and drops the entry.
-
-The [ZeroTier](/start/gadgets/zerotier/) gadget has one variant per thing its
-entries can do. A network entry's actions, simplified from that gadget:
-
-```rust
-#[derive(Serialize, Deserialize)]
-enum Command {
-    /// Join the network, or leave it if joined.
-    Toggle(String),
-    CopyId(String),
-    /// Leave the network if joined and remove it from the history.
-    Forget(String),
-    OpenSettings,
-}
-
-fn network_actions(network_id: &str, label: &str) -> Actions<Command> {
-    Actions::new()
+/// A network row: Enter joins or leaves (`label` says which), Cmd+C
+/// copies the id, Cmd+Backspace forgets the network.
+fn network_row(network_id: &str, name: &str, label: &str) -> ui::Item<Command> {
+    ui::item(network_id, name)
         .primary(label, Command::Toggle(network_id.to_string()))
         .copy(Action::labeled("Copy network id", Command::CopyId(network_id.to_string())))
         .delete(Action::labeled("Forget", Command::Forget(network_id.to_string())))
 }
 ```
 
-At the WIT level, a command is a plain `string`. A gadget that implements the
-WIT export without the Rust SDK chooses its own encoding.
+A second builder call for the same slot replaces the first. The fields of
+`Actions` are public, so a gadget reads them and sets them on a value from
+`Actions::new()`. `Actions::iter()` yields the filled slots as
+`(Slot, &Action<Msg>)` in the order of the table above. The same message may
+fill several slots: the [Calculator](/start/gadgets/calculator/)'s rows put one
+copy message into both `primary` and `copy`, so <kbd>Enter</kbd> and
+<kbd>Cmd</kbd>+<kbd>C</kbd> both copy the result.
 
-### Opening your settings
+`.destructive()` marks an action that cannot be undone, such as a delete. On a
+result row and on a view's stop, the launcher asks before it runs the action
+while the user has "Confirm destructive actions" on in Settings (off by
+default): a dialog over the launcher asks `<label>: <title>?`, with Cancel and
+a button that runs the action. With the setting off, the action runs at once.
 
-The host passes the command in the `open_settings` slot to `execute()` like any
-other. To open the Settings window on your gadget's section, return
-`PostAction::OpenSettings` for it.
+### What an action answers
 
-When an entry exists to send the user to a settings field, such as "API token
-missing", put that command in `primary` so that <kbd>Enter</kbd> opens the
-settings. ZeroTier's "token not configured" entry does this:
+The `Cmd` that `update` returns for `GadgetEvent::Msg` says what the launcher
+does next:
 
-```rust
-// In search():
-actions: Actions::new().primary("Open settings", Command::OpenSettings),
+- `Cmd::dismiss()` hides the launcher.
+- `Cmd::none()` keeps it open.
+- `Cmd::open_settings()` hides the launcher and opens the Settings window on
+  this gadget's section, or on the Gadgets page when the gadget has no section
+  of its own. ZeroTier's "token not configured" row has a `primary` action
+  labeled "Open settings" whose message `update` answers with
+  `Cmd::open_settings()`.
+- `Cmd::show_message(text)` is the action's failure. The launcher stays open
+  and shows `<entry title> failed: <text>` in its footer until the user's next
+  key press, action, query or selection change. Return the message alone: the
+  test drivers fail an action that returns it beside another effect.
+- `Cmd::open_view(..)` opens a [view](/development/frontend/views/#opening-a-view)
+  of the gadget in the result list's place. <kbd>Escape</kbd> on an empty field
+  brings the result list back with its query and the row the action ran on.
 
-// In execute():
-Command::OpenSettings => Ok(PostAction::OpenSettings),
-```
+An action that has work to wait for answers at once, usually with
+`Cmd::dismiss()`, and starts that work as a
+[task](/development/interfaces/exports/#work-that-takes-time) in the same
+`Cmd`. The launcher waits at most 3 seconds for the call to start and then 12
+seconds for its answer. An action that does not start in time fails with "the
+gadget did not answer in time", one that does not answer in time with "the
+gadget is still working on it".
+
+## Running the query again
+
+`Cmd::rerun_query()` runs the gadget's `query` again with the query of its
+last keystroke. Its rows replace the ones the gadget sent before, and its
+inline view replaces the gadget's earlier one or, when the answer has none,
+takes it back. The catalog is not matched again. A gadget reruns at most once
+per 250 ms; an ask inside that window runs at its end. When a rerun changes the
+selected row or the selected inline view, an <kbd>Enter</kbd> or slot key
+within 400 ms is dropped and the footer says "Changed, press again".
+
+The pattern for work that takes time is a task, a message and a rerun: the
+task does the work and returns a message, `update` stores what the message
+carries, and `Cmd::rerun_query()` asks the launcher to search again, so
+`query` answers from the new state.
 
 ## Icons
 
-Each entry can carry an `EntryIcon` for display in the result list:
+Rows, catalog entries and the `icon` primitive take an `Icon`:
 
-| Variant | Value | Example |
+| Case | Value | Example |
 |---|---|---|
-| `HeroIcon(name)` | A [Heroicons](https://heroicons.com/) icon by name. | `"calculator"`, `"globe-alt"` |
-| `Emoji(char)` | A single Unicode emoji rendered as text. | `"👋"`, `"🔥"` |
-| `DataUrl(url)` | A base64-encoded inline image. | `"data:image/png;base64,..."` |
+| `HeroIcon(name)` | A [Heroicons](https://heroicons.com/) outline icon by name. | `"calculator"`, `"globe-alt"` |
+| `Emoji(text)` | A single emoji. | `"👋"` |
+| `DataUrl(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
 | `AssetIcon(path)` | A file bundled in the gadget archive, relative to the gadget root. | `"assets/icon.svg"` |
-| `AppIcon(id)` | A platform application identifier. The launcher shows that application's real icon. | `"com.if.Amphetamine"` |
+| `AppIcon(id)` | An installed application's own icon, by its platform identifier, such as a bundle identifier on macOS. | `"com.if.Amphetamine"` |
 
-`HeroIcon` is the most common choice for gadgets that don't ship custom
-artwork. `AssetIcon` resolves to a file inside the gadget's
-[`.torchsnap` archive](/development/packaging/) (or development directory) and
-is served to the launcher through a custom protocol. `AppIcon` needs the
-`icon-cache = true` manifest permission, and the entry shows without an icon
-if the launcher cannot find the application. [Awake](/start/gadgets/awake/)
-uses it to show Amphetamine's own icon.
+`DataUrl` and `AssetIcon` take a PNG, WebP, ICO, JPEG, GIF or SVG image of at
+most 1 MiB, and at most 1024 pixels a side for the pixel formats. Anything
+else, a missing file, and an `AssetIcon` path that is absolute or leaves the
+gadget archive show the default icon, and the app logs why. An SVG image is
+rebuilt from a subset of SVG before it is drawn, and one outside the subset
+shows the default icon.
+
+`AppIcon` needs `app-icons = true` under
+[`[permissions]`](/development/manifest/#boolean-flags). If the application
+cannot be found, the entry is shown without an icon.
+[Awake](/start/gadgets/awake/) uses it to show Amphetamine's own icon.

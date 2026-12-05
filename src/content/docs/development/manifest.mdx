@@ -11,11 +11,11 @@ Every gadget must contain a `manifest.toml` at its root. The file uses the
 [TOML](https://toml.io/) format. This is the main entry point the host reads
 when discovering a gadget. Before any WASM code runs, the host parses this file
 to learn what the gadget is, what capabilities it needs, where its WASM binary
-and frontend bundles are located, and how to configure its sandbox. A gadget
+is located, which settings it has and how to configure its sandbox. A gadget
 without a valid `manifest.toml` is ignored during discovery.
 
-The following example shows all available sections. Each section and its fields
-are explained in detail below.
+The following example shows the available sections. Each section and its
+fields are explained in detail below.
 
 ```toml title="manifest.toml"
 [gadget]
@@ -25,7 +25,7 @@ description = "Does something useful"
 version = "0.1.0"
 wasm = "my_gadget.wasm"
 icon = "heroicons:sparkles"
-prefixes = ["!mg"]
+api = "0.12"
 
 [settings]
 enabledFeature = true
@@ -33,7 +33,7 @@ threshold = 42
 
 [permissions]
 clipboard = true
-frecency = true
+inline-view = true
 
 [permissions.opener]
 schemes = ["https", "http"]
@@ -55,24 +55,14 @@ argv = [
 [storage.sql]
 migrations = ["migrations/001_init.sql"]
 
-[[tasks]]
-id = "cleanup"
-schedule = "*/30 * * * *"
+[schedules.cleanup]
+cron = "*/30 * * * *"
 
-[frontend]
-launcher-bundle = "frontend/dist/launcher.js"
-launcher-css = "frontend/dist/launcher.css"
-settings-bundle = "frontend/dist/settings.js"
-settings-css = "frontend/dist/settings.css"
-
-[frontend.views]
-main = "MainView"
-
-[frontend.inline-views]
-preview = "PreviewInline"
-
-[frontend.settings]
-component = "MySettings"
+[[settings-page.section]]
+[[settings-page.section.item]]
+type = "toggle"
+key = "enabledFeature"
+label = "Enable the feature"
 
 [shortcuts]
 quick-open = { label = "Quick Open", default = "CmdOrCtrl+Shift+G" }
@@ -82,61 +72,72 @@ quick-open = { label = "Quick Open", default = "CmdOrCtrl+Shift+G" }
   Most sections are optional. A minimal manifest only needs `[gadget]`.
 </Aside>
 
+A key at the top of the manifest or in its `[gadget]` table that Torchsnap
+does not read, such as a misspelt `prefixs`, does not stop the gadget from
+loading: Torchsnap writes a warning for each one to the gadget's console.
+`[permissions]` and `[settings-page]` refuse an unknown key.
+
 ## Gadget identity
 
 The `[gadget]` section is the only required section. It tells the host who
-your gadget is, where
-to find its WASM binary, and how to display it in the settings UI. The `id` is
-particularly important: it determines the gadget's settings namespace
-(`gadgets.<id>.*`), its storage directory, and how other parts of the system
-reference it. Choose it carefully, because changing it later means losing
-existing user settings and data.
+your gadget is, where to find its WASM binary, and how to display it in the
+settings UI. The `id` is particularly important: it determines the gadget's
+settings namespace (`gadgets.<id>.*`), its storage directory, and how other
+parts of the system reference it. Choose it carefully, because changing it
+later means losing existing user settings and data.
 
-All fields except `prefixes` are required.
+All fields except `api` are required.
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string | Unique identifier. Lowercase alphanumeric, hyphens, and dots only. No leading or trailing hyphen. Should follow reverse-domain convention (see below). |
+| `id` | string | Unique identifier: lowercase letters, digits and hyphens, with no hyphen at either end. |
 | `name` | string | Human-readable display name shown in settings. |
 | `description` | string | Short description shown in the settings header. |
-| `version` | string | [Semantic version](https://semver.org/) (e.g. `"0.1.0"`). Shown after the gadget's name in settings. |
+| `version` | string | A [semantic version](https://semver.org/), such as `"1.2.0"` or `"1.0.0-beta.1"`. Shown after the gadget's name in settings. |
 | `wasm` | string | Path to the compiled WASM binary, relative to the gadget root. |
-| `icon` | string | Either `"heroicons:<name>"` for a [Heroicons](https://heroicons.com/) icon, or a relative path to a bundled asset (e.g. `"assets/icon.svg"`). |
-| `prefixes` | list of strings | Search prefixes for exclusive [query routing](/development/search/#prefix-routing). Default: `[]`. |
+| `icon` | string | `"heroicons:<name>"` for a [Heroicons](https://heroicons.com/) icon, `"emoji:<character>"`, a `data:image/<type>` URL, or a path to an image file in the gadget, relative to its root. |
+| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.12"`. `cargo torchsnap build` writes it. |
 
 The `wasm` field must match the compiled binary filename. Cargo converts
 hyphens to underscores in crate names, so a crate named `my-gadget` produces
 `my_gadget.wasm`.
 
-When a user installs a new version of your gadget over an installed one, the
-host compares the two `version` values to tell an update from an older
-version, and warns the user before an older one replaces a newer one. A value
-that isn't a valid semantic version still installs, but the review can't say
-which of the two is newer. See
-[Publishing an update](/development/packaging/#publishing-an-update).
+A refused id names the id to use: "gadget id `app.calc` contains invalid
+character `.`: only lowercase letters, digits and hyphens are allowed, use
+`app-calc`". Write a reverse-domain id with hyphens, such as
+`app-torchsnap-calculator`.
 
-{/* TODO: Update the ID naming convention once existing bundled gadgets are
-    migrated to the reverse-domain format. */}
+A `version` that is not a semantic version, such as `latest` or `1.0`, fails
+the manifest. When a user installs a new version of your gadget over an
+installed one, the host compares the two `version` values to tell an update
+from an older version, and warns the user before an older one replaces a newer
+one. See [Publishing an update](/development/packaging/#publishing-an-update).
 
-<Aside type="note" title="Gadget ID naming convention">
-  Gadget IDs should follow a reverse-domain naming convention to avoid
-  collisions between gadgets from different authors. Bundled Torchsnap gadgets
-  use the `app.torchsnap.*` prefix (e.g. `app.torchsnap.calculator`).
-  Third-party gadgets should use a domain they control (e.g.
-  `io.example.my-tool`).
+There is no `prefixes` key. A manifest that has one does not load, with
+"`[gadget] prefixes` is gone from the manifest: list the prefixes in the
+gadget's code (`Gadget::PREFIXES`)". The prefixes live in the gadget's code,
+as [Prefix routing](/development/search/#prefix-routing) describes.
 
-  This convention is not yet enforced by the host, but adopting it now prevents
-  ID conflicts as the gadget ecosystem grows.
-</Aside>
+### The gadget API version
+
+`api` names the gadget API the component was built for. The host compares it
+with its own when the gadget is enabled and when an install is reviewed, and a
+gadget built for another API does not start. Settings show the gadget as
+failed to start with "`<Gadget>` was made for an older version of Torchsnap.
+Install an updated version of the gadget.", and the install review refuses it
+with the same sentence. A gadget built for a newer API than the host's reads
+"`<Gadget>` needs a newer version of Torchsnap. Update Torchsnap." The host
+checks `api` before anything else in the manifest, so a gadget for another API
+gets this message and no other error.
 
 ## Settings defaults
 
 Most gadgets have configurable options: retention periods, feature toggles, API
 tokens, display preferences. The `[settings]` section declares default values
 for these options. When the gadget is loaded for the first time, these defaults
-are written into the settings store. Once the user changes a value through the
-settings panel, the user's value takes precedence and the manifest default is
-never applied again for that key.
+are written into the settings store. Once the user changes a value on the
+gadget's settings page, the user's value takes precedence and the manifest
+default is never applied again for that key.
 
 Keys are arbitrary (camelCase by convention). Values can be any JSON-compatible
 type: booleans, integers, floats, strings.
@@ -148,28 +149,17 @@ retentionDays = 30
 greeting = "Hello!"
 ```
 
-Defaults are seeded into the settings store on first load. Existing user values
-are never overwritten. The gadget reads settings at runtime through the
+The gadget reads settings at runtime through the
 [`settings`](/development/interfaces/imports/#settings) host import and reacts
-to changes via
-[`on_setting_changed`](/development/interfaces/exports/#lifecycle).
-
-{/* TODO: Update this aside once a settings write function is added to the
-    WIT settings interface. */}
-
-<Aside type="caution" title="TODO: Settings are read-only from WASM">
-  The WIT `settings` interface currently only provides a `get` function. WASM
-  gadgets cannot write settings programmatically. Settings can only be changed
-  by the user through the frontend settings panel (via `useGadgetSetting`).
-  A `set` function for the WASM side is planned.
-</Aside>
+to changes through
+[`GadgetEvent::SettingChanged`](/development/interfaces/exports/#setting-changes).
+A gadget cannot write its settings: the user changes them on the gadget's
+[settings page](#settings-page).
 
 ## Permissions
 
 Gadgets run in a sandbox. By default, no host capability is accessible. The
-`[permissions]` section is where you declare what your gadget needs. If a
-capability is not listed here, the host blocks it at runtime with a permission
-error.
+`[permissions]` section is where you declare what your gadget needs.
 
 Users see these declarations before they install your gadget, and later on
 your gadget's entry in Settings → Gadgets. Both list every permission, grouped
@@ -186,26 +176,29 @@ shows the groups from the user's side.
 
 ### How enforcement works
 
-When the host instantiates a gadget, it reads the `[permissions]` section and
-builds a compiled permission object for each declared capability. These objects
-are stored on the WASM instance and checked on every host import call. The
-enforcement flow is:
+A grant can be refused in four ways:
 
-1. The manifest declares what the gadget needs.
-2. The host parses and compiles the declarations at instantiation time
-   (glob patterns are compiled, regexes are anchored, origins are normalized).
-3. Every host import call checks the compiled permission object before doing
-   any work. If the capability was not declared at all, the call returns a
-   `permission-denied` error immediately.
-4. For scoped permissions (HTTP, filesystem, command, opener), the host runs
-   additional checks against the specific request (URL origin, file path,
-   binary + arguments) using the compiled rules.
+1. The component imports an interface that needs a grant it lacks: the
+   gadget does not start, with the error "gadget `<id>` imports interfaces
+   without matching permissions: [...]".
+2. The manifest breaks a rule, such as an unknown permission key, a command
+   rule that overlaps another or a path that leaves the gadget: the manifest
+   does not load.
+3. A call asks for more than the grant allows, such as a scheme or a path the
+   opener's grant leaves out: the call fails with the service's
+   `PermissionDenied`, and a request the host refuses to start fails with
+   `RequestError::Rejected` holding `StartError::PermissionDenied`.
+4. The gadget is built for another gadget API: it does not start, with the
+   message of [The gadget API version](#the-gadget-api-version).
 
 <Aside type="note" title="Always available">
   [`logging`](/development/interfaces/imports/#logging),
-  [`assets`](/development/interfaces/imports/#assets), and
-  [`platform`](/development/interfaces/imports/#platform) are always available
-  and need no declaration. Everything else requires an explicit grant.
+  [`platform`](/development/interfaces/imports/#platform),
+  [`assets`](/development/interfaces/imports/#assets), `requests`,
+  [`settings`](/development/interfaces/imports/#settings) and
+  [`frecency`](/development/interfaces/imports/#frecency) need no
+  declaration, and neither do the gadget package's own `catalog` and
+  `ui-host`. Everything else requires an explicit grant.
 </Aside>
 
 ### Boolean flags
@@ -216,21 +209,20 @@ doesn't, with no further scoping. All default to `false`.
 | Key | Capability |
 |---|---|
 | `clipboard` | Write text to the system clipboard via [`clipboard`](/development/interfaces/imports/#clipboard). Read access is intentionally not exposed. |
-| `frecency` | Read the gadget's own frecency ranking data via [`frecency`](/development/interfaces/imports/#frecency). The host records frecency automatically during execution; this flag only controls whether the gadget can query its own rankings. |
 | `website-metadata` | Look up website titles and favicons via [`website-metadata`](/development/interfaces/imports/#website-metadata). The cache is shared across all gadgets. |
-| `settings` | Access the gadget's own settings namespace via [`settings`](/development/interfaces/imports/#settings). |
-| `sql-storage` | Use a per-gadget SQLite database via [`sql-storage`](/development/interfaces/imports/#sql-storage). Requires a [`[storage.sql]`](#sql-storage) section declaring migrations; a manifest with only one of the two fails to load. |
 | `path-resolver` | Resolve substitution variables via [`path-resolver`](/development/interfaces/imports/#path-resolver). |
-| `icon-cache` | Show the real icon of an installed application with the `AppIcon` entry icon. Without this flag, an entry with `AppIcon` is shown without an icon. |
+| `app-icons` | Show the real icon of an installed application with the `AppIcon` [icon](/development/search/#icons). Without this flag, an entry with `AppIcon` is shown without an icon. |
+| `inline-view` | Answer a query with an [inline view](/development/frontend/inline-views/) above the results. Without this flag, the host drops the view with a warning. The install review lists it as "an answer above the results, without you asking for the gadget". |
 
-For example, a gadget that copies results to the clipboard, uses frecency for
-its browse mode, and enriches URL results with website titles and favicons
-would declare:
+A gadget's SQLite database is granted by its [`[storage.sql]`](#sql-storage)
+section, not by a permission. For example, a gadget that copies results to the
+clipboard, shows its answer above the results and enriches URL results with
+website titles and favicons would declare:
 
 ```toml title="manifest.toml"
 [permissions]
 clipboard = true
-frecency = true
+inline-view = true
 website-metadata = true
 ```
 
@@ -269,7 +261,8 @@ At call time, the host enforces each field independently:
 
 The `[permissions.http]` section controls the
 [`http`](/development/interfaces/imports/#http) host import, which lets gadgets
-make synchronous HTTP requests. Gadgets that fetch data from web APIs, download
+make HTTP requests, awaited in a
+[task](/development/interfaces/exports/#work-that-takes-time). Gadgets that fetch data from web APIs, download
 databases, or call remote services declare their allowed origins here.
 
 | Field | Type | Description |
@@ -568,20 +561,17 @@ logs, cached API responses) can declare a SQLite database in the `[storage.sql]`
 section. Each gadget gets its own isolated database file managed entirely by the
 host. The gadget never touches the file directly; instead it uses the
 [`sql-storage`](/development/interfaces/imports/#sql-storage) host import to
-execute queries and statements. The section goes together with
-`sql-storage = true` under [`[permissions]`](#permissions); a manifest with
-only one of the two fails to load.
+execute queries and statements. The section grants the database by itself:
+there is no permission for it.
 
 | Field | Type | Description |
 |---|---|---|
 | `migrations` | list of strings | Ordered list of SQL file paths relative to the gadget root. |
+| `max-size` | string | The size the database may grow to, a whole number with `KiB`, `MiB` or `GiB`, such as `"512 MiB"`. Default: 256 MiB. |
 
 A gadget that creates a table and later adds an index would declare:
 
 ```toml title="manifest.toml"
-[permissions]
-sql-storage = true
-
 [storage.sql]
 migrations = [
     "migrations/001_init.sql",
@@ -589,14 +579,26 @@ migrations = [
 ]
 ```
 
+A `max-size` below 1 MiB, a TOML number or another form refuses the manifest.
+A value past 4 GiB is held to 4 GiB with a warning in the gadget's console. The
+install review names a bound other than 256 MiB, and an update that raises it
+asks the user again. A write past the bound fails with "database or disk is
+full".
+
 ### How migrations work
 
-Migration files are standard SQL scripts. The host applies them in the order
-they appear in the `migrations` list before the gadget's `enable()` runs, so
-the database is always at the latest schema when your code first accesses it.
-Naming files with a numeric prefix (`001_`, `002_`) is recommended to keep the
-directory listing consistent with the manifest order, but the filenames
-themselves have no effect on execution order.
+Migration files are standard SQL scripts. The host runs the migrations the
+database has not run yet, in the order they appear in the `migrations` list and
+in one transaction, before the gadget's `start` runs, so the database is always
+at the latest schema when your code first accesses it. Naming files with a
+numeric prefix (`001_`, `002_`) is recommended to keep the directory listing
+consistent with the manifest order, but the filenames themselves have no effect
+on execution order.
+
+A migration that fails rolls back every migration of that start, and the next
+start runs them again. A migration cannot begin, commit, end or roll back a
+transaction itself: `BEGIN`, `COMMIT`, `END` and `ROLLBACK` fail with "not
+authorized". `SAVEPOINT`, `RELEASE` and `ROLLBACK TO` work.
 
 Migrations follow the same rules as the rest of your gadget's SQL (see
 [What your SQL can reach](/development/interfaces/imports/#what-your-sql-can-reach)).
@@ -624,8 +626,8 @@ CREATE INDEX idx_history_created_at ON history(created_at DESC);
   end of the list (`003_...`, `004_...`). Never edit, remove, or reorder
   existing migration files. The host remembers how many migrations it has
   already applied on each user's machine, so changing an existing entry has no
-  effect and removing or reordering entries will corrupt the database schema.
-  There is no rollback mechanism.
+  effect. A database that has run more migrations than the manifest lists does
+  not open. There is no rollback mechanism.
 
   A version of your gadget that lists fewer migrations than the installed one
   can't open the installed version's database, so Torchsnap refuses to install
@@ -636,125 +638,101 @@ The database file is stored in the gadget's host-managed state directory,
 separate from the gadget's code. See [Packaging](/development/packaging/) for
 the storage layout.
 
-## Scheduled tasks
+## Scheduled work
 
-Some gadgets need to run work periodically without user interaction: cleaning up
-old database rows, refreshing a cached dataset, syncing with an external
-service. Since WASM gadgets cannot spawn their own threads or timers, the host
-provides a cron-based scheduler. Like `[[permissions.command]]`, the
-double-bracket `[[tasks]]` syntax is
-[TOML's array of tables](https://toml.io/en/v1.0.0#array-of-tables), so you
-can declare multiple tasks by repeating the block. Each entry declares a task
-ID and a schedule. The host invokes the gadget's
-[`run_task`](/development/interfaces/exports/#tasks) export at the configured
-times. Task errors are logged but do not disable the gadget. Duplicate task IDs
-within a gadget are rejected at parse time.
+Some gadgets need to run work on a calendar without user interaction: cleaning
+up old database rows, refreshing a cached dataset, syncing with an external
+service. WASM gadgets cannot run their own clocks for this, so the host
+provides a cron-based scheduler. Each `[schedules.<id>]` table declares one
+schedule: the table's name is the schedule's id, and its one key is `cron`.
+When a schedule is due, the gadget's `update` gets
+`GadgetEvent::Scheduled(id)`.
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string | Unique task identifier passed to `run_task`. |
-| `schedule` | string | 5-field POSIX cron expression (`minute hour day month weekday`). |
+| `cron` | string | 5-field POSIX cron expression (`minute hour day month weekday`). |
 
-A gadget with a cleanup task every 30 minutes and a sync task every 6 hours
-would declare:
+The id uses lowercase letters, digits and hyphens between them. A gadget with a
+cleanup every 30 minutes and a sync every 6 hours would declare:
 
 ```toml title="manifest.toml"
-[[tasks]]
-id = "retention-cleanup"
-schedule = "*/30 * * * *"
+[schedules.retention-cleanup]
+cron = "*/30 * * * *"
 
-[[tasks]]
-id = "sync"
-schedule = "0 */6 * * *"
+[schedules.sync]
+cron = "0 */6 * * *"
 ```
+
+and answer them in `update`:
+
+```rust
+GadgetEvent::Scheduled(schedule) => {
+    let outcome = match schedule.as_str() {
+        "retention-cleanup" => cleanup_expired_history(self.retention_days),
+        "sync" => sync(),
+        other => Err(format!("unknown schedule: {other}")),
+    };
+    if let Err(failure) = outcome {
+        error!("{failure}");
+    }
+    Cmd::none()
+}
+```
+
+- The first fire is at the next cron match. There is no fire when the gadget
+  is enabled, so do startup work in `start`.
+- A schedule cannot ask the launcher for anything: its `Cmd` honours
+  `rerun_query`, `report_problem` and `clear_problem` only. Log a failure
+  yourself; it does not turn the gadget off.
+- Fires missed while Torchsnap was not running are not made up.
+- Each due schedule runs alone in its own `update` call.
+
+A manifest with a `[[tasks]]` table is refused: "scheduled work is declared as
+`[schedules.<id>]` with a `cron` key; `[[tasks]]` is gone". For work that
+repeats at a short interval, use a [timer](/development/interfaces/exports/#timers).
 
 <Aside type="note">
   Sub-minute scheduling is not supported. The smallest interval is one minute
-  (`* * * * *`). Quartz-style macros like `@daily` are not recognized; use the
-  equivalent 5-field expression (`0 0 * * *`).
+  (`* * * * *`).
 </Aside>
 
-## Frontend bundles
+## Settings page
 
-Gadgets that render custom UI in the launcher or provide their own settings
-panel ship [React](https://react.dev/) frontend bundles alongside the WASM
-binary. This section tells the host where to find those bundles and which
-JavaScript exports map to which views.
+The `[settings-page]` tables declare the gadget's settings page, which
+Torchsnap draws in the Settings window: sections of items such as switches,
+sliders, text fields, choices, shortcuts, statistics and action buttons. Each
+item that stores a value names a key of [`[settings]`](#settings-defaults).
+A gadget with two switches would declare:
 
-<Aside type="tip">
-  Gadgets that only return search results without custom UI do not need this
-  section at all.
+```toml title="manifest.toml"
+[settings]
+heuristicEnabled = true
+historyEnabled = true
+
+[[settings-page.section]]
+[[settings-page.section.item]]
+type = "toggle"
+key = "heuristicEnabled"
+label = "Detect math expressions without prefix"
+
+[[settings-page.section]]
+[[settings-page.section.item]]
+type = "toggle"
+key = "historyEnabled"
+label = "Save calculation history"
+```
+
+[Settings pages](/development/frontend/settings-panels/) lists every item type
+with its fields, the rules the host checks, and how a gadget answers the
+page's statistics and actions.
+
+<Aside type="caution" title="Delete the frontend tables">
+  The `[frontend]`, `[frontend.views]`, `[frontend.inline-views]` and
+  `[frontend.settings]` tables have no effect: the host reads none of the files
+  they name and warns about the `frontend` key in the gadget's console. Delete
+  them. A gadget's views and inline views are built in its Rust code, as
+  [Gadget UI](/development/frontend/) describes.
 </Aside>
-
-All paths are relative to the gadget root. See the
-[Frontend](/development/frontend/) section for building these bundles.
-
-| Field | Type | Description |
-|---|---|---|
-| `launcher-bundle` | string | ES module for the launcher webview. Required if views, inline-views, or launcher-css are declared. |
-| `launcher-css` | string | CSS file loaded alongside the launcher bundle. |
-| `settings-bundle` | string | ES module for the settings webview. Required if `[frontend.settings]` or settings-css are declared. |
-| `settings-css` | string | CSS file loaded alongside the settings bundle. |
-
-### Custom views
-
-When your gadget returns a
-[`CustomUi`](/development/search/#custom-and-inline-views) search response,
-the `view` field in your `ViewResponse` tells the host which component to
-mount. The `[frontend.views]` table connects that name to an actual JavaScript
-export from `launcher-bundle`. The key is the view name you use in Rust, the
-value is the named export in your JavaScript bundle.
-
-A gadget with a grid view and a detail view would declare:
-
-```toml title="manifest.toml"
-[frontend.views]
-grid = "EmojiGrid"
-detail = "EmojiDetail"
-```
-
-When your `search()` returns a `CustomUi` response with `view` set to
-`"grid"`, the host looks up that name in this table and mounts the
-`EmojiGrid` component.
-
-### Inline views
-
-The `[frontend.inline-views]` table works the same way, but for
-[`InlineUi`](/development/search/#custom-and-inline-views) search responses.
-Inline views render a small component above the standard result list rather
-than replacing it entirely.
-
-A gadget that shows a quick preview above the results would declare:
-
-```toml title="manifest.toml"
-[frontend.inline-views]
-preview = "ResultPreview"
-```
-
-When your `search()` returns an `InlineUi` response with `view` set to
-`"preview"`, the host looks up that name here and mounts the `ResultPreview`
-component above the result list.
-
-### Settings panel
-
-The `[frontend.settings]` section registers the settings panel component. If
-your gadget has configurable options declared in `[settings]`, you
-probably want a settings panel so users can change them. This section points
-the host to the React component exported from `settings-bundle` that renders
-your gadget's settings UI. See
-[Settings Panels](/development/frontend/settings-panels/) for building these
-components.
-
-| Field | Type | Description |
-|---|---|---|
-| `component` | string | Named JavaScript export for the settings panel. |
-
-The component name must match a named export in the `settings-bundle`:
-
-```toml title="manifest.toml"
-[frontend.settings]
-component = "MySettings"
-```
 
 ## Shortcuts
 
@@ -770,21 +748,18 @@ the gadget is enabled, and users can change the key combination in settings.
 | `label` | string | Description shown in settings. |
 | `default` | string | Initial key combination (e.g. `"CmdOrCtrl+Shift+V"`). Users can change it in settings. |
 
-Each key in the table is a stable shortcut ID, and the value declares the label
-and default binding:
+Each key in the table is a stable shortcut ID, which uses lowercase letters,
+digits and hyphens between them, and the value declares the label and default
+binding:
 
 ```toml title="manifest.toml"
 [shortcuts]
 open-clipboard = { label = "Open Clipboard History", default = "CmdOrCtrl+Shift+V" }
 ```
 
-{/* TODO: WASM gadgets cannot currently handle shortcut activations. The
-    manifest parser reads [shortcuts] but WasmGadgetBridge does not implement
-    shortcuts() or handle_shortcut(). Update this section once wired up. */}
-
-<Aside type="caution" title="TODO: WASM shortcut support">
-  The manifest parser reads `[shortcuts]`, but WASM gadgets cannot currently
-  receive shortcut activations. The host-side wiring (`handle_shortcut`) is
-  not yet implemented for the WASM bridge. This section documents the manifest
-  syntax for when support is added.
-</Aside>
+When the user presses the combination, the gadget's `update` gets
+`GadgetEvent::Shortcut(id)`. No launcher is open then: `Cmd::open_settings()`
+opens the gadget's section in Settings, and `Cmd::open_view(..)` shows the
+launcher on one of the gadget's [views](/development/frontend/views/). A
+`shortcut` item on the [settings page](#settings-page) lets the user change the
+combination.

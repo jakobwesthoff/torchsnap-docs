@@ -1,0 +1,202 @@
+---
+title: Keyboard and focus
+description: Tab stops, the search field's keys, the slot keys and scrolling in a gadget view.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A [view](/development/frontend/views/) does not handle keys itself. Torchsnap
+reads the view's tree, decides from it where <kbd>Tab</kbd> stops and which
+stop takes the search field's keys, and runs the actions of the actionables.
+The gadget never sees a key press, only the
+[events](/development/frontend/views/#events) that follow from it.
+
+## Actionables
+
+An actionable (`ui::primitives::ActionableProps`) makes its subtree one entry
+with a key, a screen reader label and actions in the
+[slots](/development/search/#slots). List entries, buttons and an empty state
+with actions are actionables. Torchsnap handles the click, <kbd>Enter</kbd>
+and the focus. An actionable inside an actionable is refused, as a click would
+run both.
+
+A `disabled` actionable runs nothing: no click, <kbd>Enter</kbd>, slot key or
+activation runs one of its actions, and the footer names none. It is no stop
+of its own and no member of a tab group, so <kbd>Tab</kbd> and the arrows pass
+it, and a tab group whose actionables are all disabled is no stop until one is
+enabled again. The rules that refuse a tree still count it, so a tree stays
+valid while its buttons turn disabled. A disabled row of a list or grid stays
+selectable, since the arrows walk the rows by index, and runs nothing.
+
+## Tab stops
+
+<kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move between the view's
+stops in tree order:
+
+- a lone actionable, such as a button outside any tab group;
+- a tab group, whose members are the actionables inside it;
+- a list or a grid, whose members are its rows or cells;
+- a scrolling `div`, such as the kit's scroll area;
+- each markdown link outside a row, a cell and an actionable.
+
+Inside a stop, the arrows move the selection between its members. A tab group
+(`ui::primitives::TabgroupProps`) has no kind: members in one column take
+<kbd>↑</kbd> and <kbd>↓</kbd>, members in one row take <kbd>←</kbd> and
+<kbd>→</kbd>, and all others take all four arrows. `initial` names the member
+it selects when it first appears and after a query change; without it, the
+first member is selected. While a scrolling `div` has the focus, the arrows
+scroll it by a line and <kbd>Page Up</kbd> and <kbd>Page Down</kbd> by its
+height.
+
+A toolbar of two buttons in one tab group, one above the other:
+
+```rust
+fn toolbar() -> ui::Primitive<Msg> {
+    let new = ui::button(ui::Button {
+        kind: ui::ButtonKind::Primary,
+        ..ui::Button::new("new", "New Note", Actions::new().primary("New Note", Msg::New))
+    });
+    let retry = ui::button(ui::Button::new(
+        "retry",
+        "Retry",
+        Actions::new().primary("Retry", Msg::Retry),
+    ));
+    ui::Primitive::from(ui::primitives::TabgroupProps {
+        key: "toolbar".into(),
+        active: false,
+        initial: None,
+        child: ui::column(ui::Column {
+            gap: 8.0,
+            ..ui::Column::new(vec![new, retry])
+        }),
+    })
+}
+```
+
+A focused button shows the host's focus ring around it. Moving the pointer
+over an actionable in a group selects it.
+
+### What a stop may hold
+
+A row or cell of a list or grid, the child of an actionable and a list's
+placeholder are leaves: nothing in them is a stop. Torchsnap refuses a tree
+that puts there what only works as a stop:
+
+- a tab group, a scrolling `div`, a list, a grid or an overlay;
+- inside an actionable, another actionable;
+- in a row or cell, any actionable but the one at its root.
+
+A markdown link in a leaf stays clickable but is no stop of <kbd>Tab</kbd>.
+
+A tab group holds actionables and the `div`s, `animate`s and markdown around
+them. Torchsnap also refuses:
+
+- a tab group without actionables (disabled ones count);
+- a tab group, list, grid or overlay inside a tab group;
+- a scrolling `div` as the tab group's child, directly or through `animate`s.
+  Put a `div` around it: the outer `div` is the group's element, and the
+  scrolling `div` inside is the next stop;
+- an `initial` that names no member of the group;
+- two tab groups, lists, grids or scrolling `div`s with the same key path, the
+  keys of their keyed ancestors and their own.
+
+## The search field's keys
+
+The focus stays in the search field while the user types. One stop of the view
+is active: it takes the keys the search field passes on. Mark it with
+`active` on a `ui::List`, a `ui::Grid` or a `TabgroupProps`, such as the
+second of two lists. Without a mark, the first tab group, list or grid in tree
+order is active. A lone actionable and code never are.
+
+While the search field has focus, the active stop gets:
+
+- its arrows: a list <kbd>↑</kbd> and <kbd>↓</kbd>, a grid all four while it
+  has more than one column, a tab group the arrows its members' places give
+  it;
+- <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, which move a list's or grid's
+  selection by the rows in view, and a tab group's to its first or last
+  member;
+- <kbd>Enter</kbd>, which runs the selected member's primary action.
+
+The field keeps everything else, the arrows the stop does not take included. A
+character typed while a stop has the focus goes back to the search field. Once
+<kbd>Tab</kbd> has put the focus on another tab group, list or grid, the
+arrows, <kbd>Enter</kbd>, the slot keys, the footer and `Event::Selected` go
+by that stop's selection.
+
+### Scrolling from the search field
+
+<kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll a part of
+the view while the search field has focus:
+
+- A scrolling `div` marked `scroll_from_field` scrolls by half its height. The
+  kit's `ui::scroll_area` is such a `div`, and a view holds at most one. The
+  [Clipboard Manager](/start/gadgets/clipboard-manager/)'s detail scrolls in
+  one.
+- A view without one scrolls its first list of lines to read, such as
+  unwrapped [code](/development/frontend/views/#other-components). It moves by
+  half the rows it holds whole, at least one: after <kbd>Ctrl</kbd>+<kbd>D</kbd>
+  the bottom line is whole and flush with the bottom edge, after
+  <kbd>Ctrl</kbd>+<kbd>U</kbd> the top line with the top edge.
+
+The footer names <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd>
+while what they scroll holds more than it shows.
+
+## Slot keys
+
+The slot keys run the actions of the selected member: <kbd>Enter</kbd> its
+`primary`, <kbd>Cmd</kbd>+<kbd>Enter</kbd> its `secondary`,
+<kbd>Cmd</kbd>+<kbd>C</kbd> its `copy`, and so on, as the
+[slots](/development/search/#slots) table lists. <kbd>Cmd</kbd>+<kbd>,</kbd>
+runs the `open_settings` slot when the selected member fills it, and opens
+Torchsnap's settings otherwise. Outside macOS, <kbd>Ctrl</kbd> takes the place
+of <kbd>Cmd</kbd>.
+
+A slot key runs its action once per press: the repeats of a key held down run
+nothing.
+
+## Overlays
+
+A [dialog](/development/frontend/views/#dialogs) sits on the view's level,
+one at a time. While it shows, <kbd>Tab</kbd> and the search field reach only
+its stops, and the card behind it is hidden from assistive technology.
+<kbd>Escape</kbd> closes it and sends its dismiss message wherever the focus
+is, also on the search field, and the search field then takes the focus. A held
+<kbd>Enter</kbd> or <kbd>Space</kbd> presses no button under an overlay.
+
+The stops behind the dialog keep their selections, so once it goes the view is
+where it was. Torchsnap refuses an overlay inside an actionable, a tab group,
+or a row or cell of a list or grid.
+
+## How a selection moves and where a list rests
+
+A selection lives under its stop's key path, so it survives a new tree that
+moves unkeyed nodes around the stop. It follows its member's key; when that key
+is gone, it keeps its place, clamped to the members left.
+
+A selection that moves by key scrolls into view: an arrow or page key, a
+`select` effect, the item remembered for a view that opens again, the first
+member a new query selects, and a new tree that holds the selected key at
+another place. The pointer selects without scrolling, so pointing at a row the
+edge cuts selects it where it is.
+
+Lists and grids scroll by whole rows, and a section header counts as a row.
+Where a list rests follows the way it moved:
+
+- Scrolled down, by the wheel, the trackpad, <kbd>Page Down</kbd>,
+  <kbd>Ctrl</kbd>+<kbd>D</kbd> or a selection that moves down, the bottom row
+  is whole and flush with the bottom edge; the top one may be cut.
+- Scrolled up, the top row is whole and flush with the top edge.
+- A dragged scrollbar, a list of another height and a new tree let the list go
+  to the nearest row top, never past the end.
+
+So the last row ends flush with the bottom at the end of the list, with no room
+below it.
+
+<Aside type="note" title="Scrollbars">
+  The scrollbar of a list, a grid and a scrolling `div` shows only while the
+  pointer is in the strip along its right edge, and fades once the pointer has
+  left. A system set to show scrollbars always shows them always.
+</Aside>
