@@ -91,6 +91,24 @@ These notes describe the view model before gadget API 0.11, so every fact is re-
 - `rw-u6tasks.md`: tasks in views, stamp lifetime of 30 minutes in the code.
 - `validator.md` and `valnits.md`: markdown link hosts, refusal texts, fallback for requires-ui.
 
+## Running log of API 0.12 decisions and changes (from 2026-11-28)
+
+Jakob, 2026-11-28 (asqr round 72): the docs site gets its pass for API 0.12 after the landing's squash in torchsnap; until then this log keeps keywords on each API decision and change, so the pass has a basis. Each line names the torchsnap commit or asqr round; check it against the code before writing a page.
+
+- The gadget UI is trees of layout primitives drawn by one host renderer; the kit's components are builders that return such trees; only primitives travel (torchsnap ADR 0078, `docs/spec/gadget-ui.md`). API 0.12; a 0.11 gadget is refused at load. The repository's guide `docs/api/gadget-development.md` is rewritten for 0.12 (`c257ef07`, `c758df5d`).
+- The host repairs nothing: a list over 512 sent rows, two siblings with one key, and text with bidi or invisible characters are refused, not cut or cleaned (`cc056af5`).
+- Kit components in use: `list`, `grid`, `list_entry` (icons drawn at 36 pt in the secondary text colour; `EntrySize::Compact` 44 pt; `Subtitle::Time`; `ef55694e0`), `ListWithDetail` with a free detail pane the gadget fills and `facts` as its key-value view (`8b8f27a03`), `dialog` (`92b29631`), `card`, `code`, `scroll_area`, `column`, `empty_state`, `status_line`, `progress`, `facts`, `badge`.
+- Dialog: `Dialog { key, tone, icon, title, message, confirm, cancel }`; Return runs confirm (`TabgroupProps.initial`), Escape sends cancel, or confirm without cancel (rounds 54 to 67, `92b29631`). The launcher's confirmation of destructive actions is this dialog in danger, with a warning icon and the title centred beside it (round 69).
+- Focus: a focused kit button shows a ring outside it (round 69).
+- Long lists: `RowSource::new(total, |range| rows)` builds rows only for the excerpt the host asks for; the wire is unchanged; a `collect()` whose type came from the `list` or `grid` argument needs `Vec<_>` (`a5b86688`).
+- Scrolling: lists and grids scroll by whole rows; every scroll area shows its bar only while the pointer is at its edge, unless the system shows scrollbars always (`5e5009b1`, round 69). How a list rests at its ends follows the scroll direction (round 70; rule in round 74, open).
+- Placeholders: placeholder rows before a view's first tree; a picture on its way pulses, a failed one stays still (`5115d23d`; an icon for a failed picture is open, round 71).
+- Code that does not wrap is marked `reading`: never the stop that takes the search field's keys; Ctrl+D/U scroll it (`5115d23d`).
+- Selection: a view subscribes with `Sub::selection()` and gets `Event::Selected` once the selection rests 50 ms; the emoji picker draws its own caption with match highlights from it (round 63, `292a694c`).
+- Inline view: a bare `InlineTree` object drawn in the kit's card, 56 to 140 pt (`1e2a964f`).
+- Settings page stats: a display-only tree, built with the kit's `facts` (L5, `de4c9f6d1`).
+- Pages the pass replaces or edits (survey of 2026-11-28, line numbers not re-checked): the four `development/frontend/` pages, `development/index.mdx`, `development/search.mdx`, `development/interfaces/exports.mdx` and `index.mdx`, `development/manifest.mdx` (no `[frontend]`; add `[permissions] inline-view`, `[settings-page]`), `development/packaging.mdx`, `development/your-first-gadget.mdx`, `start/keyboard-shortcuts.mdx` (PageUp/Down move by the rows in view; Tab over view stops; Ctrl+D/U; grid Left/Right), `start/gadgets/clipboard-manager.mdx` (detail pane, stats tree), `start/gadgets/index.mdx`, possibly `control-api/commands.mdx`.
+
 ## Relations
 
 - Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0078
