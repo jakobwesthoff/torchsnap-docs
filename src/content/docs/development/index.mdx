@@ -46,10 +46,10 @@ Exports are interfaces the gadget implements and the host calls into. Only
 
 | Interface | Purpose |
 |---|---|
-| [`lifecycle`](/development/interfaces/exports/#lifecycle) | Turning the gadget on and off. |
-| [`gadget-events`](/development/interfaces/exports/#gadget-events) | Actions on rows, settings page actions and statistics, setting changes, shortcuts, finished requests and timers. |
-| [`query`](/development/interfaces/exports/#query) | The gadget's prefixes and its answer to each keystroke. |
-| [`ui`](/development/interfaces/exports/#ui) | The gadget's [views](/development/frontend/views/). |
+| [`lifecycle`](/development/interfaces/exports/#lifecycle) | Torchsnap calls it to turn the gadget on and off. |
+| [`gadget-events`](/development/interfaces/exports/#gadget-events) | Torchsnap calls it with every event that is not a query, and for the settings page statistics. |
+| [`query`](/development/interfaces/exports/#query) | The gadget names its prefixes and answers each keystroke. |
+| [`ui`](/development/interfaces/exports/#ui) | The gadget describes and runs its [views](/development/frontend/views/). |
 
 ### Imports
 
@@ -57,28 +57,27 @@ Imports are capabilities the host provides to the gadget:
 
 | Interface | Purpose |
 |---|---|
-| [`logging`](/development/interfaces/imports/#logging) | Structured log records. |
-| [`settings`](/development/interfaces/imports/#settings) | Read settings scoped to the gadget's namespace. |
+| [`logging`](/development/interfaces/imports/#logging) | Write structured log records. |
+| [`settings`](/development/interfaces/imports/#settings) | Read the settings in the gadget's namespace. |
 | [`assets`](/development/interfaces/imports/#assets) | Read files bundled inside the gadget archive. |
 | [`platform`](/development/interfaces/imports/#platform) | Detect the host OS and CPU architecture. |
 | [`path-resolver`](/development/interfaces/imports/#path-resolver) | Resolve substitution variables to host paths. |
 | [`clipboard`](/development/interfaces/imports/#clipboard) | Write text to the system clipboard. |
 | [`frecency`](/development/interfaces/imports/#frecency) | Read the gadget's own frecency ranking data. |
-| [`sql-storage`](/development/interfaces/imports/#sql-storage) | Per-gadget SQLite database with managed migrations. |
-| [`http`](/development/interfaces/imports/#http) | HTTP requests, awaited in a task. |
+| [`sql-storage`](/development/interfaces/imports/#sql-storage) | Use the gadget's own SQLite database. Torchsnap runs its migrations. |
+| [`http`](/development/interfaces/imports/#http) | Send HTTP requests from a task. |
 | [`filesystem`](/development/interfaces/imports/#filesystem) | Read host files. |
 | [`opener`](/development/interfaces/imports/#opener) | Open URLs and file paths via OS default handlers. |
-| [`command`](/development/interfaces/imports/#command) | Run system processes, awaited in a task. |
+| [`command`](/development/interfaces/imports/#command) | Run system processes from a task. |
 | [`website-metadata`](/development/interfaces/imports/#website-metadata) | Look up website titles and favicons. |
-| `requests` | Sleeps and the cancelling of requests a task waits on. |
+| `requests` | Sleep, and cancel the requests a task waits on. |
 
 `logging`, `platform`, `assets`, `requests`, `settings` and `frecency` need no
 permission. Every other import requires an explicit grant in the gadget's
-[manifest](/development/manifest/): a component that imports a service its
-manifest does not grant does not start. Permissions that go beyond a simple
-boolean toggle are scoped further: HTTP requests are restricted to declared
-origins, filesystem reads to declared glob patterns, and command execution to
-per-binary argv-shape rules. See the
+[manifest](/development/manifest/), and Torchsnap does not start a gadget that
+imports a service its manifest does not grant. Some grants are scoped further.
+HTTP requests are restricted to declared origins, filesystem reads to declared
+glob patterns, and command execution to per-binary argv-shape rules. See the
 [Permissions](/development/manifest/#permissions) section of the manifest
 reference for the full model.
 
@@ -89,8 +88,8 @@ generates the WIT bindings and puts its own types in front of them: a gadget
 implements one trait,
 [`Gadget`](/development/interfaces/exports/#the-gadget-trait), and
 `define_gadget!` answers every export from it. All bundled gadgets are built
-with it. The [Getting Started](/development/your-first-gadget/) tutorial walks
-through building a gadget with the SDK step by step.
+with it. The [Your First Gadget](/development/your-first-gadget/) tutorial builds
+a gadget with the SDK step by step.
 
 Any language that can compile to `wasm32-wasip2` and produce a valid component
 can be used to write gadgets. The WIT contract is language-agnostic, and the

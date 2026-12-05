@@ -99,6 +99,9 @@ on `Ok` or fails on `Err`.
 `logging::log(level, message, fields, duration)` writes a record directly,
 with the duration in microseconds.
 
+A record's message is cut to 4 KiB, a field key to 64 bytes and a text value to
+512 bytes.
+
 <Aside type="caution" title="Records reach the log file">
   Users attach the log file to bug reports, and it holds a record's message
   and fields as the gadget wrote them, URLs and the values of `query`,
@@ -496,22 +499,62 @@ for row in &rows {
 The interface has no function for transactions. Run `BEGIN`, `COMMIT` and
 `ROLLBACK` with `db.execute`.
 
-### Bounds
+### Time
 
-A statement runs on the host for the gadget and counts as the call's own time:
+A statement runs on Torchsnap's side and counts as the call's own time. Torchsnap
+interrupts it when the time the call has left is used up, and it fails with
+"the statement ran past the call's time limit". The connection keeps working.
 
-- A statement is interrupted when the time the call has left is used up, and
-  fails with "the statement ran past the call's time limit". Waiting for a lock
-  counts too, and ends after 5 seconds at the latest.
-- A query whose result would take more than 16 MiB fails, a statement has at
-  most 2 000 columns, and a single value of more than 16 MiB can be neither
-  written nor read.
-- Everything SQLite allocates for the gadget's connection counts against
-  128 MiB. A statement that needs more fails, the call ends, and the gadget is
-  turned off.
-- `db.vacuum()` runs under the call's time limit like a statement, takes time
-  and temporary disk space in proportion to the database, and fails inside an
-  open transaction. Call it from `update` or a task, not from `query`.
+Waiting for a lock held by another connection to the same file counts too. The
+wait ends at the call's time limit, when the gadget is turned off or after 5
+seconds, and then fails with the same text. `PRAGMA busy_timeout` reads 0 on a
+gadget's connection.
+
+SQLite looks at the clock only at the end of a loop and when it returns a row.
+A statement without a loop is not interrupted that way, so Torchsnap runs every
+statement on a thread of the gadget's own. It waits at most 250 ms past the
+time limit, or past the moment the gadget is turned off, and then gives the
+statement up:
+
+- The call ends with the time limit, and the gadget is turned off.
+- The gadget's database does not open again until the given-up statement ends.
+- Turning the gadget on meanwhile fails with "the gadget's previous SQL
+  statement is still ending".
+- The gadget's card in Settings says that such a statement still runs.
+
+A single call of `like`, `glob`, `instr`, `replace`, `unhex` or `json_patch`
+over long values can run for minutes or longer, and no time limit stops one
+call. Keep their arguments short, or bound them with `substr`.
+
+An FTS5 `'rebuild'` runs under the call's time limit like any other statement.
+For a large index, rebuild in a [migration](/development/manifest/#how-migrations-work),
+which may run for up to 5 minutes. `db.vacuum()` runs under the call's time
+limit as well, takes time and temporary disk space in proportion to the
+database and fails inside an open transaction. Call it from `update` or a task,
+not from `query`.
+
+### Memory and size
+
+Everything SQLite allocates for the gadget's connection counts against 128 MiB:
+the cache, a statement's values and rows, sorts and temporary tables. A
+statement that needs more fails with "needed more than the 128 MiB of memory
+its database may use". The call ends and the gadget is turned off. A statement
+that fails for its own reason, such as a constraint, keeps that error.
+
+These limits apply to one statement:
+
+- A statement is at most 1 MiB of SQL and compiles to at most 16 384
+  instructions. Past that it fails with "the statement compiles to more than
+  16 384 instructions or needs more memory than SQLite could get".
+- A call holds one statement. Several fail with "Multiple statements
+  provided".
+- A statement has at most 2 000 columns, and a function takes at most 127
+  arguments.
+- A query whose result would take more than 16 MiB fails, and a single value of
+  more than 16 MiB can be neither written nor read.
+
+The database file may grow to its [`max-size`](/development/manifest/#sql-storage),
+256 MiB by default. A write past it fails with `Full`.
 
 ### What your SQL can reach
 
@@ -524,23 +567,79 @@ afterwards, inside an open transaction too.
   you write the file name.
 - `VACUUM INTO` fails, and so does plain `VACUUM`. To shrink the file, call
   `db.vacuum()`.
-- Of the pragmas, a gadget may set `user_version`, `application_id`,
-  `foreign_keys`, `defer_foreign_keys`, `query_only` and
-  `recursive_triggers`, set `journal_mode` to `wal`, run `quick_check` and
-  `integrity_check`, read the schema (`table_info`, `table_xinfo`,
-  `table_list`, `index_list`, `index_info`, `index_xinfo`,
-  `foreign_key_list`, `foreign_key_check`) and read the settings Torchsnap
-  chose, such as `journal_mode`, `page_size` or `page_count`. Every other
-  pragma fails with `not authorized`, reading as well as setting.
 - Writes to `sqlite_schema`, even after `PRAGMA writable_schema = ON`, and to
   the internal tables of FTS and R\*Tree indexes (such as `notes_segdir` or
   `notes_data` for an index named `notes`) fail with `may not be modified`.
-  Write to the index table itself; SQLite keeps its internal tables up to
+  Write to the index table itself, and SQLite keeps its internal tables up to
   date.
-- `load_extension`, `fts3_tokenizer`, `sqlite_log`, `rtreedepth`,
-  `rtreenode` and the `sqlite_compileoption_*` functions fail with
-  `not authorized to use function`. The core, aggregate, window, date and
-  time, JSON and full-text search functions work.
+
+#### Pragmas
+
+A gadget may set these pragmas:
+
+- `user_version`, `application_id`, `foreign_keys`, `defer_foreign_keys`,
+  `query_only` and `recursive_triggers`.
+- `journal_mode`, to `wal`.
+
+It may run `quick_check` and `integrity_check` over the whole database or one
+table. They take time in proportion to the database and stop at the call's
+time limit.
+
+It may read the schema with `table_info`, `table_xinfo`, `table_list`,
+`index_list`, `index_info`, `index_xinfo`, `foreign_key_list` and
+`foreign_key_check`. It may also read the settings Torchsnap chose:
+`journal_mode`, `synchronous`, `busy_timeout`, `cache_size`, `temp_store`,
+`page_size`, `page_count`, `freelist_count`, `auto_vacuum`, `encoding`,
+`schema_version`, `data_version` and `collation_list`.
+
+Every other pragma fails with `not authorized`, reading as well as setting.
+
+#### Functions
+
+The core, aggregate, window, date and time, JSON and full-text search
+functions work, and so do FTS3's `optimize` and R\*Tree's `rtreecheck`. These
+functions fail with `not authorized to use function`:
+
+- `load_extension`, `fts3_tokenizer`, `sqlite_log`, `rtreedepth`, `rtreenode`
+  and the `sqlite_compileoption_*` functions.
+- A function that a later SQLite version adds, until Torchsnap lists it.
+
+Reading `dbstat` and creating a table of that module fail the same way.
+
+A refused function in a column default, a CHECK constraint, an index or a
+generated column of a database written before fails with "`<name>()` is not
+allowed in a gadget's SQL".
+
+A statement that names one of SQLite's internal functions for `ALTER TABLE`
+fails with "a gadget's SQL may not name SQLite's internal function `<name>`".
+The names are `sqlite_rename_column`, `sqlite_rename_table`,
+`sqlite_rename_test`, `sqlite_rename_quotefix`, `sqlite_drop_column`,
+`sqlite_drop_constraint`, `sqlite_fail`, `sqlite_add_constraint` and
+`sqlite_find_constraint`. The check ignores case and quoting, and it also
+finds a name inside a string or a comment. A longer name such as
+`sqlite_failure_count` is fine.
+
+#### ALTER TABLE
+
+`ALTER TABLE` renames tables and columns, adds and drops columns, adds and
+drops constraints (`ADD CHECK`, `ADD CONSTRAINT`, `DROP CONSTRAINT`) and sets
+and drops NOT NULL. Adding a constraint or setting NOT NULL fails with
+"constraint failed" when an existing row breaks it.
+
+#### Triggers
+
+Triggers, foreign key actions included, may fire each other at most 16 levels
+deep. Past that the statement fails with "too many levels of trigger
+recursion".
+
+#### Full-text tables
+
+`CREATE INDEX` on an internal table of a full-text table fails, in a statement
+and in a migration. For the FTS5 table `notes` that includes `notes_data`,
+`notes_idx`, `notes_docsize`, `notes_content` and `notes_config`. The error
+reads "the index `<name>` on `notes_data` is not allowed: indexes on the
+internal tables of the full-text table `notes` are not allowed". A database that
+already holds such an index does not open, and the gadget's console says why.
 
 ## Requests
 
@@ -668,6 +767,18 @@ An HTTP status of `4xx` or `5xx` is a normal `HttpResponse` with that
   means a redirect or a DNS answer led off the allowed origins or to a private
   address; the others are `ConnectionRefused`, `TimedOut`, `DnsFailed`,
   `TlsFailed` and `Other`.
+
+A request that Torchsnap refuses fails in one of three ways:
+
+- A URL with another scheme than `http` or `https`, such as `ftp:` or `file:`,
+  fails when the request starts with `StartError::Denied`, under `"*"` too.
+- A URL that names a private address fails when the request starts with
+  `StartError::Denied` and the text "`<origin>` is a private address".
+- A redirect to an origin outside the list fails with `HttpError::Denied`. The
+  text is the origin of the refused hop, such as `http://127.0.0.1:8080`. A
+  host name whose DNS answer is a private address fails with `HttpError::Denied`
+  and the text "`<host>` resolves to the private address `<address>`". Torchsnap
+  follows at most 10 redirects per request.
 
 A request without its own timeout gets 10 seconds, and a longer one is cut to
 5 minutes. A response body is capped at 16 MiB; `.max_body_bytes(..)` can
@@ -799,7 +910,21 @@ including a URL, fails with `OpenerError::InvalidPath` and nothing opens. A
 scheme or an operation the manifest does not grant fails with
 `OpenerError::Denied`, a URL that does not parse with
 `OpenerError::InvalidUrl`, and a failure of the system's opener with
-`OpenerError::Other`.
+`OpenerError::Other`. The text of an opener error never holds the path.
+
+### Waiting for macOS
+
+The three calls hand their URL or path to `/usr/bin/open` after a `--`, so a
+value that starts with a dash is not read as an option. Then they wait for
+`open` to exit. A slow start of the default browser or of the app that opens a
+file therefore uses up the call's time.
+
+The wait counts against the call's [time limit](/development/interfaces/exports/#limits)
+like a sleep or a SQL statement. There is no separate allowance for it. A call
+that still waits at the limit ends the whole call, and the gadget is turned off
+as at any time limit. What macOS has already started, such as an app that is
+launching, goes on. An opener call that failed on its own, such as a missing
+file, returns its error to the gadget.
 
 ### Example
 
@@ -884,9 +1009,28 @@ A command can end in three ways:
   `output_incomplete`. A non-zero exit code is a result, not an error.
 
 `output_incomplete` is `true` when a process the command started still held
-its output 500 ms after the command exited: `stdout` and `stderr` hold what was
-read until then. When the request ends or is cancelled, the host kills the
-command's process group.
+its output 600 ms after the command exited. `stdout` and `stderr` hold what was
+read until then. The host logs a warning on the target `gadget.cap.command`
+with the status `incomplete-output`. When the request ends or is
+cancelled, the host kills the command's process group.
+
+### Which program runs
+
+Torchsnap resolves the rule's program before each call, following symbolic
+links. The file it resolves to is what runs, and `argv[0]` stays the name the
+rule gives. A bare name is looked up on a fixed `PATH`. When no directory holds
+an executable file of that name, the call fails with `CommandError::SpawnFailed`
+and its text ends in "No such file or directory (os error 2)".
+
+A call is refused with `StartError::Denied` when the resolved file is `open`,
+`xdg-open` or `start`, whatever the rule's name for it. The text reads
+"`<binary>` resolves to the opener `<path>`; use the opener permission
+instead". A copy or a hard link of an opener under another name is not
+detected.
+
+A call that sends more input than the rule's `max-stdin-bytes` is refused with
+`StartError::Denied`. Without that key the host sets no maximum for the input.
+The output cap applies to stdout and to stderr each, not to both together.
 
 ### Example
 

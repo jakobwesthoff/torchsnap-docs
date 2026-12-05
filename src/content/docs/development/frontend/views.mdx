@@ -10,7 +10,7 @@ import { Aside } from '@astrojs/starlight/components';
 A view is a screen of the gadget's own that the launcher shows in the place of
 the result list. The [Emoji Picker](/start/gadgets/emoji-picker/)'s grid behind
 `:` is a view, and so is the
-[Clipboard Manager](/start/gadgets/clipboard-manager/)'s history with its
+[Clipboard](/start/gadgets/clipboard-manager/)'s history with its
 detail pane. A view builds its screen as a tree of primitives, mostly from the
 kit's components, as [Gadget UI](/development/frontend/) describes.
 
@@ -22,20 +22,66 @@ sessions open at once.
 
 `View` is implemented on the type that holds one session's model:
 
+```rust
+impl View for ToolsView {
+    const NAME: &'static str = "tools";
+    const TITLE: Option<&'static str> = Some("Tools");
+
+    type Context = TemplatePlugin;
+    type Msg = ToolsMsg;
+
+    fn open(
+        _plugin: &TemplatePlugin,
+        _request: OpenRequest,
+    ) -> Result<(Self, Cmd<ToolsMsg>), String> {
+        Ok((ToolsView { greeted: false }, Cmd::none()))
+    }
+
+    fn update(&mut self, _plugin: &TemplatePlugin, event: Event<ToolsMsg>) -> Cmd<ToolsMsg> {
+        // ...
+    }
+
+    fn view(&self) -> ui::Primitive<ToolsMsg> {
+        // ...
+    }
+}
+```
+
+This is the shape of the view in the template gadget. The model, `ToolsView`,
+holds whatever the view shows.
+
+The trait has these items:
+
 | Item | Required | What it is |
 |---|---|---|
 | `const NAME` | yes | The view's name, by which Torchsnap opens it. |
-| `const TITLE: Option<&str>` | no | What people call the view, such as "Calculator". The gadget's card in Settings says "Opens the Calculator view" by it. Default: none, and the card shows `NAME`. |
-| `const PREFIX: Option<&str>` | no | Typing this prefix opens the view. It follows the rules of [prefix routing](/development/search/#prefix-routing). Default: none. |
-| `const RECORD_FRECENCY` | no | Whether Torchsnap records [frecency](/development/interfaces/imports/#frecency) for the view's items when one of their actions runs. Default: `false`. |
-| `type Context` | yes | What the view shares with its gadget: the gadget type. `open`, `update` and `close` get it; `view` does not. |
-| `type Msg` | yes | The view's messages. They ride in the tree as the commands of actions, so they are `Serialize + DeserializeOwned`. |
-| `open(context, OpenRequest) -> Result<(Self, Cmd<Msg>), String>` | yes | Builds the model. An `Err` opens nothing, and the launcher shows the text with the gadget's name. |
-| `update(&mut self, context, Event<Msg>) -> Cmd<Msg>` | yes | Reacts to one event. |
-| `view(&self) -> ui::Primitive<Msg>` | yes | The whole view as a tree of primitives, every row of its lists and grids included. |
-| `image(&self, key) -> Option<Arc<[u8]>>` | no | The bytes of the picture the tree shows under `key` (see [Images](#images)). |
-| `subscriptions(&self) -> Sub<Msg>` | no | What the session listens to while the model is as it is. |
-| `close(self, context)` | no | The session ended while the gadget still runs. |
+| `const TITLE` | no | What people call the view, such as "Calculator". |
+| `const PREFIX` | no | The prefix that opens the view when the user types it. |
+| `const RECORD_FRECENCY` | no | Whether Torchsnap records frecency for the view's items. |
+| `type Context` | yes | The gadget type, which the view shares with its gadget. |
+| `type Msg` | yes | The view's messages. |
+| `open` | yes | Builds the model. |
+| `update` | yes | Reacts to one event. |
+| `view` | yes | Builds the whole screen as a tree of primitives. |
+| `image` | no | Returns the bytes of a picture the tree names. |
+| `subscriptions` | no | Lists what the session listens to. |
+| `close` | no | Runs when the session ends while the gadget still runs. |
+
+Each item in detail:
+
+- `TITLE` defaults to none. The gadget's card in Settings says "Opens the
+  Calculator view" by it, and shows `NAME` when there is no title.
+- `PREFIX` follows the rules of [prefix routing](/development/search/#prefix-routing).
+  It defaults to none.
+- `RECORD_FRECENCY` turns on [frecency](/development/interfaces/imports/#frecency)
+  for the view's items when one of their actions runs. It defaults to `false`.
+- `Context` is what `open`, `update` and `close` get. `view` does not get it.
+- `Msg` rides in the tree as the commands of actions, so it is
+  `Serialize + DeserializeOwned`.
+- `open` returns the model and a `Cmd`. An `Err` opens nothing, and the
+  launcher shows the text with the gadget's name.
+- `view` returns every row of the view's lists and grids too.
+- `image` is described under [Images](#images).
 
 `open` runs again when the launcher goes back to the view from a view it
 opened, so keep it cheap. That rebuild carries no user event, and Torchsnap
@@ -48,9 +94,10 @@ define_gadget!(Notes, views: [NotesView, NoteView]);
 ```
 
 Torchsnap opens only the views of that list. A request for another shows
-`<gadget>: this view is not available` in the launcher's footer. A gadget whose
-actions all belong to its views has no use for `Gadget::Msg` and names
-`Never`, a type with no values. The Emoji Picker does:
+`<gadget>: this view is not available` in the launcher's footer.
+
+A gadget whose actions all belong to its views has no use for `Gadget::Msg`. It
+names `Never`, a type with no values, as the Emoji Picker does:
 `type Msg = Never;`.
 
 ### One call, one tree
@@ -497,7 +544,7 @@ fn detail(note: &Note) -> ui::Primitive<Msg> {
 }
 ```
 
-`ui::DETAIL_PADDING` (16 points) is the room the Clipboard Manager's history
+`ui::DETAIL_PADDING` (16 points) is the room the Clipboard's history
 leaves between its detail and the pane's edges. The scroll area keyed by the
 note keeps its offset while the same note is shown, and another note's detail
 starts at its top.

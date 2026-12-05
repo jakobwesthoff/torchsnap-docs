@@ -8,9 +8,9 @@ sidebar:
 import { Aside } from '@astrojs/starlight/components';
 
 Gadgets are distributed as `.torchsnap` archives. A `.torchsnap` file is a
-standard zip archive containing the gadget's [manifest](/development/manifest/), compiled WASM binary,
-and any additional files the gadget needs (SQL migrations, bundled assets). This page covers what goes into an archive, how to create one,
-and how gadgets are loaded by the host.
+standard zip archive. It holds the gadget's [manifest](/development/manifest/),
+the compiled WASM binary and any other files the gadget needs, such as SQL
+migrations and bundled assets.
 
 ## Archive contents
 
@@ -41,8 +41,29 @@ by the host. The following are rejected:
 - NUL bytes
 - Windows drive letters (`C:`, `z:`)
 
-This prevents path traversal attacks, which is important since third-party
+This prevents path traversal attacks, which matters because third-party
 gadgets are untrusted code.
+
+### Size limits
+
+Torchsnap checks the size of every file before it reads it:
+
+| File | Limit |
+|---|---|
+| The `.torchsnap` archive | 16 MiB |
+| `manifest.toml` | 1 MiB |
+| The WASM component | 64 MiB when decompressed |
+| Any other file: assets, migrations, data | 32 MiB when decompressed |
+
+The size is the one the archive declares for each entry. An archive whose
+file declares more than its limit does not install, and the error names the
+file: "gadget file `<name>` exceeds the `<N>`-byte decompressed size limit".
+An archive with a larger `manifest.toml` does not open.
+
+The same limits hold for a gadget in a directory, such as a development
+gadget. A directory entry that is not a regular file, such as a pipe, is
+refused. [`assets::read`](/development/interfaces/imports/#assets) fails with
+the same text for a file over its limit.
 
 ## Creating an archive
 
@@ -108,10 +129,10 @@ included without any change to the command.
 
 ## Development
 
-During development, gadgets do not need to be packaged into archives. In debug
-builds, the host automatically discovers every directory under the
-`gadgets/` workspace that contains a `manifest.toml`. This lets you iterate
-without creating a zip file on every change.
+During development, gadgets do not need to be packaged into archives. A debug
+build treats the `gadgets/` directory of the checkout as a gadget root of its
+own and loads every gadget it finds there. A release build never reads that
+directory. This lets you iterate without creating a zip file on every change.
 
 The typical development cycle is:
 
@@ -131,6 +152,21 @@ The typical development cycle is:
 Development gadgets appear with a "Dev" badge in the Gadgets settings panel to
 distinguish them from installed gadgets.
 
+### Environment variables
+
+Three environment variables change where Torchsnap looks for files and where
+it keeps its data:
+
+| Variable | Effect |
+|---|---|
+| `TORCHSNAP_REPO_ROOT` | Debug builds only. The checkout a debug build reads the staged bundled gadgets (`target/bundled-gadgets`), the mascot files and the notices from. By default it is the checkout the build came from. It does not move the `gadgets/` directory that a debug build loads as development gadgets, which is always the one of the checkout the build came from. |
+| `TORCHSNAP_RESOURCE_DIR` | A directory laid out like `Contents/Resources` of the app bundle. Torchsnap reads it before the bundle's own. Use it for a binary that runs outside a bundle. |
+| `TORCHSNAP_PROFILE_DIR` | An absolute path. The settings, data, cache and logs of the instance live below it, so a test instance leaves your own data alone. |
+
+To run an instance with the [control API](/control-api/) on and no global
+shortcut, set `TORCHSNAP_TEST_INSTANCE` as well. Torchsnap refuses it without
+`TORCHSNAP_PROFILE_DIR`.
+
 ## Installing and uninstalling
 
 ### Installing
@@ -146,9 +182,12 @@ the user's side.
 
 Torchsnap copies the archive before looking at it and rejects archives larger
 than 16 MiB. It then checks that the zip is valid, that `manifest.toml` is
-present and parseable, and that all referenced paths pass validation. The user
-sees a review of the gadget and every permission its manifest declares, and
-nothing is installed until they confirm it.
+present and parseable, and that all referenced paths pass validation. It also refuses an archive in which
+a file declares more than its [size limit](#size-limits), or in which the WASM
+component inflates past its limit.
+
+The user sees a review of the gadget and every permission its manifest
+declares. Nothing is installed until they confirm it.
 
 The gadget ID decides what an install does:
 
@@ -191,11 +230,17 @@ Users see every added permission before they confirm the update.
 
 ### Testing the install flow
 
-In a debug build, the host loads every gadget under the `gadgets/` workspace as
-a development gadget. Installing an archive with the same ID is rejected, so
-the review of your own gadget only shows the rejection. To try the install
-flow, run a release build (`just build --release`), which does not load
-development gadgets, and open your archive there.
+A debug build loads every gadget under `gadgets/` as a development gadget, and
+it rejects an install of an archive with the same ID. The review of your own
+gadget then only shows the rejection. To try the install flow, build and open
+the release bundle, which does not load development gadgets:
+
+```sh
+just start-bundle
+```
+
+Then open your `.torchsnap` archive in that app. `just start-bundle` builds
+`Torchsnap.app` and opens it, and it runs on macOS only.
 
 ### Uninstalling
 

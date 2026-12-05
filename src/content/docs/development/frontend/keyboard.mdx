@@ -149,7 +149,7 @@ the view while the search field has focus:
   hold several scroll areas. A view marks at most one `div` in its base
   layer and at most one inside an overlay, and while an overlay shows, only
   its marked `div` scrolls. The
-  [Clipboard Manager](/start/gadgets/clipboard-manager/)'s detail scrolls in
+  [Clipboard](/start/gadgets/clipboard-manager/)'s detail scrolls in
   a marked one.
 - A view without one scrolls its first list of lines to read, such as
   unwrapped [code](/development/frontend/views/#other-components). It moves by
@@ -165,8 +165,8 @@ The slot keys run the actions of the selected member: <kbd>Enter</kbd> its
 <kbd>Cmd</kbd>+<kbd>C</kbd> its `copy`, and so on, as the
 [slots](/development/search/#slots) table lists. <kbd>Cmd</kbd>+<kbd>,</kbd>
 runs the `open_settings` slot when the selected member fills it, and opens
-Torchsnap's settings otherwise. Outside macOS, <kbd>Ctrl</kbd> takes the place
-of <kbd>Cmd</kbd>.
+Torchsnap's settings otherwise. Torchsnap ships for macOS only, so the slot
+keys use <kbd>Cmd</kbd>.
 
 A slot key runs its action once per press: the repeats of a key held down run
 nothing.

@@ -7,20 +7,20 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-This page is the reference for what a gadget exports: the interfaces of the
-`torchsnap:gadget` package that Torchsnap calls, and the Rust SDK's `Gadget`
-trait that answers them. For the WIT notation, see the
-[WIT Primer](/development/interfaces/).
+A gadget answers Torchsnap through its exports. With the Rust SDK you
+implement one trait, `Gadget`, and `define_gadget!` answers every export from
+it. For the WIT notation, see the [WIT Primer](/development/interfaces/).
 
-A gadget exports four interfaces. Only `lifecycle` is required, and Torchsnap
-uses every other export when the component has it:
+A gadget exports four interfaces of the `torchsnap:gadget` package. Only
+`lifecycle` is required, and Torchsnap uses every other export when the
+component has it:
 
 | Interface | What Torchsnap calls it for |
 |---|---|
 | [`lifecycle`](#lifecycle) | Turning the gadget on (`enable`) and off (`disable`). |
-| [`gadget-events`](#gadget-events) | Everything gadget-wide that is not a query: actions on rows, settings page actions, setting changes, shortcuts, finished requests and timers, and the statistics of the settings page. |
+| [`gadget-events`](#gadget-events) | Every event that is not a query, and the statistics of the settings page. |
 | [`query`](#query) | The prefixes the gadget answers behind, and its answer to each keystroke. |
-| [`ui`](#ui) | The gadget's [views](/development/frontend/views/): describing them, opening a session, its events and its close. |
+| [`ui`](#ui) | The gadget's [views](/development/frontend/views/). |
 
 A gadget written with the Rust SDK implements one trait, `Gadget`, and
 `define_gadget!` answers every export of the world from it:
@@ -51,16 +51,39 @@ needed.
 
 | Item | Required | What it is |
 |---|---|---|
-| `type Msg` | yes | What actions on the gadget's rows carry, and what tasks and timers deliver. `Serialize + DeserializeOwned`. |
-| `const PREFIXES` | no | The search prefixes the gadget answers behind (see [Prefix routing](/development/search/#prefix-routing)). Default: none. |
-| `start(ctx) -> Result<(Self, Cmd<Msg>), String>` | yes | Torchsnap enabled the gadget. |
-| `stop(self)` | no | Torchsnap disables the gadget. |
-| `update(&mut self, GadgetEvent<Msg>) -> Cmd<Msg>` | no | Everything gadget-wide that is not a query. |
-| `subscriptions(&self) -> Sub<Msg>` | no | The [timers](#timers) the gadget wants, asked for after every call. |
-| `query(&self, &QueryRequest) -> (QueryResponse<Msg>, Cmd<Msg>)` | no | Every keystroke without a prefix, and behind one of `PREFIXES` (see [Search](/development/search/#query-mode)). |
-| `stats(&self, &StatsRequest) -> Result<StatsReply, String>` | no | The rows of a `stats` item of the [settings page](/development/frontend/settings-panels/#statistics). |
-| `catalog(&self) -> Vec<ui::Item<Msg>>` | no | The gadget's always-on entries (see [Catalog mode](/development/search/#catalog-mode)). |
-| `catalog_published(&mut self, &CatalogOutcome)` | no | What Torchsnap did with the catalog the SDK just published, when it refused the list. |
+| `type Msg` | yes | The message type of actions, tasks and timers. |
+| `const PREFIXES` | no | The search prefixes the gadget answers behind. |
+| `start` | yes | Builds the gadget when Torchsnap turns it on. |
+| `stop` | no | Runs when Torchsnap turns the gadget off. |
+| `update` | no | Handles every event that is not a query. |
+| `subscriptions` | no | Lists the [timers](#timers) the gadget wants. |
+| `query` | no | Answers a keystroke. |
+| `stats` | no | Answers a `stats` item of the settings page. |
+| `catalog` | no | Lists the gadget's always-on entries. |
+| `catalog_published` | no | Reports what Torchsnap did with the published catalog. |
+
+The signatures are:
+
+```rust
+type Msg: Serialize + DeserializeOwned + 'static;
+const PREFIXES: &'static [&'static str] = &[];
+
+fn start(ctx: StartContext) -> Result<(Self, Cmd<Self::Msg>), String>;
+fn stop(self);
+fn update(&mut self, event: GadgetEvent<Self::Msg>) -> Cmd<Self::Msg>;
+fn subscriptions(&self) -> Sub<Self::Msg>;
+fn query(&self, request: &QueryRequest) -> (QueryResponse<Self::Msg>, Cmd<Self::Msg>);
+fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String>;
+fn catalog(&self) -> Vec<ui::Item<Self::Msg>>;
+fn catalog_published(&mut self, outcome: &CatalogOutcome);
+```
+
+Four of the items have their own sections:
+
+- `PREFIXES` is in [Prefix routing](/development/search/#prefix-routing).
+- `query` is in [Query mode](/development/search/#query-mode).
+- `stats` is in the [settings page](/development/frontend/settings-panels/#statistics).
+- `catalog` is in [Catalog mode](/development/search/#catalog-mode).
 
 `QueryRequest` holds `query` and `matched_prefix`, `StatsRequest` holds
 `item`, and `CatalogOutcome` holds `accepted` and `reason`. All three
@@ -70,16 +93,16 @@ are `#[non_exhaustive]`. `StartContext` has no fields.
 
 | Variant | When |
 |---|---|
-| `Msg(msg)` | The user ran an action on one of the gadget's rows or its inline view, a task finished with its message, or a timer fired. |
-| `SettingsAction(id)` | An `action` item of the settings page ran; `id` is the item's `id`. |
-| `SettingChanged { key, value }` | One of the gadget's settings changed. `key` is relative to the gadget's namespace, `value` the JSON Torchsnap holds. |
-| `Shortcut(id)` | A global shortcut of the manifest's [`[shortcuts]`](/development/manifest/#shortcuts) was pressed. |
+| `Msg(msg)` | The user ran an action on a row or an inline view, a task finished, or a timer fired. |
+| `SettingsAction(id)` | An `action` item of the settings page ran. `id` is the item's `id`. |
+| `SettingChanged { key, value }` | A setting of the gadget changed. `key` is relative to the gadget's namespace, and `value` is the JSON Torchsnap holds. |
+| `Shortcut(id)` | The user pressed a global shortcut of the manifest's [`[shortcuts]`](/development/manifest/#shortcuts). |
 
 `GadgetEvent` is `#[non_exhaustive]`, so a `match` on it ends in a `_` arm.
 
-`start`, `update` and `query` return a `Cmd`: the [effects](#effects) the
-gadget asks Torchsnap for and the [tasks](#work-that-takes-time) it starts. A
-`Cmd` is a value, so a test asserts on it.
+`start`, `update` and `query` return a `Cmd`. It holds the [effects](#effects)
+the gadget asks Torchsnap for and the [tasks](#work-that-takes-time) it starts.
+A `Cmd` is a value, so a test asserts on it.
 
 `query` takes `&self`. A gadget that changes state while it answers keeps that
 state behind a `RefCell`.
@@ -96,6 +119,10 @@ interface lifecycle {
 Torchsnap compiles every gadget's component once when it starts and
 instantiates it on the first enable, and again on every enable after a
 disable. Each enable gets a fresh instance.
+
+Torchsnap runs the calls into one gadget instance one at a time, and it runs
+the `enable` and the `disable` of one gadget one after the other, so they never
+overlap.
 
 ### start
 
@@ -127,6 +154,27 @@ is dropped after it returns, so `stop` only needs to flush what is not already
 stored. Turning a gadget off drops the calls that wait for it, stops its timers
 and cancels its open requests.
 
+A call that is running gets up to 10 seconds to end. Then Torchsnap cuts it:
+a guest loop stops at the next 50 ms tick, and a wait or a SQL statement ends.
+A call that has already run for more than 2 seconds is cut at once, a query
+included. A gadget whose call had to be cut gets no `stop`, and a call that
+ends after the turn-off has no effect.
+
+A switch that goes off while the gadget starts cuts the start. The start ends
+with the error "the gadget was turned off while it started", and it does not
+run to its time limit.
+
+### Quitting
+
+When the user quits Torchsnap, the windows close first and the tray icon stays
+with its menu items hidden. Then Torchsnap disables all gadgets side by side,
+one thread each, under one shared deadline of 10 seconds.
+
+At the deadline, Torchsnap cuts the calls of every gadget that is still busy.
+An idle gadget is not cut, so its `stop` still runs. A gadget whose running
+call was cut at the deadline still runs its own `stop` with its own 10 seconds,
+so such a quit can take longer than 10 seconds.
+
 ### Setting changes
 
 When one of the gadget's settings changes, `update` gets
@@ -144,13 +192,22 @@ GadgetEvent::SettingChanged { key, value } => {
 
 ### Crashes
 
-A panic in the gadget, and a call that runs past one of its
-[limits](#limits), turn the gadget off. The switch goes off and stays off after
-a restart. Settings show "`<gadget>` crashed and was turned off: `<cause>`" on
-the Gadgets page and on the gadget's own page, and the launcher shows
-"`<gadget>` crashed and was turned off" above the results. Turning the switch on
-starts the gadget with a fresh instance. Torchsnap does not call `stop` on a
-crashed instance. An `Err` that a gadget returns on purpose is not a crash.
+A panic in the gadget turns the gadget off. So does a call that runs past one
+of its [limits](#limits), and any call that fails with a trap of the runtime.
+The switch goes off and stays off after a restart.
+
+Users see the crash in two places:
+
+- The launcher shows "`<gadget>` crashed and was turned off" above the
+  results. When several gadgets crashed, it shows "`<N>` gadgets crashed and
+  were turned off".
+- Settings show "`<gadget>` crashed and was turned off. Details in the log
+  file." under the gadget's switch and on its own page. The cause is in the
+  [developer console](/development/devtools/) and in the log file.
+
+There is no Retry button. Turning the switch on starts the gadget with a fresh
+instance, and Torchsnap does not call `stop` on a crashed instance. An `Err`
+that a gadget returns on purpose is not a crash.
 
 ## gadget-events
 
@@ -402,14 +459,22 @@ and the gadget is turned off like one that [crashed](#crashes):
 - **Time.** `query.answer` and every call of the `ui` export get 60 seconds.
   `enable`, `update` and `stats` get 120 seconds, and so does instantiating
   the component. Actions, settings actions, shortcuts, setting changes,
-  timer ticks and finished requests run in `update`. `stop`, and a view's
-  `close` when the gadget is turned off, get 10 seconds, the time a gadget
-  has to save and clean up whether it is turned off, uninstalled, updated or
-  the app quits. The time is wall time from the start of the call: a sleep, a
-  wait for the system's opener and a SQL statement all count against it.
+  timer ticks and finished requests run in `update`, so each of them gets 120
+  seconds. `stop`, and a view's `close` when the gadget is turned off, get 10
+  seconds. That is the time a gadget has to save and clean up when the user
+  turns it off, uninstalls it, updates it or quits.
+- **Wall time.** The time counts from the start of the call. A sleep, a wait
+  for the system's opener and a SQL statement all count against it. There is
+  no separate clock for compute and no ceiling above the limit. Only the
+  limit stops a call. A request that a task starts runs outside the call and
+  costs it nothing.
 - **Slow calls.** A call of the 60-second class that has run for 2 seconds,
   and one of the 120-second class that has run for 10 seconds, shows a note on
-  the gadget's card in Settings and in its console until it ends.
+  the gadget's card in Settings and in its console. The note reads, for
+  example: "Its search has run for more than 2 s. Searches skip the gadget
+  until the call ends, and Torchsnap turns the gadget off if the call runs
+  longer than 60 s." The call goes on, and the note goes when the call ends,
+  the gadget is turned off or it crashes. A 10-second call has no slow note.
 - **Memory.** All memories and tables of a gadget together are limited to
   256 MiB.
 - **Data handed over.** What a gadget hands Torchsnap in one call, or returns

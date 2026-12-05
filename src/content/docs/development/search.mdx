@@ -7,11 +7,10 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A gadget answers what the user types in the launcher. This page covers the ways
-it can answer, how its rows reach the result list, and what happens when the
-user runs one of a row's actions. The gadget's code implements the SDK's
-[`Gadget` trait](/development/interfaces/exports/#the-gadget-trait); the parts
-of it this page uses are `query`, `catalog`, `PREFIXES` and `update`.
+A gadget answers what the user types in the launcher with rows, and it
+decides what happens when the user runs a row's action. The gadget's code
+implements the SDK's [`Gadget` trait](/development/interfaces/exports/#the-gadget-trait).
+The parts it needs for search are `query`, `catalog`, `PREFIXES` and `update`.
 
 A gadget can answer in three ways, in any combination:
 
@@ -31,10 +30,11 @@ place of the result list.
 `query(&self, request)` runs on every keystroke without a matching prefix, and
 behind one of the gadget's `PREFIXES`. `request.query` is the text, without
 the prefix, and `request.matched_prefix` is the prefix or `None`. `query`
-answers from the gadget's state at once. Work that waits (a request, a
-command, a timer) runs in a
+answers from the gadget's state at once. Work that waits, such as a
+request, a command or a timer, runs in a
 [task](/development/interfaces/exports/#work-that-takes-time) that `query` may
-start in the `Cmd` it returns. Torchsnap honours no effect from `query`.
+start in the `Cmd` it returns. `query` cannot ask for effects, and Torchsnap
+ignores them.
 
 The answer is a `QueryResponse<Msg>`:
 
@@ -69,14 +69,19 @@ fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>
 
 `key` identifies the row within the gadget's rows, and Torchsnap records which
 rows the user picks by it ([frecency](/development/interfaces/imports/#frecency)).
-`title` is what the user reads. The texts of a row, its title, subtitle and
-keywords, are lines of up to 256 graphemes without control characters: a `&str`
-or a `String` is cleaned and cut on its way in. The other builders are `subtitle`, `icon`,
-`keywords`, `title_highlights` and `subtitle_highlights`, the
-[action slots](#slots) and `with_actions`, which sets every slot at once.
-Highlights are strictly ascending UTF-16 code unit offsets that the launcher
-draws in bold. A row's fields are private, so a row can grow without a change
-to gadget code.
+`title` is what the user reads.
+
+The other builders are:
+
+- `subtitle`, `icon` and `keywords`.
+- `title_highlights` and `subtitle_highlights`. Highlights are strictly
+  ascending UTF-16 code unit offsets that the launcher draws in bold.
+- The [action slots](#slots), and `with_actions`, which sets every slot at once.
+
+The texts of a row, its title, subtitle and keywords, are lines of up to 256
+graphemes without control characters. A `&str` or a `String` is cleaned and cut
+on its way in. A row's fields are private, so a row can grow without a change to
+gadget code.
 
 `query` takes `&self`. A gadget that changes state while it answers keeps that
 state behind a `RefCell`, as the [ZeroTier](/start/gadgets/zerotier/) gadget
@@ -93,17 +98,24 @@ match 1 000 ([Bangs](/start/gadgets/bangs/)) and a recognized URL 500
 ### What Torchsnap checks in rows
 
 Torchsnap checks every answer against its limits: at most 512 rows, and within
-2 000 nodes and 512 KiB of text. As for a view's tree, a rule that a row breaks
-refuses the whole answer, and the gadget's rows for that query show as if it had
-answered `nothing()`. The developer console names the row and the rule.
-The rules are a key of 1 to 128 bytes without control characters and not used
-by an earlier row, a title that shows something, an action command of at most
-4 096 bytes and a label that is a line, and highlights inside their text. Rows
-that do not decode as the types declare are refused too.
+2 000 nodes and 512 KiB of text. A row breaks the answer when it breaks one of
+these rules:
 
-The SDK sends the first 512 rows and writes a warning for the rest, and leaves
-out highlights that lie outside their text. A title that shows nothing or a key
-used twice stays the gadget's to keep out of rows it builds from data.
+- Its key has 1 to 128 bytes, has no control characters and no earlier row of
+  the answer uses it.
+- Its title shows something.
+- Each action command is at most 4 096 bytes, and each label is a line.
+- Its highlights lie inside their text.
+
+A rule that a row breaks refuses the whole answer, as for a view's tree. The
+gadget's rows for that query then show as if it had answered `nothing()`. The
+developer console names the row and the rule. Rows that do not decode as the
+types declare are refused too.
+
+The SDK sends the first 512 rows and writes a warning for the rest. It also
+leaves out highlights that lie outside their text. A title that shows nothing
+and a key used twice stay in your hands: keep them out of rows you build from
+data.
 
 In a test, `testing::query` and `testing::query_with_prefix` fail when Torchsnap
 would refuse the answer, so the rows a test sees are the rows the user sees.
@@ -248,8 +260,9 @@ held down run nothing.
 | `delete` | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | "Delete" |
 | `open_settings` | <kbd>Cmd</kbd>+<kbd>,</kbd> | "Open settings" |
 
-Outside macOS, <kbd>Ctrl</kbd> takes the place of <kbd>Cmd</kbd>. The default
-labels are the same English text on every platform. `primary` and `secondary`
+Torchsnap ships for macOS only, so the slots use <kbd>Cmd</kbd>. The manifest's
+`CmdOrCtrl` in a shortcut default also means <kbd>Cmd</kbd>. The default
+labels are English text. `primary` and `secondary`
 mean something different in each gadget, so always give them a label.
 <kbd>Cmd</kbd>+<kbd>,</kbd> runs the `open_settings` slot while the selected
 row fills it, and opens Torchsnap's settings otherwise.
@@ -336,7 +349,7 @@ Rows, catalog entries and the `icon` primitive take an `Icon`:
 
 | Case | Value | Example |
 |---|---|---|
-| `HeroIcon(name)` | A [Heroicons](https://heroicons.com/) outline icon by name. | `"calculator"`, `"globe-alt"` |
+| `HeroIcon(name)` | An icon of the [Heroicons](https://heroicons.com/) v2.2.0 outline set, by name. | `"calculator"`, `"globe-alt"` |
 | `Emoji(text)` | A single emoji. | `"👋"` |
 | `DataUrl(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
 | `AssetIcon(path)` | A file bundled in the gadget archive, relative to the gadget root. | `"assets/icon.svg"` |
@@ -347,7 +360,8 @@ most 1 MiB, and at most 1024 pixels a side for the pixel formats. Anything
 else, a missing file, and an `AssetIcon` path that is absolute or leaves the
 gadget archive show the default icon, and the app logs why. An SVG image is
 rebuilt from a subset of SVG before it is drawn, and one outside the subset
-shows the default icon.
+shows the default icon. A `HeroIcon` name that is not in the set shows the
+`command-line` icon.
 
 `AppIcon` needs `app-icons = true` under
 [`[permissions]`](/development/manifest/#boolean-flags). If the application

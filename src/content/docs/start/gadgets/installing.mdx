@@ -51,14 +51,19 @@ what it touches:
 | Group | What the gadget can do |
 |---|---|
 | **Runs programs** | Run specific programs on your computer, with the arguments, folders and variables listed. Each program runs outside the gadget's sandbox, with your rights. **Any arguments** or **Any value** marks a rule that lets the gadget choose an argument or a variable's value freely. |
-| **Network** | Connect to the listed websites, or to any website. Fetch website titles and icons. |
+| **Network** | Connect to the listed websites, or to any website. Fetch website titles and icons. A website on your Mac or your local network is marked, for example "http://localhost:9993 on this Mac". |
 | **Files** | Read the listed files, open files and folders, or show files in the file manager. |
 | **Opens links** | Open links of the listed kinds, such as `https:` links in your browser. |
 | **Clipboard** | Copy text to the clipboard. |
 | **Own data** | Keep its own settings and database, remember which of its results you pick most often, use the app icon cache, and look up standard folder locations. |
+| **Shows content in the launcher** | Show an answer above the results, without you asking for the gadget. |
 
 Torchsnap enforces this list while the gadget runs. If a gadget tries
 something in these groups that it didn't ask for, the attempt is blocked.
+
+Each program the gadget may run also shows its limits in one line, such as
+"limited to 1 minute, 1 MiB of output per stream and 4 KiB of input". A
+program without a tighter limit than Torchsnap's own has no such line.
 
 Groups that reach beyond the gadget's own data carry a **Broad access** label:
 running programs, opening arbitrary files and folders, and connecting to any
@@ -73,7 +78,14 @@ computer.
 
 If the file isn't a valid gadget, is larger than 16 MiB, or uses the ID of a
 gadget that ships with Torchsnap, the review says why and offers only
-**Dismiss**.
+**Dismiss**. It does the same for a gadget that holds a file over its size
+limit: 1 MiB for the manifest, 64 MiB for the gadget's program and 32 MiB for
+every other file.
+
+The review also refuses a gadget made for another gadget API. A gadget for an
+older API reads "`<Gadget>` was made for an older version of Torchsnap. Install
+an updated version of the gadget." One for a newer API reads "`<Gadget>` needs
+a newer version of Torchsnap. Update Torchsnap."
 
 After you click **Install**, the gadget appears in the list with **Installs on
 restart**. See [Apply changes with a restart](#apply-changes-with-a-restart).
@@ -126,6 +138,21 @@ A bar above the list counts the waiting changes:
 Click **Restart now** to apply them. Torchsnap restarts and opens Settings on
 the Gadgets section again, so you can see the result. The waiting changes are
 also applied whenever you quit and start Torchsnap yourself.
+
+## When a gadget crashes
+
+A gadget whose code crashes is turned off, and Torchsnap does not start it
+again by itself. The launcher shows "`<Gadget>` crashed and was turned off"
+above the results. When several gadgets crashed, it shows "`<N>` gadgets
+crashed and were turned off". The notice has a **Gadget settings** button and a
+**Dismiss** button. **Dismiss** hides the notice for every gadget it names. A
+gadget that you turn on again and that crashes again shows the notice anew.
+
+In Settings → Gadgets, the gadget's switch is off and the gadget's page says
+"`<Gadget>` crashed and was turned off. Details in the log file." There is no
+retry button. Turn the switch on to start the gadget again. The note stays
+until you do that or restart Torchsnap, and after a restart the gadget is
+still off.
 
 ## Uninstall a gadget
 

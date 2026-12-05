@@ -7,10 +7,9 @@ sidebar:
 
 import { Aside, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This tutorial walks through building a gadget from the template. By the end you
-will have a working gadget that lists famous quotes in the launcher, copies one
-to the clipboard when you press <kbd>Enter</kbd>, and has tests that run on
-your machine.
+This tutorial builds a gadget from the template. By the end you have a gadget
+that lists famous quotes in the launcher and copies one to the clipboard when
+you press <kbd>Enter</kbd>. It has tests that run on your machine.
 
 ## Prerequisites
 
@@ -43,8 +42,8 @@ pick a name for your gadget:
 cp -r gadgets/template gadgets/quotes
 ```
 
-The template shows more than this tutorial needs: SQL storage, a timer and
-a settings page. Remove its migrations, which only the SQL storage uses:
+The template shows more than this tutorial needs: SQL storage, a timer and a
+settings page. Remove its migrations, which only the SQL storage uses:
 
 ```sh
 rm -r gadgets/quotes/migrations
@@ -72,7 +71,7 @@ clipboard = true
 
 The `wasm` field must match the compiled binary filename. Cargo converts
 hyphens to underscores in crate names, so `quotes-gadget` produces
-`quotes_gadget.wasm`. `api` names the gadget API; the build writes it for you.
+`quotes_gadget.wasm`. `api` names the gadget API, and the build writes it for you.
 
 Gadgets run in a sandbox, and host capabilities are **deny by default**. This
 gadget writes to the clipboard, which needs `clipboard = true`. A gadget that
@@ -120,103 +119,149 @@ members = [
 ## Writing the gadget
 
 A gadget is one Rust type that holds its state and implements the SDK's
-[`Gadget` trait](/development/interfaces/exports/#the-gadget-trait).
-`define_gadget!` registers it as the component. Replace
-`gadgets/quotes/src/lib.rs` with:
+[`Gadget` trait](/development/interfaces/exports/#the-gadget-trait). The gadget
+we are building lists three quotes and copies one to the clipboard. It uses
+catalog mode: it hands Torchsnap a fixed list of entries, and Torchsnap matches
+them against what the user types. The blocks below, in order, make up
+`gadgets/quotes/src/lib.rs`. Replace the template's file with them one by one.
+
+### The gadget type
 
 ```rust title="src/lib.rs"
 use serde::{Deserialize, Serialize};
 use torchsnap_gadget_sdk::prelude::*;
 
-/// The gadget's state. The quotes are constants, so it holds nothing.
 struct QuotesGadget;
 
-/// What the actions on the quote rows carry: the text to copy.
+define_gadget!(QuotesGadget);
+```
+
+`QuotesGadget` is the gadget's state. The quotes are constants, so it holds
+nothing. `define_gadget!` registers the type as the component, so Torchsnap
+can call it. The prelude brings the `Gadget` trait, its types, the service
+modules such as `clipboard` and the logging macros such as `info!` into scope.
+
+### The message type
+
+```rust
 #[derive(Serialize, Deserialize)]
 enum Command {
     Copy(String),
 }
+```
 
-/// Each quote with its author.
+Every action on a quote carries a message. When the user runs the action,
+Torchsnap hands the message back to the gadget, so the message holds what the
+action needs: here, the text to copy. The SDK sends messages as JSON, so the
+type derives serde's `Serialize` and `Deserialize`.
+
+### Implementing the trait
+
+```rust
+impl Gadget for QuotesGadget {
+    type Msg = Command;
+
+    // start, catalog and update follow below.
+}
+```
+
+`type Msg` names the message type. The three methods of the next sections go
+inside this `impl`.
+
+### Starting
+
+```rust
+fn start(_ctx: StartContext) -> Result<(Self, Cmd<Command>), String> {
+    info!(quotes = QUOTES.len(); "Quotes gadget enabled");
+    Ok((QuotesGadget, Cmd::none()))
+}
+```
+
+`start` runs when Torchsnap turns the gadget on. It returns the gadget's value,
+which the SDK passes to every later call, and a `Cmd`. A `Cmd` is the work the
+gadget asks Torchsnap for. `Cmd::none()` asks for nothing.
+
+`info!` writes a log record with the field `quotes`. The
+[developer console](/development/devtools/) shows it.
+
+### Catalog entries
+
+```rust
 const QUOTES: &[(&str, &str)] = &[
     ("Albert Einstein", "Imagination is more important than knowledge."),
     ("Ada Lovelace", "That brain of mine is something more than merely mortal."),
     ("Grace Hopper", "The most dangerous phrase in the language is: we've always done it this way."),
 ];
 
-impl Gadget for QuotesGadget {
-    type Msg = Command;
+fn catalog(&self) -> Vec<ui::Item<Command>> {
+    QUOTES
+        .iter()
+        .enumerate()
+        .map(|(index, (author, text))| {
+            ui::item(format!("quote-{index}"), *text)
+                .subtitle(*author)
+                .icon(Icon::HeroIcon("chat-bubble-left-right".into()))
+                .keywords([*author])
+                .primary("Copy Quote", Command::Copy((*text).to_owned()))
+                .copy(Action::new(Command::Copy((*text).to_owned())))
+        })
+        .collect()
+}
+```
 
-    fn start(_ctx: StartContext) -> Result<(Self, Cmd<Command>), String> {
-        info!(quotes = QUOTES.len(); "Quotes gadget enabled");
-        Ok((QuotesGadget, Cmd::none()))
-    }
+Put the `const` above the `impl`. `catalog` returns the gadget's always-on
+entries. Torchsnap keeps the list and matches it against everything the user
+types, across each entry's title and keywords, without calling the gadget
+again. Searching for "lovelace" finds the second quote through its keyword.
 
-    fn catalog(&self) -> Vec<ui::Item<Command>> {
-        QUOTES
-            .iter()
-            .enumerate()
-            .map(|(index, (author, text))| {
-                ui::item(format!("quote-{index}"), *text)
-                    .subtitle(*author)
-                    .icon(Icon::HeroIcon("chat-bubble-left-right".into()))
-                    .keywords([*author])
-                    .primary("Copy Quote", Command::Copy((*text).to_owned()))
-                    .copy(Action::new(Command::Copy((*text).to_owned())))
-            })
-            .collect()
-    }
+Each entry is built with `ui::item(key, title)`:
 
-    fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
-        match event {
-            GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
-                Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
-            },
-            _ => Cmd::none(),
-        }
+- The key is unique within the gadget. Torchsnap uses it to remember which
+  entries the user picks most often.
+- `subtitle`, `icon` and `keywords` add the second line, the
+  [Heroicons](https://heroicons.com/) icon and the extra search terms.
+- `primary` sets the action that runs on <kbd>Enter</kbd>, and `copy` sets the
+  one that runs on <kbd>Cmd</kbd>+<kbd>C</kbd>. Both carry the same message.
+
+[Search](/development/search/) covers the other ways to answer, such as `query`
+for results the gadget computes on every keystroke.
+
+### Running an action
+
+```rust
+fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
+    match event {
+        GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
+            Ok(()) => Cmd::dismiss(),
+            Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+        },
+        _ => Cmd::none(),
     }
 }
+```
 
-define_gadget!(QuotesGadget);
+`update` receives everything the gadget reacts to that is not a query. The
+message of an action arrives as `GadgetEvent::Msg`. The gadget copies the text
+with the [`clipboard`](/development/interfaces/imports/#clipboard) import.
 
+`Cmd::dismiss()` closes the launcher after a successful copy. When the copy
+fails, `Cmd::show_message` keeps the launcher open and shows the failure in its
+footer. `GadgetEvent` can grow, so the `match` ends in a `_` arm.
+
+## Testing
+
+With the SDK's `testing` feature, the gadget's tests run on your machine. The
+SDK answers every host service from fakes, and its drivers call the gadget the
+way Torchsnap does.
+
+Add this line at the end of `gadgets/quotes/src/lib.rs`:
+
+```rust
 #[cfg(test)]
 mod tests;
 ```
 
-The parts, from the top:
-
-- **The prelude.** `use torchsnap_gadget_sdk::prelude::*;` brings the trait,
-  its types, the service modules such as `clipboard`, and the logging macros
-  such as `info!` into scope.
-- **The state.** `start` builds the gadget's value when Torchsnap turns the
-  gadget on, and the SDK passes it to every later call. This gadget needs no
-  state, so `QuotesGadget` is empty. The `Cmd` that `start` returns is the work
-  the gadget asks for; `Cmd::none()` asks for nothing.
-- **The message type.** `type Msg` is what the actions on the gadget's rows
-  carry. When the user runs an action, `update` gets its message back as
-  `GadgetEvent::Msg`, so the message holds everything the action needs: here,
-  the text to copy.
-- **The catalog.** `catalog` returns the gadget's always-on entries. Torchsnap
-  keeps the list and matches it against everything the user types, across
-  each entry's title and keywords, without calling the gadget again. Each
-  entry is built with `ui::item(key, title)`. Its `primary` action runs on
-  <kbd>Enter</kbd>, its `copy` action on <kbd>Cmd</kbd>+<kbd>C</kbd>, and both
-  carry the same message. [Search](/development/search/) covers the other
-  ways to answer, such as `query` for results the gadget computes on every
-  keystroke.
-- **The action.** `update` copies the text with the
-  [`clipboard`](/development/interfaces/imports/#clipboard) host import and
-  answers `Cmd::dismiss()`, which closes the launcher. When the copy fails,
-  `Cmd::show_message` keeps the launcher open and shows the failure in its
-  footer. `GadgetEvent` can grow, so the `match` ends in a `_` arm.
-
-## Testing
-
-With the SDK's `testing` feature, the gadget's tests run on your machine: the
-SDK answers every host service from fakes, and its drivers call the gadget the
-way Torchsnap does. Replace the template's tests in
-`gadgets/quotes/src/tests.rs` with:
+Then replace the template's tests in `gadgets/quotes/src/tests.rs` with:
 
 ```rust title="src/tests.rs"
 use super::*;
@@ -244,7 +289,9 @@ fn every_quote_is_in_the_catalog() {
 ```
 
 `testing::start` reads the gadget's `manifest.toml` with Torchsnap's own
-parse, so it fails where Torchsnap would refuse the manifest. Run the tests:
+parse, so it fails where Torchsnap would refuse the manifest. The first test
+runs the action as the launcher does and checks what the gadget asked for and
+what it wrote to the clipboard. The second checks the catalog. Run the tests:
 
 ```sh
 just test-gadget quotes
@@ -252,7 +299,51 @@ just test-gadget quotes
 
 The gadget workspace builds for `wasm32-wasip2` by default, so a plain
 `cargo test` there builds the tests for WebAssembly and runs none of them.
-`just test-gadget` runs them on your machine.
+`just test-gadget` runs them on your machine. Further arguments go to
+`cargo test`, so `just test-gadget quotes every_quote` runs one test.
+
+### The drivers
+
+The functions in `torchsnap_gadget_sdk::testing` call the gadget the way
+Torchsnap does:
+
+| Driver | What it does |
+|---|---|
+| `start`, `start_with`, `start_from` | Start the gadget on fresh fakes. |
+| `restart` | Stop the gadget and start a new value on the same fakes. |
+| `update` | Deliver an event and return the `Cmd` Torchsnap would act on. |
+| `query`, `query_with_prefix` | Call `query` and return its answer. |
+| `catalog` | Return the entries `catalog` declares. |
+| `stats` | Call `stats` for one item of the settings page. |
+| `tick` | Fire a timer by its key. |
+| `with_gadget` | Read or change the gadget's value. |
+| `pending`, `answer_http`, `answer_command`, `answer_metadata` | List the requests a task waits on and answer one. |
+| `elapse` | Move the test's clock from sleep to sleep. |
+
+`start_with` takes a closure that seeds the fakes before the gadget starts.
+`start_from` takes another directory that holds a `manifest.toml`.
+
+The drivers fail the test where Torchsnap would refuse the call:
+
+- The gadget asks for an effect that Torchsnap drops at that entry point.
+- A message does not encode to JSON and decode again to the same value.
+- A query answer holds rows or an inline view that Torchsnap would refuse, or
+  an inline view the manifest does not grant with `inline-view = true`.
+- The gadget keeps waking itself. After 100 calls in a row, the driver fails
+  with "the gadget keeps waking itself".
+
+### The fakes
+
+`Fakes::current()` reads what the gadget did and sets what Torchsnap answers.
+It covers the clipboard, the opener, settings, frecency, files and assets, the
+platform, HTTP, website metadata, logging and SQL. A test reads
+`Fakes::current().clipboard_writes()` as the one above does, and a test of a
+gadget with an HTTP call answers the request with `answer_http`.
+
+The fakes follow the manifest. A scheme, an origin or a path the manifest does
+not grant is refused, as Torchsnap refuses it. SQL runs on an in-memory SQLite
+database with the migrations of `[storage.sql]` applied. The state of the
+fakes belongs to the test's thread, and `testing::start` begins a fresh one.
 
 ## Building
 

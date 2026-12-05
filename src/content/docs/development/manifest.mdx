@@ -28,7 +28,7 @@ icon = "heroicons:sparkles"
 api = "0.12"
 
 [settings]
-enabledFeature = true
+enabled_feature = true
 threshold = 42
 
 [permissions]
@@ -58,7 +58,7 @@ migrations = ["migrations/001_init.sql"]
 [[settings-page.section]]
 [[settings-page.section.item]]
 type = "toggle"
-key = "enabledFeature"
+key = "enabled_feature"
 label = "Enable the feature"
 
 [shortcuts]
@@ -92,7 +92,7 @@ All fields are required. `cargo torchsnap build` writes `api` for you.
 | `description` | string | Short description shown in the settings header. |
 | `version` | string | A [semantic version](https://semver.org/), such as `"1.2.0"` or `"1.0.0-beta.1"`. Shown after the gadget's name in settings. |
 | `wasm` | string | Path to the compiled WASM binary, relative to the gadget root. |
-| `icon` | string | `"heroicons:<name>"` for a [Heroicons](https://heroicons.com/) icon, `"emoji:<character>"`, a `data:image/<type>` URL, or a path to an image file in the gadget, relative to its root. |
+| `icon` | string | `"heroicons:<name>"` for a Heroicons icon, `"emoji:<character>"`, a `data:image/<type>` URL, or a path to an image file in the gadget, relative to its root. See [Icons](#icons). |
 | `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.12"`. `cargo torchsnap build` writes it. |
 
 The `wasm` field must match the compiled binary filename. Cargo converts
@@ -115,6 +115,21 @@ There is no `prefixes` key. A manifest that has one does not load, with
 gadget's code (`Gadget::PREFIXES`)". The prefixes live in the gadget's code,
 as [Prefix routing](/development/search/#prefix-routing) describes.
 
+### Icons
+
+A `heroicons:<name>` icon names an icon of the
+[Heroicons](https://heroicons.com/) v2.2.0 outline set, the 24 px outline icons.
+Torchsnap embeds that set, so only its names work: `sparkles`, `calculator`,
+`globe-alt`, `chat-bubble-left-right` and `puzzle-piece` are among them. The
+solid, mini and micro variants have no names. A name that is not in the set
+shows the `command-line` icon, and no error tells you about the typo.
+
+An icon that is an image file takes a path relative to the gadget root, such as
+`icon = "assets/icon.webp"`. The file is a PNG, WebP, ICO, JPEG, GIF or SVG
+image of at most 1 MiB, and at most 1024 pixels a side for the pixel formats.
+A file that breaks one of these rules, or a missing file, shows the default
+icon and writes a warning to the log.
+
 ### The gadget API version
 
 `api` names the gadget API the component was built for. The host compares it
@@ -126,7 +141,20 @@ with the same sentence. A gadget built for a newer API than the host's reads
 "`<Gadget>` needs a newer version of Torchsnap. Update Torchsnap." The host
 checks `api` before anything else in the manifest, so a gadget for another API
 gets this message and no other error. A manifest without `api` does not load:
-the error names the key and says that `cargo torchsnap build` writes it.
+the error names the key and says that `cargo torchsnap build` writes it. A
+value that is not `major.minor` fails with "invalid manifest: `api` must look
+like `0.12` (major.minor), found `<value>`".
+
+The developer's wording of the refusal goes to the log as a warning:
+
+- "built for gadget API `<X>`, this Torchsnap needs 0.12, rebuild the gadget
+  against the current SDK".
+- "built for gadget API `<X>`, this Torchsnap supports up to 0.12, update
+  Torchsnap".
+
+A gadget that you pack without `cargo torchsnap build` needs `api` written by
+hand. Give it the version of the SDK you built against, as
+[Packaging](/development/packaging/#creating-an-archive) describes.
 
 ## Settings defaults
 
@@ -137,8 +165,8 @@ are written into the settings store. Once the user changes a value on the
 gadget's settings page, the user's value takes precedence and the manifest
 default is never applied again for that key.
 
-Keys are arbitrary (camelCase by convention). Values can be any JSON-compatible
-type: booleans, integers, floats, strings.
+Keys are arbitrary, and the bundled gadgets write them in snake_case. Values
+can be any JSON-compatible type: booleans, integers, floats, strings.
 
 ```toml title="manifest.toml"
 [settings]
@@ -281,23 +309,63 @@ At call time, the host parses the request URL and extracts its origin (scheme +
 host + non-default port). A request to `https://api.example.com/v1/data`
 produces the origin `https://api.example.com`, which must be in the list. Port
 normalization is automatic: `https://example.com:443` and
-`https://example.com` are the same origin. Only `http` and `https` URLs with a
-host are allowed, under `"*"` too, and a redirect is followed only to an
-origin the list allows.
+`https://example.com` are the same origin.
 
-A request never reaches a private address (loopback, `10.0.0.0/8`,
-`172.16.0.0/12`, `192.168.0.0/16`, link-local, the shared range
-`100.64.0.0/10` and their IPv6 counterparts), under `"*"` too and also when a
-listed name resolves to one. Two ways open a private address:
+#### Schemes and redirects
+
+Only `http` and `https` URLs with a host are allowed, under `"*"` too. A URL
+with another scheme, such as `ftp:`, `file:`, `data:` or `mailto:`, is refused
+when the request starts. A URL that does not parse fails with `InvalidArgument`.
+
+Torchsnap follows a redirect only to an origin the list allows, and at most 10
+of them per request. A redirect to another origin fails with
+`HttpError::Denied`, and its text is the origin of the refused hop, such as
+`http://127.0.0.1:8080`.
+
+#### Private addresses
+
+A request never reaches a private address, under `"*"` too and also when a
+listed name resolves to one. These ranges count as private:
+
+- Loopback: `127.0.0.0/8` and `::1`.
+- Private networks: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`.
+- Link-local: `169.254.0.0/16`, which holds the cloud metadata address
+  `169.254.169.254`, and `fe80::/10`.
+- Shared address space: `100.64.0.0/10`.
+- Unique local: `fc00::/7`, and the deprecated site-local `fec0::/10`.
+- Unspecified: `0.0.0.0/8`, `::` and the deprecated IPv4-compatible
+  `::/96`.
+- IPv4-mapped addresses and NAT64 addresses under `64:ff9b::/96`, which count
+  by the IPv4 address in them. The local-use prefix `64:ff9b:1::/48` is refused
+  as a whole.
+
+The check holds for the address Torchsnap connects to. A host name whose DNS
+answer is private is refused, and of a mixed answer only the public addresses
+stay. Names such as `nas.lan`, `*.local`, Tailscale names and internal company
+names cannot reach a private address, even when they are in `origins`, unless
+`local-network` lists them.
+
+Where the refusal shows:
+
+- For the URL the gadget names, the request fails when it starts with
+  "`<origin>` is a private address".
+- For a redirect hop, the request fails with `HttpError::Denied` and the same
+  text.
+- For a DNS answer, it fails with `HttpError::Denied` and "`<host>` resolves
+  to the private address `<address>`".
+
+Two ways open a private address:
 
 - An origin that names `localhost` or an IP literal, such as
-  `http://localhost:9993`, reaches exactly that address and port. `localhost`
-  means `127.0.0.1` and `::1` without asking DNS. The install review marks such
-  an origin, "on this Mac" for `localhost` and loopback addresses and "on your
-  local network" for the others.
+  `http://localhost:9993`, reaches exactly that address, scheme and port.
+  `localhost` means `127.0.0.1` and `::1` without asking DNS, and it does not
+  grant `127.0.0.1`. The install review marks such an origin, "on this Mac" for
+  `localhost` and loopback addresses and "on your local network" for the
+  others. These origins need no `local-network` entry.
 - `local-network` lists origins whose names may resolve to private addresses.
   The install review shows each as "on your local network". The name's DNS
-  decides where the request goes.
+  decides where the request goes, so whoever controls that DNS can point it at
+  any device on the local network.
 
 A gadget that talks to a home server found by name would declare:
 
@@ -307,8 +375,25 @@ origins = ["http://nas.lan:8123"]
 local-network = ["http://nas.lan:8123"]
 ```
 
+The manifest refuses a `local-network` list that is empty, one that holds
+`"*"`, an entry with a path, query or fragment, and an entry that is not in
+`origins`. Only the listed origins resolve privately. The same host on another
+port or scheme is refused.
+
 A redirect from a public server never leads to a private address, with or
-without these grants. Gadget requests ignore the proxy environment variables.
+without these grants. A redirect between private origins that the gadget
+granted is followed, and so is one from there out to a public origin in the
+list. Gadget requests ignore the proxy environment variables.
+
+Three limits of the check:
+
+- On an IPv6 network, the global address of another device, of the router or
+  of a service on the Mac that listens on all addresses counts as public.
+- A VPN tool in fake-IP mode answers names with addresses from
+  `198.18.0.0/15` and resolves them itself, so the check does not hold under
+  it.
+- A NAT64 address under a prefix that your network picks for itself counts as
+  public.
 
 <Aside type="danger" title="Trust-all mode">
   The special value `"*"` allows every public `http` and `https` origin. Use it
@@ -418,13 +503,35 @@ inner constraint. If no rule matches, the call is rejected before the process is
 A call's timeout is 10 seconds unless the gadget sets one, cut to the rule's
 `timeout-ms-max` and to 30 minutes. Its output is capped at 4 MiB per stream
 unless the gadget sets a cap, cut to the rule's `max-output-bytes` and to
-64 MiB. A call that sends more input than the rule's `max-stdin-bytes` is
-refused with `denied` before the program starts.
+64 MiB. The cap applies to stdout and to stderr each. A call that sends more
+input than the rule's `max-stdin-bytes` is refused with `denied` before the
+program starts, and without that key the host sets no maximum for the input.
 
-`open`, `xdg-open` and `start` cannot be a rule's `binary`, by base name in any
-directory and in any letter case, and a call whose program is a symbolic link
-to one of them is refused. A gadget that opens files with their registered
-application declares [`open-path`](#opener) instead.
+The install review and the gadget's card show the limits of each rule as one
+line, such as "limited to 1 minute, 1 MiB of output per stream and 4 KiB of
+input". A limit that is not tighter than the host's own does not appear, and a
+rule that sets no tighter limit gets no line. When an update raises a limit,
+the review lists that program as new. A lowered or equal limit changes
+nothing.
+
+#### Which program runs
+
+Torchsnap resolves the rule's program before each call, following symbolic
+links, and the file it resolves to is what runs. `argv[0]` stays the name the
+rule gives.
+
+#### Openers
+
+`open`, `xdg-open` and `start` cannot be a rule's `binary`. The check uses the
+base name in any directory and in any letter case, so `/usr/bin/open` and
+`OPEN` are refused, while `openssl`, `startx` and `opener-tool` pass. A rule
+that names an opener fails to load with: Command rule `<N>`: the binary
+"`<binary>`" is an opener, which starts whatever application is registered for
+its argument; use `[permissions.opener] open-path = true` instead.
+
+A call whose program resolves to an opener through a symbolic link is refused
+with `denied`. A gadget that opens files with their registered application
+declares [`open-path`](#opener) instead.
 
 <Aside type="note">
   No shell wrapping is applied. Arguments go directly to the process via
@@ -612,7 +719,10 @@ A `max-size` below 1 MiB, a TOML number or another form refuses the manifest.
 A value past 4 GiB is held to 4 GiB with a warning in the gadget's console. The
 install review names a bound other than 256 MiB, and an update that raises it
 asks the user again. A write past the bound fails with "database or disk is
-full".
+full". An update that
+lowers `max-size` below the database's size keeps the data. The gadget starts
+and reads, and writes that need new pages fail. The console says so until the
+gadget deletes rows and calls `db.vacuum()`.
 
 ### How migrations work
 
@@ -632,6 +742,27 @@ authorized". `SAVEPOINT`, `RELEASE` and `ROLLBACK TO` work.
 Migrations follow the same rules as the rest of your gadget's SQL (see
 [What your SQL can reach](/development/interfaces/imports/#what-your-sql-can-reach)).
 If the host refuses a statement in a migration, your gadget fails to enable.
+
+### Migration limits
+
+Migrations run under bounds of their own:
+
+- All migrations of one start together may run for 5 minutes. A migration that
+  runs longer fails the start. Turning the gadget off or quitting while they
+  run stops them, and the start ends with "the gadget was turned off while it
+  started".
+- A migration file runs statement by statement, and a statement may compile to
+  at most 32 768 instructions. A larger one fails the start with "the migration
+  statement compiles to more than 32 768 instructions or needs more memory than
+  SQLite could get". A file may be at most 32 MiB.
+- A migration may grow the database file 16 MiB past `max-size`, or past the
+  file's size when that is larger. An update that adds a table still works for
+  a database that is full.
+- A migration file that holds a NUL byte is refused before any migration runs.
+
+While migrations have run for more than 2 seconds, the gadget's console says so
+every 30 seconds. A large FTS5 index belongs in a migration, because a rebuild
+can take longer than a call's time limit.
 
 A typical initial migration creates the gadget's tables:
 
@@ -767,7 +898,7 @@ page's statistics and actions.
 ## Shortcuts
 
 Some gadgets benefit from global keyboard shortcuts that work even when the
-launcher is closed. The [Clipboard Manager](/start/gadgets/clipboard-manager/)
+launcher is closed. The [Clipboard](/start/gadgets/clipboard-manager/)
 uses this to let users open the clipboard history with
 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> from anywhere. This section
 declares those shortcuts. The host registers them as system-wide hotkeys when
