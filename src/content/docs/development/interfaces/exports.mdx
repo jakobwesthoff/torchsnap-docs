@@ -278,7 +278,7 @@ move the values in and return a message. A panic in a task is a
 
 Each returns `Result<T, RequestError<E>>`. `RequestError::Rejected(why)` means
 Torchsnap did not start the request, and `why` is a `StartError`:
-`PermissionDenied`, `InvalidArgument`, `Busy` (a cap is reached, the gadget is
+`Denied`, `InvalidArgument`, `Busy` (a cap is reached, the gadget is
 being turned off or the owning view is closed), `NotInCall` or `Other`.
 `RequestError::Failed(e)` carries the service's own error, and
 `RequestError::Lost` says the request finished but Torchsnap kept no outcome

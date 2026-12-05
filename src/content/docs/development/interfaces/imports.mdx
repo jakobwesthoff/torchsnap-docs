@@ -327,7 +327,7 @@ Requires permission [`clipboard = true`](/development/manifest/#boolean-flags) i
 ```wit
 interface clipboard {
   variant clipboard-error {
-    permission-denied(string),
+    denied(string),
     other(string),
   }
 
@@ -336,7 +336,7 @@ interface clipboard {
 ```
 
 `ClipboardError::Other` is a failure of the system clipboard.
-`ClipboardError::PermissionDenied` is reserved for a rule that forbids a write
+`ClipboardError::Denied` is reserved for a rule that forbids a write
 outside the window after a key press, which Torchsnap does not apply yet.
 
 ### Example
@@ -585,7 +585,7 @@ interface requests {
   type request-id = u64;
 
   variant start-error {
-    permission-denied(string),
+    denied(string),
     invalid-argument(string),
     busy(string),
     not-in-call,
@@ -661,9 +661,9 @@ interface http {
   }
 
   variant http-error {
-    permission-denied(string),
+    denied(string),
     connection-refused(string),
-    timeout,
+    timed-out,
     dns-failed(string),
     tls-failed(string),
     other(string),
@@ -685,15 +685,15 @@ response. `Request::get(url)`, `Request::post(url)` and
 An HTTP status of `4xx` or `5xx` is a normal `HttpResponse` with that
 `status`, not an error. The outcomes that are errors:
 
-- `RequestError::Rejected(StartError::PermissionDenied(..))`: the URL's origin
+- `RequestError::Rejected(StartError::Denied(..))`: the URL's origin
   is not in the manifest's list, it is a private address the list does not
   grant (see [HTTP](/development/manifest/#http) in the manifest reference),
   or it is no `http` or `https` URL with a host.
 - `RequestError::Rejected(StartError::InvalidArgument(..))`: the URL or the
   method does not parse.
-- `RequestError::Failed(HttpError::..)`: no response came. `PermissionDenied`
+- `RequestError::Failed(HttpError::..)`: no response came. `Denied`
   means a redirect or a DNS answer led off the allowed origins or to a private
-  address; the others are `ConnectionRefused`, `Timeout`, `DnsFailed`,
+  address; the others are `ConnectionRefused`, `TimedOut`, `DnsFailed`,
   `TlsFailed` and `Other`.
 
 A request without its own timeout gets 10 seconds, and a longer one is cut to
@@ -741,7 +741,7 @@ Requires permission [`[permissions.filesystem]`](/development/manifest/#filesyst
 ```wit
 interface filesystem {
   variant fs-error {
-    permission-denied(string),
+    denied(string),
     invalid-path(string),
     not-found,
     not-downloaded,
@@ -753,7 +753,7 @@ interface filesystem {
 
   record file-metadata {
     size-bytes: u64,
-    modified-unix-ms: u64,
+    modified-unix-ms: s64,
     is-symlink: bool,
     props: list<prop>,
   }
@@ -768,11 +768,11 @@ interface filesystem {
 |---|---|
 | `filesystem::read(path)` | The whole file, as bytes. |
 | `filesystem::exists(path)` | `true` when the file exists and the allowlist covers it; `false` for every other reason, so you can walk a list of candidates. |
-| `filesystem::metadata(path)` | `size_bytes`, `modified_unix_ms` and `is_symlink`, which is read before the symlink is resolved. |
+| `filesystem::metadata(path)` | `size_bytes`, `modified_unix_ms` (an `i64` of Unix milliseconds) and `is_symlink`, which is read before the symlink is resolved. |
 
 Paths must be absolute. A path that is empty, relative or has a `..`, `.` or
 `//` segment or a NUL byte fails with `FsError::InvalidPath`, and one outside
-the allowlist with `FsError::PermissionDenied`. `read` reads regular files of
+the allowlist with `FsError::Denied`. `read` reads regular files of
 up to 16 MiB: a longer file is `FsError::TooLarge(limit)`, and a directory, a
 FIFO or a device is `FsError::NotAFile`. A file that iCloud holds and that is
 not on this Mac is `FsError::NotDownloaded` in a call a view makes; any other
@@ -804,7 +804,7 @@ Requires permission [`[permissions.opener]`](/development/manifest/#opener) in t
 ```wit
 interface opener {
   variant opener-error {
-    permission-denied(string),
+    denied(string),
     invalid-url(string),
     invalid-path(string),
     other(string),
@@ -825,7 +825,7 @@ interface opener {
 `open_path` and `reveal_path` take an absolute path. Any other string,
 including a URL, fails with `OpenerError::InvalidPath` and nothing opens. A
 scheme or an operation the manifest does not grant fails with
-`OpenerError::PermissionDenied`, a URL that does not parse with
+`OpenerError::Denied`, a URL that does not parse with
 `OpenerError::InvalidUrl`, and a failure of the system's opener with
 `OpenerError::Other`.
 
@@ -874,7 +874,7 @@ interface command {
 
   variant command-error {
     spawn-failed(string),
-    timeout,
+    timed-out,
     output-too-large(tuple<list<u8>, list<u8>>),
     other(string),
   }
@@ -904,10 +904,10 @@ A command can end in three ways:
 
 - The host refuses to start it. A binary, an argument list, a working
   directory, a variable or an input that no rule accepts is
-  `RequestError::Rejected(StartError::PermissionDenied(..))`.
+  `RequestError::Rejected(StartError::Denied(..))`.
 - The command runs and fails, as `RequestError::Failed(..)`:
   `CommandError::SpawnFailed` (a bare program name that no directory of the
-  `PATH` holds ends here), `Timeout`, `OutputTooLarge` with the stdout and
+  `PATH` holds ends here), `TimedOut`, `OutputTooLarge` with the stdout and
   stderr captured up to the cap, or `Other`.
 - The command finishes: a `CommandResult` with `exit_code` (`None` when a
   signal ended it, which `signal` names), `stdout`, `stderr` and

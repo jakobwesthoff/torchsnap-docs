@@ -186,8 +186,8 @@ A grant can be refused in four ways:
    does not load.
 3. A call asks for more than the grant allows, such as a scheme or a path the
    opener's grant leaves out: the call fails with the service's
-   `PermissionDenied`, and a request the host refuses to start fails with
-   `RequestError::Rejected` holding `StartError::PermissionDenied`.
+   `Denied`, and a request the host refuses to start fails with
+   `RequestError::Rejected` holding `StartError::Denied`.
 4. The gadget is built for another gadget API: it does not start, with the
    message of [The gadget API version](#the-gadget-api-version).
 
@@ -253,9 +253,9 @@ reveal-path = true
 At call time, the host enforces each field independently:
 - **`open_url`**: the host parses the URL and compares its scheme
   (case-insensitive) against the `schemes` list. A scheme not in the list fails
-  with `PermissionDenied`. With `"*"` in the list, every URL passes.
+  with `Denied`. With `"*"` in the list, every URL passes.
 - **`open_path` / `reveal_path`**: boolean gates. If `false`, the call fails
-  with `PermissionDenied` whatever path it names. If `true`, the call still
+  with `Denied` whatever path it names. If `true`, the call still
   needs an absolute path: any other string, a URL included, fails with
   `InvalidPath`.
 
@@ -421,7 +421,7 @@ A call's timeout is 10 seconds unless the gadget sets one, cut to the rule's
 `timeout-ms-max` and to 30 minutes. Its output is capped at 4 MiB per stream
 unless the gadget sets a cap, cut to the rule's `max-output-bytes` and to
 64 MiB. A call that sends more input than the rule's `max-stdin-bytes` is
-refused with `permission-denied` before the program starts.
+refused with `denied` before the program starts.
 
 `open`, `xdg-open` and `start` cannot be a rule's `binary`, by base name in any
 directory and in any letter case, and a call whose program is a symbolic link
@@ -460,7 +460,7 @@ cwd = "${home}/projects"
 The host resolves the folder your gadget passes, symlinks included, and
 starts the program in the resolved folder. A folder outside `cwd`, a
 relative path, or a path through a symlink whose target does not exist
-fails with `permission-denied`. The folder must also neither lie in nor
+fails with `denied`. The folder must also neither lie in nor
 contain Torchsnap's data folder, so your home folder, `~/Library` and
 `~/Library/Application Support` cannot be a working directory, not even
 as the default of `cwd = "${home}"`. Declare a narrower `cwd` instead.
@@ -482,7 +482,7 @@ LC_ALL = { kind = "enum", values = ["C", "en_US.UTF-8"] }
 ```
 
 A call that sets an undeclared variable, a value with a NUL byte, or a
-value outside its constraint fails with `permission-denied`. A value
+value outside its constraint fails with `denied`. A value
 checked by `regex`, `glob` or `any-string` must not contain `/`: to pass
 a path, declare the variable as `path-under`, and the program receives
 the resolved path. A `literal` or `enum` value may name only absolute
@@ -527,7 +527,7 @@ and Torchsnap's own settings, so the host keeps it out of every command:
 - The install review refuses a gadget, and loading fails, when a rule's
   resolved `cwd`, `path-under` roots or fixed absolute paths lie in
   Torchsnap's data folder.
-- A call fails with `permission-denied` when the folder it runs in, or a
+- A call fails with `denied` when the folder it runs in, or a
   path it passes for a `path-under` argument or variable, lies in or
   contains that folder.
 
