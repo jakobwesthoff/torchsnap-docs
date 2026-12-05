@@ -18,7 +18,7 @@ Not settled: which shortcuts exist beyond the standard ones. Only the principle 
 
 ## What is true after the rewrite
 
-- No Dock icon and no application menu in the Dock, as in 0.16.0. Windows are reached from the tray and the launcher.
+- No Dock icon and no application menu in the Dock, as in 0.16.0. Windows are reached from the tray and the launcher. The app shows itself as a regular app for 100 ms during startup and then returns to Accessory, so the Dock icon may show for a moment at launch (torchsnap ADR 0096, a fix for tiling window managers such as yabai).
 - In every window the standard macOS shortcuts work. The final list is what the implementation binds, for example closing a window with <kbd>Cmd</kbd>+<kbd>W</kbd>, quitting with <kbd>Cmd</kbd>+<kbd>Q</kbd> where that applies, and Tab and Shift+Tab to move focus. Verify each against the app.
 
 ## Pages that change
@@ -55,7 +55,7 @@ Keys, as built:
 - Global keys: Cmd+Q quits, Cmd+W closes the window, Cmd+M minimizes, Cmd+, opens Settings from every Torchsnap window. The tray menu shows Quit with the same key because it reads the same key table. Keymaps are not editable.
 - The launcher keeps readline keys in the search field: Ctrl+A and Ctrl+E (line start and end), Ctrl+U and Ctrl+K (delete to start and end), Ctrl+W (delete word backward). List them in the launcher's keyboard table.
 - Cmd+W in the launcher dismisses it and clears the query.
-- Tab and Shift+Tab move focus in every window except the launcher, which keeps focus in the search field. In Settings they walk the sidebar items.
+- Tab and Shift+Tab move focus in every window except the launcher, which keeps focus in the search field. In Settings the sidebar is one Tab stop on the shown page, and Up, Down, Home and End move between its entries.
 - Escape, Return and the arrow keys belong to the window or component that takes them and are documented with it.
 - A window can refuse to close (the welcome window until its last page). While it refuses, its close button is disabled and Cmd+W does nothing.
 - In the launcher a Cmd+, "open settings" action closes the launcher and opens Settings (on a gadget's page when a gadget's entry carries it). Cmd+Backspace deletes the selected entry when it has a delete action and edits the query otherwise.

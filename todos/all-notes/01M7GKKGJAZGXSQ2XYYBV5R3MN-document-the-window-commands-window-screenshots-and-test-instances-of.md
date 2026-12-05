@@ -40,3 +40,11 @@ Test instances (script and test authors):
 - `src/content/docs/control-api/commands.mdx`: new commands and fields above, with the Tauri-only note. Line 170 lists window labels, so check it against the labels above.
 - `src/content/docs/control-api/index.mdx`: the test instance variables, if the page is where scripts start.
 - Whether the build with `window-screenshot` is something users can get is for Jakob to decide. As written the feature is for repository tests and the docs' own screenshots, so the site page may name it for developers only.
+
+## Added on 2026-11-17 from the peer check and update window notes (batch 5)
+
+Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-ctlpeer-peer-check.md` and `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/wu-update-window.md`. Checked against `crates/torchsnap-core/src/control/mod.rs` (`check_peer`) on `gpui-rewrite` (2299f1bb). Torchsnap's own `docs/control-api.md` already states the first point.
+
+- The control socket (`control.sock`) serves only processes that run as the same user as Torchsnap (effective uid), on top of the socket's 0600 mode. A client of another user is closed right after connect, before its request is read: it sees the connection end with no response line (end of file, or a broken pipe on write). The refusal is logged at warn level: `control: refused a connection, its user <uid> is not the server's user <uid>`. The single-instance socket logs `single instance: refused a connection, ...`.
+- The control API pages state that only the user running Torchsnap can connect. Tools that run under `sudo` or as another user cannot drive the launcher.
+- The snapshot object of each window goes on the pages with the window: for the update window `state`, `title`, `subtitle`, `choices`, `primary`, `releases` (the number of release notes) and `progress` (see the update window todo).

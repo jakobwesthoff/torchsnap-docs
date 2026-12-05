@@ -87,7 +87,7 @@ Scrolling (F5): the log keeps the newest line in view until the user scrolls up.
 
 Where the logs go (F11):
 
-- Debug builds write log records to stderr (Torchsnap's own crates from info, dependencies from warn). Release builds write nothing to stderr. With the console on, records also go to the console: own crates at every level, dependencies from warn.
+- Debug builds write log records to stderr (Torchsnap's own crates from info, dependencies from warn). Release builds write nothing to stderr, only warnings and errors to a log file (see the todo `Document the torchsnap.log file of release builds`). With the console on, records also go to the console: own crates at every level, dependencies from warn.
 - A panic writes `crash.log` in `~/Library/Application Support/app.torchsnap/`: version, time, thread, source location, panic message and a backtrace. Only the last crash is kept. The file is written whether the console is on or not and never leaves the machine. The console shows a note about a new crash once, when a console window opens. With the console off the note waits and the file stays. The key names `time:`, `thread:`, `location:`, `message:`, `backtrace:` are stable (the console reads `message:`). Docs should tell users to attach `crash.log` to bug reports; see the crash.log todo.
 
 Tray (F8c): "Developer Tools..." appears in the tray menu only while `devConsole.enabled` is on and opens the console window.
@@ -108,10 +108,39 @@ What users see:
 - Text filter: case-insensitive over message, target, gadget id and fields. Clicking `#17` narrows the list to that operation, the chip "operation #17 x" removes it.
 - Follow-tail: the list stays at the newest row until the user scrolls up, then a "N new" button appears at the bottom and jumps back.
 - A row that stands for dropped records ("N records were dropped before this point") sits between rows and hides none.
-- Copy: the "Copy" button of the row under the pointer copies one line (`2026-11-15 20:01:02.131 INFO hello-world host gadget.enable ... op=17`). "Copy all" copies every row that passes the filters, gap markers included. Keyboard users have "Copy all" only.
+- Copy: the "Copy" button of the row under the pointer copies one line (`2026-11-15 20:01:02.131 INFO hello-world host gadget.enable ... op=17`). "Copy all" copies every row that passes the filters, gap markers included. The selected row shows it too, and the key `c` copies the selected record (see the batch 5 section below).
 - Keys: Cmd+K clears (the buffer for everyone), Cmd+F focuses the filter. Filters are gone when the window closes.
 - Crash note: after a crash the next console window shows one Error row "Torchsnap crashed on 2026-11-14 at 23:10. The report is in <app data>/crash.log" with the first line of the panic. `crash.seen` in the app data directory keeps it from showing twice. While the setting is off the note waits and shows at the first window built with the setting on.
 - The data directory holds `crash.log` (last crash, always written) and `crash.seen`. Records come from the host and from gadgets through the logging API (the gadget docs own that part).
+
+## Added on 2026-11-17 from the console layout and keyboard notes (batch 5)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-console.md` and `rw-a11y-console-keyboard.md` (torchsnap branches `rw-console` and `rw-a11y-console`, merged into `gpui-rewrite`). Checked against `crates/torchsnap-app/src/windows/console/` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). Where the notes disagree with each other or with the code, this section follows the code. It replaces the keyboard sentence and the column description above where they differ.
+
+Page: `src/content/docs/development/devtools.mdx`, section "Console", its screenshots and key hints. The `devtoolsDark` and `devtoolsLight` images show the Tauri console and are retaken from the GPUI console. The repository's `crates/torchsnap-app/tests/references/console-light.png` and `console-dark.png` show the fixture the tests draw, not a real session.
+
+Rows and columns:
+
+- Rows are flat. Everything a record says is always on screen. The page's "Click any row to expand" and "entries with key-value pairs can be expanded inline" go. Each field (`key=value`) is an item of its own. Items and long messages wrap inside the message column, and a value without spaces (a path) breaks inside the word.
+- Columns: Time, Level, Source, a `host` tag for records the app wrote about a gadget, and Message. Time, Level, Source and the tag are as wide as what they hold, so `23:59:59.999` stays on one line and a long gadget name shows in full.
+- A header row names the columns. The right edge of Source can be dragged to change its width (up to 40 % of the window). A double click on the edge fits it to the longest source name again. The width lasts while the window is open. Other columns cannot be resized, and resizing is a pointer action. A key command that fits the column is decided but not built yet; do not document it.
+- A colour dot before the source name tells gadgets apart, in the rows and in the source filter. A gadget's colour comes from a hash of its id over 16 colours and stays the same across restarts in almost all cases. Records of Torchsnap itself get a grey dot. (The note says the dot is gone; the code has it.)
+- The operation number (`#5`) and the duration sit on the record's first line after the message, in the order message, duration, operation. Duration colours: dimmed under 1 ms, normal from 1 ms, amber from 10 ms, red from 100 ms. Clicking the operation shows only that operation, clicking the source only that source.
+- Copy: a clipboard icon at the end of a record's first line, shown under the pointer and on the selected row. Clicking copies the record as one line (date, time, level, source, `host` tag, target, message, duration, fields) and the icon turns into a check mark for a moment. "Copy all" copies every record that passes the filters.
+- Level filter pills carry their level colour: dot, border and fill in red (Error), amber (Warn), blue (Info) and grey (Debug, Trace), the label in normal text. An off pill keeps a dimmed dot.
+- Gone compared with the page: the span pill, the tree view, span rows with "running" badges, zebra rows, the tab bar with one tab and selectable text. Say it plainly or drop the sections "Timing spans" and "Flat view vs tree view" together with the removal decision (CHANGELOG `Removed`: "The developer console has no tree view and no span rows any more.").
+
+Keys, in a hint strip under the list that shows them as key caps (the page has no key hints today):
+
+- The record list is one Tab stop, with a focus ring. Rows are not Tab stops. Up and Down select the previous or next record, Page Up and Page Down move by the rows in view, Home and End select the first or last record.
+- `s` shows only the selected record's source, `o` only its operation (nothing when the record has none), `c` copies its line. "Copied" shows next to the counter for 1.5 seconds. These three are single keys that work only while the list has focus, not while typing in the filter. Command K clears, Command F focuses the filter. The strip shows `s`, `o` and `c` only while a record is selected.
+- Copy all stays in the toolbar and `c` copies one record. The selected row shows its Copy button, which is one more Tab stop after the list.
+- Nothing is selected when the window opens. The first Down or Page Down selects the first record, the first Up or Page Up the last one. Selection stops at both ends and skips the "records were dropped" markers. When the list was scrolled so that the selection is out of view, the first Up, Down, Page Up or Page Down only scrolls it back.
+- Moving the selection scrolls the row into view. Selecting a row above the newest stops the list from following new records, and the "n new" button counts what arrives. End or the button resumes.
+- The selection belongs to a record, not a position. New records leave it where it is. A filter change keeps it when the record still passes and clears it when not. "Clear" and eviction of the selected record clear it. After that the next arrow key starts at an end of the list.
+- Screen readers: the list is "Log records", each row is named with the whole line, and "Record copied to the clipboard" is announced after `c`.
+
+A gadget that crashes during an action: the record of that call in the console carries the trap cause in the field `trap`, and the backtrace is there (the launcher footer shows one line, see the launcher behaviour todo).
 
 ## Relations
 

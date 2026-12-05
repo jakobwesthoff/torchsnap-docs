@@ -13,7 +13,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 
 ## What is true after the rewrite
 
-- Build and run: `cargo build -p torchsnap-app` and `just start-gpui`. The root `target/` is the build directory, shared with `target/bundled-gadgets/`. (`just start` is the Tauri host while it still exists.)
+- Build and run: `cargo build -p torchsnap-app` and `just start`, which runs `cargo run --package torchsnap-app --bin torchsnap`. The Tauri host is gone, and building Torchsnap or a gadget needs no bun. The root `target/` is the build directory, shared with `target/bundled-gadgets/`.
 - `TORCHSNAP_RESOURCE_DIR` points a binary outside a bundle at a directory laid out like `Contents/Resources` (`mascot/images`, `mascot/derived`, `gadgets`). `TORCHSNAP_REPO_ROOT` points a debug build at a checkout. A release build ignores the checkout.
 - A debug build outside a bundle no longer loads the Tauri bundle's gadgets by default. Put gadget archives in `TORCHSNAP_RESOURCE_DIR/gadgets`, or use the dev root `gadgets/`.
 - Developer switches removed: `TORCHSNAP_GPUI_HIDE` (order-out mode) and `TORCHSNAP_GPUI_BACKEND=mock`. Kept: `TORCHSNAP_REPO_ROOT`, `TORCHSNAP_RESOURCE_DIR`, `TORCHSNAP_GPUI_SHOW`, `TORCHSNAP_GPUI_QUERY`.
@@ -21,7 +21,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 
 ## Pages that change
 
-- `src/content/docs/development/your-first-gadget.mdx` (line 445, "In debug builds, the host automatically discovers every directory under `gadgets/` that contains a `manifest.toml`", and the `just start` block above it): verify that statement for the GPUI app (the notes confirm the dev root `gadgets/`, `TORCHSNAP_REPO_ROOT` and the resource directory, not the exact discovery rule) and change the start command to the final recipe.
+- `src/content/docs/development/your-first-gadget.mdx` (line 445, "In debug builds, the host automatically discovers every directory under `gadgets/` that contains a `manifest.toml`", and the `just start` block above it, which is still the right command): verify that statement for the GPUI app (the notes confirm the dev root `gadgets/`, `TORCHSNAP_REPO_ROOT` and the resource directory, not the exact discovery rule) and change the start command to the final recipe.
 - `src/content/docs/development/packaging.mdx`, "Testing the install flow" (line 186): "run a release build (`just build --release`), which does not load development gadgets" needs the recipe of the GPUI build (`just bundle`, see the torchsnap README, "Building from source", for the bundle recipes).
 - `src/content/docs/development/frontend/index.mdx` (line 162, `just build-gadget` with bun): stays for as long as the React frontends stay. See the custom views todo.
 - New short section on the development pages or in `README.md` of torchsnap-docs: the environment variables above. Only list variables the code still reads.

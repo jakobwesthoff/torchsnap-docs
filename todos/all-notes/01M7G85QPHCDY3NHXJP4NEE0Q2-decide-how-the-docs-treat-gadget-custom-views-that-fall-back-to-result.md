@@ -54,3 +54,23 @@ What a gadget author and a user see until the launcher can show gadget views:
 - An entry whose action asks for a custom gadget view (the `ShowCustomUI` post action) keeps the launcher open and shows "<entry title>: view not available yet" in the footer, in the error colour. The next key clears it.
 - Gadgets that open a view from a global shortcut (`show_launcher_with_gadget_view`) do nothing visible yet. The host logs the request.
 - Whichever option is decided above, the docs list the gadgets that rely on views as limited until gadget views return. In the repository only the built-in clipboard gadget (`crates/torchsnap-core/src/gadgets/clipboard/mod.rs`) returns the custom-view post action. The gadgets under `gadgets/` were not scanned for views of their own, so scan them before writing the list.
+
+## Added on 2026-11-17 from the removal note and the 0.3.0 note (batch 5)
+
+Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/t1-gadget-views-removed.md` (torchsnap branch `rw-t1`, ADR 0078, accepted) and `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md`. Checked against ADR 0078, the calculator and template gadgets and `CHANGELOG.md` `Removed` on `gpui-rewrite` (2299f1bb). The removal is built, so the docs describe it as done. The options above still need Jakob's choice on how the pages say it.
+
+What users see:
+
+- No gadget draws its own view. A search answer that asks for a custom or inline view shows its result rows only. The calculator lists its history rows behind the prefix `=` and shows no computed result. Math typed without the prefix shows nothing, although the setting "Detect math expressions without prefix" is still on the calculator's settings page and the gadget still returns an inline view with no rows for it. Whether that switch still does anything is open: ask Jakob before the calculator page keeps describing it.
+- The emoji picker (`:`) lists emoji as ordinary result rows instead of a grid. The clipboard history entry ("Clipboard History") shows "Clipboard History: view not available yet" in the launcher footer. A global shortcut that opens a gadget view does nothing visible, and the host logs the request.
+- Gadget settings exist only as host-drawn pages (`[settings-page]`, ADR 0077): calculator, bangs, clipboard and the template have one. ZeroTier (not bundled) has none, so its remembered networks list cannot be declared and its token override cannot be set from the UI.
+
+What gadget authors see:
+
+- A gadget is Rust plus `manifest.toml`. No `frontend/` folder, no TypeScript SDK, no bun step in `just build-gadget`.
+- `[frontend]`, `[frontend.views]`, `[frontend.inline-views]` and `[frontend.settings]` still parse and are ignored. The host reads none of the files they name and no longer checks their paths. The docs say: delete these tables.
+- `SearchResponse::CustomUi` and `InlineUi` still exist in the SDK and the WIT. The launcher shows their `results`, and `view` and `data` are unused. The docs recommend `Results` and say views return with the gadget UI design. The WIT docs say `custom-ui`, `inline-ui`, `view` and `data` are placeholders that the host ignores (ADR 0078) and that may change when the gadget UI system is designed.
+- The template (`gadgets/template`) shows a settings page: a text field `greeting`, a toggle `verbose` and a statistics block fed by `settings_stats`. Its `tpl:` prefix returns a result row.
+- Messages from a settings page use the `settings_` prefix. The old names the React panels sent (`stats`, `clear_history`, `refresh`) are gone.
+
+Gadgets limited by the removal, for the lists on the gadget pages: calculator, emoji picker, clipboard history (launcher views) and ZeroTier (settings). This replaces the statement above that the gadgets under `gadgets/` were not scanned.

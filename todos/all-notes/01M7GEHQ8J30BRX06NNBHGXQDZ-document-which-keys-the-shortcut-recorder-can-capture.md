@@ -47,4 +47,4 @@ Developer-facing facts are in the module documentation of `crates/torchsnap-ui/s
 
 ## Relations
 
-- Relates to: [Document the shortcut_pressed message for WASM gadgets](01M7GEG26RB38ZEF0868T8JC87-document-the-shortcut-pressed-message-for-wasm-gadgets.md)
+- Relates to: [Document the shortcut-pressed export for WASM gadgets](01M7GEG26RB38ZEF0868T8JC87-document-the-shortcut-pressed-export-for-wasm-gadgets.md)

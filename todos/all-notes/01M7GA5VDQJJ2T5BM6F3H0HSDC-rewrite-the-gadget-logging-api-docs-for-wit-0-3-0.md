@@ -13,14 +13,14 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 ## What is true after the rewrite
 
-- WIT package `torchsnap:gadget` 0.3.0 and Rust SDK 0.3.0. The `logging` interface has `log(level, message, fields, duration)` and `enabled()`. `span-start` and `span-end` are gone.
+- WIT package `torchsnap:gadget` 0.3.0 and Rust SDK 0.3.0. The `logging` interface has `log(level, message, fields, duration)` and `enabled(level)`. `span-start` and `span-end` are gone.
 - Gadgets built against 0.2.0 do not load and have to be rebuilt. Say so in the author docs and the changelog (breaking for gadgets).
 - Limits: a message is cut to 4 KiB and a text field to 512 bytes, keeping the start and the end. A record takes at most 16 fields.
 - A panic in a gadget is a trap. The host writes the error record.
 - Macros `trace!`, `debug!`, `info!`, `warn!` and `error!` take format arguments and optional typed fields: `warn!(url = url, status = 503; "Fetch failed")`.
 - Timing: `logging::op("Loaded bookmarks")`, then `finish()`, `fail(&err)` or `run(|| ...)`. It writes one record with the duration.
 - A gadget's records carry its id on their own. The console shows them between the host's records about the same call (loaded, enabled, search answered, failed and why).
-- While the console is off, the macros format nothing, and `enabled()` lets a gadget skip expensive work.
+- While the console is off, the macros format nothing, and `enabled(level)` lets a gadget skip expensive work (see the batch 5 section).
 
 ## What disappears
 
@@ -52,6 +52,15 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 - A panic traps the component. The host writes the Error record; the gadget cannot.
 - Limits as in the console todo: message 4 KiB, text value 512 bytes, field key 64 bytes, 16 fields per record, cuts keep beginning and end.
 - Pages beyond the list above: the torchsnap repo's `docs/api/logging-system.md` describes the old system (spans, tree view, ring of 10,000, broadcast) and needs a rewrite, and the `logging` section of `docs/api/gadget-development.md` is updated. Those are torchsnap-repo changes, not site pages.
+
+## Added on 2026-11-17 from the 0.3.0 note (batch 5)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md` (branch `rw-wit03`, ADRs 0084 and 0091). Checked against `gadgets/gadget-sdk/wit/torchsnap-gadget.wit` (`enabled: func(level: level) -> bool`) and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). It replaces `enabled()` above.
+
+- `logging.enabled(level)` replaces `enabled()`. The host answers per level and a gadget asks per record. Console on: every level. Console off, debug build: info and above (the stderr mirror). Console off, release build: warn and error, which the log file takes. Nothing mirrored: none.
+- The SDK macros keep their signatures and pass their own level. `logging::op` reads the clock only when the host takes an Error record, and each of its records is written only when the host takes its level.
+- All of this rides on the unreleased WIT package and Rust SDK 0.3.0, so there is no new version number. The TypeScript SDK is gone (see the TypeScript SDK todo), so only the WIT package and the Rust SDK are 0.3.0.
+- Warnings and errors of a gadget are also in the release log file (see the todo `Document the torchsnap.log file of release builds`).
 
 ## Relations
 

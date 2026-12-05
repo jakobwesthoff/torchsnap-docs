@@ -38,6 +38,10 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-l3-launcher-actions.md` (torchsnap branch `rw-l3`, head `1a9f4d5d`, merged into `gpui-rewrite`). The launcher's search field is the shared text field, so Option+arrows and Option+Backspace move and delete by word, Shift extends the selection and Cmd+Z undoes. Cmd+Backspace deletes the selected entry when it has a delete action and edits the query otherwise. The launcher also has the readline keys listed in the todo `Document the standard shortcuts in every window and the Accessory app behavior`. Describe Cmd+Backspace with both cases.
 
+## Added on 2026-11-17 from the masked field note (batch 5)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-tf-masked-field.md`, checked against `crates/torchsnap-ui/src/text/text_field.rs` on `gpui-rewrite` (2299f1bb). A masked field (a settings text item with `secret = true`) shows one bullet per character. Cmd+C and Cmd+X do nothing in it and the keys reach the window instead, so a secret cannot be copied out. Pasting works. Pressing Enter in a text field never adds a character. Enter in a settings field writes the draft.
+
 ## Relations
 
 - Relates to: [Document the standard shortcuts in every window and the Accessory app behavior](01M7G8812ZTPQA6KC3MJBWY9PJ-document-the-standard-shortcuts-in-every-window-and-the-accessory-app.md)

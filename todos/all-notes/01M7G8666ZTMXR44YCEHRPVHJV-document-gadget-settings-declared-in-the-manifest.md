@@ -132,7 +132,18 @@ Actions:
 Whole page:
 
 - A disabled gadget shows its page greyed and every control ignores input. Leaving the page drops its pending loads and actions, and a draft not written yet is written first.
-- Known gap: a `text` item with `secret = true` shows its value in clear, since the text field has no masking mode yet. Do not document `secret` as working.
+- A `text` item with `secret = true` is masked: one bullet per character instead of its value. `secret` masks the field in Settings only and the stored value is the real text. Cmd+C and Cmd+X do nothing in a masked field, so a secret cannot be copied out of it, and pasting works. Screen readers announce a masked field as a password field and do not read its text.
+
+## Added on 2026-11-17 from the 0.3.0 note, the gadget pages note and the accessibility pass (batch 5)
+
+Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md` (section "Settings page"), `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s7-settings-pages-gadgets.md`, `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-tf-masked-field.md` and `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/qa1-accessibility.md`. Checked against `crates/torchsnap-core/src/wasm/manifest/settings_page.rs`, `gadget-sdk` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). The `secret` sentence above is replaced by the masked field text.
+
+- `action` items take an optional `button`, the caption of the button, default "Run". It is a non-blank string, and the button's accessible name is the same text. A gadget that sets `button` does not load on a Torchsnap without the field (unknown field).
+- Rust SDK: `StatsReply::new().row(label, value)` and `ActionReply::done()` or `ActionReply::message(text)` write the JSON replies of `stats` and `action` messages. Both convert into the `serde_json::Value` that `Messaging::handle` returns. The reply shapes are unchanged.
+- A `shortcut` item draws the shared shortcut recorder. The shortcut is stored under `gadgets.<id>.shortcut.<shortcut id>`, the recorder shows why the host could not register it, and it is disabled while the gadget is off.
+- Stats and actions are gadget messages named `settings_<name>`. An answer of `{"rows":[{"label","value"}]}` for stats and `{}` or `{"message":".."}` for actions is expected, and an error becomes the row's inline error.
+- A `choice` with a few options is a segmented control that is one Tab stop. Arrow keys, Home and End move to another option and choose it.
+- The gadget's page in Settings shows its name, description and "Enabled" switch above the declared page (see the todo on the bundled gadgets' screenshots).
 
 ## Relations
 

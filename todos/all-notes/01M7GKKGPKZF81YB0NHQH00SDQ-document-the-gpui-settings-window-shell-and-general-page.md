@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-15. The rewrite redraws the Settings window and its General page. `src/content/docs/start/settings.mdx` describes the React window. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-s1-settings-pages-shell.md` (torchsnap branch `rw-s1`, head `1123cb7b`, merged into `gpui-rewrite`), `rw-s3-settings-pages-general.md` (branch `rw-s3`, head `150587ee`, in `rw-f1-batch`, not yet on `gpui-rewrite`) and `rw-sh1-shortcut-capture.md` (branch `rw-sh1`, merged into `gpui-rewrite`). Verify against the merged code. The pages after S3 (Appearance, Frecency, Website Metadata) are placeholders ("This page is not available yet") until S4 to S7 land, so describe nothing about them from these notes.
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-s1-settings-pages-shell.md` (torchsnap branch `rw-s1`, head `1123cb7b`, merged into `gpui-rewrite`), `rw-s3-settings-pages-general.md` (branch `rw-s3`, head `150587ee`, in `rw-f1-batch`, not yet on `gpui-rewrite`) and `rw-sh1-shortcut-capture.md` (branch `rw-sh1`, merged into `gpui-rewrite`). Verify against the merged code. The pages after S3 (Appearance, Frecency, Website Metadata) are placeholders ("This page is not available yet") until S4 to S7 land, so describe nothing about them from these notes. Their content is in the todo `Document the Appearance, Frecency and Website Metadata pages of the GPUI Settings window`.
 
 ## What is true after the rewrite
 
@@ -19,7 +19,7 @@ Shell (S1):
 - The sidebar lists General and Gadgets, then a Customization group (Appearance, Frecency, Website Metadata), then a Gadgets group with one item per gadget. Without gadgets the last group is absent.
 - Opening Settings without a section starts on General. Opening it again while it is open keeps the page the user is on. The window forgets its page when closed. A reopen marker or `show_settings(gadget)` from a gadget passes the section explicitly.
 - A section id that names no page and no listed gadget opens the Gadgets page. Gadget pages use the gadget's id as section id.
-- Cmd+, opens Settings, Cmd+W closes it, Tab and Shift+Tab walk the sidebar items.
+- Cmd+, opens Settings, Cmd+W closes it. The sidebar is one Tab stop on the shown page, and Up, Down, Home and End move between its entries (Enter or Space opens one).
 - A gadget that failed to start shows "<name> failed to start: <reason>" with a Retry button above its page. Retry shows "Retrying <name>..." for at least 600 ms.
 
 General page (S3):
@@ -37,3 +37,12 @@ General page (S3):
 
 - `src/content/docs/start/settings.mdx`: the window shell, the sidebar, the General page rows in the order above, with the key defaults in the keys it lists.
 - Screenshots are in the retake todo for the Settings window.
+
+## Added on 2026-11-17 from the acknowledgements note (batch 5)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-acknowledge.md` (torchsnap ADR 0099, commit `906c393b`). Checked against `crates/torchsnap-app/src/windows/settings/pages/general.rs` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb).
+
+- The footer of the General page has an "Acknowledgements" button next to the "torchsnap.app" button, above the build line. It opens `ACKNOWLEDGEMENTS.txt` from the app bundle in the default text viewer.
+- The file joins the third-party notices, the Inter licence (SIL OFL 1.1), the Heroicons licence (MIT) and the licence texts of every Rust crate in the app and the shipped gadgets. The separate licence files stay in `Contents/Resources/licenses/`.
+- A debug build outside a bundle opens the checkout's `THIRD-PARTY-NOTICES`. A release binary outside a bundle hides the link.
+- Add the link to the General description in `start/settings.mdx`. If the site has a licences or about page, point it to this link. None exists in `src/content/docs` on 2026-11-17, so no new page is implied.

@@ -24,3 +24,13 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 - Icons are decoded per pixel size, so a window on a screen with another scale factor draws sharp icons.
 - A hidden launcher is no window at all. The docs need nothing about that, and the memory note belongs to the performance page.
 - The search field keys (readline keys, Option+arrows, Cmd+Backspace) are in the keyboard todos.
+
+## Added on 2026-11-17 from the launcher fix and acknowledgement notes (batch 5)
+
+Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-launcherfix-window-and-overlay.md` and `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-acknowledge.md`. Checked against `CHANGELOG.md` and the launcher tests on `gpui-rewrite` (2299f1bb).
+
+- Escape clears the query first. A second Escape (on an empty query) hides the launcher.
+- A gadget that crashes during an action shows one line in the footer, "call the gadget's <step>(): <trap cause>", for example "call the gadget's execute(): wasm trap: wasm `unreachable` instruction executed". The backtrace goes only to the developer console record of that call (field `trap`) and to the log. The gadget author docs can add a line to the debugging tips in `devtools.mdx`.
+- The launcher window keeps one size while it shows (room for the card with a full page of results, the mascot above it and the shadow pad), and typing changes the card inside it. Nothing new to say for users.
+- A click anywhere in the launcher window outside the card dismisses the launcher, also in the empty area below a short card. If the launcher page says "click outside the launcher to close it", that stays true. Whether macOS also passes that click to the app below has not been checked on screen: do not claim either (a later todo in torchsnap covers it).
+- A double click on the mascot shows its description over the card for three seconds. This stays out of the user docs (see the mascot settings todo).

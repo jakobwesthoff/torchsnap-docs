@@ -33,4 +33,4 @@ Add once, on the manifest page: the set is the v2.2.0 24 px outline set, an unkn
 
 ## Added on 2026-11-15 from the Gadgets page (batch 4)
 
-Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s5-gadgets-page.md` (torchsnap branch `rw-s5`, head `4fc130b0`, own branch only). The manifest `icon` may name a Heroicon (`heroicons:name`). An image path is accepted but not drawn yet: a gadget whose manifest names an image icon shows the fallback icon in the sidebar and on its Gadgets page until the gadgets port can read the image from the archive. Say that in the same passage, and check whether the gap is closed by then.
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s5-gadgets-page.md` (torchsnap branch `rw-s5`, head `4fc130b0`, own branch only). The manifest `icon` may name a Heroicon (`heroicons:name`). An image path in `icon` is drawn since 2026-11-16 (torchsnap commit `40a740f5`). The todo `Document image icons for gadgets in the manifest` covers it.

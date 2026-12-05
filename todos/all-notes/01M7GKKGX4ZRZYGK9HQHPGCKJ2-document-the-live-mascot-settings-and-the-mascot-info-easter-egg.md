@@ -18,7 +18,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 - `showNsfwMascots` off replaces an NSFW variant on screen in the same moment. `randomMascots` off shows the original, and on again draws a new variant.
 - The image file size follows the screen the launcher opens on: the smallest of 96, 192 and 384 px that covers the mascot at that screen's scale. A mascot decoded for another screen is decoded again before the window shows it. Users see only sharper images, so this needs no docs.
 - A double click on Snappy covers the card with the variant's `alt` text (italic, centred) for 3 seconds. The overlay fades in and out over 150 ms. A click on it closes it, another double click on Snappy restarts the 3 seconds. With Reduce Motion on in the OS it appears and disappears in one frame. A variant without `alt` text opens nothing.
-- The note calls the overlay an easter egg that the launcher's hints do not mention. Decide with Jakob whether the docs name it at all, since naming an easter egg removes the point. Default: leave it out of the user docs and keep the facts here.
+- The note calls the overlay an easter egg that the launcher's hints do not mention. Decide with Jakob whether the docs name it at all, since naming an easter egg removes the point. Decided 2026-11-16: the overlay has no keyboard path and is not in the user docs. Leave it out and keep the facts here.
 
 ## Relations
 

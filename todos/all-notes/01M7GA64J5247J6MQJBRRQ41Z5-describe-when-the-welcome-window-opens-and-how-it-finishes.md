@@ -34,6 +34,21 @@ The welcome window, first page and last page, in the GPUI look. These are the sc
 
 Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, own branch only) and `rw-s3-settings-pages-general.md` (branch `rw-s3`, in `rw-f1-batch`). The first check after finishing the welcome is not started by the update schedule. The welcome window code calls `UpdateModel::check_if_due` after `FIRST_CHECK_DELAY` (60 s), so the 60 s claim above depends on that call being in the merged welcome package, check it there. Settings, General, "Show Welcome" reopens the welcome window and "Check for updates automatically" is off until the user answers, here or in Settings. The sentence under the switch says the request carries the IP address and nothing else.
 
+## Added on 2026-11-17 from the welcome window note (batch 5)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/welcome-window.md`. Checked against `crates/torchsnap-app/src/windows/welcome/{mod,pages}.rs` and its tests on `gpui-rewrite` (2299f1bb). What users see and what `installation.mdx` ("First launch") can say:
+
+- The welcome opens at start when the stored revision (`welcome.seenRevision`) is lower than 1. A missing or malformed value counts as never seen. Settings, General, "Show Welcome" opens it again. On an open window it only brings it forward.
+- Four pages: Welcome (a still picture of the launcher with Snappy on it, a heading, one paragraph), Your shortcut (the recorder from Settings with its problem note), Startup and updates (two switches), You're set.
+- The forward button sits centred below the content and names the next page: "Choose your shortcut", "Next: Startup and updates", "Next: Try it". The last page has none. A back arrow sits top left from page 2 on. Four dots show the page.
+- Every page fades in over 280 ms and starts 6 points low. With Reduce Motion on, pages appear in place at once.
+- Page 3: "Launch at login" shows the state of the login item and changes it at once. The switch is disabled until the login item answered, and a login item that refuses puts the switch back to its real state. "Check for updates automatically" starts on for someone never asked and shows a stored answer otherwise. The text says that once a day Torchsnap asks torchsnap.app for the newest version and that the request carries the IP address and nothing else about the user, then "Both can be changed later in Settings."
+- Page 3 stores nothing. Reaching page 4 hands the update answer to the welcome state, and going back withdraws it.
+- Page 4 shows Snappy, "Press [shortcut keys] now to open the launcher." and a small "Open the launcher" button. Pressing the launcher shortcut on this page, or the button, finishes the welcome: it stores `updates.automaticChecks` and `welcome.seenRevision`, closes the window, shows the launcher and, with checks on, lets the first automatic update check run 60 seconds later. The shortcut press is consumed and does not toggle the launcher a second time.
+- The window cannot be closed before it finished: the close button is disabled and Cmd+W does nothing, on every page including the last. Quitting stores nothing, so the welcome returns at the next start.
+- Size 640x520, minimum 560x480. Tab and Shift+Tab walk the buttons and switches.
+- Differences the docs may mention: the shortcut keys on page 4 are drawn at normal size, and the picture on page 1 shows two results and no footer so the page fits the minimum height.
+
 ## Relations
 
 - Relates to: [Screenshots for updating and the welcome window](01M3A79BY72PDRSQTK5HBD4K77-screenshots-for-updating-and-the-welcome-window.md)

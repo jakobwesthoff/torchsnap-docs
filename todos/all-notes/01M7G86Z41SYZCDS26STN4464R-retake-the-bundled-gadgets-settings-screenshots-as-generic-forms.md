@@ -36,6 +36,16 @@ The look of the forms is settled only when they are implemented.
 - Which of today's controls survive the schema, as implemented.
 - Calculator and clipboard may be reduced or not work in the first GPUI release (Jakob, 2026-11-15, 19:25). The gadget pages may need a note about that or may stay untouched until they work again. Ask Jakob.
 
+## Added on 2026-11-17 from the gadget pages note (batch 5)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s7-settings-pages-gadgets.md` (torchsnap branch `rw-s7`). Checked against `gadgets/calculator/manifest.toml`, `gadgets/bangs/manifest.toml` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb).
+
+- A gadget's page in Settings shows its name, its description, an "Enabled" switch, then the page the gadget declares. A gadget without a declared page shows the switch only. The failed-start card with Retry sits above the page.
+- Calculator page: switches "Detect math expressions without prefix" and "Save calculation history", a retention slider "Keep entries for" from 1 to 365 days ("1 year" at 365, greyed while history is off), statistics with refresh, and "Clear history" with a confirmation ("Delete all calculation history?"). The slider text reads "30 days", not "30d".
+- Bangs page: statistics with refresh (counts get thousands separators, the import date shows as UTC `YYYY-MM-DD HH:MM`), a "Refresh bang database" action (a failed download shows under the row) and the DuckDuckGo attribution note with its link.
+- Clipboard manager: the page comes from the native gadget and answers statistics (total, formats by count, storage) and "Clear history".
+- Stats and actions of a declared page are gadget messages whose names start with `settings_` (`settings_stats`, `settings_clear_history`, `settings_refresh`). The old names `stats`, `clear_history` and `refresh` are gone.
+
 ## Relations
 
 - Relates to: [Document gadget settings declared in the manifest](01M7G8666ZTMXR44YCEHRPVHJV-document-gadget-settings-declared-in-the-manifest.md)

@@ -38,6 +38,10 @@ The install review, the pending-changes list (`settings-gadgets-pending`) and th
 - Dropping a `.torchsnap` file from Finder onto the install drop zone: while files are over the zone its border turns accent with the selection tint; a disabled zone neither highlights nor accepts; the handler receives the paths in order (`DropZone`, torchsnap commit `2c05ddb8`, note `rw-f3b-component-set-and-focus-layout.md`). Not verified with a real Finder drag, only with simulated drop events. Check the "drop" wording of `installing.mdx` against a manual drag.
 - Passing a file while Torchsnap already runs: only one Torchsnap runs per user and a second start hands its arguments to the running one (note `rw-f8a-single-instance.md`, torchsnap commits `f86159b8`, `af414969`; see the single-instance todo). File arguments reach the running instance as paths, relative ones resolved against the second process's directory, and arguments starting with `-` are not paths. This confirms the sentence "If Torchsnap is already running, the file is handed to the running app." in `installing.mdx` (line 34 on 2026-11-15).
 
+## Added on 2026-11-17 from the restart bar note (batch 5)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s6-restart-bar.md`. Start-up cleanup that `installing.mdx` can state: before the gadget host starts, each launch finishes the uninstalls of the last session (the gadget's data folder and its `enabled.<id>` and `gadgets.<id>.*` settings are removed), deletes replace backups, so undo works only until the restart, and clears the staging folder of copies made for reviews. A step that fails is logged and does not stop the others. The restart bar and the failure banner are in the todo `Document the GPUI Gadgets settings page and its changes that wait for a restart`.
+
 ## Relations
 
 - Relates to: [Retake the Settings window screenshots for the native GPUI look](01M7G84WSETVTZX28BVPNMCQQS-retake-the-settings-window-screenshots-for-the-native-gpui-look.md)

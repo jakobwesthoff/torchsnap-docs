@@ -45,7 +45,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 - Window geometry for the shots: Settings opens at 720x520 and cannot be resized below 600x400. The title bar is transparent and the traffic lights sit in the sidebar.
 - The sidebar order is General, Gadgets, a Customization group (Appearance, Frecency, Website Metadata), then one item per gadget. Shoot the pages only after the S3 to S7 packages replace the placeholders ("This page is not available yet").
 - The General page shows the website link as a text button "torchsnap.app" until a full-colour emblem asset exists. Do not shoot the General page before the emblem lands, or retake it afterwards.
-- The Gadgets page shows the fallback icon for gadgets whose manifest names an image icon, until the gadgets port can read the image from the archive. Take the shot with Heroicon icons only, or after that gap closes.
+- The Gadgets page draws the image icon of a gadget a moment after the window opens. Wait for it before the shot.
 - Screenshots of the live window can come from a build with the Cargo feature `window-screenshot` (control command `window.screenshot`), see the control API todo.
 
 ## Relations

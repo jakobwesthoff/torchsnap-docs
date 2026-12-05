@@ -19,7 +19,7 @@ The page:
 - Each row has an icon tile, name, version, description, the pending text if a change waits, a one-line permission summary, the enable switch and a fixed-width slot at the right. The slot holds Undo while a change waits, Uninstall for gadgets you installed, and otherwise a source badge (Built-in, Bundled, Dev) whose tooltip says why the gadget cannot be removed.
 - The switch writes `enabled.<id>`, and no key means on. It is disabled for a gadget that is not loaded yet and for one that is removed on the next restart.
 - The permission line names the groups ("Runs programs", "Network", "Files", "Opens links", "Clipboard", "Own data"), adds "broad access" when any grant is broad, and opens into the grants per group. Native gadgets say permissions are not listed. A gadget without grants says "No permissions".
-- A gadget whose manifest names an image icon shows the fallback icon in the sidebar and on the page until the gadgets port can read the image from the archive. The manifest `icon` may name a Heroicon (`heroicons:name`).
+- The manifest `icon` may name a Heroicon (`heroicons:name`) or a file in the archive, which is drawn once decoded (see the todo `Document image icons for gadgets in the manifest`).
 
 Failed start:
 
@@ -38,3 +38,12 @@ Changes that wait for a restart:
 ## Pages that change
 
 The gadget pages under `src/content/docs/start/gadgets/` and `start/settings.mdx` wherever they describe installing, updating or removing gadgets or the old Gadgets page. Find the pages with `rg -il "uninstall|restart" src/content/docs/start`. The restart marker and the end of undo are in "Describe the restart marker and the end of undo in the gadget install docs". The window shell is in "Document the GPUI Settings window shell and General page".
+
+## Added on 2026-11-17 from the restart bar and gadget page notes (batch 5)
+
+Source notes `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s6-restart-bar.md` (torchsnap branch `rw-s6`) and `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-pagepolish-gadget-page.md`. Checked against `crates/torchsnap-app/src/windows/settings/install/bars.rs`, `models/install.rs` and `pages/gadget.rs` on `gpui-rewrite` (2299f1bb). The ways a file reaches the install queue and the review are in the todo `Document the gadget install review window and the ways a gadget file reaches it`.
+
+- While any install, replace, reinstall or uninstall waits for a restart, the Gadgets page shows a bar: "1 change applies after a restart" or "N changes apply after a restart", with "Restart now". Undoing a change removes it from the count. While the restart is on its way the bar says "Restarting Torchsnap...".
+- "Restart now" writes a marker, starts a helper that opens Torchsnap again once the running process has exited, and quits. After the restart Settings opens on the Gadgets page, once. If the marker cannot be written, Torchsnap still restarts and Settings stays closed. If the helper cannot start (a build that does not run from `Torchsnap.app`), the bar stays and a banner says "Torchsnap did not restart" with the reason. The marker stays and reopens Settings at the next start.
+- The marker is taken once at the start, so a second start does not reopen Settings.
+- The "Enabled" switch on a gadget's own settings page is greyed while the gadget is not loaded or waits to be removed on restart, the same rule as the switch on the Gadgets page. The docs for gadget settings say the switch is unavailable until the restart. A shortcut item on a gadget page shows no second, empty label next to the recorder, which needs no docs.
