@@ -16,7 +16,7 @@ Valid for the GPUI build, written on 2026-11-15. The Tauri updater goes away wit
 
 ## What is true after the rewrite
 
-- The feed URL `https://torchsnap.app/updates/latest.json` and the key stay. ADR 0053 stays valid for the feed. The docs claim about the URL, the daily check and the request carrying only the IP address needs no change unless the client behaves differently. Verify.
+- The feed URL `https://torchsnap.app/updates/latest.json` and the key stay. ADR 0025 stays valid for the feed. The docs claim about the URL, the daily check and the request carrying only the IP address needs no change unless the client behaves differently. Verify.
 - The update window is drawn by the new app and has a native title bar.
 - The update archive format is whatever the new client expects. If a release changes it, the page about reinstalling by hand needs a sentence.
 
@@ -49,7 +49,7 @@ From the R8a note, `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-e
 
 ## Updater facts from the implementation (added 2026-11-15)
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-updater-updating.md` (branch `rw-updater`, torchsnap commits `b2f3651a..HEAD` of that branch, ADR 0079) and `rw-r7-bundle-installer.md` (branch `rw-r7`, commit `8a82e7bd`). Both merged into torchsnap `gpui-rewrite`. Status of both notes was "rough"; re-check against the merged code.
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-updater-updating.md` (branch `rw-updater`, torchsnap commits `b2f3651a..HEAD` of that branch, ADR 0025) and `rw-r7-bundle-installer.md` (branch `rw-r7`, commit `8a82e7bd`). Both merged into torchsnap `gpui-rewrite`. Status of both notes was "rough"; re-check against the merged code.
 
 Same feed, same key, same archive:
 
@@ -63,23 +63,23 @@ What the user sees:
 - The archive may hold only plain files and folders under one `Name.app` folder. Symlinks, `..`, absolute paths or a second top folder fail the update with "The downloaded update could not be verified, so it was not installed." The 0.16 plugin unpacked without these checks.
 - A release that needs a newer macOS than the Mac runs (feed field `min_macos`) is reported as "needs macOS X" and never offered for install.
 - A copy running from the mounted disk image, from an App Translocation path or outside an app bundle cannot update itself and the window offers the download (texts as in 0.16.0, plus "Torchsnap is not running from an app bundle and cannot update itself. Download the new version instead.").
-- Installing replaces `Torchsnap.app` in one atomic swap (APFS). Where the swap cannot work, the window offers the download before anything is fetched, like the cases above: the user may not write the app's folder or the app (a standard account, an app installed by another account), or the app lives on a volume without the swap (HFS+, exFAT). No administrator prompt and no fallback install exist (torchsnap ADR 0111, asqr round 95, 2026-11-30). Check the two new sentences in `crates/torchsnap-updates/src/location.rs` before copying them.
+- Installing replaces `Torchsnap.app` in one atomic swap (APFS). Where the swap cannot work, the window offers the download before anything is fetched, like the cases above: the user may not write the app's folder or the app (a standard account, an app installed by another account), or the app lives on a volume without the swap (HFS+, exFAT). No administrator prompt and no fallback install exist (torchsnap ADR 0025, asqr round 95, 2026-11-30). Check the two new sentences in `crates/torchsnap-updates/src/location.rs` before copying them.
 - After the install Torchsnap quits and starts again. A helper waits up to 30 s for the old process to exit, then runs `open <bundle>`.
 - Error texts, verbatim: "Torchsnap could not get update information from torchsnap.app. Check the internet connection and try again later." / "The update information on torchsnap.app is incomplete. Try again later." / "Torchsnap could not download the update from <host>. Check the internet connection and try again later." / "Torchsnap could not replace itself: <detail>" / "Torchsnap could not prepare the update: <detail>" / "The update is installed, but Torchsnap could not restart itself. Open Torchsnap again to use the new version." The last three are new. The window wording is owned by the update window package, so compare with the final window text before copying any of this.
 - Untested until the release rehearsal (R11 in the experiment plan): the relaunch.
 
-Developer docs (torchsnap README "Releasing" and `docs/development.md`): the public key now lives in `packaging/updater/pubkey.txt` (a tool test keeps it equal to `tauri.conf.json` while that exists). Local update rehearsals need a build with the core feature `test-update-trust`, which trusts `TORCHSNAP_UPDATE_PUBKEY` and an http feed on 127.0.0.1. Release builds never have it (ADR 0079).
+Developer docs (torchsnap README "Releasing" and `docs/development.md`): the public key now lives in `packaging/updater/pubkey.txt` (a tool test keeps it equal to `tauri.conf.json` while that exists). Local update rehearsals need a build with the core feature `test-update-trust`, which trusts `TORCHSNAP_UPDATE_PUBKEY` and an http feed on 127.0.0.1. Release builds never have it (ADR 0025).
 
 ## Added on 2026-11-15 from the updater follow-up packages (batch 4)
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, head `3f35ab4a`, own branch only, not yet in `rw-f1-batch`), `rw-sec-updater-hardening.md` (branch `rw-sec`, head `76537ae0`, merged into `gpui-rewrite`) and `rw-sec2-root-install-checks.md` (branch `rw-sec2`, head `92914a83`, in `rw-f1-batch`, not yet on `gpui-rewrite`). Check each against the merged code and ADRs 0079 and 0080.
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, head `3f35ab4a`, own branch only, not yet in `rw-f1-batch`), `rw-sec-updater-hardening.md` (branch `rw-sec`, head `76537ae0`, merged into `gpui-rewrite`) and `rw-sec2-root-install-checks.md` (branch `rw-sec2`, head `92914a83`, in `rw-f1-batch`, not yet on `gpui-rewrite`). Check each against the merged code and ADRs 0025 and 0024.
 
 Installation page ("Updating") and its troubleshooting:
 
 - After an update the new version starts and shows the launcher once. The marker `.show-launcher-after-update` in the app data directory is removed at start whether or not the launcher shows, so a stale marker cannot pop it up on every start. Say it once, in the update chapter.
 - Automatic checks run 10 s after start, then the clock is read every 15 minutes. A check runs when the last successful one is older than 24 h (a failed one waits an hour). `TORCHSNAP_UPDATE_INTERVAL` (seconds) changes the 24 h. Checks only run after the user answered yes (Welcome or Settings, `updates.automaticChecks`).
 - An update installs only when its code signature satisfies the running app's designated requirement (same bundle id, same signing team). An app signed ad hoc (the signing identity `-`, the default without a Developer ID) or unsigned cannot update itself, since its requirement names one exact build. Say so where the docs explain self-update and unsigned or ad-hoc builds.
-- The administrator install, its root-owned `.torchsnap-update.XXXXXX` folders and the kept `<Name> (previous version).app` described by the 2026-11-15 notes are gone (torchsnap ADR 0111): nothing about them goes into the docs.
+- The administrator install, its root-owned `.torchsnap-update.XXXXXX` folders and the kept `<Name> (previous version).app` described by the 2026-11-15 notes are gone (torchsnap ADR 0025): nothing about them goes into the docs.
 - An update download that averages under 4 KiB/s after two minutes fails with "the download is slower than 4096 bytes per second". Retrying later is the remedy. There is still no cancel button.
 - If the feed override `TORCHSNAP_UPDATE_FEED` is not an https URL, the app still starts and the update window reports an incomplete feed.
 

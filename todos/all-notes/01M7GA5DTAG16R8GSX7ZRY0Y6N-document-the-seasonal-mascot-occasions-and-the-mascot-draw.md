@@ -57,7 +57,7 @@ An optional launcher screenshot with a seasonal mascot (for example Halloween) f
 Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-l2-seasonal-mascots.md` (torchsnap branch `rw-l2`, head `f56d39b4`, merged into `gpui-rewrite`). Check against the merged code. Settings that change the mascot live are in the todo `Document the live mascot settings and the mascot info easter egg`.
 
 - The GPUI launcher draws costumes like the React one. On Halloween, Christmas, Easter, New Year and full-moon nights the occasion's costumes take their share of the launches (order and shares from `occasions.json`), the rest draws from the all-year pool.
-- The launcher draws its mascot when it opens (torchsnap ADR 0081), so the time of opening decides the occasions. Hiding records the shown character in the recent list and drops the image. The character on screen is remembered (up to 20) and left out of the next draws while the pool is large enough.
+- The launcher draws its mascot when it opens (torchsnap ADR 0027), so the time of opening decides the occasions. Hiding records the shown character in the recent list and drops the image. The character on screen is remembered (up to 20) and left out of the next draws while the pool is large enough.
 - A mascot shown with `randomMascots` off is the plain `original` and is not remembered.
 - The time zone of the system decides night and twilight (fallback 19:00 to 06:00 when the zone is unknown). The checks use the local clock at the moment the launcher opens, so a costume always matches the time of opening.
 - The dev-only debug panel of the React launcher is not ported, so nothing in the docs may point to it.

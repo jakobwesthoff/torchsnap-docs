@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, first written on 2026-11-15. The GPUI app embeds a fixed Heroicons set in its binary, so which icon names a gadget can use depends on that set. The author pages still link to heroicons.com without a version: `development/manifest.mdx` (the `icon` row and the `heroicons:sparkles` example), `development/your-first-gadget.mdx`, `development/search.mdx` ("Icons", `HeroIcon(name)`) and `style-reference.mdx`. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
 
-Source: torchsnap ADR 0076 (commits `a71bded9`, `d3263881`, branch `rw-f2b`). Check against the merged code.
+Source: torchsnap ADR 0014 (commits `a71bded9`, `d3263881`, branch `rw-f2b`). Check against the merged code.
 
 ## To state once, on the manifest page
 

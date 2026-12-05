@@ -42,7 +42,7 @@ Valid for the GPUI build, written on 2026-11-15. The rewritten Torchsnap has no 
 
 ## Built behaviour (added 2026-11-15, from F2a and F2b)
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-f2a-theme-follows-os.md` (torchsnap branch `rw-f2a`, commit `d703f671`), `rw-f2b-fonts-and-icons.md` (branch `rw-f2b`, commits `a71bded9`, `d3263881`; ADR 0076), `rw-f3a-component-set-and-focus.md`. All merged into `gpui-rewrite` via `rw-f1-batch`; status "rough".
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-f2a-theme-follows-os.md` (torchsnap branch `rw-f2a`, commit `d703f671`), `rw-f2b-fonts-and-icons.md` (branch `rw-f2b`, commits `a71bded9`, `d3263881`; ADR 0014), `rw-f3a-component-set-and-focus.md`. All merged into `gpui-rewrite` via `rw-f1-batch`; status "rough".
 
 - The launcher and every window follow the OS appearance, light or dark, and switch live when the OS does. There is no theme setting and no toggle; the React `ThemeToggle` and the `torchsnap_theme` setting are gone. This confirms the claims above and settles the "reads the OS appearance and updates live" fact to verify.
 - Reduce Motion in the OS switches animations off in components that animate: the switch thumb jumps instead of sliding and the pulsing progress bar is still under Reduce Motion, because it consults the setting (`crates/torchsnap-ui/src/controls/progress_bar.rs` around line 97, checked 2026-11-17). The app also follows a change of the setting while it runs: a macOS observer of the accessibility display options updates the theme live (torchsnap `gpui-rewrite` 44f30a6b, merged 2026-11-17).

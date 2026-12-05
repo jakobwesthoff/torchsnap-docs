@@ -29,7 +29,7 @@ Valid for the GPUI build, written on 2026-11-15. The update window of the rewrit
 
 ## Facts to verify before writing
 
-- torchsnap: the Markdown view component and its supported elements, and how the feed carries the notes (`release.json`, ADR 0053).
+- torchsnap: the Markdown view component and its supported elements, and how the feed carries the notes (`release.json`, ADR 0025).
 
 ## Open edges
 

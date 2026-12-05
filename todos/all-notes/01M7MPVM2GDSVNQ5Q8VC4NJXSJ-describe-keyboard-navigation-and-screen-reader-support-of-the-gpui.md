@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Describe keyboard navigation and screen reader support of the GPUI windows without promising VoiceOver
 
-Valid for the GPUI build, written on 2026-11-17. The GPUI windows can be walked with the keyboard and tell screen readers what controls are, but accessibility is best effort (torchsnap ADR 0085) and nobody has checked the build with VoiceOver yet. The docs have no accessibility text today. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then.
+Valid for the GPUI build, written on 2026-11-17. The GPUI windows can be walked with the keyboard and tell screen readers what controls are, but accessibility is best effort (torchsnap ADR 0038) and nobody has checked the build with VoiceOver yet. The docs have no accessibility text today. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then.
 
 Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/qa1-accessibility.md`, checked against torchsnap `gpui-rewrite` (2299f1bb). The note is older than several keyboard changes; the points below are the code state, and `CHANGELOG.md` `[Unreleased]` of torchsnap lists them.
 

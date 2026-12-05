@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Rewrite the gadget view docs once gadgets have their own UI again
 
-Valid for the GPUI build, first written on 2026-11-15. The gadget author pages are rewritten for gadget API 0.12 and its declarative gadget UI (torchsnap ADR 0078 and the ADRs that follow it; docs commits `3d80304` and `3612152`, checked against torchsnap `94be2a54`). What is left is the renderer detail that no page names, the user pages of the bundled gadgets and the website. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
+Valid for the GPUI build, first written on 2026-11-15. The gadget author pages are rewritten for gadget API 0.12 and its declarative gadget UI (torchsnap ADR 0035 and the ADRs that follow it; docs commits `3d80304` and `3612152`, checked against torchsnap `94be2a54`). What is left is the renderer detail that no page names, the user pages of the bundled gadgets and the website. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
 
 ## Decisions this rests on
 
@@ -35,4 +35,4 @@ torchsnap-web: `web/src/landing/gadgets/EcosystemPillars.astro` (the pillar "Opt
 
 ## Relations
 
-- Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0078
+- Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0035

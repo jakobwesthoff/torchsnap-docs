@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-15. The rewrite brings its own single-line text field with a much larger set of editing keys than the Emacs-style five the keyboard shortcuts page lists. The page's "Text editing" table must become the real list. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
 
-Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f4-text-editing.md` (torchsnap branch `rw-f4`, merged into `gpui-rewrite` via `rw-f1-batch`; feeds ADR 0075). Status rough: the behaviour is tested in `torchsnap-ui`, and no window used the field yet when written (the launcher moves onto it in package L3). Check against the merged launcher before writing.
+Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f4-text-editing.md` (torchsnap branch `rw-f4`, merged into `gpui-rewrite` via `rw-f1-batch`; feeds ADR 0034). Status rough: the behaviour is tested in `torchsnap-ui`, and no window used the field yet when written (the launcher moves onto it in package L3). Check against the merged launcher before writing.
 
 ## What is true after the rewrite
 
@@ -26,7 +26,7 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 - Input methods (Japanese, Chinese, Korean, the accent menu on a long key press, dictation) work: the text being composed is underlined until it is committed, and a whole composition is one undo step.
 - Enter in a field also triggers the window's own Enter action (in the launcher: run the selected result).
 - A disabled field shows its text in the muted colour, takes no typing, mouse or keys, and Tab skips it. An empty field shows its placeholder.
-- A text field reports the text input role and the label the window gives it to assistive technology (best effort under ADR 0085; not checked with VoiceOver).
+- A text field reports the text input role and the label the window gives it to assistive technology (best effort under ADR 0038; not checked with VoiceOver).
 
 ## Pages that change
 

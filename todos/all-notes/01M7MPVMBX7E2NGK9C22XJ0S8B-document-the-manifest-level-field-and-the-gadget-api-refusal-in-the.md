@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, first written on 2026-11-17. `development/manifest.mdx` ("The gadget API version") documents `api`, the two user messages and that the host checks `api` before anything else. What is left is the `level` field, the developer's wording of the refusal, the by-hand case and the install page. Unreleased docs work goes to the `next` branch (ADR 0003), and public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
 
-Source: torchsnap ADR 0088 (amends ADR 0056), `crates/torchsnap-core/src/wasm/manifest/api.rs` and `error_texts.rs`. Gadget API 0.12 is the current value; recheck every text against the code.
+Source: torchsnap ADR 0026 (amends ADR 0026), `crates/torchsnap-core/src/wasm/manifest/api.rs` and `error_texts.rs`. Gadget API 0.12 is the current value; recheck every text against the code.
 
 ## Left to document
 

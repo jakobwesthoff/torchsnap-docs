@@ -9,13 +9,13 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-15. The logging redesign changes the interface gadgets call: new Rust SDK macros, no spans. The author pages teach the old interface and the old macros. This is design state from 2026-11-15, nothing was built when the note was written, and the later notes (LG2, F11, WC) were to confirm or correct each point. Re-check every point against the final interface before writing. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003), and public wording stays unchanged until then (Jakob, 2026-11-15). Rewritten 2026-11-24 for gadget API 0.11.
 
-Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-lg1-logging-and-dev-console.md` (from `plans/rw-lg1-design.md` and the ADR 0084 draft in the experiment folder). The console side is in the todo below.
+Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-lg1-logging-and-dev-console.md` (from `plans/rw-lg1-design.md` and the ADR 0037 draft in the experiment folder). The console side is in the todo below.
 
 ## What is true after the rewrite
 
 - The WIT package `torchsnap:gadget` is 0.11.0 in the GPUI build. The `logging` interface has not changed in shape since 0.3.0: `log(level, message, fields, duration)` and `enabled(level)` (see `gadgets/gadget-sdk/wit/deps/host/host.wit` around line 68). `span-start` and `span-end` are gone.
 - Gadgets built against an older package version do not load and have to be rebuilt. Say so in the author docs and the changelog (breaking for gadgets).
-- Limits: a message is cut to 4 KiB and a text field to 512 bytes, keeping the start and the end. A record keeps every field (no count cap since torchsnap ADR 118, 2026-12-02); a record larger than the console ring's byte budget is cut to fit and ends with `fields_left_out=<count>`.
+- Limits: a message is cut to 4 KiB and a text field to 512 bytes, keeping the start and the end. A record keeps every field (no count cap since torchsnap ADR 37, 2026-12-02); a record larger than the console ring's byte budget is cut to fit and ends with `fields_left_out=<count>`.
 - A panic in a gadget is a trap. The host writes the error record.
 - Macros `trace!`, `debug!`, `info!`, `warn!` and `error!` take format arguments and optional typed fields: `warn!(url = url, status = 503; "Fetch failed")`.
 - Timing: `logging::op("Loaded bookmarks")`, then `finish()`, `fail(&err)` or `run(|| ...)`. It writes one record with the duration.
@@ -52,12 +52,12 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 - Accepted field values: integers, floats, `bool`, `Duration`, `&str`, `String`, and anything else through `logging::display(&x)`. An unsigned integer above `i64::MAX` becomes text.
 - A gadget passes no ids: the host adds the gadget, the origin and the operation.
 - A panic traps the component. The host writes the Error record, and the gadget cannot.
-- Limits as in the console todo: message 4 KiB, text value 512 bytes, field key 64 bytes (the 16-field cap of that time was removed by torchsnap ADR 118), cuts keep beginning and end.
+- Limits as in the console todo: message 4 KiB, text value 512 bytes, field key 64 bytes (the 16-field cap of that time was removed by torchsnap ADR 37), cuts keep beginning and end.
 - Pages beyond the list above: the torchsnap repo's `docs/api/logging-system.md` describes the old system (spans, tree view, ring of 10,000, broadcast) and needs a rewrite, and the `logging` section of `docs/api/gadget-development.md` is updated. Those are torchsnap-repo changes, not site pages.
 
 ## Added on 2026-11-17 from the batch 5 note
 
-Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md` (branch `rw-wit03`, ADRs 0084 and 0087). Checked against `gadgets/gadget-sdk/wit/torchsnap-gadget.wit` (`enabled: func(level: level) -> bool`) and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). It replaces `enabled()` above.
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md` (branch `rw-wit03`, ADRs 0037 and 0040). Checked against `gadgets/gadget-sdk/wit/torchsnap-gadget.wit` (`enabled: func(level: level) -> bool`) and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). It replaces `enabled()` above.
 
 - `logging.enabled(level)` replaces `enabled()`. The host answers per level and a gadget asks per record. Console on: every level. Console off, debug build: info and above (the stderr mirror). Console off, release build: warn and error, which the log file takes. Nothing mirrored: none.
 - The SDK macros keep their signatures and pass their own level. `logging::op` reads the clock only when the host takes an Error record, and each of its records is written only when the host takes its level.

@@ -18,7 +18,7 @@ Not settled: which shortcuts exist beyond the standard ones. Only the principle 
 
 ## What is true after the rewrite
 
-- No Dock icon and no application menu in the Dock, as in 0.16.0. Windows are reached from the tray and the launcher. The app shows itself as a regular app for 100 ms during startup and then returns to Accessory, so the Dock icon may show for a moment at launch (torchsnap ADR 0090, a fix for tiling window managers such as yabai).
+- No Dock icon and no application menu in the Dock, as in 0.16.0. Windows are reached from the tray and the launcher. The app shows itself as a regular app for 100 ms during startup and then returns to Accessory, so the Dock icon may show for a moment at launch (torchsnap ADR 0004, a fix for tiling window managers such as yabai).
 - In every window the standard macOS shortcuts work. The final list is what the implementation binds, for example closing a window with <kbd>Cmd</kbd>+<kbd>W</kbd>, quitting with <kbd>Cmd</kbd>+<kbd>Q</kbd> where that applies, and Tab and Shift+Tab to move focus. Verify each against the app.
 
 ## Pages that change
@@ -43,7 +43,7 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 - A disabled control cannot take focus and fires nothing.
 - A button with a confirmation step (`ConfirmButton`): the first press shows "confirm" and "cancel" in its place and only "confirm" runs the action. After arming from the keyboard the focus is gone, so Tab then lands on "confirm".
 - A copy button copies its text and shows its "copied" label for 1.5 s; a second copy restarts the 1.5 s.
-- Accessibility is best effort (ADR 0085). Roles are Button, Switch, CheckBox, RadioGroup with RadioButton segments and ProgressIndicator. Do not promise VoiceOver support in the docs.
+- Accessibility is best effort (ADR 0038). Roles are Button, Switch, CheckBox, RadioGroup with RadioButton segments and ProgressIndicator. Do not promise VoiceOver support in the docs.
 - The window-level shortcuts the app binds beyond these (Cmd+W, Cmd+Q) are still to be read from the implementation; the F3a note does not list them.
 
 ## Added on 2026-11-15 from the keyboard, window and launcher notes (batch 4)

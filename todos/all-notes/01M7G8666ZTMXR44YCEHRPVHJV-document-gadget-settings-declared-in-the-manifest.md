@@ -11,7 +11,7 @@ Valid for the GPUI build, first written on 2026-11-15. The declaration itself is
 
 ## Decision this rests on
 
-- 2026-11-15, Jakob (19:18 and 19:25): gadget settings are in scope, he likes gadgets declaring settings simply and the host rendering consistent, good-looking generic forms. He chose the full declarative schema (fields, actions, stats). Schema: torchsnap ADR 0077.
+- 2026-11-15, Jakob (19:18 and 19:25): gadget settings are in scope, he likes gadgets declaring settings simply and the host rendering consistent, good-looking generic forms. He chose the full declarative schema (fields, actions, stats). Schema: torchsnap ADR 0015.
 
 ## Facts to place
 

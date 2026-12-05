@@ -38,7 +38,7 @@ and `src/content/docs/start/settings.mdx` ("General").
   Either take it right after a real release, from the previous version via
   **Check for Updates...**, or run a build with the environment variable
   `TORCHSNAP_UPDATE_FEED` pointing at a locally served feed (torchsnap ADR
-  0053). Release builds accept only https there unless the build sets
+  0025). Release builds accept only https there unless the build sets
   `dangerousInsecureTransportProtocol`.
 
 ## Processing
