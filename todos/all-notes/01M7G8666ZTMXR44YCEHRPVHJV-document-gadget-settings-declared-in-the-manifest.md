@@ -85,6 +85,20 @@ All under `src/content/docs/`:
 - ADR 0077 was marked rough in the note. Cite its final text.
 - Whether old gadgets with a React settings panel keep working in any way. The custom views todo covers React frontends in general.
 
+## How the generic form behaves (added 2026-11-15, from F3a and F3b)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-f3a-component-set-and-focus.md`, `rw-f3b-component-set-and-focus-layout.md` (torchsnap branches `rw-f3a`, `rw-f3b`, commits `f0a4b4be`, `91959b1f`, `4197bc10`, `62c9f6a4`, `2b0bc4e3`, `09e8d72f`; merged into `gpui-rewrite`; status "rough"). They describe the controls the form is drawn with, so the new settings page can state:
+
+- The F3a note says gadget authors with `choice` and `boolean` settings see the segmented control, switch and checkbox, and that the docs should say a `choice` has up to four options. ADR 0077 (line 97 on 2026-11-15) only requires at least two options and sets no upper limit, so check the settings renderer for how it draws more than four before the page states a limit.
+- Groups are shown as sections: a rounded card with the group name as its title above it, rows separated by a 1 px hairline.
+- A row is 44 px high (62 px with a one-line description): label and description left, control right. A click on the label or description acts like a click on the control; a disabled row ignores label clicks. Only the control is a tab stop.
+- A stats row has a label left and the value right in tabular figures. The gadget formats the value as a string.
+- Notes and errors appear as banners with an optional text action and dismiss button, both reachable with Tab and activated with Enter or Space.
+- Switch and checkbox report the opposite of what they show, and the segmented control reports nothing when the shown segment is clicked again. This is how toggles save on change.
+- Disclosure sections (a chevron header) keep their open state under the section's id while the window is open; they restart from their default after a restart.
+
+Shortcut value and delivery (lead finding, 2026-11-15, torchsnap commits `fe630ff8`, `98de2dec`, ADR 0077 section "Shortcut presses"): the default combo of a declared shortcut is stored under the gadget setting `shortcut.<id>`, and the settings page's `shortcut` item edits it. The delivery of a press to the gadget is in its own todo (the Shortcuts section of the manifest page).
+
 ## Relations
 
 - Relates to: [Decide how the docs treat gadget custom views that fall back to result rows](01M7G85QPHCDY3NHXJP4NEE0Q2-decide-how-the-docs-treat-gadget-custom-views-that-fall-back-to-result.md)

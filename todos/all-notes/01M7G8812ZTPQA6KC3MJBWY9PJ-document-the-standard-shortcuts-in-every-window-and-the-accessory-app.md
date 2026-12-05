@@ -34,6 +34,18 @@ Not settled: which shortcuts exist beyond the standard ones. Only the principle 
 
 - The list of shortcuts beyond the standard ones. Ask Jakob if the implementation reveals a decision he has not seen.
 
+## Focus and keyboard in the controls (added 2026-11-15, from F3a)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f3a-component-set-and-focus.md` (torchsnap branch `rw-f3a`, commits `7c3fcd0d`, `238cb476`, `877df073`, `84c8c9f3`, `70b63cc0`; merged into `gpui-rewrite`; status "rough"; verify against the final windows). These facts belong in the new "In every window" section and in the keyboard parts of the settings and console pages:
+
+- Every interactive control is a tab stop. Tab and Shift+Tab move between them, Space and Enter activate the focused one, a mouse click does the same.
+- A control focused from the keyboard gets a 2 px accent ring; one focused by a click does not.
+- A disabled control cannot take focus and fires nothing.
+- A button with a confirmation step (`ConfirmButton`): the first press shows "confirm" and "cancel" in its place and only "confirm" runs the action. After arming from the keyboard the focus is gone, so Tab then lands on "confirm".
+- A copy button copies its text and shows its "copied" label for 1.5 s; a second copy restarts the 1.5 s.
+- Accessibility is best effort (ADR 0085). Roles are Button, Switch, CheckBox, RadioGroup with RadioButton segments and ProgressIndicator. Do not promise VoiceOver support in the docs.
+- The window-level shortcuts the app binds beyond these (Cmd+W, Cmd+Q) are still to be read from the implementation; the F3a note does not list them.
+
 ## Relations
 
 - Relates to: [Retake window screenshots for native title bars](01M7G854YQRNZ78T9BVYEZSYME-retake-window-screenshots-for-native-title-bars.md)

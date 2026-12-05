@@ -67,6 +67,33 @@ Gone compared with 0.16: the tree view, span rows, expanding a row and the colou
 
 - The design above was not built when written. Ask Jakob for anything not in the final implementation. Screenshots: the console with rows from a gadget and from the host, and the Settings row, light and dark. The old `devtools-console` and `devtools-flat` pair becomes one set.
 
+## Built behaviour (added 2026-11-15, replaces the design state above where they differ)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-lg2-logging-and-dev-console-opt-in.md` (torchsnap branch `rw-lg2`, commits `9b516cf2`, `a95cc1e4`, `15a815d6`, `7efcdea5`; not merged into `gpui-rewrite` when written), `rw-f11-logging-and-dev-console-opt-in.md` (branch `rw-f11`, commit `a837c279`, merged into `gpui-rewrite` via `rw-f1-batch`), `rw-f5-scrolling.md` (branch `rw-f5`, commits `b39241a8`, `010f2342`, `a7011088`) and `rw-f8c-tray.md` (branch `rw-f8c`, commits `91f35faf`, `ddbd4a8a`). The console window itself is another package (WC); check its note when it exists. Both LG2 and F11 were marked "rough".
+
+Collecting:
+
+- The console collects nothing while `devConsole.enabled` is off (default). With it on at start, records are held from the first step of the process, so errors while Torchsnap starts show up. Turning it on later collects from that moment and the first record says "Collecting records from now on". Turning it off drops everything held and closes the console window. With it off, a release build does not even format log records.
+- Limits: at most 10,000 records and 16 MiB. Warn and Error have their own share (2,000 records, 4 MiB), so a flood of Debug records cannot push errors out. When records were dropped before the window read them, a row says how many. Messages are cut to 4 KiB, text values to 512 bytes, field keys to 64 bytes, and a record keeps 16 fields. A cut keeps the beginning and the end.
+
+What a row holds:
+
+- Time, level, the gadget (or "Torchsnap"), a `host` tag when Torchsnap wrote a record about a gadget, message, duration and all fields. Records of a gadget about itself and of the host about that gadget share the gadget's id; the host marks its own with `host`.
+- Operations (enable, disable, a task, a message, an action, loading) write one record when they end. Records written while one call into a gadget ran share an operation number, and a filter narrows the list to it. A call that waited more than 1 ms for the gadget's previous call has a `wait` field. An operation open for 5 s gets a warning that it is still running.
+- Debug shows by default, Trace does not. A search writes no record per gadget and keystroke; a gadget gets one only when its search failed or warned. Capability calls (command, HTTP, SQL, ...) are Trace records, or Warn when the host denied or could not complete them.
+- "Copy all" and the per-row copy button produce one line per record: date and time, level, source, `host` tag, target, message, duration, `key=value` fields, `op=N`.
+
+Scrolling (F5): the log keeps the newest line in view until the user scrolls up. Lines that arrive meanwhile are counted, the view does not move, and a "new lines" hint offers the way back. Scrolling to the bottom, or the hint, resumes following. Applying a filter jumps to the newest match. The overlay scrollbar behaves as the system setting "hide scrollbars automatically" says: shown while scrolling for about 0.9 s then faded out over 0.25 s and visible under the pointer, or always visible with the setting off.
+
+Where the logs go (F11):
+
+- Debug builds write log records to stderr (Torchsnap's own crates from info, dependencies from warn). Release builds write nothing to stderr. With the console on, records also go to the console: own crates at every level, dependencies from warn.
+- A panic writes `crash.log` in `~/Library/Application Support/app.torchsnap/`: version, time, thread, source location, panic message and a backtrace. Only the last crash is kept. The file is written whether the console is on or not and never leaves the machine. The console shows a note about a new crash once, when a console window opens. With the console off the note waits and the file stays. The key names `time:`, `thread:`, `location:`, `message:`, `backtrace:` are stable (the console reads `message:`). Docs should tell users to attach `crash.log` to bug reports; see the crash.log todo.
+
+Tray (F8c): "Developer Tools..." appears in the tray menu only while `devConsole.enabled` is on and opens the console window.
+
+Contributors (belongs in the torchsnap repo docs, not on the site): host code in the gadget runtime (`wasm/`, the loader, the gadget host, `caps/`) writes through a `Log` handle (`record!(log, Info, "gadget.load", key = v; "format {}")` or an `Operation` from `log.op("target")`). `crates/torchsnap-core/tests/console_paths.rs` fails on `log::` macros and `eprintln!` there. The rest of core and the other crates use the `log` crate, which the app's logger forwards to `Collector::record_log`; the key-value `gadget` names the gadget a `log` record is about. `console::start(store, notifier)` builds the collector from the stored setting before anything that can log; call it first. See the contributor crate layout todo.
+
 ## Relations
 
 - Relates to: [Retake window screenshots for native title bars](01M7G854YQRNZ78T9BVYEZSYME-retake-window-screenshots-for-native-title-bars.md)

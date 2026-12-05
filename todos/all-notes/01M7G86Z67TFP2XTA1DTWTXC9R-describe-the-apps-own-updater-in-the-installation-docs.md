@@ -47,6 +47,30 @@ From the R8a note, `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-e
 
 - Whether a 0.16.x install can update straight to the first GPUI release (the plan is that it does, through the feed). If a step turns out manual, it goes into "Updating" and the changelog.
 
+## Updater facts from the implementation (added 2026-11-15)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-updater-updating.md` (branch `rw-updater`, torchsnap commits `b2f3651a..HEAD` of that branch, ADR 0079 and ADR 0089) and `rw-r7-bundle-installer.md` (branch `rw-r7`, commit `8a82e7bd`). Both merged into torchsnap `gpui-rewrite`. Status of both notes was "rough"; re-check against the merged code.
+
+Same feed, same key, same archive:
+
+- Feed `https://torchsnap.app/updates/latest.json`, minisign key `98AE138837DF1AC`, archive `Torchsnap.app.tar.gz` with a `version:<x>` trusted comment. Installed 0.16.x apps and the GPUI app read the same release, which answers the open edge on updating 0.16.x directly: no manual step. The docs may stop naming `tauri-plugin-updater` where they do.
+- An update installs only when its signature verifies with the release key and was made for exactly the version the feed announces.
+- `TORCHSNAP_UPDATE_FEED` still replaces the feed URL in every build; only https is accepted.
+
+What the user sees:
+
+- Before anything installed is touched, the update is downloaded (at most 512 MiB), verified, unpacked into a staging folder on the app's volume and its code signature checked (`codesign --verify --deep --strict`). A failure leaves the installed app as it was.
+- The archive may hold only plain files and folders under one `Name.app` folder. Symlinks, `..`, absolute paths or a second top folder fail the update with "The downloaded update could not be verified, so it was not installed." The 0.16 plugin unpacked without these checks.
+- A release that needs a newer macOS than the Mac runs (feed field `min_macos`) is reported as "needs macOS X" and never offered for install.
+- A copy running from the mounted disk image, from an App Translocation path or outside an app bundle cannot update itself and the window offers the download (texts as in 0.16.0, plus "Torchsnap is not running from an app bundle and cannot update itself. Download the new version instead.").
+- Installing replaces `Torchsnap.app` in place. When the app's folder is not writable by the user (an app in `/Applications` installed by another account), macOS asks for an administrator password; the dialog names `osascript`, as in 0.15 and 0.16. Cancelling leaves the app untouched and the window says no password was given.
+- If an install fails part way and the previous version could not be put back, it is kept as `Torchsnap (previous version).app` next to the app, else in the home folder, else in the update's staging folder, and the window names the place. Nothing is kept after a successful install.
+- After the install Torchsnap quits and starts again. A helper waits up to 30 s for the old process to exit, then runs `open <bundle>`.
+- Error texts, verbatim: "Torchsnap could not get update information from torchsnap.app. Check the internet connection and try again later." / "The update information on torchsnap.app is incomplete. Try again later." / "Torchsnap could not download the update from <host>. Check the internet connection and try again later." / "Installing the update needs an administrator password, and none was given." / "Torchsnap could not replace itself: <detail>" (plus "The previous version is kept at <path>." when the old app could not be put back) / "Torchsnap could not prepare the update: <detail>" / "The update is installed, but Torchsnap could not restart itself. Open Torchsnap again to use the new version." The last three are new. The window wording is owned by the update window package, so compare with the final window text before copying any of this.
+- Untested until the release rehearsal (R11 in the experiment plan): the real administrator prompt and the relaunch. The prompt is checked by hand only.
+
+Developer docs (torchsnap README "Releasing", see the release tooling todo): the public key now lives in `packaging/updater/pubkey.txt` (a tool test keeps it equal to `tauri.conf.json` while that exists). Local update rehearsals need a build with the core feature `test-update-trust`, which trusts `TORCHSNAP_UPDATE_PUBKEY` and an http feed on 127.0.0.1. Release builds never have it (ADR 0089).
+
 ## Relations
 
 - Relates to: [Screenshots for updating and the welcome window](01M3A79BY72PDRSQTK5HBD4K77-screenshots-for-updating-and-the-welcome-window.md)

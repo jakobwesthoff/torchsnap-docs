@@ -41,6 +41,18 @@ All under `src/content/docs/development/`:
 
 None.
 
+## Built interface (added 2026-11-15, from LG2)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-lg2-logging-and-dev-console-opt-in.md` (torchsnap branch `rw-lg2`, commits `a95cc1e4`, `9b516cf2`; status "rough"). This confirms the design above and adds:
+
+- The WIT package, the Rust SDK and the TypeScript SDK are all 0.3.0. `logging` has `enabled()` and `log(level, message, fields, duration)` with typed fields: text, int, float, flag, and duration in microseconds. `span-start`, `span-end`, the `span` parameter and string-pair metadata are gone. A gadget built against 0.2.0 does not load; there is no compatibility layer. Say so in the author docs and the changelog.
+- Rust SDK: `trace!`, `debug!`, `info!`, `warn!`, `error!` with the syntax `key = value; "format {}"`; the prelude brings them in. `logging::op("message")` has `.field()`, `.finish()`, `.fail(&err)` and `.run(|| ...)`. `log_info!` and its siblings are gone. The macros ask the host first and format nothing while nothing is collected.
+- Accepted field values: integers, floats, `bool`, `Duration`, `&str`, `String`, and anything else through `logging::display(&x)`. An unsigned integer above `i64::MAX` becomes text.
+- A gadget passes no ids: the host adds the gadget, the origin and the operation.
+- A panic traps the component. The host writes the Error record; the gadget cannot.
+- Limits as in the console todo: message 4 KiB, text value 512 bytes, field key 64 bytes, 16 fields per record, cuts keep beginning and end.
+- Pages beyond the list above: the torchsnap repo's `docs/api/logging-system.md` describes the old system (spans, tree view, ring of 10,000, broadcast) and needs a rewrite, and the `logging` section of `docs/api/gadget-development.md` is updated. Those are torchsnap-repo changes, not site pages.
+
 ## Relations
 
-- Relates to: [Document the opt-in developer console and its host errors]($CONSOLE)
+- Relates to: [Document the opt-in developer console and its host errors](01M7G87HDRXFPBDWJ0KSG3K11K-document-the-opt-in-developer-console-and-its-host-errors.md)

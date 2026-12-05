@@ -39,3 +39,13 @@ Valid for the GPUI build, written on 2026-11-15. The rewritten Torchsnap has no 
 ## Open edges
 
 - Whether the Appearance section keeps its name once only mascot settings remain.
+
+## Built behaviour (added 2026-11-15, from F2a and F2b)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-f2a-theme-follows-os.md` (torchsnap branch `rw-f2a`, commit `d703f671`), `rw-f2b-fonts-and-icons.md` (branch `rw-f2b`, commits `a71bded9`, `d3263881`; ADR 0076), `rw-f3a-component-set-and-focus.md`. All merged into `gpui-rewrite` via `rw-f1-batch`; status "rough".
+
+- The launcher and every window follow the OS appearance, light or dark, and switch live when the OS does. There is no theme setting and no toggle; the React `ThemeToggle` and the `torchsnap_theme` setting are gone. This confirms the claims above and settles the "reads the OS appearance and updates live" fact to verify.
+- Reduce Motion in the OS switches animations off in components that animate. Not complete yet when written: the switch thumb jumps instead of sliding, and the pulsing progress bar ignores Reduce Motion, until the theme carries the flag. Check before writing any sentence about Reduce Motion.
+- Fonts: Inter (Regular and SemiBold) in every window, embedded in the binary. Nothing is read from disk for fonts or icons, so the docs may say the app needs no extra files for its look. Key caps use Menlo.
+- Gadget frontends still get their tokens from `packages/gadget-sdk/theme.css` while the React host exists; the Rust `Colors` mirror that file token for token and a test fails when either side changes alone. That matters for the custom views todo, not for this page.
+- Developers: `cargo run -p torchsnap-ui --example gallery` shows every registered story, in the OS appearance. For screenshots of both appearances switch the operating system appearance (see Screenshots above).

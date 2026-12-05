@@ -35,6 +35,16 @@ Not settled: the version number. The release work names it. Do not guess it.
 
 - The version number. Ask Jakob if the release notes do not name it.
 
+## Settled by the release work (added 2026-11-15)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `r1-minimum-macos.md`, `r4-feed-min-macos.md`. Torchsnap `gpui-rewrite` branch: commits `c2044f5c`, `5d3a8ca5`, `98f5390c`, `aadfec5a`; ADR 0088 (proposed in `72a7ac32`, check its final text).
+
+- The number is known: the first GPUI release needs macOS 11.0 (Big Sur) or newer on Apple silicon. Measured on the release binary: its `minos` is 11.0 and it links system frameworks only. The Tauri build declared 10.13, which no arm64 Mac could run anyway. So the "Open edges" question about the number is answered, and the installation page line becomes "macOS 11 or newer".
+- One source holds the number: `packaging/macos/min-macos`. It feeds the build's `MACOSX_DEPLOYMENT_TARGET` (`.cargo/config.toml` carries the same value), `LSMinimumSystemVersion` in the bundle, and `min_macos` in the update feed. `tools/verify-bundle` fails when binary, plist and file disagree.
+- Feed: `release-feed --min-macos <dotted number, e.g. 11.0>` writes a top-level `min_macos`. It is one value for the newest release; entries in `releases` carry none. A Mac below it is shown "needs macOS X" by a manual check and is never offered the install (see the updater todo for the wording of the window).
+- Not measured: a real start on Big Sur (needs real hardware; Apple silicon VMs run macOS 12 or newer guests, unverified). Do not claim Big Sur is tested; ask Jakob before the page names 11 if nobody has tried it.
+- Raising the minimum later is an edit of `packaging/macos/min-macos` and `.cargo/config.toml`. That belongs in the contributor release docs (see the release tooling todo), not in the user docs.
+
 ## Relations
 
 - Relates to: [Describe the app's own updater in the installation docs](01M7G86Z67TFP2XTA1DTWTXC9R-describe-the-apps-own-updater-in-the-installation-docs.md)
