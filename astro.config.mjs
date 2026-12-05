@@ -182,7 +182,7 @@ export default defineConfig({
           label: "Getting Started",
           items: [
             "start",
-            "start/launcher",
+            "start/using-the-launcher",
             "start/installation",
             "start/settings",
             "start/keyboard-shortcuts",
