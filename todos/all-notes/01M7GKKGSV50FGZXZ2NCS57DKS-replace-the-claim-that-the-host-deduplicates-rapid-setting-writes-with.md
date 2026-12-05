@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Replace the claim that the host deduplicates rapid setting writes with the 150 ms rule
 
-Valid for the GPUI build, written on 2026-11-15. The gadget author docs say "the host deduplicates rapid writes to the same key". Version 0.16 delivers every write (torchsnap todo `01M5DQ9P2Q00F9ANH00N94V7SM`, a parked frontend debounce). The GPUI build coalesces. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
+Valid for the GPUI build, written on 2026-11-15. The gadget author docs say "the host deduplicates rapid writes to the same key". Version 0.16 delivers every write (its frontend debounce stayed parked on torchsnap branch `parked/debounce-setting-writes`). The GPUI build coalesces. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
 
 Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f6-settings-write-debounce.md` (torchsnap branch `rw-f6`, commits `5b5b3b05`, `fc5075df`, ADR 0090, merged into `gpui-rewrite`).
 
