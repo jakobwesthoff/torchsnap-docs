@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Document the limits of the SDK test fakes and the test helpers
 
-Reduced on 2026-12-03. `development/your-first-gadget.mdx` ("Testing") now has the first test, `just test-gadget`, the drivers and what they fail on, and the fakes in outline. `development/search.mdx`, `development/frontend/inline-views.mdx` and `development/frontend/views.mdx` ("Testing a view") cover query, inline view and session tests. What is left is below. Check every name and number against `gadgets/gadget-sdk/src/testing/` first.
+Reduced on 2026-12-03. `development/your-first-gadget.mdx` ("Testing") now has the first test, `just test-gadget`, the drivers and what they fail on, and the fakes in outline. `development/search.mdx`, `development/frontend/inline-views.mdx` and `development/frontend/views.mdx` ("Testing a view") cover query, inline view and session tests. What is left is below. Check every name and number against `gadgets/gadget-sdk/src/testing/` first. Checked on 2026-12-05: every helper and setter name of the Helpers list exists there (`validate`, `dump`, `texts`, `published`, `Fakes::current` and the 17 setters and readers) and the repairs API is absent. The limits come from `torchsnap_gadget_ui::limits` (`MAX_HTTP_BODY_BYTES`, `MAX_FILE_READ_BYTES`, `MAX_SQL_RESULT_BYTES`) and `torchsnap_gadget_sql::failure`, used in `testing/host.rs`; 16 MiB is confirmed for a file read, an HTTP body and a SQL result (`gadgets/gadget-ui/src/limits.rs`); the 2 000 columns and the 16 level trigger depth are still to check.
 
 Correction to the earlier version of this todo: the 0.12 SDK has no repairs API (`allow_repairs`, `repairs()`). The drivers fail a test where Torchsnap would refuse the answer.
 

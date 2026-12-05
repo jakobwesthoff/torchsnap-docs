@@ -16,7 +16,7 @@ Valid for the GPUI build, first written on 2026-11-15. `development/devtools.mdx
 
 ## Facts the page lacks
 
-Check each against `crates/torchsnap-app/src/windows/console/` and the logging code.
+Check each against `crates/torchsnap-app/src/windows/console/` (the window), `crates/torchsnap-console/` (collector, retention, the 5 second "still running" check in `collector.rs`) and `crates/torchsnap-app/src/adapters/console.rs` (the crash note text). Spot-checked 2026-12-05: the "Collecting records from now on" record, the 5 second threshold and the crash note text exist as written; the rest is unchecked.
 
 - With the switch on at start, records are held from the first step after settings load, so start problems are in the list. Turning it on later makes the first record say "Collecting records from now on". With the switch off, a release build does not format log records at all, and a start with it off cannot be read afterwards.
 - Follow-tail: the list stays at the newest row until the user scrolls up. A "N new" button then counts what arrives and jumps back, and so does End. Moving the selection above the newest row stops following. Applying a filter jumps to the newest match.

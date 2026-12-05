@@ -25,14 +25,14 @@ Check each against the code before writing.
 
 `start/gadgets/index.mdx` and `start/gadgets/clipboard-manager.mdx` were rewritten in the first pass. Check the others against what the bundled gadgets do now that views are back (`rg -il "frontend|view"` over `src/content/docs/start/gadgets/` finds the sentences):
 
-- `calculator.mdx`: the sentence that `=` opens a dedicated calculator view, and the setting "Detect math expressions without prefix". Whether that switch still does anything is open; ask Jakob before the page keeps describing it.
+- `calculator.mdx`: the sentence that `=` opens a dedicated calculator view. The setting "Detect math expressions without prefix" still works (checked 2026-12-05): `gadgets/calculator/manifest.toml` declares it as `heuristic_enabled` and `gadgets/calculator/src/lib.rs` reads it (line 118) and passes it to `heuristic_mode_search` (line 215), so the page may keep describing it. Check that the view sentence matches what `=` does in `lib.rs`.
 - `emoji-picker.mdx`, `bangs.mdx`, `zerotier.mdx`. ZeroTier (not bundled) declares no settings page, so its remembered networks list and token override cannot be set from the UI; check whether that still holds.
 - Screenshots of the gadget views (`gadget-calculator`, `gadget-clipboard-manager`, `gadget-emoji-picker` and others) belong to the launcher screenshot work.
 
 ## Website
 
-torchsnap-web: `web/src/landing/gadgets/EcosystemPillars.astro` (the pillar "Optional React frontends", the top comment and the card text) and `web/src/landing/gadgets/gadgets.ts` (the top comment about the custom React grid) still describe React frontends. torchsnap-web has only `main` and a push deploys, so change it only when the release ships.
+torchsnap-web (branch `next`, checked 2026-12-05): the pillar in `web/src/landing/gadgets/EcosystemPillars.astro` is already "Native custom views", so that file is done. `web/src/landing/gadgets/gadgets.ts` still has a top comment about the "custom React grid" and "its own frontend" (lines 3 to 6); rewrite it for the declarative UI. torchsnap-web changes for an unreleased version go to `next`, never `main` (torchsnap-web ADR 0010).
 
 ## Relations
 
-- Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0035
+- Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Finish the declarative gadget API and gadget UI rebuild); the design is torchsnap ADR 0035
