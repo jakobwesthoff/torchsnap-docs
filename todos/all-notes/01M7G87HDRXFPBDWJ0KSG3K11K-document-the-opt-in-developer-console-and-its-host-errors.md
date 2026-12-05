@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Document the opt-in developer console and its host errors
 
-Valid for the GPUI build, first written on 2026-11-15. `development/devtools.mdx` is rewritten for the built console (Settings switch, rows, filters, keys, copy line, operations, host records, retention in two rings). What is left is a few facts the page lacks, listed below; the new screenshots are in the todo on window screenshots for native title bars, and the Developer page of Settings is in the todo on the Settings window shell. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
+Valid for the GPUI build, first written on 2026-11-15. `development/devtools.mdx` is rewritten for the built console (Settings switch, rows, filters, keys, copy line, operations, host records, retention in one ring for every level, 50,000 records and 64 MiB since torchsnap ADR 119 of 2026-12-02). What is left is a few facts the page lacks, listed below; the new screenshots are in the todo on window screenshots for native title bars, and the Developer page of Settings is in the todo on the Settings window shell. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
 
 ## Decisions this rests on
 
