@@ -75,13 +75,13 @@ Calculator's retention slider counts days and names a whole year:
 title = "Retention"
 [[settings-page.section.item]]
 type = "slider"
-key = "retentionDays"
+key = "retention_days"
 label = "Keep entries for"
 min = 1
 max = 365
 step = 1
 format = { unit = "day", plural = "days", labels = { "365" = "1 year" } }
-enabled-when = { key = "historyEnabled", is = true }
+enabled-when = { key = "history_enabled", is = true }
 ```
 
 ### Enabling an item by another setting
@@ -91,14 +91,14 @@ exactly one of `is` and `is-not`, with a boolean, number or string. The item
 is enabled only while all conditions hold:
 
 ```toml
-enabled-when = { key = "historyEnabled", is = true }
+enabled-when = { key = "history_enabled", is = true }
 ```
 
 ### Rules Torchsnap checks
 
 A manifest that breaks one of these rules fails to load. The message names the
 section and the item, for example `section 2 "History", item 1 (slider
-"retentionDays")`, and reports the first problem found.
+"retention_days")`, and reports the first problem found.
 
 - A page has at least one section, and a section at least one item. A `title`
   that is given is not empty.

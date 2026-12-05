@@ -144,8 +144,8 @@ type: booleans, integers, floats, strings.
 
 ```toml title="manifest.toml"
 [settings]
-heuristicEnabled = true
-retentionDays = 30
+heuristic_enabled = true
+retention_days = 30
 greeting = "Hello!"
 ```
 
@@ -737,19 +737,19 @@ A gadget with two switches would declare:
 
 ```toml title="manifest.toml"
 [settings]
-heuristicEnabled = true
-historyEnabled = true
+heuristic_enabled = true
+history_enabled = true
 
 [[settings-page.section]]
 [[settings-page.section.item]]
 type = "toggle"
-key = "heuristicEnabled"
+key = "heuristic_enabled"
 label = "Detect math expressions without prefix"
 
 [[settings-page.section]]
 [[settings-page.section.item]]
 type = "toggle"
-key = "historyEnabled"
+key = "history_enabled"
 label = "Save calculation history"
 ```
 

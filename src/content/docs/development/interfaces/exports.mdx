@@ -136,7 +136,7 @@ field of its state:
 
 ```rust
 GadgetEvent::SettingChanged { key, value } => {
-    if key == "historyEnabled" && let Ok(enabled) = serde_json::from_value(value) {
+    if key == "history_enabled" && let Ok(enabled) = serde_json::from_value(value) {
         self.history_enabled = enabled;
     }
     Cmd::none()
