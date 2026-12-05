@@ -94,6 +94,25 @@ Tray (F8c): "Developer Tools..." appears in the tray menu only while `devConsole
 
 Contributors (belongs in the torchsnap repo docs, not on the site): host code in the gadget runtime (`wasm/`, the loader, the gadget host, `caps/`) writes through a `Log` handle (`record!(log, Info, "gadget.load", key = v; "format {}")` or an `Operation` from `log.op("target")`). `crates/torchsnap-core/tests/console_paths.rs` fails on `log::` macros and `eprintln!` there. The rest of core and the other crates use the `log` crate, which the app's logger forwards to `Collector::record_log`; the key-value `gadget` names the gadget a `log` record is about. `console::start(store, notifier)` builds the collector from the stored setting before anything that can log; call it first. See the contributor crate layout todo.
 
+## Added on 2026-11-15 from the console window package, the General page and the launcher (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-wc-dev-console.md` (torchsnap branch `rw-wc`, head `d7bdfc9b`, merged into `gpui-rewrite`), `rw-s3-settings-pages-general.md` (branch `rw-s3`, head `150587ee`, in `rw-f1-batch`, not yet on `gpui-rewrite`) and `rw-l3-launcher-actions.md` (branch `rw-l3`, merged into `gpui-rewrite`). These describe the built console and replace the design state above where they differ. Check against the merged code.
+
+What users see:
+
+- The console is off by default. The switch `devConsole.enabled` ("Developer console") sits in the Advanced group of the General page next to the Control API switch (`controlChannel.enabled`); the docs list what each does. While it is off nothing is collected, the tray item "Developer Tools..." and the launcher entry "Developer Tools" are hidden (a search never lists the entry), and asking for the window (control channel, a gadget's host effect) does nothing but log a refusal.
+- Turning it on starts collection at that moment. Turning it off closes the window and frees the records. A start with the setting on collects from the first step after settings load, so start problems are in the list. A start with it off cannot be read afterwards. Say that records from before the switch was turned on do not exist, and that the setting costs nothing while off.
+- Window "Developer Tools": 900x600, at least 700x400. Top row: level pills Error, Warn, Info, Debug, Trace with the count of held records (Trace starts off, the others on), "Copy all", "Clear". Second row: the source select, the text filter and a count such as "317 of 1,521 · 0 missed".
+- One flat row per record: time, level, source (gadget id or "Torchsnap"), a `host` tag on host records about a gadget, message, duration, then all fields as `key=value` and `#<op>`. Nothing expands. Text cannot be selected.
+- Source select: a multi select with "All sources". Unchecking one source from "All" hides only that one, and a source that appears later is shown. Clicking a gadget id in a row shows only that gadget, "All sources" undoes it.
+- Text filter: case-insensitive over message, target, gadget id and fields. Clicking `#17` narrows the list to that operation, the chip "operation #17 x" removes it.
+- Follow-tail: the list stays at the newest row until the user scrolls up, then a "N new" button appears at the bottom and jumps back.
+- A row that stands for dropped records ("N records were dropped before this point") sits between rows and hides none.
+- Copy: the "Copy" button of the row under the pointer copies one line (`2026-11-15 20:01:02.131 INFO hello-world host gadget.enable ... op=17`). "Copy all" copies every row that passes the filters, gap markers included. Keyboard users have "Copy all" only.
+- Keys: Cmd+K clears (the buffer for everyone), Cmd+F focuses the filter. Filters are gone when the window closes.
+- Crash note: after a crash the next console window shows one Error row "Torchsnap crashed on 2026-11-14 at 23:10. The report is in <app data>/crash.log" with the first line of the panic. `crash.seen` in the app data directory keeps it from showing twice. While the setting is off the note waits and shows at the first window built with the setting on.
+- The data directory holds `crash.log` (last crash, always written) and `crash.seen`. Records come from the host and from gadgets through the logging API (the gadget docs own that part).
+
 ## Relations
 
 - Relates to: [Retake window screenshots for native title bars](01M7G854YQRNZ78T9BVYEZSYME-retake-window-screenshots-for-native-title-bars.md)

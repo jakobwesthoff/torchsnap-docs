@@ -30,3 +30,7 @@ Add once, on the manifest page: the set is the v2.2.0 24 px outline set, an unkn
 ## Open edges
 
 - Whether the Tauri build used the same version. If the GPUI set is newer, an icon name valid on 0.16 could be missing or renamed. Compare the two lists before writing that old gadgets keep their icons.
+
+## Added on 2026-11-15 from the Gadgets page (batch 4)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s5-gadgets-page.md` (torchsnap branch `rw-s5`, head `4fc130b0`, own branch only). The manifest `icon` may name a Heroicon (`heroicons:name`). An image path is accepted but not drawn yet: a gadget whose manifest names an image icon shows the fallback icon in the sidebar and on its Gadgets page until the gadgets port can read the image from the archive. Say that in the same passage, and check whether the gap is closed by then.

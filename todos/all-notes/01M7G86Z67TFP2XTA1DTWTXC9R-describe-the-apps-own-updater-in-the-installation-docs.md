@@ -71,6 +71,24 @@ What the user sees:
 
 Developer docs (torchsnap README "Releasing", see the release tooling todo): the public key now lives in `packaging/updater/pubkey.txt` (a tool test keeps it equal to `tauri.conf.json` while that exists). Local update rehearsals need a build with the core feature `test-update-trust`, which trusts `TORCHSNAP_UPDATE_PUBKEY` and an http feed on 127.0.0.1. Release builds never have it (ADR 0089).
 
+## Added on 2026-11-15 from the updater follow-up packages (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, head `3f35ab4a`, own branch only, not yet in `rw-f1-batch`), `rw-sec-updater-hardening.md` (branch `rw-sec`, head `76537ae0`, merged into `gpui-rewrite`) and `rw-sec2-root-install-checks.md` (branch `rw-sec2`, head `92914a83`, in `rw-f1-batch`, not yet on `gpui-rewrite`). Check each against the merged code and ADRs 0079, 0080 and 0089.
+
+Installation page ("Updating") and its troubleshooting:
+
+- After an update the new version starts and shows the launcher once. The marker `.show-launcher-after-update` in the app data directory is removed at start whether or not the launcher shows, so a stale marker cannot pop it up on every start. Say it once, in the update chapter.
+- Automatic checks run 10 s after start, then the clock is read every 15 minutes. A check runs when the last successful one is older than 24 h (a failed one waits an hour). `TORCHSNAP_UPDATE_INTERVAL` (seconds) changes the 24 h. Checks only run after the user answered yes (Welcome or Settings, `updates.automaticChecks`).
+- An update installs only when its code signature satisfies the running app's designated requirement (same bundle id, same signing team). An app signed ad hoc (the signing identity `-`, the default without a Developer ID) or unsigned cannot update itself, since its requirement names one exact build. Say so where the docs explain self-update and unsigned or ad-hoc builds.
+- Installing into a folder the user cannot write (non-admin account, `/Applications` owned by another account): the password prompt still appears once. Afterwards root installs a copy it made and checked itself, and the installed app gets the owner and group of the app it replaces. Nothing changes in what the user sees on success.
+- The administrator install installs only the version the update window offered. If another release takes its place while the password prompt is open, the install fails and the installed app stays.
+- If an install fails so that neither the new nor the old app is in place, the previous version is at `<Name> (previous version).app` next to the app, or in a hidden `.torchsnap-update.XXXXXX` folder next to it, which the error names. The troubleshooting section names both places.
+- A run that was killed (power loss, force quit of the prompt) can leave a hidden `.torchsnap-update.XXXXXX` folder next to the app, readable only by root. The next privileged update removes it. The troubleshooting section can say it is safe to delete with administrator rights.
+- An update download that averages under 4 KiB/s after two minutes fails with "the download is slower than 4096 bytes per second". Retrying later is the remedy. There is still no cancel button.
+- If the feed override `TORCHSNAP_UPDATE_FEED` is not an https URL, the app still starts and the update window reports an incomplete feed.
+
+Maintainer-facing facts (release rehearsals, `verify-update`, archive limits) are in `01M7GEM455PK7SGCC3G8X9A512-rewrite-the-torchsnap-readme-release-docs-for-the-bundle-signing-dmg.md`. The control commands `update.check`, `update.install` and `update.status` are in the control API todo.
+
 ## Relations
 
 - Relates to: [Screenshots for updating and the welcome window](01M3A79BY72PDRSQTK5HBD4K77-screenshots-for-updating-and-the-welcome-window.md)

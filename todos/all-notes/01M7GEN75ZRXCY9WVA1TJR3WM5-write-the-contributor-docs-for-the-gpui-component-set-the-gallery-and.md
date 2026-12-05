@@ -43,6 +43,33 @@ Text field (F4): the behaviour list is in the keyboard shortcuts todo. For contr
 - A contributor page or the crate docs of `torchsnap-ui` in the torchsnap repository, plus ADR 0075 for the text field once it exists. Do not duplicate the user-facing keyboard list there; link the site page.
 - torchsnap `CLAUDE.md` and README: the `just test-visual` and `just test-visual-update` recipes, once the references held on a second machine and the recipe joins `fullcycle`.
 
+## Added on 2026-11-15 from the overlay, recorder, slider and Markdown components (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-u1-slider.md`, `rw-u2-select-popover.md`, `rw-u3-modal-and-focus-trap.md`, `rw-u4-shortcut-recorder.md` and `rw-u5-release-notes-markdown-subset.md` (torchsnap branches `rw-u1` to `rw-u5`, heads `62691bdf`, `5350432c`, `3763b7a1`, `299a1d4b`, `4193252d`, all merged into `gpui-rewrite`). The user-facing behaviour of slider, select and recorder is in the site todos for the manifest settings and the shortcut recorder.
+
+Modal and FocusTrap (U3):
+
+- `Modal::new(id, title)` takes body content as children, `.secondary(Button)` (any number, left to right), `.primary(Button)` (last, rightmost, focused on open) and `.on_cancel(handler)`. Render it as a direct child of the window root, which must be positioned (`relative`) and fill the window, since the scrim covers the root's box and paints above everything else.
+- A window registers `overlay::modal::bindings()` once with `cx.bind_keys` and binds Tab through `ui::focus_bindings` as for every window. The trap handles the actions inside the card. Escape is bound in the `Modal` key context and runs the cancel handler.
+- Look: a card centred over a dimmed scrim (24 px margin, card at most 448 px wide, rounded, title in semibold base size, buttons right aligned at the bottom). The window behind gets no clicks and no hover. Clicking the scrim does nothing. Tab and Shift+Tab wrap inside the card, the primary button has focus on open so Enter confirms, and with no or a disabled primary button the first control has focus.
+- State is keyed by the modal's id: the open flag and the trap survive re-renders, and a new id is a new modal that takes focus again. A caller that wants focus back on a control after the modal closes restores it itself, the modal does not remember the previous focus.
+- `FocusTrap` works on its own (`attach` to any interactive container, `focus_first`, `step`). GPUI keeps the tab order private, so the trap lets the window move focus and, if focus left the container, redoes the step from inside (container first for forward, walk forward to the last stop for backward).
+- `Button::track_focus(&FocusHandle)` lets an owner focus a button from code. A disabled button ignores the handle.
+- Accessibility: the card has role `Dialog` and the title as its label. GPUI at the pin has no `aria-modal`, so assistive technology may still read the window behind (best effort, ADR 0085).
+
+Select and Popover (U2): Select has a single mode and a multi mode (rows with checkboxes, the list stays open, the closed button shows the placeholder, one label or "N selected", and the reported list follows the order of the options). Popover is a building block: content that floats next to a trigger, a click on the trigger is never an outside click so the trigger can toggle it. A popover opened in the very first frame of a window appears one frame later, once the trigger has been measured.
+
+Slider (U1): the control reports its value on release and on each key step, not while dragging. See the manifest todo for the user-visible rules.
+
+ShortcutRecorder (U4):
+
+- `controls/shortcut_combo.rs` holds the GPUI-free rules and the state machine (idle, recording, holding a complete combination; commit and cancel are the effects a transition returns). `controls/shortcut_recorder.rs` is the `ShortcutRecorder` entity.
+- The entity needs a `KeySource`, since the ui crate cannot name the platform crate. The app passes `shell::key_source::PlatformKeySource`. It emits `ShortcutRecorderEvent::Changed(accelerator)` and keeps showing its old value until the owner calls `set_value`.
+- `App::intercept_keystrokes` suppresses app key bindings for recorded key-downs. Standalone modifier releases are left alone on purpose, since stopping them would skip the element's modifiers-changed listener.
+- Open, person-deferred (PB4): real keys in the running app, a second keyboard layout, and the launcher shortcut while recording.
+
+Markdown view (U5): the subset and its limits are in the todo about release notes. Contributors need the 16 level nesting cap, the dropped HTML and images, and the rule that every dated `CHANGELOG.md` section must parse (a test enforces it).
+
 ## Relations
 
 - Relates to: [Update the text editing shortcuts for the new text field](01M7GEJH5DRRD3MWTG4Y4HYYMG-update-the-text-editing-shortcuts-for-the-new-text-field.md)

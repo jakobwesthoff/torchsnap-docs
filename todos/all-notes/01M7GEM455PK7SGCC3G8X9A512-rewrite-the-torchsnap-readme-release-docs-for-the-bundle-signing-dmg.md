@@ -49,6 +49,20 @@ Update archive and feed (R4, ADR 0086, 0088, 0089):
 - torchsnap `CLAUDE.md`, "Releases and signing" and "App icon" rules: update the recipe names and the paths (`packaging/macos/Entitlements.plist`) once the Tauri bundler is gone.
 - Release procedure of ADR 0050 and 0053: check which ADRs the new tools amend (0080, 0086 to 0089 carry the decisions; amend with links both ways as the ADR rules say).
 
+## Added on 2026-11-15 from the updater follow-up and hardening packages (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, head `3f35ab4a`, own branch only), `rw-sec-updater-hardening.md` (branch `rw-sec`, head `76537ae0`, merged into `gpui-rewrite`), `rw-sec2-root-install-checks.md` (branch `rw-sec2`, head `92914a83`, in `rw-f1-batch`) and `rw-u5-release-notes-markdown-subset.md` (branch `rw-u5`, merged into `gpui-rewrite`). Check each against the code.
+
+Facts to carry into the README and the release procedure:
+
+- The release script runs `torchsnap --verify-update <archive> <sig file> <version>`: exit 0 for a valid archive, 1 for a bad one, 2 for wrong arguments. It uses the production key compiled into the binary. The flag is hidden and not a user feature, so it belongs in the release chapter only.
+- `tools/verify-bundle --check-paths` (run by `just bundle`) fails a bundle whose binary contains `TORCHSNAP_UPDATE_PUBKEY`, that is a build with core's `test-update-trust` feature. A rehearsal bundle is verified without `--check-paths`. Its ad-hoc builds update each other only because the feature accepts any valid signature.
+- With `test-update-trust`, a feed on `http://127.0.0.1` may redirect only to https or to `http://127.0.0.1`. Any other http target fails the download. The feature is for rehearsals only, with a throwaway key.
+- Release archives are unpacked with modes masked to `0755` (no group or world write). Limits: 100,000 entries, 1024 bytes per entry path, 2 GiB unpacked, 2.5 GiB decompressed stream. An update download is capped at 512 MiB.
+- Every dated `CHANGELOG.md` section must parse with headings and lists, and a test enforces it. Changelog sections are the update window's release notes and must stay inside the Markdown subset described in `01M7G8810XY5YV0JZRF6WCTKXQ-describe-release-notes-in-the-update-window-as-a-markdown-subset.md`.
+- The welcome window's 60 s first check is not started by `update::start_schedule`. The welcome window code must call `UpdateModel::check_if_due` after `FIRST_CHECK_DELAY` (contributor fact).
+- ADRs 0079, 0080 and 0089 now describe the hardened install ("Describe the hardened update install in ADRs 79, 80 and 89", `76537ae0`). Check whether the README text duplicates them.
+
 ## Relations
 
 - Relates to: [Describe the app's own updater in the installation docs](01M7G86Z67TFP2XTA1DTWTXC9R-describe-the-apps-own-updater-in-the-installation-docs.md)

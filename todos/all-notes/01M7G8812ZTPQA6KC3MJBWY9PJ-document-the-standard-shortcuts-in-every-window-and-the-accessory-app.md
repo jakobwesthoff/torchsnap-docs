@@ -46,6 +46,29 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 - Accessibility is best effort (ADR 0085). Roles are Button, Switch, CheckBox, RadioGroup with RadioButton segments and ProgressIndicator. Do not promise VoiceOver support in the docs.
 - The window-level shortcuts the app binds beyond these (Cmd+W, Cmd+Q) are still to be read from the implementation; the F3a note does not list them.
 
+## Added on 2026-11-15 from the keyboard, window and launcher notes (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-f7-keyboard-standard.md`, `rw-f7-window-behaviour.md`, `rw-f7-launcher-placement.md` (torchsnap branch `rw-f7`, head `d61af504`, merged into `gpui-rewrite`), `rw-s1-settings-pages-shell.md` (branch `rw-s1`, merged into `gpui-rewrite`) and `rw-l3-launcher-actions.md` (branch `rw-l3`, head `1a9f4d5d`, merged into `gpui-rewrite`). Check against the merged code.
+
+Keys, as built:
+
+- Global keys: Cmd+Q quits, Cmd+W closes the window, Cmd+M minimizes, Cmd+, opens Settings from every Torchsnap window. The tray menu shows Quit with the same key because it reads the same key table. Keymaps are not editable.
+- The launcher keeps readline keys in the search field: Ctrl+A and Ctrl+E (line start and end), Ctrl+U and Ctrl+K (delete to start and end), Ctrl+W (delete word backward). List them in the launcher's keyboard table.
+- Cmd+W in the launcher dismisses it and clears the query.
+- Tab and Shift+Tab move focus in every window except the launcher, which keeps focus in the search field. In Settings they walk the sidebar items.
+- Escape, Return and the arrow keys belong to the window or component that takes them and are documented with it.
+- A window can refuse to close (the welcome window until its last page). While it refuses, its close button is disabled and Cmd+W does nothing.
+- In the launcher a Cmd+, "open settings" action closes the launcher and opens Settings (on a gadget's page when a gadget's entry carries it). Cmd+Backspace deletes the selected entry when it has a delete action and edits the query otherwise.
+- A press of Shift, Cmd, Alt or Ctrl on its own keeps the launcher's footer error. Any other key clears it.
+
+Windows (put once under a window behaviour heading):
+
+- Every window except the launcher opens centred in the visible area of the display the mouse is on and activates Torchsnap. Say that Settings, the console, the update window and the welcome window appear on the display you work on.
+- Windows follow you between Spaces and can take their own Space in full screen. Mention once.
+- Open question, deferred to Jakob: after Cmd+W on the only open window, typing should go to the app that was frontmost before. The platform call `deactivate_app` exists if that does not happen on its own. Check on a real Mac before writing any claim.
+
+Launcher placement and closing are in the launcher behaviour todo (`Describe how the launcher is placed, closes and handles its entries and footer errors`).
+
 ## Relations
 
 - Relates to: [Retake window screenshots for native title bars](01M7G854YQRNZ78T9BVYEZSYME-retake-window-screenshots-for-native-title-bars.md)

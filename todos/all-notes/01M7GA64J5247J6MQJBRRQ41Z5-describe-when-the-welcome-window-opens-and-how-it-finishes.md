@@ -30,6 +30,10 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 The welcome window, first page and last page, in the GPUI look. These are the screenshots that the existing todo below plans. Take them from the GPUI build instead.
 
+## Added on 2026-11-15 from the update schedule and the General page (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, own branch only) and `rw-s3-settings-pages-general.md` (branch `rw-s3`, in `rw-f1-batch`). The first check after finishing the welcome is not started by the update schedule. The welcome window code calls `UpdateModel::check_if_due` after `FIRST_CHECK_DELAY` (60 s), so the 60 s claim above depends on that call being in the merged welcome package, check it there. Settings, General, "Show Welcome" reopens the welcome window and "Check for updates automatically" is off until the user answers, here or in Settings. The sentence under the switch says the request carries the IP address and nothing else.
+
 ## Relations
 
 - Relates to: [Screenshots for updating and the welcome window](01M3A79BY72PDRSQTK5HBD4K77-screenshots-for-updating-and-the-welcome-window.md)

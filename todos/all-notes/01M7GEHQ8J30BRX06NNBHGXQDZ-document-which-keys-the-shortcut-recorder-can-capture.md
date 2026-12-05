@@ -25,6 +25,26 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 - `src/content/docs/start/keyboard-shortcuts.mdx`, the part about registration errors ("If Torchsnap cannot register a shortcut..."): add the pause-while-recording fact and the keys that cannot be recorded, if the page lists limits.
 - Check that no page promises Cmd+Space as a launcher shortcut. The default stays Cmd+Shift+Space.
 
+## Added on 2026-11-15 from the recorder component and the shortcut row (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-u4-shortcut-recorder.md` (torchsnap branch `rw-u4`, head `299a1d4b`, merged into `gpui-rewrite`) and `rw-sh1-shortcut-capture.md` (branch `rw-sh1`, head `d5092102`, merged into `gpui-rewrite`). Check against the merged code.
+
+How a user records (settings and keyboard shortcut pages):
+
+- A shortcut row shows a label, the current combination as key caps and a Change button. Change starts a recording. The caps show the modifiers currently held ("waiting..." while none are), then the key once one is pressed.
+- A combination needs Ctrl, Alt or Cmd plus a key, or an F-key (F1 to F24 by the recorder's rule) alone. Shift does not count, since Shift plus a letter is how capitals are typed. A rejected combination keeps the recording going and the hint becomes "Add ⌃, ⌥ or ⌘. Without one, the key would stop working in every other app." The default hint is "Hold ⌃, ⌥ or ⌘ and press a key. F-keys work on their own. Esc cancels." (The F21 to F24 limit of the section above still holds for what a Mac keyboard can send.)
+- A combination commits when its key is released, or when the held modifiers change next. macOS may not report the key release while Cmd is held, so letting go of Cmd commits.
+- Esc, the cancel button, or clicking elsewhere (focus leaving the recorder) cancels and keeps the old shortcut.
+- While recording, the registered global shortcuts are paused, so pressing the current launcher shortcut records it instead of toggling the launcher. They come back when the recording ends, however it ends, also when the window closes.
+- Combinations macOS takes first (Cmd+Space, Cmd+Tab, Ctrl+Space and similar) never reach the app. The recorder then shows only the modifiers and keeps waiting. The docs must not promise any of them, and must say a combo the system takes first never arrives at the recorder.
+- The stored string is the accelerator syntax the shortcut parser reads: modifiers in the order Control, Alt, Shift, Super, then the key name, joined by `+` (`Control+Alt+Space`, `Shift+Super+V`, `F5`). Stored `CmdOrCtrl` spellings display as Cmd.
+- A recorded combo shows at once and is saved after a short quiet period (the 150 ms rule of the settings model). If saving `settings.json` fails after a recording, the row shows the error text until the next recording.
+- A row can be disabled (a gadget that is switched off) and then cannot record.
+
+The problem note under the row (settings page): a red sentence says why the shortcut does not work, and nothing shows while it works. The four sentences are: not set, not a valid shortcut (names the combo), already used by another Torchsnap shortcut (names it), and not accepted by the system (another app may use it, with the system's reason). The note follows the registration: after any shortcut setting changes and the host registers again, the note updates without reopening the window. The note names the other holder only for Torchsnap's own shortcuts, never for another app.
+
+Developer-facing facts go to the component-set contributor todo (`01M7GEN75ZRXCY9WVA1TJR3WM5-write-the-contributor-docs-for-the-gpui-component-set-the-gallery-and.md`).
+
 ## Relations
 
 - Relates to: [Document the shortcut_pressed message for WASM gadgets](01M7GEG26RB38ZEF0868T8JC87-document-the-shortcut-pressed-message-for-wasm-gadgets.md)

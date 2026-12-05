@@ -38,6 +38,16 @@ Check the `alt` text of every one, since it describes the old window. The `maxWi
 
 - Retake only after the settings shell has landed and its look is frozen. Whether GPUI's in-process rendering (no window shadow, no window chrome) is acceptable as documentation image is a question for Jakob.
 
+## Added on 2026-11-15 from the Settings window package (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-s1-settings-pages-shell.md` (torchsnap branch `rw-s1`, merged into `gpui-rewrite`), `rw-s3-settings-pages-general.md` (branch `rw-s3`, in `rw-f1-batch`) and `rw-s5-gadgets-page.md` (branch `rw-s5`, own branch only). Page contents are described in the todos `Document the GPUI Settings window shell and General page` and `Document the GPUI Gadgets settings page and its changes that wait for a restart`.
+
+- Window geometry for the shots: Settings opens at 720x520 and cannot be resized below 600x400. The title bar is transparent and the traffic lights sit in the sidebar.
+- The sidebar order is General, Gadgets, a Customization group (Appearance, Frecency, Website Metadata), then one item per gadget. Shoot the pages only after the S3 to S7 packages replace the placeholders ("This page is not available yet").
+- The General page shows the website link as a text button "torchsnap.app" until a full-colour emblem asset exists. Do not shoot the General page before the emblem lands, or retake it afterwards.
+- The Gadgets page shows the fallback icon for gadgets whose manifest names an image icon, until the gadgets port can read the image from the archive. Take the shot with Heroicon icons only, or after that gap closes.
+- Screenshots of the live window can come from a build with the Cargo feature `window-screenshot` (control command `window.screenshot`), see the control API todo.
+
 ## Relations
 
 - Relates to: [Document that the theme follows the operating system](01M7G848T6JF6CC36KYY7ZG5EJ-document-that-the-theme-follows-the-operating-system.md)

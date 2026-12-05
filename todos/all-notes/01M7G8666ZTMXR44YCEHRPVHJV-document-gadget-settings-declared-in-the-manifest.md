@@ -99,6 +99,41 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 
 Shortcut value and delivery (lead finding, 2026-11-15, torchsnap commits `fe630ff8`, `98de2dec`, ADR 0077 section "Shortcut presses"): the default combo of a declared shortcut is stored under the gadget setting `shortcut.<id>`, and the settings page's `shortcut` item edits it. The delivery of a press to the gadget is in its own todo (the Shortcuts section of the manifest page).
 
+## Added on 2026-11-15 from the form renderer and its controls (batch 4)
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-s2-gadget-settings-forms.md` (torchsnap branch `rw-s2`, head `a2c54df2`, own branch only, not in `rw-f1-batch`), `rw-u1-slider.md` (branch `rw-u1`, head `62691bdf`) and `rw-u2-select-popover.md` (branch `rw-u2`, head `5350432c`), the last two merged into `gpui-rewrite`. Check against ADR 77 and the merged code. The page renderer note describes what authors and users see on a page drawn from a `SettingsPage`.
+
+Item to control:
+
+- `toggle` is a switch, `slider` a slider, `number` and `text` a text field, `choice` segments for up to four options and a select for more, `stats` a block of label and value rows, `action` a button, `note` text with an optional link button. A `shortcut` item is drawn by the shortcut section (see the recorder todo `Document which keys the shortcut recorder can capture`); until that section exists it shows its stored accelerator as text.
+- `enabled-when` takes one condition or several. The item is enabled only while all of them hold. The renderer checks on every render, so a switch turned elsewhere enables or disables dependent items at once. A missing value fails `is` and passes `is-not`.
+- Names a gadget answers to are `settings_<name>`. Values live under `gadgets.<id>.<key>`, and the gadget hears a change through `on-setting-changed` (rapid changes are coalesced, see the todo about the 150 ms rule).
+- A stored value of the wrong type reads as the default the host seeded at gadget start, or when none exists as off, the slider's `min`, empty text or the first option.
+
+When a value is written:
+
+- `toggle` and `choice` on every change.
+- `slider` when the mouse button comes up and on each arrow key step, never while dragging. An integer slider (the key's default is an integer) writes JSON integers. A drag that ends on the value the setting already has writes nothing.
+- `text` and `number` keep a draft. It is written on Enter, when the field loses focus and when the page is left. Escape puts the stored value back and clears the note.
+- A number draft that is not a number, not whole for an integer key or outside `min` and `max` shows a note under the field ("Enter a number from 1 to 30.") and is not written, not even on blur or leaving.
+
+Slider: a track with a white thumb and the current value as text right of it. The text is the `format` of the manifest item (unit, plural unit, fixed text per value such as 365 as "1 year"), otherwise the plain number. Values snap to `min + n * step`. If `max - min` is not a multiple of `step`, the largest value is the last step below `max`, as in an HTML range input. With the slider focused (Tab or a click) the arrow keys step by `step`, Home and End jump to `min` and the last step at or below `max`. A disabled slider takes no focus and ignores pointer and keys. The manifest requires a `step` greater than 0.
+
+Select (the `choice` control above four options): a button showing the chosen option's label, or a placeholder while nothing is chosen. A click opens a list below it, or above when the window has more room there. The list scrolls after eight rows. Keys: the button is a tab stop, Down or Up opens the list and then moves the highlight (no wrap), Home and End jump to the first and last row, Enter or Space chooses, Escape or a click outside closes without a change. The list opens with the chosen row highlighted. Choosing the option already shown closes the list and reports no change. A disabled select takes no focus and never opens. The Popover under it is a building block and needs no docs page.
+
+Stats:
+
+- The gadget answers the `message` named by the item with `{"rows":[{"label":"..","value":".."}]}`, both strings, formatted by the gadget. The block loads when the page appears, after every action (also a failed one) and when the optional refresh button is pressed. The old rows stay while a load runs. A failed load shows its error under the block and keeps the rows. A disabled gadget is not asked, and its blocks load once it is switched on.
+
+Actions:
+
+- The gadget answers with `{}` or `{"message":".."}`. The button is disabled while the action runs. A failure shows under the row ("message: detail"). A returned message shows under the row for 6 s and fades for 0.3 s (not with Reduce Motion on). A message that gets no answer within 10 s fails with "The gadget did not answer in time". A `confirm` text becomes the label of the second button the user has to press (after "Run", before "Cancel"). The button's first caption is always "Run", and the row carries the item's `label`.
+
+Whole page:
+
+- A disabled gadget shows its page greyed and every control ignores input. Leaving the page drops its pending loads and actions, and a draft not written yet is written first.
+- Known gap: a `text` item with `secret = true` shows its value in clear, since the text field has no masking mode yet. Do not document `secret` as working.
+
 ## Relations
 
 - Relates to: [Decide how the docs treat gadget custom views that fall back to result rows](01M7G85QPHCDY3NHXJP4NEE0Q2-decide-how-the-docs-treat-gadget-custom-views-that-fall-back-to-result.md)

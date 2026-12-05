@@ -35,6 +35,22 @@ Valid for the GPUI build, written on 2026-11-15. The update window of the rewrit
 
 - The subset, and the decision on patine.
 
+## Added on 2026-11-15 from the Markdown component (batch 4)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-u5-release-notes-markdown-subset.md` (torchsnap branch `rw-u5`, head `4193252d`, merged into `gpui-rewrite`). Check against the merged code and the final update window.
+
+The subset, as built:
+
+- Release notes show headings, paragraphs, bulleted and numbered lists (nested), code blocks and inline emphasis, strong text, inline code and links.
+- Raw HTML and images are dropped, and an image drops its alt text too. Block quotes show their content without the quote bar. Rules are dropped. Tables, strikethrough and bare URLs stay plain text.
+- A link is clickable only with an `http` or `https` URL. Any other target (`javascript:`, `data:`, `file:`, `mailto:`, relative paths) leaves the link text as plain text. Links open in the default browser through the platform opener.
+- Text cannot be selected. The update window offers a copy button for the whole notes.
+- Nesting deeper than 16 block levels is cut off, so a hostile feed cannot overflow the stack.
+- Bold renders in Inter SemiBold. Italic is synthesised since no italic face is embedded.
+- Links have no pointer cursor and cannot be reached by keyboard.
+
+Contributor-facing, goes to the torchsnap repository (README "Releasing" or the contributor docs, see `01M7GEM455PK7SGCC3G8X9A512-rewrite-the-torchsnap-readme-release-docs-for-the-bundle-signing-dmg.md`): every dated `CHANGELOG.md` section must parse with headings and lists, a test enforces it, so changelog sections are release notes and must stay inside this subset.
+
 ## Relations
 
 - Relates to: [Describe the app's own updater in the installation docs](01M7G86Z67TFP2XTA1DTWTXC9R-describe-the-apps-own-updater-in-the-installation-docs.md)

@@ -26,6 +26,10 @@ There is no page on bug reports or troubleshooting today (`rg -i "crash|bug repo
 - A user-facing mention, for example a "Troubleshooting" part of `start/installation.mdx` or the Torchsnap site's issue template in torchsnap-web: ask Jakob where bug reports are filed (GitHub issues) and whether the docs should point there. Do not invent a reporting channel.
 - Say that the file contains file paths of the machine and a backtrace, so the user may want to read it before attaching it. Verify what the file contains on a real crash before writing that.
 
+## Added on 2026-11-15 from the console window (batch 4)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wc-dev-console.md` (torchsnap branch `rw-wc`, head `d7bdfc9b`, merged into `gpui-rewrite`). After a crash the next console window shows one Error row "Torchsnap crashed on 2026-11-14 at 23:10. The report is in <app data>/crash.log" with the first line of the panic. `crash.seen` in the app data directory keeps the row from showing twice. While `devConsole.enabled` is off the note waits and shows at the first console window built with the setting on. The data directory therefore holds `crash.log` (last crash, always written) and `crash.seen`.
+
 ## Relations
 
 - Relates to: [Document the opt-in developer console and its host errors](01M7G87HDRXFPBDWJ0KSG3K11K-document-the-opt-in-developer-console-and-its-host-errors.md)

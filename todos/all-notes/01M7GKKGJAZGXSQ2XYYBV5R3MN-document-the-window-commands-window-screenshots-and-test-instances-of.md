@@ -1,0 +1,42 @@
+---
+title: "Document the window commands, window screenshots and test instances of the GPUI control API"
+kind: docs
+component: docs
+origin: implementation
+tags: [gpui-rewrite]
+---
+# Document the window commands, window screenshots and test instances of the GPUI control API
+
+Valid for the GPUI build, written on 2026-11-15. The GPUI build adds window commands and fields to the control API, and the Tauri build answers none of them. `src/content/docs/control-api/commands.mdx` and `control-api/index.mdx` list the old commands only. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
+
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `control-api-windows.md`, `control-api-snapshot.md` (torchsnap branch `rw-f9a`, head `b15bcbfe`, in `rw-f1-batch`, not yet on `gpui-rewrite`) and `rw-r8b-updating.md` (branch `rw-r8b`, own branch only). Verify each fact against the merged code before writing.
+
+## What is true after the rewrite
+
+Window commands:
+
+- `window.open {id, params?}`, `window.close {id}`, `window.snapshot {id}` and `window.screenshot {id, path}`. `id` is a label from `windows` (`main`, `settings`, `devtools`, `update`, `welcome`) or the lower-case name (`launcher`, `console`). `params` is only read for `settings`: `{"section": "<id>"}`.
+- `window.close` answers `{"closed": bool}`. A window that is not open counts as closed. Closing `main` through it does not keep the query, unlike `hide`.
+- `snapshot` and `window.snapshot {id: "main"}` read the same function (the launcher's `WindowSpec::snapshot_in_window`), so they cannot differ. With no launcher window `snapshot` answers the state the next show starts from (the kept query, nothing else), and `window.snapshot` answers `-1` "not open". Other windows define their own snapshot object. The Settings snapshot is `{ "section": <id>, "sections": [<ids in sidebar order>] }`. List each window's object with the window's docs.
+- `window.screenshot {id, path}` writes a PNG of the open window from GPUI's own renderer after drawing it once more. It is not a screen capture, so a covered window or a locked screen does not matter. `path` must be absolute.
+- It works only in a build with the Cargo feature `window-screenshot` (GPUI `test-support`), built with `cargo build -p torchsnap-app --features window-screenshot`. Any other build, every release included, answers `-1` naming the feature. The docs' screenshots come from that build. `tests/architecture.rs` checks that no default feature or normal dependency enables it and that only `test-control` builds with it.
+
+Changed fields and listings:
+
+- `status` gains `shownCount` (launcher shows since the app started). `ready` is `false` until the launcher window is registered. Until then `show`, `hide`, `toggle`, `dismiss`, `query` and `snapshot` fail with `-1` ("the launcher is not ready yet").
+- The launcher is listed in `windows` only while it is shown. Every title is empty.
+- `info.gitHash` is the short hash of the checkout the binary was built from, also in a debug build.
+- The update commands `update.check`, `update.install` and `update.status` answer `{"state": ...}` with fields per phase (idle, checking, upToDate, available, unsupported, downloading, installing, failed). `update.check` and `update.install` answer the phase at the moment they started the work, so poll `update.status`.
+- The Tauri build answers none of the `window.*` methods and has no `shownCount`.
+
+Test instances (script and test authors):
+
+- `TORCHSNAP_PROFILE_DIR=<absolute dir>` puts config, data and cache of the instance below that directory. The control and single-instance sockets go to `/tmp/torchsnap-<uid>-<hash>/` because of the 104 byte limit.
+- `TORCHSNAP_TEST_INSTANCE=1` turns the control channel on, registers no global shortcut and is refused without a profile. Seed `welcome.seenRevision` and `updates.automaticChecks: false` in `<profile>/data/app.torchsnap/settings.json` to keep the instance quiet.
+- Socket takeover: a new instance binds over a control socket that still answers. A quitting predecessor removes its socket only if the file is still its own. A running instance rebinds a missing socket file within two seconds. A bind failure is logged as an error.
+
+## Pages that change
+
+- `src/content/docs/control-api/commands.mdx`: new commands and fields above, with the Tauri-only note. Line 170 lists window labels, so check it against the labels above.
+- `src/content/docs/control-api/index.mdx`: the test instance variables, if the page is where scripts start.
+- Whether the build with `window-screenshot` is something users can get is for Jakob to decide. As written the feature is for repository tests and the docs' own screenshots, so the site page may name it for developers only.

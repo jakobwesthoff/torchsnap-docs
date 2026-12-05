@@ -34,6 +34,10 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 - Check that "Escape" and Enter rows of "In-launcher shortcuts" still hold with the new field, in particular Cmd+C copying the selected result when no text is selected. Cmd+Enter is a different binding.
 - Other windows with text fields (settings, the developer console filter): say that the same keys work there, once the windows use the field.
 
+## Added on 2026-11-15 from the launcher search field (batch 4)
+
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-l3-launcher-actions.md` (torchsnap branch `rw-l3`, head `1a9f4d5d`, merged into `gpui-rewrite`). The launcher's search field is the shared text field, so Option+arrows and Option+Backspace move and delete by word, Shift extends the selection and Cmd+Z undoes. Cmd+Backspace deletes the selected entry when it has a delete action and edits the query otherwise. The launcher also has the readline keys listed in the todo `Document the standard shortcuts in every window and the Accessory app behavior`. Describe Cmd+Backspace with both cases.
+
 ## Relations
 
 - Relates to: [Document the standard shortcuts in every window and the Accessory app behavior](01M7G8812ZTPQA6KC3MJBWY9PJ-document-the-standard-shortcuts-in-every-window-and-the-accessory-app.md)
