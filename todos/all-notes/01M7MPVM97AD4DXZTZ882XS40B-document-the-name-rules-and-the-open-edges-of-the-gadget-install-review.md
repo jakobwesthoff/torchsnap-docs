@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Document the name rules and the open edges of the gadget install review
 
-Reduced on 2026-12-03. `start/gadgets/installing.mdx` now has the ways in, the groups of the review (the seventh group "Shows content in the launcher" and the markers "on this Mac" and "on your local network" included), the limits line of a program, the refusal of another gadget API and of a file over its size limit, and the crash section. What is left is below. Check each against `crates/torchsnap-app/src/windows/settings/install/{review,modal,bars}.rs` and `crates/torchsnap-install/`; the earlier text of this todo was checked on `gpui-rewrite` 2299f1bb.
+Reduced on 2026-12-03. `start/gadgets/installing.mdx` now has the ways in, the groups of the review (the seventh group "Shows content in the launcher" and the markers "on this Mac" and "on your local network" included), the limits line of a program, the refusal of another gadget API and of a file over its size limit, and the crash section. What is left is below. Check each against `crates/torchsnap-app/src/windows/settings/install/{review,modal,bars}.rs` and `crates/torchsnap-install/`; the earlier text of this todo was checked on `gpui-rewrite` ebcd4e2e.
 
 - The review refuses a gadget whose name has control or invisible characters, is longer than 40 characters, or reads like Torchsnap, a native gadget or a bundled gadget.
 - A file read the gadget can use on this Mac is always listed. The "+N for other systems" count holds only grants that cannot exist on macOS (Windows drive paths, `/proc`, `/sys`, `/run`). `/etc`, `/var/lib` and `/usr/share` are listed on macOS. The page says only that paths that cannot exist on the system are collapsed.

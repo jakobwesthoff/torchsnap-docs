@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Rewrite the gadget view docs once gadgets have their own UI again
 
-Valid for the GPUI build, first written on 2026-11-15. The gadget author pages are rewritten for gadget API 0.12 and its declarative gadget UI (torchsnap ADR 0035 and the ADRs that follow it; docs commits `3d80304` and `3612152`, checked against torchsnap `94be2a54`). What is left is the renderer detail that no page names, the user pages of the bundled gadgets and the website. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
+Valid for the GPUI build, first written on 2026-11-15. The gadget author pages are rewritten for gadget API 0.12 and its declarative gadget UI (torchsnap ADR 0035 and the ADRs that follow it; docs commits `38f1ec7` and `90f0ae0`, checked against torchsnap `2fc0f7bb`). What is left is the renderer detail that no page names, the user pages of the bundled gadgets and the website. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
 
 ## Decisions this rests on
 
@@ -18,7 +18,7 @@ Valid for the GPUI build, first written on 2026-11-15. The gadget author pages a
 
 Check each against the code before writing.
 
-- Renderer (torchsnap `30bbbd8b9`): the grid span and start rule and the sizing an actionable or a pulsing `animate` takes over from its child are on the UI Kit pages `div.mdx` and `interaction.mdx` now. `development/frontend/index.mdx` still says only that a `div` lays out as a grid of equal columns or rows. It names a colour per state for `text`, `time` and `icon`; check that it says that disabled wins over hover and pressed.
+- Renderer (torchsnap `5d59cc217`): the grid span and start rule and the sizing an actionable or a pulsing `animate` takes over from its child are on the UI Kit pages `div.mdx` and `interaction.mdx` now. `development/frontend/index.mdx` still says only that a `div` lays out as a grid of equal columns or rows. It names a colour per state for `text`, `time` and `icon`; check that it says that disabled wins over hover and pressed.
 - The emoji picker draws its own caption as `base` text on a 28 pt row (torchsnap `e413b4c2`). `development/frontend/views.mdx` describes the selection event this caption is built from and can carry the example.
 
 ## Gadget user pages

@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-15. The GPUI platform crate rediscovers applications and System Settings panes with new code and adds failure handling the docs do not describe. Several existing claims need a check against it. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
 
-Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f8e-discovery.md` (torchsnap branch `rw-f8e`, commits `95925cb0` "Discover installed applications through Spotlight", `ef2970ed` "Discover system settings panes from ExtensionKit bundles", `bac98c1c` "Read the OS version and locale from NSProcessInfo and NSLocale"; merged into `gpui-rewrite` via `rw-f1-batch`). Check against the merged code.
+Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f8e-discovery.md` (torchsnap branch `rw-f8e`, commits `5dcd96e7` "Discover installed applications through Spotlight", `250ef314` "Discover system settings panes from ExtensionKit bundles", `84c4a6fd` "Read the OS version and locale from NSProcessInfo and NSLocale"; merged into `gpui-rewrite` via `rw-f1-batch`). Check against the merged code.
 
 ## What is true after the rewrite
 
