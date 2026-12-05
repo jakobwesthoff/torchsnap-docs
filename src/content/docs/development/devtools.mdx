@@ -48,7 +48,9 @@ Each row is one record, in the order the records were written:
   wrote about the gadget; your gadget's own records have no tag.
 - **Message**, then the record's duration and its operation number, such as
   `#42`.
-- The record's fields as `key=value` under the message.
+- The record's fields and threads under the message. The fields are
+  `key=value`. Each thread is an item of its own after them: a link icon and
+  the thread in the accent colour, such as `request:12`.
 
 A duration is dim under 1 ms, plain up to 10 ms, amber from 10 ms and red from
 100 ms. Rows do not expand: everything a record holds is on screen. A record
@@ -70,10 +72,14 @@ The toolbar narrows the list. The filters last until the window closes.
   level. Trace starts off, the other levels on.
 - **Sources**: a list with one entry per source that has a record. Check the
   sources to show; "All sources" shows every source again.
-- **Text**: the filter field matches the message, the target, the gadget's id
-  and the fields, ignoring case. <kbd>Cmd</kbd>+<kbd>F</kbd> focuses it.
+- **Text**: the filter field matches the message, the target, the gadget's id,
+  the fields and the threads (as `kind:id`), ignoring case.
+  <kbd>Cmd</kbd>+<kbd>F</kbd> focuses it.
 - **Operation**: shows only the records of one operation. Click a row's
   operation number to set it, and the chip "operation #42 ×" to clear it.
+- **Thread**: shows only the records in one thread. Click a row's thread to
+  set it, and the chip "thread request:12 ×" next to the operation chip to
+  clear it. It combines with the other filters.
 
 Click a row's source to show only that source. **Clear** (or
 <kbd>Cmd</kbd>+<kbd>K</kbd>) empties the list and the records Torchsnap holds,
@@ -92,7 +98,8 @@ apply at the moment.
 | <kbd>Home</kbd> / <kbd>End</kbd> | Select the first or the last record. |
 | <kbd>S</kbd> | Show only the source of the selected record. |
 | <kbd>O</kbd> | Show only the operation of the selected record. |
-| <kbd>Escape</kbd> | Show every source and operation again. The text and the levels stay. |
+| <kbd>T</kbd> | Show only a thread of the selected record: its first thread, and on each further press the next one, then the first again. |
+| <kbd>Escape</kbd> | Show every source, operation and thread again. The text and the levels stay. |
 | <kbd>C</kbd> | Copy the selected record. |
 | <kbd>W</kbd> | Fit the Source column to its content. |
 | <kbd>Cmd</kbd>+<kbd>K</kbd> | Clear. |
@@ -105,7 +112,7 @@ copies every row the filters show. Text in the list cannot be selected. A
 copied record is one line, in the local time zone:
 
 ```text
-<date> <time> <LEVEL> <source> [host] <target> <message> [(<duration>)] [<key>=<value> ...] [op=<n>]
+<date> <time> <LEVEL> <source> [host] <target> <message> [(<duration>)] [<key>=<value> ...] [op=<n>] [thread=<kind>:<id>[,<kind>:<id> ...]]
 ```
 
 For example:
@@ -134,6 +141,18 @@ can be told from one that was blocked.
 For the time of your own work, log an operation with
 [`logging::op`](/development/interfaces/imports/#logging): it writes one record
 when the work ends, with its duration.
+
+## Threads
+
+An operation is one call. A thread is the records of one thing across several
+calls, such as one request or one view session. A record is in any number of
+threads, and its row lists them as `kind:id`. The kind is one of `request`,
+`session`, `install`, `update`, `timer`, `task` and `migration`, and the id is
+text. Click a thread, or press <kbd>T</kbd> on the row, to see every record of
+that thread. Your gadget's own records are in no thread: they cannot set one.
+
+In `torchsnap.log` a record's threads are one field,
+`thread=request:12,session:3`.
 
 ## What Torchsnap writes about your gadget
 
