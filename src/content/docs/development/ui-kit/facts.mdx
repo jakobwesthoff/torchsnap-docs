@@ -26,30 +26,23 @@ The picture on this page is an example. It shows what a view can look like with 
 A weather view shows today's details as cells and the next days as rows:
 
 ```rust
-use ui::tokens::TextSize;
-
 fn weather() -> ui::Primitive<Msg> {
     let fact = |label: &str, value: &str| ui::Fact {
         label: label.into(),
         value: ui::FactValue::Text(value.into()),
     };
-    let today = ui::facts(
-        vec![
+    let today = ui::facts(ui::Facts {
+        layout: ui::FactsLayout::Cells,
+        ..ui::Facts::new(vec![
             fact("Wind", "14 km/h NW"),
             fact("Humidity", "62 %"),
             fact("Sunrise", "07:42"),
-        ],
-        ui::FactsLayout::Cells,
-        TextSize::Base,
-    );
-    let next_days = ui::facts(
-        vec![
-            fact("Tomorrow", "Sunny, 21° / 13°"),
-            fact("Friday", "Light rain, 17° / 12°"),
-        ],
-        ui::FactsLayout::Rows,
-        TextSize::Base,
-    );
+        ])
+    });
+    let next_days = ui::facts(ui::Facts::new(vec![
+        fact("Tomorrow", "Sunny, 21° / 13°"),
+        fact("Friday", "Light rain, 17° / 12°"),
+    ]));
     ui::column(ui::Column {
         gap: 16.0,
         ..ui::Column::new(vec![today, ui::horizontal_divider(), next_days])
@@ -57,11 +50,11 @@ fn weather() -> ui::Primitive<Msg> {
 }
 ```
 
-`ui::facts(facts, layout, size)` takes three arguments:
+`ui::facts` takes a `ui::Facts`. `ui::Facts::new(facts)` is rows in the base text size, and a struct update sets the other fields:
 
-- `facts`: a `Vec` of `ui::Fact`. A fact has a `label`, a `ui::Line`, and a `value`, a `ui::FactValue::Text(line)` or a `ui::FactValue::Time { unix_seconds }`. A time is written relative to now and kept current.
+- `facts`: a `Vec` of `ui::Fact`, the one field `new` takes. A fact has a `label`, a `ui::Line`, and a `value`, a `ui::FactValue::Text(line)` or a `ui::FactValue::Time { unix_seconds }`. A time is written relative to now and kept current.
 - `layout`: `ui::FactsLayout::Rows` (the default) or `Cells`.
-- `size`: the `ui::tokens::TextSize` of the text. A view passes `TextSize::Base`. A settings page uses `ui::STATS_TEXT_SIZE`, which is `Sm`.
+- `size`: the `ui::tokens::TextSize` of the text, `Base` by default. A settings page sets `ui::STATS_TEXT_SIZE`, which is `Sm`.
 
 Facts have no padding. The container places them.
 
