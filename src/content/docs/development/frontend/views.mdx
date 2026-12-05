@@ -228,6 +228,9 @@ fn row(note: &Note) -> ui::Primitive<Msg> {
 - `title_highlights` and `subtitle_highlights` are UTF-16 offsets the entry
   draws highlighted. The entry sorts them and drops repeats. A `text`'s own
   `highlights` must be strictly ascending, or Torchsnap refuses the tree.
+- `query_preview` is an optional line the search field shows while the user has
+  the entry selected, such as a history row's expression (see
+  [Keyboard and focus](/development/frontend/keyboard/)).
 - A `ui::primitives::Section` gives a section's title and the index of its
   first row in the whole list. Each section takes a header `ui::SECTION_HEIGHT`
   (28) points high above its first row.
@@ -388,6 +391,7 @@ fn cell(emoji: &Emoji) -> ui::Primitive<Msg> {
         label: emoji.name.as_str().into(),
         actions: Actions::new().primary("Copy to Clipboard", Msg::Copy(emoji.glyph.clone())),
         disabled: false,
+        query_preview: None,
         child: glyph,
     })
 }

@@ -30,6 +30,18 @@ enabled again. The rules that refuse a tree still count it, so a tree stays
 valid while its buttons turn disabled. A disabled row of a list or grid stays
 selectable, since the arrows walk the rows by index, and runs nothing.
 
+An actionable can carry a `query_preview`, one line of text (`ui::Line`). While
+the user has moved the selection onto the entry, with the arrows or the pointer,
+the launcher's search field shows that text in place of the query, with the
+cursor at its end. The view hears nothing: its query stays what it was, and the
+highlights follow it. The first edit makes the shown text the field's text and
+sends one `query-changed` with the edited text, so typing continues after the
+preview. A cursor key adopts the text without a new search. The entry a new
+query selects by itself shows no preview, so the first cell of an emoji search
+does not cover what the user typed. <kbd>Esc</kbd> shows the query again, and
+the next press does what it does without a preview. The calculator's history
+rows carry their expression, and the emoji picker's cells their shortcode.
+
 ## Tab stops
 
 <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move between the view's
