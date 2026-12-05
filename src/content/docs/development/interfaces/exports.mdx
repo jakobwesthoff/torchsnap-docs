@@ -401,7 +401,10 @@ and the gadget is turned off like one that [crashed](#crashes):
   `enable`, `update` and `stats` get 120 seconds, and so does instantiating
   the component. Actions, settings actions, shortcuts, setting changes,
   schedules and finished requests run in `update`. `stop`, and a view's
-  `close` when the gadget is turned off, get 2 seconds.
+  `close` when the gadget is turned off, get 10 seconds, the time a gadget
+  has to save and clean up whether it is turned off, uninstalled, updated or
+  the app quits. The time is wall time from the start of the call: a sleep, a
+  wait for the system's opener and a SQL statement all count against it.
 - **Slow calls.** A call of the 60-second class that has run for 2 seconds,
   and one of the 120-second class that has run for 10 seconds, shows a note on
   the gadget's card in Settings and in its console until it ends.
