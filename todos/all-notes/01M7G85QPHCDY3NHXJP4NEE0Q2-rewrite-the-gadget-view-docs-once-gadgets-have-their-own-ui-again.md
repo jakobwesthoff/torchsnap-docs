@@ -16,7 +16,7 @@ Valid for the GPUI build, written on 2026-11-15. The first GPUI release does not
 - 2026-11-15, Jakob (updater, gadget views and docs rule, 19:25): accept the loss of gadget custom views for now. Before a real release the gadget UI design must be solved anyway. Everything else must run; calculator and clipboard may not work for now.
 - 2026-11-15, Jakob (round 2c, confirmed): public wording in torchsnap-docs and the website stays unchanged now and is adapted later through the doc todos.
 
-Settled since (2026-11-24, lead, from the code): the new design exists on torchsnap `gpui-rewrite`. Gadgets draw launcher views and an inline view from a declarative tree (torchsnap ADRs 0114 to 0124 and 0130; steps U3 to U6 of the rebuild plan merged, gadget API 0.11). Under the 2026-11-17 decision above the pages are now rewritten for that design: they teach the declarative views of 0.11, not the old React frontends.
+Settled since (2026-11-24, lead, from the code): the new design exists on torchsnap `gpui-rewrite`. Gadgets draw launcher views and an inline view from a declarative tree (torchsnap ADRs 0078, 0099 to 0105 and 0109; steps U3 to U6 of the rebuild plan merged, gadget API 0.11). Under the 2026-11-17 decision above the pages are now rewritten for that design: they teach the declarative views of 0.11, not the old React frontends.
 
 ## What was true before the new design (2026-11-15, superseded)
 
@@ -93,4 +93,4 @@ These notes describe the view model before gadget API 0.11, so every fact is re-
 
 ## Relations
 
-- Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0114
+- Relates to: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0078

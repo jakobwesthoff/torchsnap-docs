@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-15. The gadget author docs say "the host deduplicates rapid writes to the same key". Version 0.16 delivers every write (its frontend debounce stayed parked on torchsnap branch `parked/debounce-setting-writes`). The GPUI build coalesces. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003), and public wording stays unchanged until then (Jakob, 2026-11-15). Rewritten 2026-11-24 for gadget API 0.11.
 
-Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f6-settings-write-debounce.md` (torchsnap branch `rw-f6`, commits `5b5b3b05`, `fc5075df`, ADR 0090, merged into `gpui-rewrite`).
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f6-settings-write-debounce.md` (torchsnap branch `rw-f6`, commits `5b5b3b05`, `fc5075df`, ADR 0088, merged into `gpui-rewrite`).
 
 ## What is true after the rewrite
 

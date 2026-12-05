@@ -17,7 +17,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 - `TORCHSNAP_RESOURCE_DIR` points a binary outside a bundle at a directory laid out like `Contents/Resources` (`mascot/images`, `mascot/derived`, `gadgets`). `TORCHSNAP_REPO_ROOT` points a debug build at a checkout. A release build ignores the checkout.
 - A debug build outside a bundle no longer loads the Tauri bundle's gadgets by default. Put gadget archives in `TORCHSNAP_RESOURCE_DIR/gadgets`, or use the dev root `gadgets/`.
 - Developer switches removed: `TORCHSNAP_GPUI_HIDE` (order-out mode) and `TORCHSNAP_GPUI_BACKEND=mock`. Kept: `TORCHSNAP_REPO_ROOT`, `TORCHSNAP_RESOURCE_DIR`, `TORCHSNAP_GPUI_SHOW`, `TORCHSNAP_GPUI_QUERY`.
-- Update rehearsals: `TORCHSNAP_UPDATE_FEED` for the feed; a rehearsal against a local http feed needs a build with the core feature `test-update-trust` (ADR 0089), which release builds never have.
+- Update rehearsals: `TORCHSNAP_UPDATE_FEED` for the feed; a rehearsal against a local http feed needs a build with the core feature `test-update-trust` (ADR 0079), which release builds never have.
 
 ## Pages that change
 

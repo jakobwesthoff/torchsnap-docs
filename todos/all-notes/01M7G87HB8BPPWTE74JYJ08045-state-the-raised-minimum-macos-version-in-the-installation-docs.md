@@ -37,7 +37,7 @@ Not settled: the version number. The release work names it. Do not guess it.
 
 ## Settled by the release work (added 2026-11-15)
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `r1-minimum-macos.md`, `r4-feed-min-macos.md`. Torchsnap `gpui-rewrite` branch: commits `c2044f5c`, `5d3a8ca5`, `98f5390c`, `aadfec5a`; ADR 0088 (proposed in `72a7ac32`, check its final text).
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `r1-minimum-macos.md`, `r4-feed-min-macos.md`. Torchsnap `gpui-rewrite` branch: commits `c2044f5c`, `5d3a8ca5`, `98f5390c`, `aadfec5a`; ADR 0087 (proposed in `72a7ac32`, check its final text).
 
 - The number is known: the first GPUI release needs macOS 11.0 (Big Sur) or newer on Apple silicon. Measured on the release binary: its `minos` is 11.0 and it links system frameworks only. The Tauri build declared 10.13, which no arm64 Mac could run anyway. So the "Open edges" question about the number is answered, and the installation page line becomes "macOS 11 or newer".
 - One source holds the number: `packaging/macos/min-macos`. It feeds the build's `MACOSX_DEPLOYMENT_TARGET` (`.cargo/config.toml` carries the same value), `LSMinimumSystemVersion` in the bundle, and `min_macos` in the update feed. `tools/verify-bundle` fails when binary, plist and file disagree.

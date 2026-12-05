@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-17. A release build of the GPUI app writes warnings and errors to a log file in `~/Library/Logs/Torchsnap/`, also while the developer console is off. The docs have no troubleshooting page and no privacy page, so the file is not mentioned anywhere. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003). Public wording stays unchanged until then (Jakob, 2026-11-15).
 
-Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-filelog.md` (torchsnap ADR 0091). Checked against `crates/torchsnap-app/src/{file_log.rs,log.rs}`, `crates/torchsnap-core/src/app_dirs.rs` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). The facts under "What users see" were updated on 2026-11-24 from the batch-6 doc notes.
+Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-filelog.md` (torchsnap ADR 0089). Checked against `crates/torchsnap-app/src/{file_log.rs,log.rs}`, `crates/torchsnap-core/src/app_dirs.rs` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). The facts under "What users see" were updated on 2026-11-24 from the batch-6 doc notes.
 
 ## What users see
 

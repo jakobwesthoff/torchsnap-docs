@@ -22,7 +22,7 @@ The opener interface opens URLs and files through macOS. Its calls wait for macO
 - open-path and reveal-path take an absolute path. Any other string (a relative path, ~/x, an empty string, a URL, file:// or a custom scheme) is refused with the opener error invalid-path and opens nothing. The grant check comes first: without the open-path or reveal-path permission the error is permission-denied.
 - URLs go through open-url and its schemes list, never through the path calls.
 - The text of the error never contains the path.
-- Note: an older draft named this error backend-failure with the text "relative path". ADR 130 names invalid-path and removes backend-failure from opener-error for the 0.11 API. Use invalid-path.
+- Note: an older draft named this error backend-failure with the text "relative path". ADR 109 names invalid-path and removes backend-failure from opener-error for the 0.11 API. Use invalid-path.
 
 ## Done when
 

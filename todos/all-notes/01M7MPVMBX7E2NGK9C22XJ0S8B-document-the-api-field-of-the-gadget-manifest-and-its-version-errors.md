@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, written on 2026-11-17. The `[gadget]` table of the manifest has an `api` field and an optional `level` field. A gadget built for another gadget API fails with a readable message instead of a linker error. `src/content/docs/development/manifest.mdx` lists neither field. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003), and public wording stays unchanged until then (Jakob, 2026-11-15). Rewritten 2026-11-24 for gadget API 0.11.
 
-Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md`, section "Gadget API in the manifest" (torchsnap branch `rw-wit03`, ADR 0093, which amends ADR 0056). The first check was against `crates/torchsnap-core/src/wasm/manifest/api.rs` and `error_texts.rs` on `gpui-rewrite` (2299f1bb). The numbers below are for gadget API 0.11.
+Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md`, section "Gadget API in the manifest" (torchsnap branch `rw-wit03`, ADR 0090, which amends ADR 0056). The first check was against `crates/torchsnap-core/src/wasm/manifest/api.rs` and `error_texts.rs` on `gpui-rewrite` (2299f1bb). The numbers below are for gadget API 0.11.
 
 ## What is true after the rewrite
 

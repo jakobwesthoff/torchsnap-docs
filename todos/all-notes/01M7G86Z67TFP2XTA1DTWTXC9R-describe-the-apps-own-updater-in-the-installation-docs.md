@@ -49,7 +49,7 @@ From the R8a note, `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-e
 
 ## Updater facts from the implementation (added 2026-11-15)
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-updater-updating.md` (branch `rw-updater`, torchsnap commits `b2f3651a..HEAD` of that branch, ADR 0079 and ADR 0089) and `rw-r7-bundle-installer.md` (branch `rw-r7`, commit `8a82e7bd`). Both merged into torchsnap `gpui-rewrite`. Status of both notes was "rough"; re-check against the merged code.
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-updater-updating.md` (branch `rw-updater`, torchsnap commits `b2f3651a..HEAD` of that branch, ADR 0079) and `rw-r7-bundle-installer.md` (branch `rw-r7`, commit `8a82e7bd`). Both merged into torchsnap `gpui-rewrite`. Status of both notes was "rough"; re-check against the merged code.
 
 Same feed, same key, same archive:
 
@@ -69,11 +69,11 @@ What the user sees:
 - Error texts, verbatim: "Torchsnap could not get update information from torchsnap.app. Check the internet connection and try again later." / "The update information on torchsnap.app is incomplete. Try again later." / "Torchsnap could not download the update from <host>. Check the internet connection and try again later." / "Installing the update needs an administrator password, and none was given." / "Torchsnap could not replace itself: <detail>" (plus "The previous version is kept at <path>." when the old app could not be put back) / "Torchsnap could not prepare the update: <detail>" / "The update is installed, but Torchsnap could not restart itself. Open Torchsnap again to use the new version." The last three are new. The window wording is owned by the update window package, so compare with the final window text before copying any of this.
 - Untested until the release rehearsal (R11 in the experiment plan): the real administrator prompt and the relaunch. The prompt is checked by hand only.
 
-Developer docs (torchsnap README "Releasing" and `docs/development.md`): the public key now lives in `packaging/updater/pubkey.txt` (a tool test keeps it equal to `tauri.conf.json` while that exists). Local update rehearsals need a build with the core feature `test-update-trust`, which trusts `TORCHSNAP_UPDATE_PUBKEY` and an http feed on 127.0.0.1. Release builds never have it (ADR 0089).
+Developer docs (torchsnap README "Releasing" and `docs/development.md`): the public key now lives in `packaging/updater/pubkey.txt` (a tool test keeps it equal to `tauri.conf.json` while that exists). Local update rehearsals need a build with the core feature `test-update-trust`, which trusts `TORCHSNAP_UPDATE_PUBKEY` and an http feed on 127.0.0.1. Release builds never have it (ADR 0079).
 
 ## Added on 2026-11-15 from the updater follow-up packages (batch 4)
 
-Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, head `3f35ab4a`, own branch only, not yet in `rw-f1-batch`), `rw-sec-updater-hardening.md` (branch `rw-sec`, head `76537ae0`, merged into `gpui-rewrite`) and `rw-sec2-root-install-checks.md` (branch `rw-sec2`, head `92914a83`, in `rw-f1-batch`, not yet on `gpui-rewrite`). Check each against the merged code and ADRs 0079, 0080 and 0089.
+Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/`: `rw-r8b-updating.md` (torchsnap branch `rw-r8b`, head `3f35ab4a`, own branch only, not yet in `rw-f1-batch`), `rw-sec-updater-hardening.md` (branch `rw-sec`, head `76537ae0`, merged into `gpui-rewrite`) and `rw-sec2-root-install-checks.md` (branch `rw-sec2`, head `92914a83`, in `rw-f1-batch`, not yet on `gpui-rewrite`). Check each against the merged code and ADRs 0079 and 0080.
 
 Installation page ("Updating") and its troubleshooting:
 
