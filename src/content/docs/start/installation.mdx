@@ -75,8 +75,7 @@ since yours:
 
 - **Install and Restart** downloads the update, replaces the installed
   Torchsnap and restarts it. Before installing, Torchsnap checks
-  that the update is signed by the Torchsnap project. If your user account
-  cannot replace the app, macOS asks for an administrator password.
+  that the update is signed by the Torchsnap project.
 - **Later** closes the window. Until you install or skip the update, the
   menu item reads **Update to *version*...** and opens the window again.
 - **Skip This Version** stops automatic checks from offering this version.
@@ -96,6 +95,13 @@ Torchsnap cannot update itself while it runs straight from the mounted DMG,
 or from a temporary location macOS uses for apps opened where they were
 downloaded. The update window then asks you to move Torchsnap to the
 Applications folder, or to download the new version.
+
+Torchsnap also cannot update itself when your user account may not change
+the folder it is in, such as an app that another user installed, or when its
+disk cannot replace an app in one step, such as a disk formatted as HFS+ or
+exFAT. The update window then offers the download. Replace Torchsnap with
+the downloaded app in Finder, which asks for the administrator password
+itself.
 
 :::note[Updating from 0.11 or earlier]
 Versions before 0.12.0 cannot update themselves. Download
