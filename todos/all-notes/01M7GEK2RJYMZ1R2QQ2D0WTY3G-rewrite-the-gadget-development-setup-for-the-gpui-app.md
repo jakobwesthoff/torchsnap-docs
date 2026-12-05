@@ -9,7 +9,7 @@ tags: [gpui-rewrite]
 
 Valid for the GPUI build, first written on 2026-11-15. `development/your-first-gadget.mdx` is rewritten (`just start`, the debug build loading the `gadgets/` directory of the checkout, `just build-gadget`) and `development/packaging.mdx` describes `cargo torchsnap build`. What is left is the install-flow test recipe, the developer environment variables and a check of the debug discovery rule. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until the GPUI release ships (Jakob, 2026-11-15).
 
-Sources: torchsnap ADRs 0033, 0014 and 0025 (notes `rw-f2b-fonts-and-icons.md` and `f1-crate-layout.md`), the recipes in `just/rewrite.just` and the torchsnap README, "Building from source". Check against the merged code.
+Sources: torchsnap ADRs 0033, 0014 and 0025 (notes `rw-f2b-fonts-and-icons.md` and `f1-crate-layout.md`), the recipes in `just/workspace.just` and the torchsnap README, "Building from source". Check against the merged code.
 
 ## Left to do
 
