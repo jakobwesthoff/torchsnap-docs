@@ -674,10 +674,10 @@ database rows, refresh a cached dataset or sync with an external service asks
 for a [timer](/development/interfaces/exports/#timers) in its code:
 
 ```rust
-fn subscriptions(&self) -> Subscription<Command> {
-    Subscription::batch([
-        Subscription::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp),
-        Subscription::every("sync", Duration::from_secs(6 * 60 * 60), Command::Sync),
+fn subscriptions(&self) -> Sub<Command> {
+    Sub::batch([
+        Sub::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp),
+        Sub::every("sync", Duration::from_secs(6 * 60 * 60), Command::Sync),
     ])
 }
 ```
@@ -706,7 +706,7 @@ GadgetEvent::Msg(Command::CleanUp) => {
 
 A manifest with a `[schedules]` table or a `[[tasks]]` table is refused:
 "`[schedules]` and `[[tasks]]` are gone from the manifest: a gadget does
-periodic work with `Subscription::every` in its `subscriptions`".
+periodic work with `Sub::every` in its `subscriptions`".
 
 ## Settings page
 

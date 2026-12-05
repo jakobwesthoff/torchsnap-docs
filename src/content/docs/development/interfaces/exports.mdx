@@ -56,7 +56,7 @@ needed.
 | `start(ctx) -> Result<(Self, Cmd<Msg>), String>` | yes | Torchsnap enabled the gadget. |
 | `stop(self)` | no | Torchsnap disables the gadget. |
 | `update(&mut self, GadgetEvent<Msg>) -> Cmd<Msg>` | no | Everything gadget-wide that is not a query. |
-| `subscriptions(&self) -> Subscription<Msg>` | no | The [timers](#timers) the gadget wants, asked for after every call. |
+| `subscriptions(&self) -> Sub<Msg>` | no | The [timers](#timers) the gadget wants, asked for after every call. |
 | `query(&self, &QueryRequest) -> (QueryResponse<Msg>, Cmd<Msg>)` | no | Every keystroke without a prefix, and behind one of `PREFIXES` (see [Search](/development/search/#query-mode)). |
 | `stats(&self, &StatsRequest) -> Result<StatsReply, String>` | no | The rows of a `stats` item of the [settings page](/development/frontend/settings-panels/#statistics). |
 | `catalog(&self) -> Vec<ui::Item<Msg>>` | no | The gadget's always-on entries (see [Catalog mode](/development/search/#catalog-mode)). |
@@ -308,27 +308,27 @@ dismiss or show a line.
 
 ## Timers
 
-`subscriptions(&self) -> Subscription<Msg>` says what the gadget listens to. The SDK
+`subscriptions(&self) -> Sub<Msg>` says what the gadget listens to. The SDK
 asks for the whole list after every call, so a timer runs while it is in the
 list and stops when it leaves it:
 
 ```rust
-fn subscriptions(&self) -> Subscription<Command> {
+fn subscriptions(&self) -> Sub<Command> {
     if self.polling {
-        Subscription::every("poll", Duration::from_secs(5), Command::Poll)
+        Sub::every("poll", Duration::from_secs(5), Command::Poll)
     } else {
-        Subscription::none()
+        Sub::none()
     }
 }
 ```
 
-`Subscription::every(key, interval, msg)` delivers a copy of `msg` (so `Msg` is `Clone`
+`Sub::every(key, interval, msg)` delivers a copy of `msg` (so `Msg` is `Clone`
 here) to `update` as `GadgetEvent::Msg` every `interval`. A timer that stays
 in the list with the same interval keeps its phase. An interval shorter than
 50 ms runs at 50 ms, a gadget keeps at most 16 timers, and of two timers with
-the same key the first counts. `Subscription::batch` joins several lists. A tick
+the same key the first counts. `Sub::batch` joins several lists. A tick
 carries no user action, so its `Cmd` honours `rerun_query`, `report_problem`
-and `clear_problem` only. `Subscription::selection` and `Subscription::setting` belong to views;
+and `clear_problem` only. `Sub::selection` and `Sub::setting` belong to views;
 at gadget scope they are dropped with a warning.
 
 ## query
