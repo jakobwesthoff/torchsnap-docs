@@ -340,14 +340,12 @@ interface query {
   record query-request {
     query: string,
     matched-prefix: option<string>,
-    props: list<prop>,
   }
 
   record query-response {
     results: option<tree>,
     inline: option<tree>,
     wake-gadget: bool,
-    props: list<prop>,
   }
 
   describe: func() -> query-info;
@@ -369,7 +367,7 @@ interface ui {
   describe: func() -> list<view-info>;
   open: func(session: session-id, request: open-request) -> result<view-update, string>;
   update: func(session: session-id, events: list<event>, state: host-state) -> result<view-update, string>;
-  close: func(session: session-id, info: close-info);
+  close: func(session: session-id);
 }
 ```
 

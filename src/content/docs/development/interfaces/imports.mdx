@@ -26,30 +26,6 @@ error ends in a `_` arm. Every error type implements `Display`, so
 
 ## Shared types
 
-The services of `torchsnap:host` share the type-only `props` interface:
-
-```wit
-interface props {
-  variant value {
-    text(string),
-    int(s64),
-    float(f64),
-    flag(bool),
-    texts(list<string>),
-    data(list<u8>),
-  }
-
-  record prop {
-    name: string,
-    value: value,
-  }
-}
-```
-
-A record that ends in `props` can gain a property in a later minor version
-without a new field: the host ignores a property it does not know, and a
-gadget ignores one it does not know. The SDK's types leave `props` out.
-
 Icons and actions are not WIT types of their own. They travel inside the JSON
 trees of rows and views, which the SDK writes from its `Icon`, `Action` and
 `Actions` types. See [Icons](/development/search/#icons) and
@@ -366,7 +342,6 @@ interface frecency {
   record frecency-item {
     key: string,
     score: u32,
-    props: list<prop>,
   }
 
   is-enabled: func() -> bool;
@@ -650,14 +625,12 @@ interface http {
     timeout-ms: option<u32>,
     max-body-bytes: option<u64>,
     insecure-tls: bool,
-    props: list<prop>,
   }
 
   record http-response {
     status: u16,
     headers: list<tuple<string, string>>,
     body: list<u8>,
-    props: list<prop>,
   }
 
   variant http-error {
@@ -755,7 +728,6 @@ interface filesystem {
     size-bytes: u64,
     modified-unix-ms: s64,
     is-symlink: bool,
-    props: list<prop>,
   }
 
   read: func(path: string) -> result<list<u8>, fs-error>;
@@ -860,7 +832,6 @@ interface command {
     stdin: option<list<u8>>,
     timeout-ms: option<u32>,
     max-output-bytes: option<u64>,
-    props: list<prop>,
   }
 
   record command-result {
@@ -869,7 +840,6 @@ interface command {
     stdout: list<u8>,
     stderr: list<u8>,
     output-incomplete: bool,
-    props: list<prop>,
   }
 
   variant command-error {
@@ -958,7 +928,6 @@ interface website-metadata {
     title: option<string>,
     description: option<string>,
     favicon: option<string>,
-    props: list<prop>,
   }
 
   variant lookup-result {

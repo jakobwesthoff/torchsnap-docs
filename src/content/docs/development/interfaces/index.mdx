@@ -91,13 +91,12 @@ A `record` is a named struct with typed fields:
 record query-request {
   query: string,
   matched-prefix: option<string>,
-  props: list<prop>,
 }
 ```
 
-Many records end in `props`, a list of named values. A record can gain a
-property in a later minor version without a new field: the host ignores a
-property it does not know, and a gadget ignores one it does not know.
+No record carries a list of open-ended properties. Data a later version adds
+travels in a field of its own, and every `0.x` minor of the API is a hard cut
+that asks gadgets to rebuild.
 
 ## Variants
 
@@ -161,7 +160,7 @@ The `use` keyword imports types from another interface so they can be shared:
 ```wit
 interface gadget-events {
   use ui-types.{effect, extension, setting-change, subscription, session-id};
-  use tree.{tree, prop};
+  use tree.{tree};
   // ...
 }
 ```
