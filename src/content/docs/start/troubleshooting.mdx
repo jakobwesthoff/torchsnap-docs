@@ -1,0 +1,170 @@
+---
+title: Troubleshooting
+description: Find out what went wrong, read Torchsnap's log files and report a problem.
+sidebar:
+  order: 5
+---
+
+When something goes wrong, Torchsnap leaves traces you can read and attach to a
+bug report. This page says where they are, what they hold and what the notices
+of Torchsnap mean.
+
+## The log file
+
+A release build of Torchsnap writes warnings and errors to a log file:
+
+| Platform | Path |
+|---|---|
+| macOS | `~/Library/Logs/Torchsnap/torchsnap.log` |
+
+To open the folder, go to **Settings → Developer** and click **Show in
+Finder**. The page also shows the path. Torchsnap creates the file when it
+writes the first record, so a run without problems leaves no file. A
+development build writes no file and logs to stderr.
+
+### What the file holds
+
+Each record is one line:
+
+```text
+<time> <LEVEL> <source>: <message> key=value ...
+```
+
+The time has the form of RFC 3339. The source is the part of Torchsnap that
+wrote the record, or `gadget:<id>` for a gadget's own record. A record that
+Torchsnap wrote about a gadget names both.
+
+The fields of a record follow the message as `key=value`. A record may also
+carry a duration. The line of an error or a warning often ends with `stack=`
+and the frames of the code that wrote it.
+
+A gadget can write 600 lines and 320 KiB a minute to the file. The same limit
+holds separately for the records Torchsnap writes about the gadget's calls.
+When Torchsnap drops more, the file says so. When a call into a gadget does not return, the
+file gets a line after 5 seconds that says the call is still running, also
+with the developer console off.
+
+### The log level
+
+The **Log level** on the Developer page decides which records Torchsnap writes:
+`trace`, `debug`, `info`, `warn`, `error` or `off`. The default is `warn`, so
+the file holds warnings and errors and nothing below. Dependencies stay at
+warnings and errors at most, whatever you choose. `off` writes nothing and
+keeps an existing file.
+
+A more verbose level fills the file faster. Raise it when a bug report asks for
+more detail, and set it back afterwards.
+
+### Rotation
+
+The file rotates at 5 MiB. Torchsnap keeps ten files: `torchsnap.log`, then
+`torchsnap.log.1` as plain text and `torchsnap.log.2.gz` to
+`torchsnap.log.9.gz` as gzip files.
+
+### What the file leaves out
+
+Torchsnap does not hide anything in a record. A search text, a command or a
+URL that a record mentions stays in the line. For text that a gadget can
+influence, Torchsnap escapes control characters so the record stays one line,
+and cuts a very long text in the middle. Read the file before you attach it to
+a report.
+
+The log file stays on your Mac. Torchsnap does not send it anywhere.
+
+## The crash report
+
+When Torchsnap crashes, it writes a report to `crash.log`:
+
+| Platform | Path |
+|---|---|
+| macOS | `~/Library/Application Support/app.torchsnap/crash.log` |
+
+The report holds the version, the time, the thread, the place in the code, the
+message of the panic and a backtrace. When panics came earlier in the same run, the
+report lists the last three of them, whether Torchsnap recovered from them or
+not. Torchsnap writes the report whether the
+[developer console](/development/devtools/) is on or not, and keeps only the
+last crash. It does not send the report anywhere.
+
+Attach `crash.log` to your bug report. As with the log file, read it first.
+
+A gadget that crashes is not a crash of Torchsnap. The gadget stops, and no
+`crash.log` is written. See [A gadget fails](#a-gadget-fails).
+
+While the developer console is on, its next window shows one error record that
+names the report: "Torchsnap crashed on 2026-11-14 at 23:10. The report is in
+...". The record shows once for each crash.
+
+## The developer console
+
+The developer console lists the records of Torchsnap and of every gadget as
+they are written. It is off by default. To turn it on, go to **Settings →
+Developer** and switch on **Developer console**. Torchsnap collects records
+from that moment on.
+
+Then open the console from **Developer Tools...** in the menu bar icon's menu,
+or search for "Developer Tools" in the launcher. [Devtools](/development/devtools/)
+describes the filters, the keys and what each record means.
+
+## A gadget fails
+
+A gadget can fail in three ways. Each has a notice in the launcher and a box in
+Settings.
+
+- **It could not be loaded.** The launcher shows "*Name* could not be loaded"
+  and the reason.
+- **It failed to start.** The launcher shows "*Name* failed to start". In
+  **Settings → Gadgets** a red box below the gadget's row gives the reason. The
+  switch stays on. Click **Retry** to start the gadget again.
+- **It crashed.** Torchsnap turns the gadget off. The launcher shows "*Name*
+  crashed and was turned off". The box in Settings reads "*Name* crashed and
+  was turned off. Details in the log file." Switch the gadget on to start it
+  again.
+
+The notice in the launcher has a **Gadget settings** button, which opens
+Settings on the Gadgets page, and a **Dismiss** button. [When a gadget
+fails](/start/settings/#when-a-gadget-fails) and [When a gadget
+crashes](/start/gadgets/installing/#when-a-gadget-crashes) have the details.
+
+To find the cause, look for an error record of the gadget in
+[the log file](#the-log-file). The developer console shows the same record with
+the records around it.
+
+## Damaged settings
+
+When Torchsnap cannot read `settings.json`, it starts with the default
+settings. It moves the damaged file next to the new one and names it
+`settings.json.broken-<date>-<time>`, for example
+`settings.json.broken-20261203-141502`.
+
+The launcher then shows the notice "Settings were damaged and reset". **Show
+file** shows the moved file in Finder. **Dismiss** hides the notice.
+[Settings file](/start/settings/#settings-file) lists where the file lives and
+what its keys look like.
+
+A different notice, "Settings could not be saved", means that Torchsnap could
+not write a change. **Retry** tries again. Torchsnap also tries again with the
+next change and when it quits.
+
+## A second start
+
+Only one Torchsnap runs for your user. When you start it again, for example
+from the command line, the second start hands over to the running one and
+exits with code 0. Without arguments, the running
+Torchsnap shows the launcher. With the paths of gadget files, it installs them,
+as [Installing Gadgets](/start/gadgets/installing/) describes.
+
+When the second start cannot reach the running Torchsnap, or cannot take over
+the endpoint, it prints a line that starts with "torchsnap:" to stderr and
+exits with code 1. It does not run as a second copy.
+
+## Reporting a problem
+
+Report a problem in the [issues of the Torchsnap project on
+GitHub](https://github.com/jakobwesthoff/torchsnap/issues). Include:
+
+- The Torchsnap version. **Settings → General** shows it in the build line at
+  the bottom.
+- The version of macOS.
+- What you did and what you expected.
+- `torchsnap.log` and, after a crash, `crash.log`.

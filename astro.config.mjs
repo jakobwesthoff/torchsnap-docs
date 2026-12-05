@@ -182,9 +182,11 @@ export default defineConfig({
           label: "Getting Started",
           items: [
             "start",
+            "start/launcher",
             "start/installation",
             "start/settings",
             "start/keyboard-shortcuts",
+            "start/troubleshooting",
             {
               label: "Gadgets",
               items: [{ autogenerate: { directory: "start/gadgets" } }],

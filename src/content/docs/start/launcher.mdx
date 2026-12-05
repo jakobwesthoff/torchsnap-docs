@@ -1,0 +1,82 @@
+---
+title: Launcher
+description: Where the launcher opens, how it closes and what it shows besides results.
+sidebar:
+  order: 1
+---
+
+The launcher is the window you search and run results in. [Basics](/start/)
+shows how to open it and how to search. This page covers where it opens, the
+ways it closes, and the lines it shows when something needs your attention.
+
+## Where it opens
+
+The launcher opens on the screen under the pointer, whichever screen that is.
+It sits in the middle of that screen, between its left and right edge. The
+search card starts a quarter of the screen's height below the top. Torchsnap
+measures this on the part of the screen that the menu bar and the Dock leave
+free.
+
+The card keeps a gap of 16 points above the bottom of that part. On a small
+screen the list shows fewer rows and scrolls the rest.
+
+## How it closes
+
+Each of these closes the launcher:
+
+- <kbd>Escape</kbd>. What the key does first depends on **Escape key** under
+  **General** in [Settings](/start/settings/#general). By default, the first
+  press clears the search field and the next one closes the launcher.
+- The global shortcut, pressed again. See
+  [Global shortcut](/start/keyboard-shortcuts/#global-shortcut).
+- <kbd>Cmd</kbd>+<kbd>W</kbd>.
+- A click on another window or another app, which takes the focus away.
+- A click outside the card, on the clear area around it.
+- A click on the menu bar icon.
+
+Every one of them clears the search field, so the next opening starts empty.
+
+While a gadget's view replaces the result list, <kbd>Escape</kbd> can go back
+before it closes the launcher. [In a gadget
+view](/start/keyboard-shortcuts/#in-a-gadget-view) lists the keys of a view.
+
+## Selecting with the pointer
+
+Move the pointer onto a row to select it. Moving it inside the row you already
+selected changes nothing. A pointer that rests on a row leaves the selection
+alone, so you can move it with the arrow keys while the pointer stays where it
+is. Click a row to run it.
+
+## The footer
+
+Below the results, the footer shows the keys that apply to the selected result.
+[Searching and launching](/start/#searching-and-launching) explains the hints.
+
+Two lines replace the hints for a moment:
+
+- **Something failed.** The footer shows an error line with the reason, for
+  example "*Result* failed:" followed by what went wrong. The launcher stays
+  open.
+- **The results changed under the selection.** When a row changes just as you
+  press <kbd>Enter</kbd>, Torchsnap ignores that press. The footer shows the
+  amber line "Changed, press again". Press <kbd>Enter</kbd> once more. The
+  window for this is 400 ms after the change.
+
+The line goes away with the next key you press. Pressing only
+<kbd>Shift</kbd>, <kbd>Cmd</kbd>, <kbd>Alt</kbd> or <kbd>Ctrl</kbd> keeps it.
+Hiding the launcher removes it too.
+
+## Notices
+
+A notice is a line above the results with buttons. The launcher shows one
+notice at a time, in this order:
+
+| Notice | Buttons | What it means |
+|---|---|---|
+| "Settings were damaged and reset" | **Show file**, **Dismiss** | Torchsnap could not read `settings.json` and started with the defaults. |
+| "Settings could not be saved" | **Retry**, **Dismiss** | A change did not reach the disk. |
+| "*Gadget* failed to start", "*Gadget* crashed and was turned off", "*Gadget* could not be loaded" | **Gadget settings**, **Dismiss** | A gadget does not run. With several gadgets it says how many. |
+
+<kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move the focus between the
+search field and the buttons of the notice. [Troubleshooting](/start/troubleshooting/)
+says what to do about each notice.
