@@ -47,7 +47,7 @@ Exports are interfaces the gadget implements and the host calls into. Only
 | Interface | Purpose |
 |---|---|
 | [`lifecycle`](/development/interfaces/exports/#lifecycle) | Turning the gadget on and off. |
-| [`gadget-events`](/development/interfaces/exports/#gadget-events) | Actions on rows, settings page actions and statistics, setting changes, shortcuts, schedules, finished requests and timers. |
+| [`gadget-events`](/development/interfaces/exports/#gadget-events) | Actions on rows, settings page actions and statistics, setting changes, shortcuts, finished requests and timers. |
 | [`query`](/development/interfaces/exports/#query) | The gadget's prefixes and its answer to each keystroke. |
 | [`ui`](/development/interfaces/exports/#ui) | The gadget's [views](/development/frontend/views/). |
 
@@ -125,7 +125,7 @@ starting point for new gadgets. It has a
 the user to stop typing, [settings](/development/interfaces/imports/#settings),
 a [settings page](/development/frontend/settings-panels/) with a statistics
 block, [SQLite storage](/development/interfaces/imports/#sql-storage), a
-[scheduled task](/development/manifest/#scheduled-work), and tests that run on
+[timer](/development/interfaces/exports/#timers), and tests that run on
 the host target. Copy it, rename the gadget ID, and start from there.
 
 ## Next steps

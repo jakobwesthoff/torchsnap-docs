@@ -55,9 +55,6 @@ argv = [
 [storage.sql]
 migrations = ["migrations/001_init.sql"]
 
-[schedules.cleanup]
-cron = "*/30 * * * *"
-
 [[settings-page.section]]
 [[settings-page.section.item]]
 type = "toggle"
@@ -670,63 +667,46 @@ The database file is stored in the gadget's host-managed state directory,
 separate from the gadget's code. See [Packaging](/development/packaging/) for
 the storage layout.
 
-## Scheduled work
+## Periodic work
 
-Some gadgets need to run work on a calendar without user interaction: cleaning
-up old database rows, refreshing a cached dataset, syncing with an external
-service. WASM gadgets cannot run their own clocks for this, so the host
-provides a cron-based scheduler. Each `[schedules.<id>]` table declares one
-schedule: the table's name is the schedule's id, and its one key is `cron`.
-When a schedule is due, the gadget's `update` gets
-`GadgetEvent::Scheduled(id)`.
-
-| Field | Type | Description |
-|---|---|---|
-| `cron` | string | 5-field POSIX cron expression (`minute hour day month weekday`). |
-
-The id uses lowercase letters, digits and hyphens between them. A gadget with a
-cleanup every 30 minutes and a sync every 6 hours would declare:
-
-```toml title="manifest.toml"
-[schedules.retention-cleanup]
-cron = "*/30 * * * *"
-
-[schedules.sync]
-cron = "0 */6 * * *"
-```
-
-and answer them in `update`:
+The manifest declares no periodic work. A gadget that needs to clean up old
+database rows, refresh a cached dataset or sync with an external service asks
+for a [timer](/development/interfaces/exports/#timers) in its code:
 
 ```rust
-GadgetEvent::Scheduled(schedule) => {
-    let outcome = match schedule.as_str() {
-        "retention-cleanup" => cleanup_expired_history(self.retention_days),
-        "sync" => sync(),
-        other => Err(format!("unknown schedule: {other}")),
-    };
-    if let Err(failure) = outcome {
+fn subscriptions(&self) -> Sub<Command> {
+    Sub::batch([
+        Sub::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp),
+        Sub::every("sync", Duration::from_secs(6 * 60 * 60), Command::Sync),
+    ])
+}
+```
+
+and answers the messages in `update`:
+
+```rust
+GadgetEvent::Msg(Command::CleanUp) => {
+    if let Err(failure) = cleanup_expired_history(self.retention_days) {
         error!("{failure}");
     }
     Cmd::none()
 }
 ```
 
-- The first fire is at the next cron match. There is no fire when the gadget
-  is enabled, so do startup work in `start`.
-- A schedule cannot ask the launcher for anything: its `Cmd` honours
+- The first tick is one interval after the gadget starts. There is no tick
+  when the gadget is enabled, so do startup work in `start`.
+- A timer ticks while the gadget is on, with no view open and the launcher
+  hidden.
+- A tick cannot ask the launcher for anything: its `Cmd` honours
   `rerun_query`, `report_problem` and `clear_problem` only. Log a failure
   yourself; it does not turn the gadget off.
-- Fires missed while Torchsnap was not running are not made up.
-- Each due schedule runs alone in its own `update` call.
+- Ticks missed while Torchsnap was not running are not made up.
+- A time of day is an interval your gadget works out to the next occurrence
+  and returns again after each tick.
 
-A manifest with a `[[tasks]]` table is refused: "scheduled work is declared as
-`[schedules.<id>]` with a `cron` key; `[[tasks]]` is gone". For work that
-repeats at a short interval, use a [timer](/development/interfaces/exports/#timers).
-
-<Aside type="note">
-  Sub-minute scheduling is not supported. The smallest interval is one minute
-  (`* * * * *`).
-</Aside>
+A manifest with a `[schedules]` table or a `[[tasks]]` table is refused:
+"`[schedules]` and `[[tasks]]` are gone from the manifest: a gadget does
+periodic work with `Sub::every` in its `subscriptions`".
 
 ## Settings page
 

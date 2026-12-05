@@ -147,7 +147,7 @@ when the work ends, with its duration.
 An operation is one call. A thread is the records of one thing across several
 calls, such as one request or one view session. A record is in any number of
 threads, and its row lists them as `kind:id`. The kind is one of `request`,
-`session`, `install`, `update`, `timer`, `task` and `migration`, and the id is
+`session`, `install`, `update`, `timer` and `migration`, and the id is
 text. Click a thread, or press <kbd>T</kbd> on the row, to see every record of
 that thread. Your gadget's own records are in no thread: they cannot set one.
 
@@ -168,10 +168,8 @@ download, the install and the restart, and any failure on the way. A check
 that finds nothing has no version and no thread.
 
 A timer is `timer:<key>`, with the key your gadget gave it: every `update`
-call that takes a tick of it is in the thread. A scheduled task is
-`task:<name>`, with its name from the manifest: every `update` call that takes
-it, and its `gadget.task` record, are in the thread. Setting or stopping a
-timer writes no record. The timers of a view are no thread.
+call that takes a tick of it is in the thread. Setting or stopping a timer
+writes no record. The timers of a view are no thread.
 
 The records Torchsnap writes after a call about what it caused share that
 call's operation: the `gadget.task` record, the warning about an event your
@@ -204,7 +202,7 @@ Type the target into the text filter to find them:
 |---|---|---|
 | `gadget.load` | Info or Error | The gadget was loaded, with `version`, `source` and `path`, or could not be loaded. |
 | `gadget.enable`, `gadget.disable` | Info or Error | `enable` or `disable` returned or failed. |
-| `gadget.update` | Debug or Error | The gadget took its events in an `update` call, or answered with an error or trapped. The message names how many events it took and the `events` field lists them, for example `action open:42, setting manual_token=abc, tick refresh, completed`: an event is its kind (`action`, `settings-action`, `setting`, `shortcut`, `scheduled`, `completed`, `tick`) and its identifying part, written as it arrived. Commands and setting values are not redacted. Every record about a request the gadget started is in the thread `request:<n>`: the call that started it, the update that took its completion (a `completed` event does not repeat the number) and the audit record of a command. Click the thread, press <kbd>T</kbd> or type `request:12` into the filter to see them together. |
+| `gadget.update` | Debug or Error | The gadget took its events in an `update` call, or answered with an error or trapped. The message names how many events it took and the `events` field lists them, for example `action open:42, setting manual_token=abc, tick refresh, completed`: an event is its kind (`action`, `settings-action`, `setting`, `shortcut`, `completed`, `tick`) and its identifying part, written as it arrived. Commands and setting values are not redacted. Every record about a request the gadget started is in the thread `request:<n>`: the call that started it, the update that took its completion (a `completed` event does not repeat the number) and the audit record of a command. Click the thread, press <kbd>T</kbd> or type `request:12` into the filter to see them together. |
 | `gadget.crash` | Error | The gadget crashed and was turned off, with `cause` and `trap`. |
 | `gadget.ui` | Warn | Torchsnap refused a rows tree, a view or an inline view, naming the rule and, for a row, its path. Also a view's image key that came with other bytes than the picture Torchsnap holds under it, which replaces the picture with the new bytes (once per key and session). The warnings about a view are in the thread `session:<n>` of that view. An inline view has no session and no thread. |
 | `gadget.effect` | Warn | An effect was dropped because its entry point does not honour it, with `effect`. |

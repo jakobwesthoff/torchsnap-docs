@@ -18,7 +18,7 @@ uses every other export when the component has it:
 | Interface | What Torchsnap calls it for |
 |---|---|
 | [`lifecycle`](#lifecycle) | Turning the gadget on (`enable`) and off (`disable`). |
-| [`gadget-events`](#gadget-events) | Everything gadget-wide that is not a query: actions on rows, settings page actions, setting changes, shortcuts, schedules, finished requests and timers, and the statistics of the settings page. |
+| [`gadget-events`](#gadget-events) | Everything gadget-wide that is not a query: actions on rows, settings page actions, setting changes, shortcuts, finished requests and timers, and the statistics of the settings page. |
 | [`query`](#query) | The prefixes the gadget answers behind, and its answer to each keystroke. |
 | [`ui`](#ui) | The gadget's [views](/development/frontend/views/): describing them, opening a session, its events and its close. |
 
@@ -74,7 +74,6 @@ are `#[non_exhaustive]`. `StartContext` has no fields.
 | `SettingsAction(id)` | An `action` item of the settings page ran; `id` is the item's `id`. |
 | `SettingChanged { key, value }` | One of the gadget's settings changed. `key` is relative to the gadget's namespace, `value` the JSON Torchsnap holds. |
 | `Shortcut(id)` | A global shortcut of the manifest's [`[shortcuts]`](/development/manifest/#shortcuts) was pressed. |
-| `Scheduled(id)` | A schedule of the manifest's [`[schedules.<id>]`](/development/manifest/#scheduled-work) is due. |
 
 `GadgetEvent` is `#[non_exhaustive]`, so a `match` on it ends in a `_` arm.
 
@@ -162,7 +161,6 @@ interface gadget-events {
     settings-action(string),
     setting-changed(setting-change),
     shortcut(string),
-    scheduled(string),
     completed(u64),
     tick(string),
     extension(extension),
@@ -180,7 +178,7 @@ woke. The SDK turns each event into one call of `Gadget::update`, and answers
 it, and a timer delivers its message. `stats` answers with a display-only tree,
 which the SDK builds from the gadget's `StatsReply`.
 
-A manifest that declares `[schedules.<id>]`, `[shortcuts]` or a settings page
+A manifest that declares `[shortcuts]` or a settings page
 with a `stats` or `action` item needs this export; without it the gadget does
 not start. A gadget written with the SDK has every export.
 
@@ -200,7 +198,7 @@ What Torchsnap honours depends on where the call came from:
 | An action on a row or an inline view (`GadgetEvent::Msg`) | `dismiss`, `open_view`, `open_settings`, `show_message`, `rerun_query`, `report_problem`, `clear_problem` |
 | A global shortcut | `open_view`, `open_settings`, `rerun_query`, `report_problem`, `clear_problem` |
 | A settings page action | `show_message` (the action's failure), `rerun_query`, `report_problem`, `clear_problem`; `open_settings` does nothing |
-| `start`, a setting change, a scheduled task, a timer | `rerun_query`, `report_problem`, `clear_problem` |
+| `start`, a setting change, a timer | `rerun_query`, `report_problem`, `clear_problem` |
 | The message of a task | `rerun_query`, `report_problem`, `clear_problem`, and `dismiss` and `show_message` while the user action the task descends from is recent |
 | A view's call | See [What a view's calls may ask for](/development/frontend/views/#what-a-views-calls-may-ask-for). |
 | `query` | none |
@@ -400,7 +398,7 @@ and the gadget is turned off like one that [crashed](#crashes):
 - **Time.** `query.answer` and every call of the `ui` export get 60 seconds.
   `enable`, `update` and `stats` get 120 seconds, and so does instantiating
   the component. Actions, settings actions, shortcuts, setting changes,
-  schedules and finished requests run in `update`. `stop`, and a view's
+  timer ticks and finished requests run in `update`. `stop`, and a view's
   `close` when the gadget is turned off, get 10 seconds, the time a gadget
   has to save and clean up whether it is turned off, uninstalled, updated or
   the app quits. The time is wall time from the start of the call: a sleep, a
