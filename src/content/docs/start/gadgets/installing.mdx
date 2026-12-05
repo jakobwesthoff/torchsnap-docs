@@ -11,8 +11,6 @@ import installReviewDark from '../../../../assets/screenshots/install-review-dar
 import installReviewLight from '../../../../assets/screenshots/install-review-light.png';
 import replaceReviewDark from '../../../../assets/screenshots/install-review-replace-dark.png';
 import replaceReviewLight from '../../../../assets/screenshots/install-review-replace-light.png';
-import restartBarDark from '../../../../assets/screenshots/settings-gadgets-restart-bar-dark.png';
-import restartBarLight from '../../../../assets/screenshots/settings-gadgets-restart-bar-light.png';
 import pendingDark from '../../../../assets/screenshots/settings-gadgets-pending-dark.png';
 import pendingLight from '../../../../assets/screenshots/settings-gadgets-pending-light.png';
 
@@ -37,7 +35,7 @@ Whichever way you choose, Settings opens on the Gadgets section and shows a
 review of the gadget. Nothing is installed until you confirm it. If you open
 several files at once, you review them one after another.
 
-<Screenshot dark={installReviewDark} light={installReviewLight} alt="Review for installing ZeroTier 0.1.0, listing its Network, Files, Clipboard and Own data permissions" maxWidth="448px" />
+<Screenshot dark={installReviewDark} light={installReviewLight} alt="Settings window on the Gadgets section with the review for installing ZeroTier 0.1.0 open, listing its Network, Files, Clipboard and Own data permissions" maxWidth="880px" />
 
 ## Review what the gadget can do
 
@@ -101,7 +99,7 @@ didn't have are marked **New**, and permissions the new version no longer asks
 for are marked **Removed**. A line above the list sums up what the update adds
 and drops.
 
-<Screenshot dark={replaceReviewDark} light={replaceReviewLight} alt="Review for replacing ZeroTier 0.1.0 with 0.2.0, with an added file permission marked New" maxWidth="448px" />
+<Screenshot dark={replaceReviewDark} light={replaceReviewLight} alt="Settings window on the Gadgets section with the review for replacing ZeroTier 0.1.0 with 0.2.0 open, with an added file permission marked New" maxWidth="880px" />
 
 You can also install an older version. The review warns you first, because
 the kept data may already have been changed by the newer version.
@@ -129,11 +127,9 @@ Rows with a pending change are dimmed, except for updates. To revert an
 update or an uninstall, install the old file again. A change that waits cannot
 be taken back.
 
-<Screenshot dark={pendingDark} light={pendingLight} alt="Gadgets list with ZeroTier and Hello World dimmed, each marked Installs on restart" maxWidth="720px" />
+A bar above the list counts the waiting changes and offers **Restart now**.
 
-A bar above the list counts the waiting changes:
-
-<Screenshot dark={restartBarDark} light={restartBarLight} alt="Gadgets section with a bar saying 2 changes apply after a restart and a Restart now button" maxWidth="720px" />
+<Screenshot dark={pendingDark} light={pendingLight} alt="Gadgets section with a bar saying 2 changes apply after a restart and a Restart now button above the list, in which ZeroTier and Template Gadget are dimmed and marked Installs on restart" maxWidth="880px" />
 
 Click **Restart now** to apply them. Torchsnap restarts and opens Settings on
 the Gadgets section again, so you can see the result. The waiting changes are

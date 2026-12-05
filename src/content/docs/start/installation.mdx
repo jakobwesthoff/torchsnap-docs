@@ -10,6 +10,16 @@ import PlatformBadge from '../../../components/PlatformBadge.astro';
 import Screenshot from '../../../components/Screenshot.astro';
 import dmgDark from '../../../assets/screenshots/dmg-dark.png';
 import dmgLight from '../../../assets/screenshots/dmg-light.png';
+import welcomeStartDark from '../../../assets/screenshots/welcome-start-dark.png';
+import welcomeStartLight from '../../../assets/screenshots/welcome-start-light.png';
+import welcomeStartupUpdatesDark from '../../../assets/screenshots/welcome-startup-updates-dark.png';
+import welcomeStartupUpdatesLight from '../../../assets/screenshots/welcome-startup-updates-light.png';
+import welcomeDoneDark from '../../../assets/screenshots/welcome-done-dark.png';
+import welcomeDoneLight from '../../../assets/screenshots/welcome-done-light.png';
+import updateAvailableDark from '../../../assets/screenshots/update-available-dark.png';
+import updateAvailableLight from '../../../assets/screenshots/update-available-light.png';
+import updateFailedDark from '../../../assets/screenshots/update-failed-dark.png';
+import updateFailedLight from '../../../assets/screenshots/update-failed-light.png';
 
 <div class="not-content flex flex-wrap gap-2 mb-4">
   <PlatformBadge os="mac" available />
@@ -65,6 +75,14 @@ four pages: Welcome, Your shortcut, Startup and updates, and a last page that
 asks you to press your shortcut. Pressing it, or clicking **Open the
 launcher**, finishes the welcome and opens the launcher.
 
+The first, third and last page look like this:
+
+<Screenshot dark={welcomeStartDark} light={welcomeStartLight} alt="Welcome window on its first page, with a launcher searching 'gho' above the greeting and the Choose your shortcut button" maxWidth="640px" />
+
+<Screenshot dark={welcomeStartupUpdatesDark} light={welcomeStartupUpdatesLight} alt="Welcome window on the Startup and updates page, with the Launch at login and Check for updates automatically switches and the Next: Try it button" maxWidth="640px" />
+
+<Screenshot dark={welcomeDoneDark} light={welcomeDoneLight} alt="Welcome window on its last page, telling you to press Shift, Cmd and Space to open the launcher, with an Open the launcher button" maxWidth="640px" />
+
 The welcome window closes only when you finish it. When you quit
 Torchsnap earlier, it stores none of your answers and opens the welcome again
 at the next start. After an update that changes the welcome window, it opens
@@ -107,6 +125,8 @@ notes can have headings, lists, emphasis, code and links. A link opens in
 your browser when it starts with `http` or `https`. **Copy release notes**
 copies the notes.
 
+<Screenshot dark={updateAvailableDark} light={updateAvailableLight} alt="Software Update window announcing that a newer Torchsnap version is available and naming the installed one, with the release notes and the buttons Skip This Version, Later and Install and Restart" maxWidth="560px" />
+
 The window has three buttons:
 
 - **Install and Restart** downloads the update, replaces the installed
@@ -135,6 +155,8 @@ during both steps.
 
 The window names the step that failed and shows the reason below the title.
 The release notes stay in the window.
+
+<Screenshot dark={updateFailedDark} light={updateFailedLight} alt="Software Update window headed 'The download did not work', showing the reason, a Copy details link, the release notes and the buttons Close and Try Again" maxWidth="560px" />
 
 The title says which step failed:
 

@@ -20,7 +20,3 @@ tags: [gpui-rewrite]
 - A manual check opens the update window and reports every outcome. An automatic check opens it only for an update that was not skipped. Failures of automatic checks only log. **Later** keeps the offer in memory and nothing survives a restart, so after a restart the offer comes back through the next check. **Skip This Version** stores the version.
 - Settings keys: `updates.automatic_checks` (only an explicit true enables automatic checks), `updates.last_check` (Unix seconds of the last successful check) and `updates.skipped_version`.
 - Whether prereleases are still never offered: the page says so, from the 0.16 text. Verify.
-
-## Relations
-
-- Relates to: [Screenshots for updating and the welcome window](01M3A79BY72PDRSQTK5HBD4K77-screenshots-for-updating-and-the-welcome-window.md)

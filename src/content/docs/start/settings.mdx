@@ -12,6 +12,8 @@ import settingsAppearanceDark from '../../../assets/screenshots/settings-appeara
 import settingsAppearanceLight from '../../../assets/screenshots/settings-appearance-light.png';
 import settingsFrecencyDark from '../../../assets/screenshots/settings-frecency-dark.png';
 import settingsFrecencyLight from '../../../assets/screenshots/settings-frecency-light.png';
+import settingsWebsiteMetadataDark from '../../../assets/screenshots/settings-website-metadata-dark.png';
+import settingsWebsiteMetadataLight from '../../../assets/screenshots/settings-website-metadata-light.png';
 import settingsGadgetsDark from '../../../assets/screenshots/settings-gadgets-dark.png';
 import settingsGadgetsLight from '../../../assets/screenshots/settings-gadgets-light.png';
 import mascotCosplayDark from '../../../assets/screenshots/mascot-cosplay-dark.png';
@@ -41,7 +43,7 @@ are on. Press <kbd>Cmd</kbd>+<kbd>W</kbd> to close it.
 
 ## General
 
-<Screenshot dark={settingsGeneralDark} light={settingsGeneralLight} alt="Settings window showing the General section" maxWidth="600px" />
+<Screenshot dark={settingsGeneralDark} light={settingsGeneralLight} alt="Settings window on the General section, with the startup, global shortcut, launcher, updates and about settings" maxWidth="720px" />
 
 The page has five sections.
 
@@ -123,11 +125,11 @@ field goes back one level. With **Close** it closes the launcher.
 | **Acknowledgements** | The licences of the software Torchsnap is built from. **Open** shows the file in your default text viewer. |
 
 Below the sections, the page shows the Snappy emblem and the build line, for
-example `Build: v0.16.0 (abc1234)`. The emblem links to torchsnap.app.
+example `Build: v0.17.0 (abc1234)`. The emblem links to torchsnap.app.
 
 ## Gadgets
 
-<Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section listing built-in and bundled gadgets with versions, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="720px" />
+<Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section with the drop zone and the list of built-in and bundled gadgets, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="880px" />
 
 The Gadgets page lists every installed gadget. Each row shows the gadget's
 icon, its name with its version, a description and a switch. Built-in and
@@ -190,7 +192,7 @@ greys them out while the gadget is off.
 
 ## Appearance
 
-<Screenshot dark={settingsAppearanceDark} light={settingsAppearanceLight} alt="Settings window showing the Appearance section" maxWidth="600px" />
+<Screenshot dark={settingsAppearanceDark} light={settingsAppearanceLight} alt="Settings window on the Appearance section, with the Show Snappy choice and the Cosplay and mascot switches" maxWidth="720px" />
 
 The page has one section, Mascot. It controls Snappy, the owl that sits on
 top of the launcher. All three settings apply at once, also while the
@@ -202,7 +204,7 @@ launcher is on screen.
 | **Let Snappy do Cosplay** | Show a different Snappy each time the launcher opens. Default: on. |
 | **Enable non family-friendly mascots** | Allow variants that carry swords, daggers or similar. Default: on. |
 
-<Screenshot dark={mascotCosplayDark} light={mascotCosplayLight} alt="Launcher with Snappy in default centered mode wearing a costume" />
+<Screenshot dark={mascotCosplayDark} light={mascotCosplayLight} alt="Launcher with Snappy in Full mode, wearing a dinosaur costume" />
 
 **Full** shows Snappy centred above the search bar at full size. **Sidekick**
 shows Snappy at half size on the right edge of the card and keeps the
@@ -234,7 +236,7 @@ other launches draw as usual. The clock of your Mac decides the day.
 
 ## Frecency
 
-<Screenshot dark={settingsFrecencyDark} light={settingsFrecencyLight} alt="Settings window showing the Frecency section" maxWidth="600px" />
+<Screenshot dark={settingsFrecencyDark} light={settingsFrecencyLight} alt="Settings window on the Frecency section, with the tracking switch, the statistics and the Clear history button" maxWidth="720px" />
 
 Frecency combines **frequency** (how often you use something) and **recency**
 (how recently you used it) into a single score. The more you launch a
@@ -256,6 +258,8 @@ clear the history at any time.
 Torchsnap caches the favicons and metadata (title and description) of the
 websites that gadgets show. Gadgets can then show them without repeating
 network requests.
+
+<Screenshot dark={settingsWebsiteMetadataDark} light={settingsWebsiteMetadataLight} alt="Settings window on the Website Metadata section, with the retention slider, the cache statistics and the Clear cache button" maxWidth="720px" />
 
 | Setting | Description |
 |---|---|

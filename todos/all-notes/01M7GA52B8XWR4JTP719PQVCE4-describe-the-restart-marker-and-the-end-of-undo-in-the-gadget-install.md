@@ -29,10 +29,6 @@ All under `src/content/docs/start/gadgets/`:
 - `installing.mdx`, review table ("Runs programs", "Any arguments", "Any value", "Own data"): compare against the GPUI review window row by row.
 - Pages that explain opening a `.torchsnap` file (`installing.mdx` and `development/packaging.mdx`, "Finder or passing its path on the command line"): the note says they need no change. Verify only.
 
-## Screenshots to retake
-
-The install review, the pending-changes list (`settings-gadgets-pending`) and the restart bar (`settings-gadgets-restart-bar`) in light and dark, in the native look. See the todo on the Settings window screenshots.
-
 ## Further facts (added 2026-11-15, from F3b and F8a)
 
 - Dropping a `.torchsnap` file from Finder onto the install drop zone: while files are over the zone its border turns accent with the selection tint; a disabled zone neither highlights nor accepts; the handler receives the paths in order (`DropZone`, torchsnap commit `2c05ddb8`, note `rw-f3b-component-set-and-focus-layout.md`). Not verified with a real Finder drag, only with simulated drop events. Check the "drop" wording of `installing.mdx` against a manual drag.
