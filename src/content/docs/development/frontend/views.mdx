@@ -430,6 +430,12 @@ height sets `grow` to 1, and `min.height` to 0 so that a scroll area inside it
 scrolls instead of the pane cutting it. While `detail` is `None`, the pane
 shows the detail placeholder, an outline of lines and facts.
 
+The component marks nothing for the search field. Mark the detail's
+scrolling `div` yourself with `.scrolled_by_search_field()`, as the example
+below does on its scroll area. Without a mark,
+<kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll
+nothing here, unless the list is marked `reading`.
+
 A view loads its detail by subscribing to the selection:
 
 ```rust
