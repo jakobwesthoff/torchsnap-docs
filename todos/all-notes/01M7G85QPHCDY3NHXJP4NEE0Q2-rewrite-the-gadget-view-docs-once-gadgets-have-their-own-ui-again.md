@@ -78,4 +78,4 @@ Gadgets limited by the removal, for the lists on the gadget pages: calculator, e
 
 ## Relations
 
-- Blocked by: torchsnap todo 01M7G96Y9FAEZ0CXSZ261GQ37P (Decide how gadgets provide UI without a WebView)
+- Depends on: torchsnap todo 01M7V7NPYBDJYBJDA0HGQHS6R5 (Rebuild the gadget API and gadget UI on one declarative model); the design is torchsnap ADR 0114
