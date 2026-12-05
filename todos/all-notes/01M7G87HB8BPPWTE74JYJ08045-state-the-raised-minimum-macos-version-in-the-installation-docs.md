@@ -43,7 +43,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 - One source holds the number: `packaging/macos/min-macos`. It feeds the build's `MACOSX_DEPLOYMENT_TARGET` (`.cargo/config.toml` carries the same value), `LSMinimumSystemVersion` in the bundle, and `min_macos` in the update feed. `tools/verify-bundle` fails when binary, plist and file disagree.
 - Feed: `release-feed --min-macos <dotted number, e.g. 11.0>` writes a top-level `min_macos`. It is one value for the newest release; entries in `releases` carry none. A Mac below it is shown "needs macOS X" by a manual check and is never offered the install (see the updater todo for the wording of the window).
 - Not measured: a real start on Big Sur (needs real hardware; Apple silicon VMs run macOS 12 or newer guests, unverified). Do not claim Big Sur is tested; ask Jakob before the page names 11 if nobody has tried it.
-- Raising the minimum later is an edit of `packaging/macos/min-macos` and `.cargo/config.toml`. That belongs in the contributor release docs (see the release tooling todo), not in the user docs.
+- Raising the minimum later is an edit of `packaging/macos/min-macos` and `.cargo/config.toml`. That belongs in the contributor release docs (torchsnap README, "Releasing", and `docs/development.md`), not in the user docs.
 
 ## Relations
 

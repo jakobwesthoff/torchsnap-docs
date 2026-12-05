@@ -92,7 +92,7 @@ Where the logs go (F11):
 
 Tray (F8c): "Developer Tools..." appears in the tray menu only while `devConsole.enabled` is on and opens the console window.
 
-Contributors (belongs in the torchsnap repo docs, not on the site): host code in the gadget runtime (`wasm/`, the loader, the gadget host, `caps/`) writes through a `Log` handle (`record!(log, Info, "gadget.load", key = v; "format {}")` or an `Operation` from `log.op("target")`). `crates/torchsnap-core/tests/console_paths.rs` fails on `log::` macros and `eprintln!` there. The rest of core and the other crates use the `log` crate, which the app's logger forwards to `Collector::record_log`; the key-value `gadget` names the gadget a `log` record is about. `console::start(store, notifier)` builds the collector from the stored setting before anything that can log; call it first. See the contributor crate layout todo.
+Contributors (belongs in the torchsnap repo docs, not on the site): host code in the gadget runtime (`wasm/`, the loader, the gadget host, `caps/`) writes through a `Log` handle (`record!(log, Info, "gadget.load", key = v; "format {}")` or an `Operation` from `log.op("target")`). `crates/torchsnap-core/tests/console_paths.rs` fails on `log::` macros and `eprintln!` there. The rest of core and the other crates use the `log` crate, which the app's logger forwards to `Collector::record_log`; the key-value `gadget` names the gadget a `log` record is about. `console::start(store, notifier)` builds the collector from the stored setting before anything that can log; call it first.
 
 ## Added on 2026-11-15 from the console window package, the General page and the launcher (batch 4)
 

@@ -22,7 +22,7 @@ Settings panes:
 
 - Found in `/System/Library/ExtensionKit/Extensions`, only panes that allow the `x-apple.systempreferences:` URL scheme. Names follow the system language (first subtag of the preferred language), then English, then the plain `Info.plist` names, then the file name.
 
-For platform authors (contributor docs, see the crate layout todo): `SettingsPane` carries `id`, `name`, `url` and the `.appex` `bundle` path, icons come from `Icons::file_icon_png`. `SystemInfo::os_version` returns `(major, minor, patch)`; `locale` is the first entry of the macOS preferred languages as a BCP 47 tag.
+For platform authors (torchsnap `docs/development.md`, "Platform services"): `SettingsPane` carries `id`, `name`, `url` and the `.appex` `bundle` path, icons come from `Icons::file_icon_png`. `SystemInfo::os_version` returns `(major, minor, patch)`; `locale` is the first entry of the macOS preferred languages as a BCP 47 tag.
 
 ## Pages that change
 

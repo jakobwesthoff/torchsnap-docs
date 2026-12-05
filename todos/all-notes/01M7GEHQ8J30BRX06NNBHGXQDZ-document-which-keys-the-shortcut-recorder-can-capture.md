@@ -43,7 +43,7 @@ How a user records (settings and keyboard shortcut pages):
 
 The problem note under the row (settings page): a red sentence says why the shortcut does not work, and nothing shows while it works. The four sentences are: not set, not a valid shortcut (names the combo), already used by another Torchsnap shortcut (names it), and not accepted by the system (another app may use it, with the system's reason). The note follows the registration: after any shortcut setting changes and the host registers again, the note updates without reopening the window. The note names the other holder only for Torchsnap's own shortcuts, never for another app.
 
-Developer-facing facts go to the component-set contributor todo (`01M7GEN75ZRXCY9WVA1TJR3WM5-write-the-contributor-docs-for-the-gpui-component-set-the-gallery-and.md`).
+Developer-facing facts are in the module documentation of `crates/torchsnap-ui/src/controls/shortcut_recorder.rs` and `shortcut_combo.rs`.
 
 ## Relations
 

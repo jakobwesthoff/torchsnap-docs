@@ -22,7 +22,7 @@ Source notes in `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-expe
 ## Pages that change
 
 - `src/content/docs/development/your-first-gadget.mdx` (line 445, "In debug builds, the host automatically discovers every directory under `gadgets/` that contains a `manifest.toml`", and the `just start` block above it): verify that statement for the GPUI app (the notes confirm the dev root `gadgets/`, `TORCHSNAP_REPO_ROOT` and the resource directory, not the exact discovery rule) and change the start command to the final recipe.
-- `src/content/docs/development/packaging.mdx`, "Testing the install flow" (line 186): "run a release build (`just build --release`), which does not load development gadgets" needs the recipe of the GPUI build (`just bundle`, see the release tooling todo for the bundle recipes).
+- `src/content/docs/development/packaging.mdx`, "Testing the install flow" (line 186): "run a release build (`just build --release`), which does not load development gadgets" needs the recipe of the GPUI build (`just bundle`, see the torchsnap README, "Building from source", for the bundle recipes).
 - `src/content/docs/development/frontend/index.mdx` (line 162, `just build-gadget` with bun): stays for as long as the React frontends stay. See the custom views todo.
 - New short section on the development pages or in `README.md` of torchsnap-docs: the environment variables above. Only list variables the code still reads.
 

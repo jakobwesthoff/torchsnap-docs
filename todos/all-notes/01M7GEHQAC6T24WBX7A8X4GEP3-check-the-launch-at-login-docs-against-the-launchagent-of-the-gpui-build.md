@@ -14,7 +14,7 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 ## What is true after the rewrite
 
 - Launch at login is a LaunchAgent: `~/Library/LaunchAgents/Torchsnap.plist`, label `Torchsnap`, running the bundle's executable with `RunAtLoad`.
-- File and format match the Tauri build's. Users who enabled it before the rewrite see the setting on, and turning it off in either build removes the same file. The executable path stays `Contents/MacOS/torchsnap` in `Torchsnap.app`, which is why the bundle layout keeps that name (see the release tooling todo).
+- File and format match the Tauri build's. Users who enabled it before the rewrite see the setting on, and turning it off in either build removes the same file. The executable path stays `Contents/MacOS/torchsnap` in `Torchsnap.app`, which is why the bundle layout keeps that name (torchsnap README and `docs/development.md`, "Bundle and release files").
 - The setting counts as on whenever that plist exists, whatever executable it names.
 - Turning it off when it is already off succeeds. Turning it on rewrites the plist.
 - A binary that runs outside a bundle registers its own path, which suits only development.

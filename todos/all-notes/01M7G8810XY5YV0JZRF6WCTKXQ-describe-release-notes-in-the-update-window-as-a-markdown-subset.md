@@ -49,7 +49,7 @@ The subset, as built:
 - Bold renders in Inter SemiBold. Italic is synthesised since no italic face is embedded.
 - Links have no pointer cursor and cannot be reached by keyboard.
 
-Contributor-facing, goes to the torchsnap repository (README "Releasing" or the contributor docs, see `01M7GEM455PK7SGCC3G8X9A512-rewrite-the-torchsnap-readme-release-docs-for-the-bundle-signing-dmg.md`): every dated `CHANGELOG.md` section must parse with headings and lists, a test enforces it, so changelog sections are release notes and must stay inside this subset.
+Contributor-facing, goes to the torchsnap repository (already in the torchsnap README, "Making a release"): every dated `CHANGELOG.md` section must parse with headings and lists, a test enforces it, so changelog sections are release notes and must stay inside this subset.
 
 ## Relations
 
