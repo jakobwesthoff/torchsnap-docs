@@ -34,7 +34,7 @@ sessions open at once.
 | `update(&mut self, context, Event<Msg>) -> Cmd<Msg>` | yes | Reacts to one event. |
 | `view(&self) -> ui::Primitive<Msg>` | yes | The whole view as a tree of primitives, every row of its lists and grids included. |
 | `image(&self, key) -> Option<Arc<[u8]>>` | no | The bytes of the picture the tree shows under `key` (see [Images](#images)). |
-| `subscriptions(&self) -> Sub<Msg>` | no | What the session listens to while the model is as it is. |
+| `subscriptions(&self) -> Subscription<Msg>` | no | What the session listens to while the model is as it is. |
 | `close(self, context)` | no | The session ended while the gadget still runs. |
 
 `open` runs again when the launcher goes back to the view from a view it
@@ -87,9 +87,9 @@ were typed, and <kbd>Escape</kbd> treats them as typed text.
 | Variant | When |
 |---|---|
 | `Query(text)` | The launcher's text after the prefix changed. Torchsnap sends only the newest of several that wait. |
-| `Selected { stop_key_path, key }` | The selection came to rest on an actionable or a row. `key` is its key and `stop_key_path` the key path of the tab group, list or grid it is in. Both are `None` when nothing is selected. Only while the view subscribes with `Sub::selection()`. |
-| `SettingChanged { key, value }` | A setting the view subscribed to with `Sub::setting(key)` changed. |
-| `Msg(msg)` | An action the user ran, a timer of `Sub::every(key, interval, msg)`, a [`notify`](#talking-to-the-gadget-and-to-other-sessions), or the message of a finished task. |
+| `Selected { stop_key_path, key }` | The selection came to rest on an actionable or a row. `key` is its key and `stop_key_path` the key path of the tab group, list or grid it is in. Both are `None` when nothing is selected. Only while the view subscribes with `Subscription::selection()`. |
+| `SettingChanged { key, value }` | A setting the view subscribed to with `Subscription::setting(key)` changed. |
+| `Msg(msg)` | An action the user ran, a timer of `Subscription::every(key, interval, msg)`, a [`notify`](#talking-to-the-gadget-and-to-other-sessions), or the message of a finished task. |
 
 `Event::Selected` arrives once the selection has rested for 50 ms, so holding
 an arrow key loads one item, not one per row passed. It is also the first event
@@ -408,7 +408,7 @@ fn cell(emoji: &Emoji) -> ui::Primitive<Msg> {
 `label` is what a screen reader says for the cell.
 
 Torchsnap draws nothing under a grid. A view that names the selected cell
-draws the line itself: it subscribes with `Sub::selection()`, keeps the key
+draws the line itself: it subscribes with `Subscription::selection()`, keeps the key
 that `Event::Selected` brings, and puts the line under the grid in its tree.
 The Emoji Picker shows the selected emoji's shortcode and name there, with the
 query's matches as highlights. It stands the grid in a `div` that grows into
@@ -433,8 +433,8 @@ shows the detail placeholder, an outline of lines and facts.
 A view loads its detail by subscribing to the selection:
 
 ```rust
-fn subscriptions(&self) -> Sub<Msg> {
-    Sub::selection()
+fn subscriptions(&self) -> Subscription<Msg> {
+    Subscription::selection()
 }
 
 fn update(&mut self, _: &Notes, event: Event<Msg>) -> Cmd<Msg> {
