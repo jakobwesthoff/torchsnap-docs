@@ -19,8 +19,8 @@ import dmgLight from '../../../assets/screenshots/dmg-light.png';
 
 ## macOS
 
-Torchsnap runs on Macs with Apple silicon. Macs with an Intel processor are
-not supported.
+Torchsnap needs macOS 11.0 or newer on a Mac with Apple silicon. Macs with an
+Intel processor are not supported.
 
 ### DMG Download
 
@@ -60,48 +60,135 @@ Torchsnap then opens its welcome window. It sets up three things:
 - whether Torchsnap checks for updates automatically (see
   [Updating](#updating)).
 
-Every choice comes prefilled, so you can go straight through. The welcome
-window stays open until its last page, which asks you to press your
-shortcut. Pressing it, or clicking **Open the launcher** there, finishes the
-welcome and opens the launcher. To see the welcome window again, click
-**Show Welcome** in Settings → General.
+Every choice comes prefilled, so you can go straight through. The window has
+four pages: Welcome, Your shortcut, Startup and updates, and a last page that
+asks you to press your shortcut. Pressing it, or clicking **Open the
+launcher**, finishes the welcome and opens the launcher.
+
+The welcome window closes only when you finish it. When you quit
+Torchsnap earlier, it stores none of your answers and opens the welcome again
+at the next start. After an update that changes the welcome window, it opens
+again for everyone. To see it yourself at any time, click **Show Welcome** in
+Settings → General.
+
+### The menu bar icon
+
+Torchsnap has an icon in the menu bar. A left click opens or closes the
+launcher. A right click opens a menu:
+
+| Item | Description |
+|---|---|
+| **Open Launcher** | Show the launcher. |
+| **Check for Updates...** | Look for a new version. While an update waits, it reads **Update to *version*...**. |
+| **Settings...** | Open [Settings](/start/settings/). |
+| **Developer Tools...** | Open the developer console. It shows only while the console is on. |
+| **Quit Torchsnap** | Quit Torchsnap. |
+
+With **Show in Dock** on in [Settings](/start/settings/#startup), Torchsnap
+also has a Dock icon and a menu bar of its own. Its Torchsnap menu has the
+same **Check for Updates...** and **Settings...** items.
 
 ### Updating
 
-Torchsnap updates itself. Choose **Check for Updates...** in the Torchsnap
-menu in the menu bar, or click **Check for Updates** in Settings → General.
-When a newer version exists, a window shows what changed in every version
-since yours:
+Torchsnap updates itself. Choose **Check for Updates...** in the menu bar
+icon's menu, or click **Check for Updates** in Settings → General. The update
+window then shows what happens, one view for each step.
+
+#### Checking
+
+A moving bar says "Checking for updates...". When your version is the newest,
+the window says "You're up to date". Click **OK** to close it.
+
+#### An update is available
+
+The window says "Torchsnap *version* is available" and names the version you
+have. Below it are the release notes of every version since yours. The
+notes can have headings, lists, emphasis, code and links. A link opens in
+your browser when it starts with `http` or `https`. **Copy release notes**
+copies the notes.
+
+The window has three buttons:
 
 - **Install and Restart** downloads the update, replaces the installed
-  Torchsnap and restarts it. Before installing, Torchsnap checks
-  that the update is signed by the Torchsnap project.
-- **Later** closes the window. Until you install or skip the update, the
-  menu item reads **Update to *version*...** and opens the window again.
+  Torchsnap and restarts it. Before installing, Torchsnap checks that the
+  update is signed by the Torchsnap project.
+- **Later** closes the window. Until you install or skip the update, the menu
+  item reads **Update to *version*...** and opens the window again.
 - **Skip This Version** stops automatic checks from offering this version.
   A newer one is offered again, and a check you start yourself still shows
   it.
 
 Restarting also applies gadget installs and uninstalls that wait for a
-restart; the update window says how many.
+restart. The window says "Restarting also applies *n* pending gadget
+changes."
+
+#### Downloading and installing
+
+The window says "Downloading Torchsnap *version*" with the share of the
+download that is done. When the server does not say how big the download is,
+the window shows the megabytes so far. Then it says "Installing Torchsnap
+*version*". Torchsnap restarts as soon as the update is in place, and the
+launcher opens once after the restart. The release notes stay in the window
+during both steps.
+
+#### When an update fails
+
+The window names the step that failed and shows the reason below the title.
+The release notes stay in the window.
+
+The title says which step failed:
+
+- "The update check did not work"
+- "The download did not work"
+- "The update could not be verified"
+- "The update could not be unpacked"
+- "The update could not be installed"
+- "The update is installed, but Torchsnap did not restart"
+
+With the last title, the new version is already in place. Start Torchsnap
+yourself.
+
+**Copy details** copies the reason with its technical cause, which is useful
+in a bug report. **Try Again** installs the update again after a failed
+download, verification, unpacking or installation. After a failed check, it
+checks again.
+
+#### A newer macOS is needed
+
+When a new version needs a newer macOS than your Mac runs, the window says
+"Torchsnap *version* needs macOS *number*". It adds that your Mac cannot take
+the update and that the version you have keeps working.
+
+#### Automatic checks
 
 With automatic checks on, Torchsnap looks for a new version once a day. The
-check downloads `https://torchsnap.app/updates/latest.json`; the request
-carries your IP address and nothing else about you. Turn automatic checks
-on or off in the welcome window or in Settings → General. Prereleases are
-never offered as updates.
+check downloads `https://torchsnap.app/updates/latest.json`. The request
+carries your IP address and nothing else about you. Turn automatic checks on
+or off in the welcome window or in Settings → General. Prereleases are never
+offered as updates. After you finish the welcome window with automatic checks
+on, the first check runs a minute later.
 
-Torchsnap cannot update itself while it runs straight from the mounted DMG,
-or from a temporary location macOS uses for apps opened where they were
-downloaded. The update window then asks you to move Torchsnap to the
-Applications folder, or to download the new version.
+#### When Torchsnap cannot update itself
 
-Torchsnap also cannot update itself when your user account may not change
-the folder it is in, such as an app that another user installed, or when its
-disk cannot replace an app in one step, such as a disk formatted as HFS+ or
-exFAT. The update window then offers the download. Replace Torchsnap with
-the downloaded app in Finder, which asks for the administrator password
-itself.
+Torchsnap installs an update by replacing the app in one step. Some places do
+not allow that. The window then shows the reason and offers **Download**
+instead of **Install and Restart**.
+
+- Torchsnap runs from the mounted DMG. Move it to the Applications folder, or
+  download the new version.
+- macOS runs Torchsnap from a temporary location, which it does for apps
+  opened where they were downloaded. Move Torchsnap to the Applications folder
+  and open it from there, or download the new version.
+- Torchsnap runs from a read-only volume, such as a network share. Move it to
+  the Applications folder.
+- Your account may not change the folder Torchsnap is in. This happens with an
+  app that another user installed. Download the new version.
+- The disk cannot replace an app in one step. A disk formatted as HFS+ or
+  exFAT is an example. Download the new version.
+
+To use the download, replace Torchsnap with the downloaded app in Finder. Finder
+asks for the administrator password itself. A copy on an external or second
+internal drive updates itself.
 
 :::note[Updating from 0.11 or earlier]
 Versions before 0.12.0 cannot update themselves. Download

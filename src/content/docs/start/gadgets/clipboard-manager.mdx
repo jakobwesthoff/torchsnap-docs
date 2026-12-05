@@ -1,5 +1,5 @@
 ---
-title: Clipboard Manager
+title: Clipboard
 description: Browse and paste from clipboard history.
 sidebar:
   order: 4
@@ -11,11 +11,11 @@ import clipboardLight from '../../../../assets/screenshots/gadget-clipboard-mana
 import settingsClipboardDark from '../../../../assets/screenshots/settings-clipboard-dark.png';
 import settingsClipboardLight from '../../../../assets/screenshots/settings-clipboard-light.png';
 
-The Clipboard Manager monitors your system clipboard and keeps a searchable
+The Clipboard gadget monitors your system clipboard and keeps a searchable
 history of everything you copy. You can browse previous entries and paste them
 back at any time.
 
-<Screenshot dark={clipboardDark} light={clipboardLight} alt="Clipboard Manager showing recent clipboard entries with a preview pane" />
+<Screenshot dark={clipboardDark} light={clipboardLight} alt="Clipboard history showing recent clipboard entries with a preview pane" />
 
 ## How to open
 
@@ -23,18 +23,17 @@ There are two ways to access the clipboard history:
 
 - **From the launcher**: search for "clipboard" or "paste" and select
   "Clipboard History".
-- **Direct shortcut**: press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on
-  macOS or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on other platforms to
+- **Direct shortcut**: press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> to
   open the clipboard history directly. This shortcut can be changed in the
   gadget's [Settings](/start/settings/).
 
 ## How it works
 
 The clipboard is monitored continuously in the background. Every time you copy
-something — text, code, images, file paths — it is captured and stored
-locally. The history view lists every entry, newest first, with an icon for
-its kind and how long ago you copied it. Type to search the entries with
-full-text search; the list shows "No matches found" when nothing matches.
+something, such as text, code, images or file paths, Torchsnap captures it and
+stores it locally. The history view lists every entry, newest first, with an
+icon for its kind and how long ago you copied it. Type to search the entries
+with full-text search. The list shows "No matches found" when nothing matches.
 
 The entry you select shows in the detail pane beside the list:
 
@@ -55,18 +54,18 @@ original formats preserved and dismisses the launcher.
 | Action | Shortcut | Description |
 |---|---|---|
 | **Copy to Clipboard** | <kbd>Enter</kbd> | Paste the selected entry back to the clipboard. |
-| **Remove** | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> / <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> | Delete the selected entry from history. |
+| **Remove** | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | Delete the selected entry from history. |
 
 ## Settings
 
-The Clipboard Manager has its own settings panel in [Settings](/start/settings/):
+The Clipboard gadget has its own page in [Settings](/start/settings/#gadget-pages):
 
-<Screenshot dark={settingsClipboardDark} light={settingsClipboardLight} alt="Clipboard Manager settings panel showing shortcut, retention, and statistics" maxWidth="600px" />
+<Screenshot dark={settingsClipboardDark} light={settingsClipboardLight} alt="Clipboard settings page showing shortcut, retention, and statistics" maxWidth="600px" />
 
 | Setting | Description |
 |---|---|
-| **Retention** | How long entries are kept before automatic cleanup, from 1 day to 1 year (default: 30 days). |
-| **Bring to front on paste** | When enabled, pasting an entry moves it to the top of the history list (default: on). |
-| **Open Clipboard History shortcut** | The global shortcut for direct access (default: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>). |
-| **Statistics** | The total number of entries, the number per format from the most to the least used, and the storage they use. A button loads the figures again. Shown while the gadget is on. |
-| **Clear history** | **Clear All** deletes every entry after you confirm. Available while the gadget is on and the history has entries. |
+| **Open Clipboard History** | The global shortcut for direct access (default: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>). |
+| **Bring to front on paste** | Move a pasted entry to the top of the history list (default: on). |
+| **Keep entries for** | How long entries are kept before automatic cleanup, from 1 day to 1 year (default: 30 days). |
+| **Statistics** | The total number of entries, the number per format from the most to the least used, and the storage they use. A button loads the figures again. |
+| **Clear history** | Delete every entry. The **Clear** button asks "Delete all clipboard entries?" before it deletes. |

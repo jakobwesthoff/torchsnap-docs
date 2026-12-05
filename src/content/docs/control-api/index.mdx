@@ -11,9 +11,9 @@ import settingsDark from '../../../assets/screenshots/settings-control-api-dark.
 import settingsLight from '../../../assets/screenshots/settings-control-api-light.png';
 
 The Control API lets external programs drive Torchsnap over a local Unix
-domain socket. Show and hide the launcher, set the search query, check
-visibility state — all from shell scripts, automation tools, or custom
-integrations.
+domain socket. You can show and hide the launcher, set the search query, open
+windows and check what the launcher shows. Shell scripts, automation tools and
+custom integrations can all use it.
 
 <Aside type="note">
   The Control API is still a work in progress. It was originally created for
@@ -26,40 +26,41 @@ integrations.
 ## Enabling the Control API
 
 The Control API is disabled by default. To enable it, open
-[Settings](/start/settings/) and toggle **Control API** on under the
-**Advanced** section in **General**.
+[Settings](/start/settings/) and turn on **Control API** on the **Developer**
+page.
 
-<Screenshot dark={settingsDark} light={settingsLight} alt="General settings showing the Control API toggle under the Advanced section" maxWidth="600px" />
+<Screenshot dark={settingsDark} light={settingsLight} alt="Settings window showing the Control API switch" maxWidth="600px" />
 
 Once enabled, Torchsnap opens a Unix domain socket that accepts connections
-immediately. Turning the toggle off closes the socket and disconnects all
+immediately. Turning the switch off closes the socket and disconnects all
 active clients.
 
-<Aside type="caution" title="Under construction">
-  The Control API is not yet available on Windows. Unix domain socket support
-  will be evaluated once Windows support is available.
-</Aside>
+Torchsnap has platform code for macOS only, so the Control API runs on macOS.
 
 ## Socket path
 
 The socket is located in the Torchsnap application data directory:
 
-| Platform | Path |
-|---|---|
-| macOS | `~/Library/Application Support/app.torchsnap/control.sock` |
-| Linux | `~/.local/share/app.torchsnap/control.sock` |
-
-The Linux path follows the XDG Base Directory specification and respects a
-custom `$XDG_DATA_HOME` if set.
+```text
+~/Library/Application Support/app.torchsnap/control.sock
+```
 
 The socket file has mode `0600`, read and write for your user only, from
-the moment it appears at this path, whatever the umask.
+the moment it appears at this path, whatever the umask. Torchsnap also checks
+the user of every connecting process and closes a connection from another
+user before it reads a request. A tool that runs under `sudo` or as another
+user cannot drive Torchsnap.
+
+When the path in the data directory is too long for a socket address, the
+socket is in a `ts-<hash>/` directory below your temporary directory. The
+`info` command reports the path in use. A user name of more than 17 bytes
+makes the path too long.
 
 ## Connecting
 
 Connect with any tool that speaks Unix sockets. The examples below use
 [socat](https://linux.die.net/man/1/socat), available via Homebrew
-(`brew install socat`) or most Linux package managers.
+(`brew install socat`).
 
 ### Interactive session
 
@@ -75,7 +76,7 @@ disconnect.
 ```bash
 SOCK="$HOME/Library/Application Support/app.torchsnap/control.sock"
 echo '{"jsonrpc":"2.0","id":1,"method":"status"}' | socat - UNIX-CONNECT:"$SOCK"
-# → {"id":1,"jsonrpc":"2.0","result":{"visible":false}}
+# → {"jsonrpc":"2.0","id":1,"result":{"visible":false,"focused":false,"ready":true,"shown_count":3,"target_monitor":null}}
 ```
 
 ## Protocol
@@ -117,6 +118,36 @@ Error:
 The socket supports multiple simultaneous connections. Each client operates
 independently as there is no shared state between connections beyond the
 launcher itself.
+
+## Test instances
+
+A program that tests Torchsnap starts the binary on a throw-away profile, so
+it never touches your own settings. Two environment variables do this:
+
+| Variable | Effect |
+|---|---|
+| `TORCHSNAP_PROFILE_DIR` | An absolute path. The settings, databases, caches and gadgets of the instance live below it. The socket goes to a `ts-<hash>/` directory below your temporary directory, so two profiles never share a socket and run side by side. |
+| `TORCHSNAP_TEST_INSTANCE` | Any value but empty. Turns the Control API on without Settings and registers no global shortcut, so the instance takes none from your Torchsnap. Torchsnap exits with an error when `TORCHSNAP_PROFILE_DIR` is not set too. |
+
+Make the profile directory with `mktemp -d`. The command
+[`info`](/control-api/commands/#info) reports the socket path. A test instance
+stays quiet with a `settings.json` like this in
+`<profile>/data/app.torchsnap/`:
+
+```json title="settings.json"
+{"welcome.seen_revision": 999, "updates.automatic_checks": false}
+```
+
+## Socket takeover
+
+When Torchsnap starts and finds a socket file, a predecessor is on its way
+out or a crash left the file behind. The new Torchsnap removes the file and
+binds its own socket at the same path. A predecessor that quits later removes
+its socket file only when it is still the file it bound.
+
+Torchsnap does not watch its socket file. When something deletes the file, the
+Control API stays unreachable until Torchsnap restarts or you turn **Control
+API** off and on again in Settings.
 
 ## Next steps
 

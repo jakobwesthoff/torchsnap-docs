@@ -14,7 +14,7 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 ## What the docs must say
 
 - Accessibility is best effort. The docs promise no screen reader or VoiceOver support. A VoiceOver pass is planned before the release and has not happened.
-- Keyboard: Tab and Shift+Tab walk the controls of every window except the launcher. The launcher keeps focus in its search field and Tab does nothing there. Escape clears the query, a second Escape hides the launcher. Only a modal (the gadget install review) traps focus.
+- Keyboard: Tab and Shift+Tab walk the controls of every window. In the launcher they move between the search field and the buttons of a notice. Escape clears the query, a second Escape hides the launcher (by default). Only a modal (the gadget install review) traps focus.
 - A choice with a few options (a segmented control) is one Tab stop on the shown option. Arrow keys, Home and End move to another option and choose it.
 - The Settings sidebar is one Tab stop on the shown page. Up, Down, Home and End move between entries, Enter or Space opens the focused one.
 - An action with a confirmation question moves focus to its confirm button when the question appears. Enter or Space answers it, Escape takes it back.
@@ -23,8 +23,7 @@ Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experim
 
 ## Pages that change
 
-- `src/content/docs/start/keyboard-shortcuts.mdx`: the section "In every window" planned by the standard shortcuts todo gets the Tab, arrow and Escape rules above.
-- A short accessibility statement on the same page or in `start/settings.mdx`: best effort, no promise. Decide the place with the page owner.
+- `src/content/docs/start/keyboard-shortcuts.mdx` has the section "Window shortcuts" since 2026-12-03, with the Tab, arrow and Escape rules for Settings and the update window. The launcher notice buttons are in "In-launcher shortcuts". What is missing is the short accessibility statement: best effort, no promise. Put it on that page or on `start/settings.mdx`; decide the place with the page owner.
 - Contributor rules (`Accessible::labelled`, `Button::aria_label`, text ids) are already in torchsnap `docs/development.md`, "Accessibility". Nothing to add on the site.
 
 ## Open edges
@@ -46,7 +45,3 @@ Added 2026-11-24 from the batch-6 doc notes.
 - Only the first line of a wrapped link in the update window's release notes is the VoiceOver target. A link that takes focus scrolls its line into view.
 - A failed settings save is announced when the bar or notice first appears, again after each failed Retry, and again for a later failed change at most once every 30 seconds. The launcher's notice is read in full.
 - Do not claim VoiceOver behaviour beyond these.
-
-## Relations
-
-- Relates to: [Document the standard shortcuts in every window and the Accessory app behavior](01M7G8812ZTPQA6KC3MJBWY9PJ-document-the-standard-shortcuts-in-every-window-and-the-accessory-app.md)

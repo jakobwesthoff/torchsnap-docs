@@ -19,48 +19,218 @@ import mascotCosplayLight from '../../../assets/screenshots/mascot-cosplay-light
 import mascotSidekickDark from '../../../assets/screenshots/mascot-sidekick-dark.png';
 import mascotSidekickLight from '../../../assets/screenshots/mascot-sidekick-light.png';
 
-Open Settings by right-clicking the Torchsnap tray icon in the menu bar and
-choosing **Settings...**, or by searching for "Settings" in the launcher.
+The Settings window has a sidebar with these pages: General, Gadgets, the
+Customization pages Appearance, Frecency and Website Metadata, Developer, and
+one page for each gadget. Changes apply at once. The window follows the light
+or dark appearance of macOS. There is no theme setting.
+
+## Opening Settings
+
+Use any of these:
+
+- Press <kbd>Cmd</kbd>+<kbd>,</kbd> in the launcher or in another Torchsnap
+  window. In the launcher, a selected result that offers
+  settings opens its own settings page instead.
+- Right-click the Torchsnap icon in the menu bar and choose **Settings...**.
+  A left click on the icon opens or closes the launcher.
+- Search for "Settings" in the launcher.
+- With **Show in Dock** on, choose **Settings** from the Dock icon's menu.
+
+Settings opens on General. When it is already open, it stays on the page you
+are on. Press <kbd>Cmd</kbd>+<kbd>W</kbd> to close it.
 
 ## General
 
 <Screenshot dark={settingsGeneralDark} light={settingsGeneralLight} alt="Settings window showing the General section" maxWidth="600px" />
 
+The page has five sections.
+
+### Startup
+
 | Setting | Description |
 |---|---|
-| **Launch at login** | Start Torchsnap automatically when you log in. |
-| **Global Shortcut** | The system-wide shortcut that opens the launcher. Click **Change** to record a new one. It needs <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Cmd</kbd> (<kbd>Win</kbd> or <kbd>Super</kbd> outside macOS), or a function key on its own. Default: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on other platforms. On Linux under Wayland, global shortcuts may need to be registered through the desktop environment instead. See [Keyboard Shortcuts](/start/keyboard-shortcuts/) for details. |
-| **Control API** | Enable the JSON-RPC control socket so external programs can drive Torchsnap. Disabled by default. See [Control API](/control-api/) for details. |
-| **Check for updates automatically** | Look for a new version once a day by downloading `https://torchsnap.app/updates/latest.json`. The request carries your IP address and nothing else about you. Off until you answer in the welcome window or turn it on here. See [Updating](/start/installation/#updating). |
+| **Launch at login** | Start Torchsnap when you log in. Torchsnap reads the state from macOS. |
+| **Show in Dock** | Show Torchsnap in the Dock and the app switcher, with a menu bar. Default: off. |
+
+If macOS refuses a change of **Launch at login**, the switch goes back and a
+red line gives the reason.
+
+With **Show in Dock** off, Torchsnap has no Dock icon and no menu bar. You
+reach it through the global shortcut and the menu bar icon. The switch
+applies at once, without a restart.
+
+With **Show in Dock** on, Torchsnap behaves like a regular app:
+
+- The menu bar has the menus Torchsnap, Launcher, Edit and Window.
+- The Dock icon's menu offers **Open Launcher** and **Settings**. While the
+  developer console is on, it offers **Developer Tools** too.
+- A click on the Dock icon shows the launcher when no Torchsnap window is
+  open.
+- <kbd>Cmd</kbd>+<kbd>H</kbd> hides Torchsnap and
+  <kbd>Alt</kbd>+<kbd>Cmd</kbd>+<kbd>H</kbd> hides the other apps. The
+  launcher still opens while Torchsnap is hidden.
+
+### Global shortcut
+
+| Setting | Description |
+|---|---|
+| **Global shortcut** | The system-wide shortcut that opens the launcher. Click **Change** and press the new combination. Default: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>. |
+
+If Torchsnap cannot register the shortcut, a red line below the row says why.
+[Keyboard Shortcuts](/start/keyboard-shortcuts/#global-shortcut) lists the
+rules for a valid combination.
+
+### Launcher
+
+| Setting | Description |
+|---|---|
+| **Confirm destructive actions** | Ask before an action that cannot be undone, such as Empty Trash or Shut Down. Default: off. |
+| **Escape key** | What <kbd>Escape</kbd> does in the search field. Default: **Clear**. |
+
+With **Confirm destructive actions** on, the launcher asks before it runs
+Restart, Shut Down, Log Out and Empty Trash. It asks for the actions that a
+gadget marks as destructive too. With the setting off, these actions run at
+once.
+
+**Escape key** has three choices:
+
+- **Clear**: <kbd>Escape</kbd> empties the search field, a prefix included.
+  With an empty field it closes the launcher. Example: `=2+2`, then empty,
+  then closed.
+- **Step back**: <kbd>Escape</kbd> removes the text after a prefix, then the
+  prefix, then closes the launcher. Example: `=2+2`, then `=`, then empty,
+  then closed.
+- **Close**: <kbd>Escape</kbd> closes the launcher at once, whatever you
+  typed.
+
+In a view that a result or another view opened, <kbd>Escape</kbd> on an empty
+field goes back one level. With **Close** it closes the launcher.
+
+### Updates
+
+| Setting | Description |
+|---|---|
+| **Check for updates automatically** | Look for a new version once a day. Torchsnap downloads `https://torchsnap.app/updates/latest.json`. The request carries your IP address and nothing else about you. Off until you answer in the welcome window or here. |
 | **Check for Updates** | Look for a new version now, whether automatic checks are on or not. |
-| **Show Welcome** | Open the welcome window again, to go through the shortcut, launch at login and automatic update checks. |
+| **Show Welcome** | Open the welcome window again. |
+
+[Updating](/start/installation/#updating) describes the update window.
+
+### About
+
+| Setting | Description |
+|---|---|
+| **Acknowledgements** | The licences of the software Torchsnap is built from. **Open** shows the file in your default text viewer. |
+
+Below the sections, the page shows the Snappy emblem and the build line, for
+example `Build: v0.16.0 (abc1234)`. The emblem links to torchsnap.app.
+
+## Gadgets
+
+<Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section listing built-in and bundled gadgets with versions, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="720px" />
+
+The Gadgets page lists every installed gadget. Each row shows the gadget's
+icon, its name with its version, a description and a switch. Built-in and
+bundled gadgets show the badge **Built-in** or **Bundled**. A gadget you
+installed shows an **Uninstall** button instead. In a development build,
+gadgets from the repository show the badge **Dev**.
+
+Below the description, a line names what the gadget touches: programs,
+network, files, links, the clipboard or its own data. Click it to see every
+permission. The line ends with "broad access" when a group reaches beyond the
+gadget's own data. Built-in gadgets are native code. Their line reads
+"Permissions aren't listed for built-in gadgets".
+
+| Action | Description |
+|---|---|
+| **Switch** | Turn a gadget on or off. |
+| **Choose file...** | Pick a `.torchsnap` file to install. You can also drop the file onto the drop zone. Every install shows a review first. |
+| **Uninstall** | Remove a gadget you installed. Built-in and bundled gadgets ship with Torchsnap and cannot be removed. |
+| **Retry** | Start a gadget again that failed to start. |
+
+Installs, updates and uninstalls take effect after a restart. Until then the
+gadget's row says what will happen: "Installs on restart", "Updates to
+*version* on restart", "Reinstalls *version* on restart" or "Removed on
+restart". A bar above the list offers **Restart now**.
+[Installing Gadgets](/start/gadgets/installing/) covers the review, updates
+and uninstalling in detail.
+
+### When a gadget fails
+
+When a gadget that is turned on fails to start, a red box below its row says
+"*Name* failed to start" and gives the reason. The switch stays on. Click
+**Retry** to start the gadget right away. The box goes away once the gadget
+runs, and shows the new reason if it fails again. Turning the gadget off
+removes the box.
+
+When a running gadget crashes, Torchsnap turns it off. The box reads "*Name*
+crashed and was turned off. Details in the log file." Turn the switch on to
+start the gadget again.
+
+A gadget can also report a problem while it runs. The box then reads "The
+gadget reported a problem:" followed by the gadget's text.
+
+## Gadget pages
+
+Each gadget has its own page in the sidebar, under **Gadgets**. The page shows
+the gadget's name and description and an **Enabled** switch. It shows the
+same boxes as the Gadgets page when the gadget failed.
+
+Two sections list the prefixes the gadget answers on:
+
+- **Search prefixes** lists the prefixes that search the gadget.
+- **View prefixes** lists the prefixes that open one of its views.
+
+When another gadget owns a prefix, the row says "*Owner* owns this prefix, so
+this gadget is not asked for it".
+
+Below these sections, the page shows the settings the gadget declares. The
+gadget's own page in [Gadgets](/start/gadgets/) describes them. Torchsnap
+greys them out while the gadget is off.
 
 ## Appearance
 
 <Screenshot dark={settingsAppearanceDark} light={settingsAppearanceLight} alt="Settings window showing the Appearance section" maxWidth="600px" />
 
+The page has one section, Mascot. It controls Snappy, the owl that sits on
+top of the launcher. All three settings apply at once, also while the
+launcher is on screen.
+
 | Setting | Description |
 |---|---|
-| **Theme** | Choose between System, Light, and Dark. |
-
-### Snappy the mascot
-
-Snappy is the owl mascot that sits on top of the launcher. You can customize
-how Snappy appears, or hide it entirely.
+| **Show Snappy** | Choose **Off**, **Full** or **Sidekick**. Default: **Full**. |
+| **Let Snappy do Cosplay** | Show a different Snappy each time the launcher opens. Default: on. |
+| **Enable non family-friendly mascots** | Allow variants that carry swords, daggers or similar. Default: on. |
 
 <Screenshot dark={mascotCosplayDark} light={mascotCosplayLight} alt="Launcher with Snappy in default centered mode wearing a costume" />
 
-| Setting | Description |
-|---|---|
-| **Show Snappy mascot** | Toggle Snappy on or off. |
-| **Snappy is only a Sidekick** | In the default mode, Snappy is centered above the search bar at full size. Enabling sidekick mode shrinks Snappy to half size and moves it to the right edge, keeping the launcher more compact. |
-| **Let Snappy do Cosplay** | Snappy picks a random costume from over 150 hand-drawn variants each time the launcher opens. Costumes range from sci-fi and fantasy to pop culture references and seasonal outfits. Disable this to always show the original Snappy. |
-| **Enable non family-friendly mascots** | Some Snappy variants carry props like swords, daggers, or lightsabers. Disable this to filter those variants from the random rotation. Only available when cosplay mode is enabled. |
-
-In sidekick mode, Snappy moves to the right edge of the search bar at half
-size, still present but out of the way:
+**Full** shows Snappy centred above the search bar at full size. **Sidekick**
+shows Snappy at half size on the right edge of the card and keeps the
+launcher more compact. **Off** removes Snappy.
 
 <Screenshot dark={mascotSidekickDark} light={mascotSidekickLight} alt="Launcher with Snappy in sidekick mode, shown at half size on the right edge of the search bar" />
+
+**Let Snappy do Cosplay** and **Enable non family-friendly mascots** are
+greyed out while **Show Snappy** is **Off**. The second one is also greyed
+out while cosplay is off.
+
+With cosplay on, Snappy picks a costume from more than 500 variants each time
+the launcher opens. With cosplay off, you always see the original Snappy.
+With the last setting off, Torchsnap leaves out the variants that carry
+weapons, seasonal ones included.
+
+### Seasonal costumes
+
+On some days a share of the launches shows a costume for the occasion. The
+other launches draw as usual. The clock of your Mac decides the day.
+
+| Occasion | When |
+|---|---|
+| Halloween | October 24 to 31. |
+| Christmas | December 20 to 26. |
+| New Year | December 31 from 20:00 until January 1 at 12:00. |
+| Easter | Good Friday to Easter Monday. |
+| Full moon | Within one and a half days of a full moon, from dusk to dawn. |
 
 ## Frecency
 
@@ -68,68 +238,65 @@ size, still present but out of the way:
 
 Frecency combines **frequency** (how often you use something) and **recency**
 (how recently you used it) into a single score. The more you launch a
-particular result, the higher it ranks, but recent usage counts for more than
-old usage, so the ranking naturally adapts as your habits change.
+particular result, the higher it ranks. Recent use counts for more than old
+use, so the ranking adapts as your habits change.
 
-This means Torchsnap learns your preferences over time without any manual
-configuration. The apps and commands you rely on daily float to the top, while
-things you stopped using gradually fade back down.
-
-Frecency data is stored locally and records which result was launched and when.
-If you prefer not to have that usage history stored on disk, you can disable
-frecency tracking entirely or clear the history at any time.
+Frecency data is stored locally. It records which result you launched and
+when. If you prefer not to keep that history on disk, turn tracking off or
+clear the history at any time.
 
 | Setting | Description |
 |---|---|
-| **Enable frecency tracking** | Toggle frecency ranking on or off. |
-| **Statistics** | Shows how many events have been recorded, broken down by gadget. |
-| **Clear history** | Permanently delete all frecency data and start fresh. |
+| **Enable frecency tracking** | Turn frecency ranking on or off. Default: on. |
+| **Statistics** | The number of recorded events, the number of unique items, the events per gadget and the age of the oldest event. **Refresh** loads the figures again. |
+| **Clear history** | Delete all frecency data. The **Clear** button asks "Delete all frecency data?" before it deletes. |
 
-## Gadgets
+## Website Metadata
 
-<Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section listing built-in and bundled gadgets with versions, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="720px" />
+Torchsnap caches the favicons and metadata (title and description) of the
+websites that gadgets show. Gadgets can then show them without repeating
+network requests.
 
-The Gadgets section lets you manage which gadgets are active. Each gadget
-shows its version after its name and a permission line below it. The line
-names what the gadget touches: programs, network, files, links, the
-clipboard or its own data. Click it to see every permission. Groups that
-reach beyond the gadget's own data carry a **Broad access** label; hover it
-for an explanation. Built-in gadgets are native code and have no permission
-list.
-
-| Action | Description |
+| Setting | Description |
 |---|---|
-| **Enable / disable** | Toggle individual gadgets on or off using the switch next to each one. |
-| **Install** | Drop a `.torchsnap` file onto the drop zone or click **Choose a file…**. Every install shows a review first. |
-| **Uninstall** | Remove a gadget you installed. Built-in and bundled gadgets ship with the app and cannot be removed. |
-| **Retry** | Start a gadget again that failed to start. |
+| **Keep entries for** | How long Torchsnap keeps a cached entry, from 1 to 90 days. Default: 30 days. |
+| **Statistics** | The number of cached domains and the storage the favicons use. **Refresh** loads the figures again. |
+| **Clear cache** | Remove all cached metadata and favicon files. The **Clear** button asks "Delete the cached metadata and favicons?" before it deletes. |
 
-Installs, updates and uninstalls take effect after a restart. Until then the
-gadget's row says what will happen, and a bar above the list offers
-**Restart now**. [Installing Gadgets](/start/gadgets/installing/) covers the
-review, updates and uninstalling in detail.
+## Developer
 
-When a gadget that is turned on fails to start, a red box below its row
-says so and shows the reason the gadget gave. The switch stays on, so
-Torchsnap tries the gadget again the next time it starts. Click **Retry**
-to start it right away: the box goes away once the gadget runs, and
-shows the new reason if it fails again. The gadget's own page in the
-sidebar shows the same box under its switch. Turning the gadget off
-removes the box.
+The page holds what you need to debug Torchsnap or to report a bug.
 
-Individual gadgets may have their own settings. These appear in the sidebar
-under the gadget's name when available.
+| Setting | Description |
+|---|---|
+| **Log level** | The most verbose level that Torchsnap writes to the log file: `trace`, `debug`, `info`, `warn`, `error` or `off`. Default: `warn`. |
+| **Show in Finder** | Show the log file in Finder. |
+| **Control API** | Open the JSON-RPC socket that external programs use to drive Torchsnap. Default: off. See [Control API](/control-api/). |
+| **Developer console** | Collect log records in the developer console and add **Developer Tools...** to the menu bar icon's menu. Default: off. See [Developer Tools](/development/devtools/). |
+
+A more verbose log level fills the log file faster. Torchsnap keeps
+dependencies at warnings and errors at most. **off** writes nothing and keeps
+an existing file. A development build writes no log file and logs to stderr.
 
 ## Settings file
 
-All settings are stored in a JSON file at the platform's application data
-directory:
+Torchsnap stores all settings in one JSON file:
 
 | Platform | Path |
 |---|---|
 | macOS | `~/Library/Application Support/app.torchsnap/settings.json` |
-| Linux | `~/.local/share/app.torchsnap/settings.json` |
-| Windows | `%APPDATA%\app.torchsnap\settings.json` |
 
-You generally don't need to edit this file directly since the Settings UI covers
-everything. But it can be useful for backup, scripting, or troubleshooting.
+The Settings window covers everything in this file. You can still use the
+file for backup, scripting or troubleshooting. Only your user account can read
+it.
+
+The file is one flat object. Its keys use dots and snake_case, for example
+`global_shortcut` and `website_metadata.cache_ttl_days`. Torchsnap renames the
+keys of a file from 0.16 while it reads it.
+
+If Torchsnap cannot save a change, an error bar above the page says "Could not
+save the settings" and gives the cause. Click **Retry** to save again.
+
+If the file is damaged, Torchsnap moves it to `settings.json.broken-` and the
+date and time, in the same folder. It then starts with the default settings.
+The launcher shows the notice "Settings were damaged and reset".

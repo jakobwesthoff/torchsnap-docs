@@ -1,6 +1,6 @@
 ---
 title: Keyboard Shortcuts
-description: Global and in-launcher keyboard shortcuts.
+description: Global, launcher, text field and window keyboard shortcuts.
 sidebar:
   order: 4
 ---
@@ -10,27 +10,59 @@ import { Aside } from '@astrojs/starlight/components';
 ## Global shortcut
 
 The default shortcut to open the launcher is
-<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on macOS or
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on other platforms.
+<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>.
 Pressing it again while the launcher is open dismisses it.
 
 You can change this shortcut in [Settings](/start/settings/) under **General →
-Global Shortcut**. Click **Change** and press the new key combination you want
-to use. Press <kbd>Escape</kbd> to cancel.
+Global shortcut**. Click **Change** and press the new key combination you want
+to use. Torchsnap takes the combination as soon as you press its key. Press
+<kbd>Escape</kbd> to cancel and keep the old shortcut.
+
+### What a shortcut needs
 
 A global shortcut takes its key away from every other app, so Torchsnap only
 accepts combinations that include <kbd>Ctrl</kbd>, <kbd>Alt</kbd>
-(<kbd>Option</kbd> on macOS) or <kbd>Cmd</kbd> (the <kbd>Win</kbd> key on
-Windows, <kbd>Super</kbd> on Linux). <kbd>Shift</kbd> alone does not count,
-since <kbd>Shift</kbd> plus a letter types a capital. Function keys
-(<kbd>F1</kbd> to <kbd>F24</kbd>) also work on their own. When you press a
-combination that does not qualify, the recorder keeps listening and explains
-what is missing.
+(<kbd>Option</kbd> on macOS) or <kbd>Cmd</kbd>.
+<kbd>Shift</kbd> alone does not count, since <kbd>Shift</kbd> plus a letter
+types a capital. Function keys also work on their own, from
+<kbd>F1</kbd> to <kbd>F20</kbd> on a Mac.
 
-The recorder saves the keys you hold, so on macOS
-<kbd>Ctrl</kbd>+<kbd>Space</kbd> and <kbd>Cmd</kbd>+<kbd>Space</kbd> are
-different shortcuts. Shortcuts show their modifiers in one order: Ctrl, Alt,
-Shift, then Cmd, Win or Super. On macOS that is ⌃⌥⇧⌘.
+When you press a combination that does not qualify, the recorder keeps
+listening and explains what is missing.
+
+The recorder saves the keys you hold, so
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> and
+<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> are different shortcuts.
+Shortcuts show their modifiers in one order: Ctrl, Alt, Shift, then Cmd. On macOS
+that is ⌃⌥⇧⌘.
+
+### Which keys you can record
+
+The recorder follows the position of a key, not its letter. The key where A
+sits on a US keyboard records the same shortcut on every keyboard layout.
+
+You can record these keys:
+
+- letters and digits,
+- <kbd>Space</kbd>, <kbd>Enter</kbd>, <kbd>Tab</kbd>, <kbd>Backspace</kbd> and
+  <kbd>Delete</kbd>,
+- <kbd>Insert</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Page Up</kbd> and
+  <kbd>Page Down</kbd>,
+- the arrow keys and the punctuation keys,
+- <kbd>F1</kbd> to <kbd>F20</kbd> and the keys of the number pad.
+
+The recorder cannot record any other key, such as the extra keys of ISO and
+JIS keyboards. It cannot record <kbd>Escape</kbd> either, because
+<kbd>Escape</kbd> cancels the recording.
+
+macOS takes some combinations first, for example
+<kbd>Cmd</kbd>+<kbd>Space</kbd>, <kbd>Cmd</kbd>+<kbd>Tab</kbd> and
+<kbd>Ctrl</kbd>+<kbd>Space</kbd>. They never reach Torchsnap. The recorder then
+shows only the modifiers and keeps waiting.
+
+While you record, Torchsnap pauses all global shortcuts. Pressing the current
+launcher shortcut records it instead of opening the launcher. The shortcuts
+register again when the recording ends.
 
 ### When a shortcut does not work
 
@@ -42,7 +74,7 @@ When two Torchsnap shortcuts use the same keys, the launcher shortcut wins,
 then the gadget that registered first.
 
 If the launcher shortcut does not work, open [Settings](/start/settings/) from
-the tray icon and record a new one.
+the menu bar icon and record a new one.
 
 ## In-launcher shortcuts
 
@@ -51,21 +83,26 @@ Once the launcher is open, these shortcuts are available:
 | Shortcut | Action |
 |---|---|
 | <kbd>Enter</kbd> | Execute the primary action on the selected result. |
-| <kbd>Cmd</kbd>+<kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Execute the secondary action (shown in the footer bar). |
-| <kbd>Cmd</kbd>+<kbd>C</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | Copy, reveal or delete, when the selected result offers it (shown in the footer bar). On other platforms, <kbd>Ctrl</kbd> takes the place of <kbd>Cmd</kbd>. |
-| <kbd>Cmd</kbd>+<kbd>,</kbd> / <kbd>Ctrl</kbd>+<kbd>,</kbd> | Open the settings of the selected result when it offers them, and Torchsnap's settings otherwise. |
+| <kbd>Cmd</kbd>+<kbd>Enter</kbd> | Execute the secondary action (shown in the footer bar). |
+| <kbd>Cmd</kbd>+<kbd>C</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | Copy, reveal or delete, when the selected result offers it (shown in the footer bar). |
+| <kbd>Cmd</kbd>+<kbd>,</kbd> | Open the settings of the selected result when it offers them, and Torchsnap's settings otherwise. |
 | <kbd>↓</kbd> / <kbd>↑</kbd> | Move selection down or up. |
 | <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move the selection by the rows in view, at most 8. |
-| <kbd>Escape</kbd> | Clear the search query. If already empty, close the launcher. This is the default; **Escape key** under **General** in [Settings](/start/settings/) changes it. |
+| <kbd>Escape</kbd> | Clear the search query. If already empty, close the launcher. This is the default. **Escape key** under **General** in [Settings](/start/settings/) changes it. |
 
 A shortcut that runs an action runs it once per press. Holding the key down
 does not run it again.
+
+When a notice with buttons shows, <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd>
+move the focus between the search field and the notice's buttons.
+<kbd>Enter</kbd> presses the focused button. <kbd>Escape</kbd> brings the focus
+back to the search field first.
 
 ### In a gadget view
 
 Some gadgets show a view of their own in place of the result list, such as the
 [Emoji Picker](/start/gadgets/emoji-picker/)'s grid or the
-[Clipboard Manager](/start/gadgets/clipboard-manager/)'s history. The focus
+[Clipboard](/start/gadgets/clipboard-manager/)'s history. The focus
 stays in the search field, and the keys above reach the view:
 
 | Shortcut | Action |
@@ -75,18 +112,39 @@ stays in the search field, and the keys above reach the view:
 | <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move the selection by the rows in view. |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move the focus between the parts of the view: its lists, grids, groups of buttons, scrolling areas and links. The arrows then work in the part that has the focus. |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd> | Scroll the view's detail or text down or up by half its height, while it holds more than it shows. The footer names the keys then. |
-| <kbd>Escape</kbd> | Close the view's dialog when one shows. With the focus on a part of the view, bring the focus back to the search field. Otherwise as in the result list; a view a result opened goes back to the result list. |
+| <kbd>Escape</kbd> | Close the view's dialog when one shows. With the focus on a part of the view, bring the focus back to the search field. Otherwise it works as in the result list. A view that a result opened goes back to the result list. |
 
 Typing a character while a part of the view has the focus types it into the
 search field.
 
-### Text editing
+## Text fields
 
-The search field supports Emacs-style text editing shortcuts:
+The launcher's search field, the filter of the developer console and the text
+fields in Settings share one set of editing keys. They edit one line.
 
 | Shortcut | Action |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>W</kbd> | Delete word backward. |
+| <kbd>←</kbd> / <kbd>→</kbd> | Move the cursor by one character. |
+| <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd> | Move the cursor to the start or end of a word. |
+| <kbd>Cmd</kbd>+<kbd>←</kbd> / <kbd>Home</kbd> | Move the cursor to the start of the line. |
+| <kbd>Cmd</kbd>+<kbd>→</kbd> / <kbd>End</kbd> | Move the cursor to the end of the line. |
+| <kbd>Shift</kbd> with any of these keys | Extend the selection. |
+| <kbd>Cmd</kbd>+<kbd>A</kbd> | Select everything. |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd> | Delete the character before or after the cursor. |
+| <kbd>Alt</kbd>+<kbd>Backspace</kbd> / <kbd>Alt</kbd>+<kbd>Delete</kbd> | Delete the word before or after the cursor. |
+| <kbd>Cmd</kbd>+<kbd>C</kbd> / <kbd>Cmd</kbd>+<kbd>X</kbd> | Copy or cut the selected text. Without a selection, the key goes to the window. |
+| <kbd>Cmd</kbd>+<kbd>V</kbd> | Paste in place of the selection. |
+| <kbd>Cmd</kbd>+<kbd>Z</kbd> / <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>Z</kbd> | Undo or redo. |
+
+<kbd>Cmd</kbd>+<kbd>Backspace</kbd> deletes to the start of the line. In the
+launcher, it deletes the selected result first when that result offers a
+delete action.
+
+The field also takes these Emacs-style keys:
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>W</kbd> | Delete the word before the cursor, up to the previous space. |
 | <kbd>Ctrl</kbd>+<kbd>U</kbd> | Delete from cursor to start of line. |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Delete from cursor to end of line. |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> | Move cursor to beginning of line. |
@@ -95,29 +153,54 @@ The search field supports Emacs-style text editing shortcuts:
 While a gadget view's detail holds more than it shows,
 <kbd>Ctrl</kbd>+<kbd>U</kbd> scrolls it instead of deleting.
 
+With the mouse, a click places the cursor and <kbd>Shift</kbd>+click extends
+the selection. A double click selects the word under the pointer and a triple
+click selects the whole line.
+
+## Window shortcuts
+
+These shortcuts work in every Torchsnap window:
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Cmd</kbd>+<kbd>Q</kbd> | Quit Torchsnap. |
+| <kbd>Cmd</kbd>+<kbd>W</kbd> | Close the window. In the launcher, it dismisses the launcher. |
+| <kbd>Cmd</kbd>+<kbd>M</kbd> | Minimize the window. |
+| <kbd>Cmd</kbd>+<kbd>,</kbd> | Open Settings. |
+| <kbd>Cmd</kbd>+<kbd>H</kbd> | Hide Torchsnap. It works only while **Show in Dock** is on. |
+| <kbd>Alt</kbd>+<kbd>Cmd</kbd>+<kbd>H</kbd> | Hide the other apps. It works only while **Show in Dock** is on. |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move the focus to the next or previous control. |
+
+The welcome window closes only when you finish it, so
+<kbd>Cmd</kbd>+<kbd>W</kbd> does nothing there.
+
+### In Settings
+
+The sidebar is one tab stop on the page you are on.
+<kbd>↑</kbd> and <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move the
+focus between its entries. <kbd>Enter</kbd> or <kbd>Space</kbd> opens the
+focused entry.
+
+A choice with a few options, such as **Escape key**, is one tab stop too. The
+arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move to another option and
+choose it. A slider takes <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, which
+move it by a tenth of its range.
+
+<kbd>Escape</kbd> closes the install review of a gadget.
+
+### In the update window
+
+<kbd>Escape</kbd> closes the window. <kbd>Enter</kbd> presses the last button
+of the window, for example **Install and Restart**. It does nothing while
+Torchsnap checks, downloads or installs.
+
 ## Gadget shortcuts
 
 Some gadgets register their own global shortcuts for direct access. For
-example, the [Clipboard Manager](/start/gadgets/clipboard-manager/) can be
-opened directly with <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on macOS or
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on other platforms, without
+example, the [Clipboard](/start/gadgets/clipboard-manager/) can be
+opened directly with <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>, without
 going through the main launcher first.
 
-Gadget-specific shortcuts can be customized in the gadget's own settings panel
-within [Settings](/start/settings/). They follow the same rules as the global
-shortcut.
-
-## Linux
-
-<Aside type="caution" title="Under construction">
-  This section will be expanded once the Linux version of Torchsnap is
-  available.
-</Aside>
-
-On Linux, global keyboard shortcuts may not be manageable by the application
-itself, depending on the display server in use. Under Wayland, the compositor
-controls global shortcut registration, so you may need to configure the
-Torchsnap shortcut through your desktop environment's keyboard settings (for
-example GNOME Settings or KDE System Settings) rather than within the app.
-
-Under X11, Torchsnap can register global shortcuts directly, similar to macOS.
+Gadget-specific shortcuts can be customized on the gadget's own page in
+[Settings](/start/settings/#gadget-pages). They follow the same rules as the
+global shortcut.

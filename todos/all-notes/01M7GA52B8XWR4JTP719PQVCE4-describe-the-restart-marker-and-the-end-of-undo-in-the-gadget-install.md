@@ -40,7 +40,7 @@ The install review, the pending-changes list (`settings-gadgets-pending`) and th
 
 ## Added on 2026-11-17 from the restart bar note (batch 5)
 
-Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s6-restart-bar.md`. Start-up cleanup that `installing.mdx` can state: before the gadget host starts, each launch finishes the uninstalls of the last session (the gadget's data folder and its `enabled.<id>` and `gadgets.<id>.*` settings are removed), deletes replace backups, so undo works only until the restart, and clears the staging folder of copies made for reviews. A step that fails is logged and does not stop the others. The restart bar and the failure banner are in the todo `Document the GPUI Gadgets settings page and its changes that wait for a restart`.
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-s6-restart-bar.md`. Start-up cleanup that `installing.mdx` can state: before the gadget host starts, each launch finishes the uninstalls of the last session (the gadget's data folder and its `enabled.<id>` and `gadgets.<id>.*` settings are removed), deletes replace backups, so undo works only until the restart, and clears the staging folder of copies made for reviews. A step that fails is logged and does not stop the others. The restart bar and the failure boxes are on `start/settings.mdx`, under Gadgets.
 
 ## Gadgets that no longer load
 

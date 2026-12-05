@@ -34,10 +34,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"show"}' | socat - UNIX-CONNECT:"$SOCK"
 
 ## `hide`
 
-Hide the launcher window without resetting state. The search query, selection,
-and any active gadget view are preserved. Note that the normal focus-loss
-behavior may still clear state independently; use [`dismiss`](#dismiss) when
-you want an explicit reset.
+Hide the launcher window without resetting it. The next show starts with the
+query the launcher had. Use [`dismiss`](#dismiss) when you want a reset.
 
 **Parameters:** none
 
@@ -52,8 +50,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"hide"}' | socat - UNIX-CONNECT:"$SOCK"
 ## `toggle`
 
 Toggle the launcher's visibility. If hidden, shows it. If visible, dismisses
-it, clearing the query and selection, just like pressing <kbd>Escape</kbd>.
-This matches the behavior of the global keyboard shortcut.
+it, which clears the query and selection like [`dismiss`](#dismiss). This
+matches the behavior of the global keyboard shortcut.
 
 **Parameters:** none
 
@@ -67,10 +65,9 @@ echo '{"jsonrpc":"2.0","id":1,"method":"toggle"}' | socat - UNIX-CONNECT:"$SOCK"
 
 ## `dismiss`
 
-Hide the launcher and explicitly reset its state: clears the search query,
-selection, and any active gadget view. This matches the behavior of pressing
-<kbd>Escape</kbd> in the launcher. Prefer `dismiss` over `hide` when the intent
-is to close the launcher cleanly.
+Hide the launcher and reset its state: the search query and the selection are
+cleared. Prefer `dismiss` over `hide` when the intent is to close the launcher
+cleanly.
 
 **Parameters:** none
 
@@ -121,10 +118,10 @@ Report the current launcher state.
 | Field | Type | Description |
 |---|---|---|
 | `visible` | boolean | Whether the launcher window is currently visible. |
-| `focused` | boolean | Whether the launcher window has keyboard focus. Some desktops, such as GNOME on Wayland, can refuse focus to a window that just appeared, so read it a moment after `show`. |
+| `focused` | boolean | Whether the launcher window is visible and the active window. |
 | `ready` | boolean | Whether the launcher window is registered. Until then `show` is queued, and `hide`, `toggle`, `dismiss`, `query` and `snapshot` return error code `-1`. |
 | `shown_count` | number | How often the launcher was shown since Torchsnap started. A script that waits for a show reads it before the command and waits for a higher value. |
-| `target_monitor` | null | Always `null` in this version. |
+| `target_monitor` | null | Always `null` in this build. |
 
 A script that starts Torchsnap can wait until `ready` is `true` before it
 sends `show` or `query`:
@@ -176,8 +173,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"windows"}' | socat - UNIX-CONNECT:"$SOCK
 
 ## `info`
 
-Identify the running Torchsnap: its process, build, folders, tray icon and, on
-Linux, the display it is connected to. When you run two instances side by side,
+Identify the running Torchsnap: its process, build, folders and tray icon. When you run two instances side by side,
 each with its own data folder, these values tell them apart.
 
 **Parameters:** none
@@ -188,11 +184,9 @@ each with its own data folder, these values tell them apart.
 | `version` | string | The app version. |
 | `git_hash` | string | The short git hash the app was built from. |
 | `data_dir` | string | The app data folder. |
-| `socket_path` | string | The control socket's path, inside the data folder. |
-| `tray_id` | string | The tray icon's id, `<pid>-1`. On Linux the tray's AppIndicator is named `tray-icon tray app <tray_id>`. |
-| `display` | object or null | On Linux, the display Torchsnap's windows are on: `backend` (`wayland` or `x11`) and `name`, such as `wayland-0` or `:0`. `null` on other platforms. |
-
-On a Raspberry Pi running GNOME on Wayland:
+| `socket_path` | string | The control socket's path. It is inside the data folder, unless that path is too long for a socket address or the instance is a [test instance](/control-api/#test-instances). The socket is then in a `ts-<hash>/` directory below your temporary directory. |
+| `tray_id` | string or null | The tray icon's id, `<pid>-<n>` with a counter that is per process, or `null` until the tray shows. |
+| `display` | null | Always `null` in this build. |
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"info"}' | socat - UNIX-CONNECT:"$SOCK"
@@ -201,10 +195,10 @@ echo '{"jsonrpc":"2.0","id":1,"method":"info"}' | socat - UNIX-CONNECT:"$SOCK"
 ```json title="Response"
 {"jsonrpc": "2.0", "id": 1, "result": {
   "pid": 4242, "version": "0.15.0", "git_hash": "1d9cc637",
-  "data_dir": "/home/pi/.local/share/app.torchsnap",
-  "socket_path": "/home/pi/.local/share/app.torchsnap/control.sock",
+  "data_dir": "/Users/pi/Library/Application Support/app.torchsnap",
+  "socket_path": "/Users/pi/Library/Application Support/app.torchsnap/control.sock",
   "tray_id": "4242-1",
-  "display": {"backend": "wayland", "name": "wayland-0"}
+  "display": null
 }}
 ```
 
@@ -256,6 +250,173 @@ matches what you sent. While the launcher is hidden, `snapshot` answers the
 state the next show starts from: the kept query and nothing else. `snapshot`
 returns error code `-1` until the launcher is ready, and `-4` when Torchsnap's
 main thread does not answer within two seconds.
+
+## `window.open`
+
+Open a window, or bring it forward when it is open.
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The window: a label from [`windows`](#windows) (`main`, `settings`, `devtools`, `update`, `welcome`) or its name in lower case (`launcher`, `console`). |
+| `params` | object | no | Only `settings` takes any: `{"section": "<id>"}` names the page to show. Without it, an open window keeps its page. |
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"window.open","params":{"id":"settings","params":{"section":"appearance"}}}' \
+  | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"ok": true}}
+```
+
+An unknown `id`, a window that this build does not have, or a `section` that is
+not a string returns error code `-1`. A window that could not be opened returns
+`-3`. Opening `main` shows the launcher and counts in `status.shown_count`.
+
+The answer for the launcher comes once the opening is scheduled, which is a
+turn of the event loop before the launcher is on screen. A script that needs
+the launcher on screen waits for `status.shown_count` to rise.
+
+## `window.close`
+
+Close a window.
+
+**Parameters:** `id`, as for [`window.open`](#windowopen).
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"window.close","params":{"id":"settings"}}' \
+  | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"closed": true}}
+```
+
+The answer is `{"closed": false}` when the window refused to close, as the
+welcome window does until you finish it. A window that is not open counts as
+closed. Closing `main` removes the launcher's window. Unlike
+[`hide`](#hide), it does not keep the query for the next show.
+
+## `window.snapshot`
+
+Report the state of an open window, in the terms of that window.
+
+**Parameters:** `id`, as for [`window.open`](#windowopen).
+
+For `main`, the answer is the same as [`snapshot`](#snapshot). Error code `-1`
+means the window is not open. The other windows answer these fields.
+
+`settings`:
+
+| Field | Type | Description |
+|---|---|---|
+| `section` | string | The page on show: `general`, `gadgets`, `appearance`, `frecency`, `website-metadata`, `developer` or a gadget's id. |
+| `sections` | array of strings | The page ids in sidebar order. Each gadget's id follows the fixed pages. |
+
+`update`:
+
+| Field | Type | Description |
+|---|---|---|
+| `state` | string | The phase, as in [`update.status`](#updatestatus). |
+| `step` | string or null | The failed step while `state` is `failed`, otherwise `null`. |
+| `title` | string | The window's heading. |
+| `subtitle` | string or null | The line under the heading. |
+| `choices` | array of strings | The button labels from left to right, for example `Skip This Version`, `Later` and `Install and Restart`. |
+| `primary` | string or null | The label of the button that <kbd>Enter</kbd> presses. `null` while checking, downloading or installing. |
+| `releases` | number | How many releases the notes of the offer hold. |
+| `progress` | string or null | While downloading: a percentage such as `42%`, or megabytes such as `12.3 MB` when the length is unknown. Otherwise `null`. |
+
+`devtools`, the developer console:
+
+| Field | Type | Description |
+|---|---|---|
+| `shown` | number | Records that pass the filters. |
+| `total` | number | Records held. |
+| `missed` | number | Records dropped before the console read them, since it was opened or cleared. |
+| `open` | boolean | Whether records can still arrive. |
+| `text` | string | The text filter, in lower case. |
+
+`welcome`:
+
+| Field | Type | Description |
+|---|---|---|
+| `page` | number | The page on show, counted from 1. |
+| `pages` | number | The number of pages, 4. |
+| `heading` | string | The page's heading. |
+| `forward_label` | string or null | The label of the forward button. `null` on the last page. |
+| `can_go_back` | boolean | Whether a page precedes this one. |
+| `automatic_checks` | boolean | The state of the automatic update checks choice. |
+| `launch_at_login` | boolean or null | The state of the launch at login choice. `null` until macOS has answered. |
+
+## `window.screenshot`
+
+Write a PNG of an open window. The command exists only in a build made with
+the `window-screenshot` feature.
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | The window, as for [`window.open`](#windowopen). |
+| `path` | string | yes | Where to write the PNG. It must be absolute. |
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"path": "/tmp/settings.png"}}
+```
+
+Torchsnap draws the window once more and takes the image from its own
+renderer. It is not a capture of the screen, so another window on top of it or
+a locked screen does not matter. Every release answers with error code `-1`
+and a message that names the `window-screenshot` feature.
+
+## `update.check`
+
+Start a manual update check. The answer is the phase right after the call, as
+in [`update.status`](#updatestatus). A check only starts, so poll
+`update.status` until the phase you wait for shows up.
+
+**Parameters:** none
+
+## `update.install`
+
+Install the update that the window offers. After a failed `download`, `verify`,
+`extract` or `install` step, it runs the install again for the same offer.
+Without an offer it changes nothing. The answer is the phase right after the
+call.
+
+**Parameters:** none
+
+## `update.status`
+
+Report the phase of the update window without starting anything.
+
+**Parameters:** none
+
+The result is `{"state": "<phase>", ...}`. The phases are `idle`, `checking`,
+`up_to_date`, `available`, `unsupported`, `downloading`, `installing` and
+`failed`. A `failed` answer has these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `step` | string | Where the update stopped: `check`, `download`, `verify`, `extract`, `install` or `relaunch`. |
+| `message` | string | The sentence that the update window shows. |
+| `detail` | string | The sentence, then the technical cause on the next line. **Copy details** in the window copies this text. |
+
+**Try Again** in the window and `update.install` repeat the install after
+`download`, `verify`, `extract` and `install`. After `check` and `relaunch`,
+only a new check helps.
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"update.status"}' | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"state": "failed", "step": "download",
+  "message": "Torchsnap could not download the update from github.com. Check the internet connection and try again later.",
+  "detail": "Torchsnap could not download the update from github.com. Check the internet connection and try again later.\ndns error"}}
+```
 
 ## Error codes
 
