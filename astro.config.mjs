@@ -186,6 +186,7 @@ export default defineConfig({
             "start/installation",
             "start/settings",
             "start/keyboard-shortcuts",
+            "start/accessibility",
             "start/troubleshooting",
             {
               label: "Gadgets",

@@ -1,0 +1,76 @@
+---
+title: Accessibility
+description: What the keyboard and screen readers get in Torchsnap's windows.
+sidebar:
+  order: 5
+---
+
+You can use every Torchsnap window with the keyboard, and the windows tell
+screen readers what their controls are and what they say. Accessibility is
+best effort. Torchsnap promises no screen reader support, and nobody has
+walked the windows with VoiceOver yet.
+
+## Keyboard
+
+<kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move the focus between the
+controls of a window. A ring shows around the focused control when you got
+there with the keyboard. <kbd>Enter</kbd> or <kbd>Space</kbd> presses it. A
+disabled control takes no focus.
+
+[Window shortcuts](/start/keyboard-shortcuts/#window-shortcuts) lists the keys
+every window shares, with the extra keys of Settings and the update window. In
+the launcher, the focus stays in the search field.
+[In-launcher shortcuts](/start/keyboard-shortcuts/#in-launcher-shortcuts)
+explains how to reach the buttons of a notice.
+
+### Confirmations
+
+An action that asks before it runs moves the focus to its confirm button when
+the question appears. <kbd>Enter</kbd> or <kbd>Space</kbd> answers the
+question. <kbd>Escape</kbd> takes it back, and the focus returns to the first
+button.
+
+### The install review
+
+The install review of a gadget traps the focus. <kbd>Tab</kbd> stays inside the
+review, <kbd>Escape</kbd> closes it, and the focus returns to the control that
+had it before.
+
+### Links in the update notes
+
+The links in the release notes of the update window are tab stops, in the
+order they appear. <kbd>Enter</kbd> or <kbd>Space</kbd> opens the focused
+link. A link that is not fully in view scrolls into view when it gets the
+focus.
+
+## Screen readers
+
+A control is named by its visible text. A control without text that names it,
+such as an icon button, carries a label for the reader. A disabled control is
+read as disabled. A switch or checkbox is read as on or off, and in a choice
+with a few options, the chosen option is read as on and the others as off.
+
+Text fields give their text, the caret or selection and their placeholder. A
+text field for a secret setting of a gadget gives none of these and is read as
+a password field.
+
+These parts of the windows are read as text:
+
+- the statistics, notes, descriptions and permission lines in Settings,
+- the pages of the welcome window,
+- the release notes of the update window,
+- the install review.
+
+Page titles and the release titles of the update notes are headings. An error
+line, such as a failed settings change, is an alert.
+
+The launcher's search field hands the screen reader the selected result and
+its position in the list, while the focus stays in the field. A search with
+no match says "No results". While the install review is open, a screen reader
+reads it as a modal dialog and cannot reach Settings behind it.
+
+### What is missing
+
+The lists, grids and groups of buttons that a gadget's view draws have no role
+for a screen reader yet, so a screen reader may say less about them than about
+the rest of a window.
