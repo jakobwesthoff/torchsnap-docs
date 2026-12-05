@@ -60,10 +60,10 @@ needed.
 | `query(&self, &QueryRequest) -> (QueryResponse<Msg>, Cmd<Msg>)` | no | Every keystroke without a prefix, and behind one of `PREFIXES` (see [Search](/development/search/#query-mode)). |
 | `stats(&self, &StatsRequest) -> Result<StatsReply, String>` | no | The rows of a `stats` item of the [settings page](/development/frontend/settings-panels/#statistics). |
 | `catalog(&self) -> Vec<ui::Item<Msg>>` | no | The gadget's always-on entries (see [Catalog mode](/development/search/#catalog-mode)). |
-| `catalog_published(&mut self, &CatalogOutcome)` | no | What Torchsnap did with the catalog the SDK just published, when it refused the list or cut it. |
+| `catalog_published(&mut self, &CatalogOutcome)` | no | What Torchsnap did with the catalog the SDK just published, when it refused the list. |
 
 `QueryRequest` holds `query` and `matched_prefix`, `StatsRequest` holds
-`item`, and `CatalogOutcome` holds `accepted`, `cut` and `reason`. All three
+`item`, and `CatalogOutcome` holds `accepted` and `reason`. All three
 are `#[non_exhaustive]`. `StartContext` has no fields.
 
 `GadgetEvent<Msg>` is what reaches `update`:

@@ -61,8 +61,8 @@ let view = ui::InlineTree::new("result", "4", content)
 
 The content is display only. Torchsnap refuses an inline view whose content
 holds an actionable, a tab group, an overlay, a list, a grid or a scrolling
-`div`, and one with a blank title or a score above 1 000. It never repairs an
-inline view.
+`div`, and one with a blank title or a score above 1 000. It repairs neither an
+inline view nor the rows of an answer.
 
 ## How the launcher shows it
 

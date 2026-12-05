@@ -69,7 +69,9 @@ fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>
 
 `key` identifies the row within the gadget's rows, and Torchsnap records which
 rows the user picks by it ([frecency](/development/interfaces/imports/#frecency)).
-`title` is what the user reads. The other builders are `subtitle`, `icon`,
+`title` is what the user reads. The texts of a row, its title, subtitle and
+keywords, are lines of up to 256 graphemes without control characters: a `&str`
+or a `String` is cleaned and cut on its way in. The other builders are `subtitle`, `icon`,
 `keywords`, `title_highlights` and `subtitle_highlights`, the
 [action slots](#slots) and `with_actions`, which sets every slot at once.
 Highlights are strictly ascending UTF-16 code unit offsets that the launcher
@@ -91,14 +93,20 @@ match 1 000 ([Bangs](/start/gadgets/bangs/)) and a recognized URL 500
 ### What Torchsnap checks in rows
 
 Torchsnap checks every answer against its limits: at most 512 rows, and within
-2 000 nodes and 512 KiB of text. Unlike a view's tree, rows are repaired where
-they can be: rows past 512 are cut, a text is cut to its length, and a row with
-an unusable or repeated key is dropped. Each repair is a warning in the
-developer console. Rows that do not decode as the types declare are refused,
-and the gadget's rows for that query show as if it had answered `nothing()`.
+2 000 nodes and 512 KiB of text. As for a view's tree, a rule that a row breaks
+refuses the whole answer, and the gadget's rows for that query show as if it had
+answered `nothing()`. The developer console names the row and the rule.
+The rules are a key of 1 to 128 bytes without control characters and not used
+by an earlier row, a title that shows something, an action command of at most
+4 096 bytes and a label that is a line, and highlights inside their text. Rows
+that do not decode as the types declare are refused too.
 
-In a test, `testing::query` and `testing::query_with_prefix` fail on a repair,
-so the rows a test sees are the rows the user sees.
+The SDK sends the first 512 rows and writes a warning for the rest, and leaves
+out highlights that lie outside their text. A title that shows nothing or a key
+used twice stays the gadget's to keep out of rows it builds from data.
+
+In a test, `testing::query` and `testing::query_with_prefix` fail when Torchsnap
+would refuse the answer, so the rows a test sees are the rows the user sees.
 
 ## Catalog mode
 
@@ -128,13 +136,14 @@ leaves it, so keep the state it reads in the value and change it in `update`.
 A list that depends on the query belongs in `query`.
 
 Torchsnap scores each entry itself, so a score and highlights on an entry are
-ignored. It keeps at most 512 entries and cuts the rest. A list over 2 000
-nodes or 512 KiB of text is refused, and the entries Torchsnap had stay. A new
-list counts from the next keystroke.
+ignored. The SDK sends the first 512 entries and writes a warning for the rest.
+A list over 2 000 nodes or 512 KiB of text, or with an entry that breaks a rule
+of a row, is refused, and the entries Torchsnap had stay. A new list counts from
+the next keystroke.
 
-When Torchsnap refused the list or cut it, the SDK passes the outcome to
+When Torchsnap refused the list, the SDK passes the outcome to
 `catalog_published(&mut self, outcome)`, which writes a warning by default.
-`outcome` holds `accepted`, `cut` and `reason`.
+`outcome` holds `accepted` and `reason`.
 
 ## Prefix routing
 

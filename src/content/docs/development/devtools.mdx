@@ -142,9 +142,9 @@ Type the target into the text filter to find them:
 | `gadget.enable`, `gadget.disable` | Info or Error | `enable` or `disable` returned or failed. |
 | `gadget.update` | Debug or Error | The gadget took its events in an `update` call, with the `events` count, or answered with an error or trapped. |
 | `gadget.crash` | Error | The gadget crashed and was turned off, with `cause` and `trap`. |
-| `gadget.ui` | Warn | Torchsnap refused a rows tree, a view or an inline view, naming the rule, or repaired the rows of an answer (at most one record a second per gadget). Also a view's image key that came with other bytes than the picture Torchsnap holds under it, which replaces the picture with the new bytes (once per key and session). |
+| `gadget.ui` | Warn | Torchsnap refused a rows tree, a view or an inline view, naming the rule and, for a row, its path. Also a view's image key that came with other bytes than the picture Torchsnap holds under it, which replaces the picture with the new bytes (once per key and session). |
 | `gadget.effect` | Warn | An effect was dropped because its entry point does not honour it, with `effect`. |
-| `gadget.catalog` | Debug or Warn | The gadget published its catalog, or Torchsnap refused or repaired it. |
+| `gadget.catalog` | Debug or Warn | The gadget published its catalog, or Torchsnap refused it. |
 | `gadget.search` | Error or Warn | A search failed, or Torchsnap dropped an icon of a search answer. |
 | `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), or that note went. |
 | `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
