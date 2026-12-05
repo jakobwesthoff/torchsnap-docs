@@ -151,13 +151,21 @@ threads, and its row lists them as `kind:id`. The kind is one of `request`,
 text. Click a thread, or press <kbd>T</kbd> on the row, to see every record of
 that thread. Your gadget's own records are in no thread: they cannot set one.
 
-Torchsnap puts two things into threads so far. Every record about a request
+Torchsnap puts four things into threads. Every record about a request
 your gadget started is in `request:<n>`. Every record about one open view is
 in `session:<n>`: the open, each `update` of the view, the close, and the
 warnings about the view's tree and images. Two sessions of the same view have
 different numbers, so their threads tell them apart. A record of a view's
 update that takes a completion is in the thread of its session and of each
 request it took.
+
+Installing a gadget file is `install:<id>`, with the id of that install
+request. Its records say that the file was queued, staged and reviewed and
+that the gadget was installed or why staging or the install failed, so you can follow your own `.torchsnap` file
+through the install window. An update of Torchsnap itself is
+`update:<version>`, with the version on offer: the check that found it, the
+download, the install and the restart, and any failure on the way. A check
+that finds nothing has no version and no thread.
 
 A crash is no thread, as a trap is exactly one call. The error record of the
 call that trapped, the `gadget.crash` record and, if the switch of the gadget
