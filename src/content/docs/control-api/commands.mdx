@@ -123,8 +123,8 @@ Report the current launcher state.
 | `visible` | boolean | Whether the launcher window is currently visible. |
 | `focused` | boolean | Whether the launcher window has keyboard focus. Some desktops, such as GNOME on Wayland, can refuse focus to a window that just appeared, so read it a moment after `show`. |
 | `ready` | boolean | Whether the launcher window is registered. Until then `show` is queued, and `hide`, `toggle`, `dismiss`, `query` and `snapshot` return error code `-1`. |
-| `shownCount` | number | How often the launcher was shown since Torchsnap started. A script that waits for a show reads it before the command and waits for a higher value. |
-| `targetMonitor` | null | Always `null` in this version. |
+| `shown_count` | number | How often the launcher was shown since Torchsnap started. A script that waits for a show reads it before the command and waits for a higher value. |
+| `target_monitor` | null | Always `null` in this version. |
 
 A script that starts Torchsnap can wait until `ready` is `true` before it
 sends `show` or `query`:
@@ -134,7 +134,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"status"}' | socat - UNIX-CONNECT:"$SOCK"
 ```
 
 ```json title="Response"
-{"jsonrpc": "2.0", "id": 1, "result": {"visible": false, "focused": false, "ready": true, "shownCount": 3, "targetMonitor": null}}
+{"jsonrpc": "2.0", "id": 1, "result": {"visible": false, "focused": false, "ready": true, "shown_count": 3, "target_monitor": null}}
 ```
 
 `ready` is `false` from the moment the control socket opens until the launcher
@@ -186,10 +186,10 @@ each with its own data folder, these values tell them apart.
 |---|---|---|
 | `pid` | number | The process id. |
 | `version` | string | The app version. |
-| `gitHash` | string | The short git hash the app was built from. |
-| `dataDir` | string | The app data folder. |
-| `socketPath` | string | The control socket's path, inside the data folder. |
-| `trayId` | string | The tray icon's id, `<pid>-1`. On Linux the tray's AppIndicator is named `tray-icon tray app <trayId>`. |
+| `git_hash` | string | The short git hash the app was built from. |
+| `data_dir` | string | The app data folder. |
+| `socket_path` | string | The control socket's path, inside the data folder. |
+| `tray_id` | string | The tray icon's id, `<pid>-1`. On Linux the tray's AppIndicator is named `tray-icon tray app <tray_id>`. |
 | `display` | object or null | On Linux, the display Torchsnap's windows are on: `backend` (`wayland` or `x11`) and `name`, such as `wayland-0` or `:0`. `null` on other platforms. |
 
 On a Raspberry Pi running GNOME on Wayland:
@@ -200,10 +200,10 @@ echo '{"jsonrpc":"2.0","id":1,"method":"info"}' | socat - UNIX-CONNECT:"$SOCK"
 
 ```json title="Response"
 {"jsonrpc": "2.0", "id": 1, "result": {
-  "pid": 4242, "version": "0.15.0", "gitHash": "1d9cc637",
-  "dataDir": "/home/pi/.local/share/app.torchsnap",
-  "socketPath": "/home/pi/.local/share/app.torchsnap/control.sock",
-  "trayId": "4242-1",
+  "pid": 4242, "version": "0.15.0", "git_hash": "1d9cc637",
+  "data_dir": "/home/pi/.local/share/app.torchsnap",
+  "socket_path": "/home/pi/.local/share/app.torchsnap/control.sock",
+  "tray_id": "4242-1",
   "display": {"backend": "wayland", "name": "wayland-0"}
 }}
 ```
@@ -222,12 +222,12 @@ Torchsnap's main thread, so the answer can take up to two seconds.
 | `query` | string | Text in the search input. A gadget can change it without a new search, so it can differ from the text the results belong to. |
 | `searching` | boolean | The last search started has not finished. |
 | `results` | array | The result list on screen, in display order, each with `source`, `id`, `title`, `subtitle` (string or null), `icon` (`asset:<path>`, `heroicon:<name>`, `emoji:<text>`, `app-icon:<identifier>` or a `data:` URL, or null) and `actions`, the names of the filled action slots (`primary`, `secondary`, `copy`, `reveal`, `delete`, `open_settings`) in the order the row lists them. Empty while a gadget view replaces the list. |
-| `selectedIndex` | number or null | Index into `results`; `null` when no list is shown, the inline view holds the selection, or nothing is selected. |
-| `inlineView` | object or null | The gadget's inline view above the list, with `gadgetId`, `view` (the inline view's key) and `title`; `null` when no gadget shows one for this query. |
-| `inlineViewSelected` | boolean | The inline view holds the selection. |
-| `gadgetView` | object or null | The gadget view that replaces the list, with `gadgetId`, `view` (the view's name) and `title`, which is always `null`. |
-| `contentVisible` | boolean | The launcher is visible and has drawn a frame since it was last shown. |
-| `inputFocused` | boolean | The launcher is visible, its window is the active window and the search input has focus. `false` while the confirmation of a destructive action waits, as its buttons hold focus. |
+| `selected_index` | number or null | Index into `results`; `null` when no list is shown, the inline view holds the selection, or nothing is selected. |
+| `inline_view` | object or null | The gadget's inline view above the list, with `gadget_id`, `view` (the inline view's key) and `title`; `null` when no gadget shows one for this query. |
+| `inline_view_selected` | boolean | The inline view holds the selection. |
+| `gadget_view` | object or null | The gadget view that replaces the list, with `gadget_id`, `view` (the view's name) and `title`, which is always `null`. |
+| `content_visible` | boolean | The launcher is visible and has drawn a frame since it was last shown. |
+| `input_focused` | boolean | The launcher is visible, its window is the active window and the search input has focus. `false` while the confirmation of a destructive action waits, as its buttons hold focus. |
 
 After searching for "fire" with Firefox installed:
 
@@ -244,9 +244,9 @@ echo '{"jsonrpc":"2.0","id":1,"method":"snapshot"}' | socat - UNIX-CONNECT:"$SOC
      "icon": "asset:/Users/me/Library/Caches/app.torchsnap/icons/app-launcher/7c/7c3f9a1e5b2d4c8f0a6e9b1d3c5f7a2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a.webp",
      "actions": ["primary", "secondary"]}
   ],
-  "selectedIndex": 0,
-  "inlineView": null, "inlineViewSelected": false, "gadgetView": null,
-  "contentVisible": true, "inputFocused": true
+  "selected_index": 0,
+  "inline_view": null, "inline_view_selected": false, "gadget_view": null,
+  "content_visible": true, "input_focused": true
 }}
 ```
 
