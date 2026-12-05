@@ -113,10 +113,11 @@ Until then, the gadget's row in Settings → Gadgets says what will happen:
 | **Reinstalls 1.2.0 on restart** | Installed again after an uninstall. The gadget starts with fresh data and settings. |
 | **Removed on restart** | Uninstalled. The gadget keeps working until the restart. |
 
-Rows with a pending change are dimmed, except for updates. Each one has an
-**Undo** button that takes the change back.
+Rows with a pending change are dimmed, except for updates. A change that
+waits cannot be taken back. To revert an update or an uninstall, install the
+old file again.
 
-<Screenshot dark={pendingDark} light={pendingLight} alt="Gadgets list with ZeroTier and Hello World dimmed, each marked Installs on restart and showing an Undo button" maxWidth="720px" />
+<Screenshot dark={pendingDark} light={pendingLight} alt="Gadgets list with ZeroTier and Hello World dimmed, each marked Installs on restart" maxWidth="720px" />
 
 A bar above the list counts the waiting changes:
 
@@ -129,8 +130,7 @@ also applied whenever you quit and start Torchsnap yourself.
 ## Uninstall a gadget
 
 Click **Uninstall** next to a gadget you installed. The gadget keeps working
-until the next start, and you can **Undo** the uninstall until then. When
-Torchsnap starts again, it deletes the gadget together with its data and
+until the next start. When Torchsnap starts again, it deletes the gadget together with its data and
 settings, before any gadget loads.
 
 Gadgets that ship with Torchsnap (marked **Built-in** or **Bundled**) can't be
