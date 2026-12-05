@@ -57,7 +57,7 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 
 ## Added on 2026-11-17 from the batch 5 note
 
-Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md` (branch `rw-wit03`, ADRs 0084 and 0089). Checked against `gadgets/gadget-sdk/wit/torchsnap-gadget.wit` (`enabled: func(level: level) -> bool`) and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). It replaces `enabled()` above.
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-wit03.md` (branch `rw-wit03`, ADRs 0084 and 0087). Checked against `gadgets/gadget-sdk/wit/torchsnap-gadget.wit` (`enabled: func(level: level) -> bool`) and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb). It replaces `enabled()` above.
 
 - `logging.enabled(level)` replaces `enabled()`. The host answers per level and a gadget asks per record. Console on: every level. Console off, debug build: info and above (the stderr mirror). Console off, release build: warn and error, which the log file takes. Nothing mirrored: none.
 - The SDK macros keep their signatures and pass their own level. `logging::op` reads the clock only when the host takes an Error record, and each of its records is written only when the host takes its level.

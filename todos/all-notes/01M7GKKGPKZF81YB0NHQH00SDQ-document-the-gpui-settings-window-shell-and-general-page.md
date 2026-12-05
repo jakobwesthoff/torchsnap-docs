@@ -40,7 +40,7 @@ General page (S3):
 
 ## Added on 2026-11-17 from the acknowledgements note (batch 5)
 
-Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-acknowledge.md` (torchsnap ADR 0094, commit `906c393b`). Checked against `crates/torchsnap-app/src/windows/settings/pages/general.rs` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb).
+Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-acknowledge.md` (torchsnap ADR 0091, commit `906c393b`). Checked against `crates/torchsnap-app/src/windows/settings/pages/general.rs` and `CHANGELOG.md` on `gpui-rewrite` (2299f1bb).
 
 - The footer of the General page has an "Acknowledgements" button next to the "torchsnap.app" button, above the build line. It opens `ACKNOWLEDGEMENTS.txt` from the app bundle in the default text viewer.
 - The file joins the third-party notices, the Inter licence (SIL OFL 1.1), the Heroicons licence (MIT) and the licence texts of every Rust crate in the app and the shipped gadgets. The separate licence files stay in `Contents/Resources/licenses/`.

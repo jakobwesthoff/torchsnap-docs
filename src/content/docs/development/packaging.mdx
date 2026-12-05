@@ -153,6 +153,9 @@ nothing is installed until they confirm it.
 The gadget ID decides what an install does:
 
 - An ID that belongs to a built-in, bundled or development gadget is rejected.
+  The ID of a bundled gadget stays reserved when that gadget fails to load: a
+  gadget in the user's gadgets directory with that ID does not load and shows
+  as failed.
 - An ID that is already installed as a user gadget is replaced. The gadget's
   data and settings are kept, and the review shows which permissions are new.
 - A replace is rejected when the installed gadget was placed as a directory
