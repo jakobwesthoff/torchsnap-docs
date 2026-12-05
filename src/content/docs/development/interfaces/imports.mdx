@@ -609,6 +609,9 @@ finished and the host kept no outcome. Dropping the future cancels the
 request. [Work that takes time](/development/interfaces/exports/#work-that-takes-time)
 lists the futures and the caps on running requests.
 
+`time::now_unix_ms()` and `time::now_unix_seconds()` return the current time as
+an `i64` count since the Unix epoch. A clock set before 1970 reads as 0.
+
 ### Example
 
 ```rust
