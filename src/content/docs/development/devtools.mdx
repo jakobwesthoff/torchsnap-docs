@@ -159,6 +159,11 @@ different numbers, so their threads tell them apart. A record of a view's
 update that takes a completion is in the thread of its session and of each
 request it took.
 
+A crash is no thread, as a trap is exactly one call. The error record of the
+call that trapped, the `gadget.crash` record and, if the switch of the gadget
+could not be saved, its warning share the operation of that call. Click the
+operation number or press <kbd>O</kbd> to see them together.
+
 In `torchsnap.log` a record's threads are one field,
 `thread=request:12,session:3`.
 
