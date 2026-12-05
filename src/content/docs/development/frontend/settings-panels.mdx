@@ -142,7 +142,8 @@ A `stats` item shows a display-only tree of
 answers in `Gadget::stats(&self, request)`, where `request.item` is that id.
 The answer is a `StatsReply`, built row by row: each row is a label and a value
 the gadget formats as text. The SDK sends the rows as the kit's `facts`, laid
-out in rows, one fact a row, each label and value cleaned and cut to a line.
+out in rows, one fact a row, each label and value cleaned and cut to a line and
+set in `ui::STATS_TEXT_SIZE`, the size of a settings row's secondary line.
 
 ```rust
 fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String> {
