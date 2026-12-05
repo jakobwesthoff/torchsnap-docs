@@ -83,7 +83,7 @@ What a row holds:
 - Debug shows by default, Trace does not. A search writes no record per gadget and keystroke; a gadget gets one only when its search failed or warned. Capability calls (command, HTTP, SQL, ...) are Trace records, or Warn when the host denied or could not complete them.
 - "Copy all" and the per-row copy button produce one line per record: date and time, level, source, `host` tag, target, message, duration, `key=value` fields, `op=N`.
 
-Scrolling (F5): the log keeps the newest line in view until the user scrolls up. Lines that arrive meanwhile are counted, the view does not move, and a "new lines" hint offers the way back. Scrolling to the bottom, or the hint, resumes following. Applying a filter jumps to the newest match. The overlay scrollbar behaves as the system setting "hide scrollbars automatically" says: shown while scrolling for about 0.9 s then faded out over 0.25 s and visible under the pointer, or always visible with the setting off.
+Scrolling (F5): the log keeps the newest line in view until the user scrolls up. Lines that arrive meanwhile are counted, the view does not move, and a "new lines" hint offers the way back. Scrolling to the bottom, or the hint, resumes following. Applying a filter jumps to the newest match. The overlay scrollbar shows only while the pointer is at its edge and fades out over 0.25 s after the pointer leaves, or is always visible when the system setting "hide scrollbars automatically" is off (torchsnap `4e9a7a7f`, round 69).
 
 Where the logs go (F11):
 
