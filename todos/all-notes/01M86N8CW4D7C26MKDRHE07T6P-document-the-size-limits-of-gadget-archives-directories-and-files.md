@@ -7,7 +7,7 @@ tags: [gpui-rewrite]
 ---
 # Document the size limits of gadget archives, directories and files
 
-Torchsnap checks the size of every file of a gadget before it reads it, both in an installed .torchsnap archive and in a gadget directory. A gadget that exceeds a limit does not install or does not load. Pages: src/content/docs/development/packaging.mdx (the archive and install flow), src/content/docs/development/manifest.mdx (assets and the component), and src/content/docs/start/gadgets/installing.mdx (the refusal the user reads).
+Torchsnap checks the size of every file of a gadget before it reads it, both in an installed .torchsnap archive and in a gadget directory. A gadget that exceeds a limit does not install or does not load. `development/packaging.mdx` already says an installed archive may be at most 16 MiB, and `development/interfaces/imports.mdx` says `assets::read` fails over 32 MiB; the rest below is on no page (checked 2026-11-29). Pages: src/content/docs/development/packaging.mdx (the archive and install flow), src/content/docs/development/manifest.mdx (assets and the component), and src/content/docs/start/gadgets/installing.mdx (the refusal the user reads).
 
 ## Limits
 

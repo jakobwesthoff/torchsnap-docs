@@ -25,7 +25,7 @@ Only the fact is settled, not the pixels.
 
 All in `src/assets/screenshots/`, light and dark each:
 
-- `devtools-console`, `devtools-flat`: `src/content/docs/development/devtools.mdx`.
+- The developer console: `development/devtools.mdx` has no screenshot now and a comment `TODO: Take new light and dark screenshots of the console window` where it goes. The pictures need the Mac. The console has one flat list, so a single `devtools-console` pair in light and dark replaces the old `devtools-console` and `devtools-flat` pairs, which stay in `src/assets/screenshots/` unreferenced until the new pair is in and are then deleted.
 - `install-review`, `install-review-replace`: `src/content/docs/start/gadgets/installing.mdx`.
 - The ten `settings-*` pairs: covered by the todo on the Settings window screenshots, which should be done in the same pass.
 - The update window and the welcome window have no screenshots yet. The existing todo listed below plans them. They are taken with the native title bar from the start.

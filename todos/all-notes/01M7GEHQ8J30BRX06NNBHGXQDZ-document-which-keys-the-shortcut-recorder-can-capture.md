@@ -52,7 +52,3 @@ Added 2026-11-24 from the batch-6 doc notes. While a shortcut is being recorded 
 When the app does not answer a shortcut registration in time, Settings keeps the state of every shortcut whose combination did not change. A shortcut whose combination was just changed, or that is new, shows "the app did not answer in time" as its problem, and the app tries the registration once more at once. If that fails too, the shown state can differ from what the system holds until the next change of a shortcut setting.
 
 Note: the relation to the welcome page's Almost set text is in its own todo.
-
-## Relations
-
-- Relates to: [Document the shortcut-pressed export for WASM gadgets](01M7GEG26RB38ZEF0868T8JC87-document-how-a-wasm-gadget-receives-its-shortcut-presses.md)

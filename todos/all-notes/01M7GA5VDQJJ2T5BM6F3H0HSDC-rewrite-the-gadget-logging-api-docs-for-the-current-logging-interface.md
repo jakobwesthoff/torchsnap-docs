@@ -61,7 +61,7 @@ Source note `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experime
 
 - `logging.enabled(level)` replaces `enabled()`. The host answers per level and a gadget asks per record. Console on: every level. Console off, debug build: info and above (the stderr mirror). Console off, release build: warn and error, which the log file takes. Nothing mirrored: none.
 - The SDK macros keep their signatures and pass their own level. `logging::op` reads the clock only when the host takes an Error record, and each of its records is written only when the host takes its level.
-- The TypeScript SDK is gone (see the TypeScript SDK todo), so only the WIT package and the Rust SDK carry the version.
+- The TypeScript SDK is gone, so only the WIT package and the Rust SDK carry the version.
 - Warnings and errors of a gadget are also in the release log file (see the todo `Document the torchsnap.log file of release builds`).
 
 ## Relations
