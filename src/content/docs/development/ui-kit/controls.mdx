@@ -5,23 +5,23 @@ sidebar:
   order: 4
 ---
 
-import Screenshot from '../../../../../components/Screenshot.astro';
-import buttonDark from '../../../../../assets/screenshots/kit/controls-button-dark.png';
-import buttonLight from '../../../../../assets/screenshots/kit/controls-button-light.png';
-import badgeDark from '../../../../../assets/screenshots/kit/controls-badge-dark.png';
-import badgeLight from '../../../../../assets/screenshots/kit/controls-badge-light.png';
-import progressDark from '../../../../../assets/screenshots/kit/controls-progress-dark.png';
-import progressLight from '../../../../../assets/screenshots/kit/controls-progress-light.png';
-import spinnerDark from '../../../../../assets/screenshots/kit/controls-spinner-dark.png';
-import spinnerLight from '../../../../../assets/screenshots/kit/controls-spinner-light.png';
-import emptyStateDark from '../../../../../assets/screenshots/kit/controls-empty-state-dark.png';
-import emptyStateLight from '../../../../../assets/screenshots/kit/controls-empty-state-light.png';
-import dialogDark from '../../../../../assets/screenshots/kit/controls-dialog-dark.png';
-import dialogLight from '../../../../../assets/screenshots/kit/controls-dialog-light.png';
-import statusLineDark from '../../../../../assets/screenshots/kit/controls-status-line-dark.png';
-import statusLineLight from '../../../../../assets/screenshots/kit/controls-status-line-light.png';
+import Screenshot from '../../../../components/Screenshot.astro';
+import buttonDark from '../../../../assets/screenshots/kit/controls-button-dark.png';
+import buttonLight from '../../../../assets/screenshots/kit/controls-button-light.png';
+import badgeDark from '../../../../assets/screenshots/kit/controls-badge-dark.png';
+import badgeLight from '../../../../assets/screenshots/kit/controls-badge-light.png';
+import progressDark from '../../../../assets/screenshots/kit/controls-progress-dark.png';
+import progressLight from '../../../../assets/screenshots/kit/controls-progress-light.png';
+import spinnerDark from '../../../../assets/screenshots/kit/controls-spinner-dark.png';
+import spinnerLight from '../../../../assets/screenshots/kit/controls-spinner-light.png';
+import emptyStateDark from '../../../../assets/screenshots/kit/controls-empty-state-dark.png';
+import emptyStateLight from '../../../../assets/screenshots/kit/controls-empty-state-light.png';
+import dialogDark from '../../../../assets/screenshots/kit/controls-dialog-dark.png';
+import dialogLight from '../../../../assets/screenshots/kit/controls-dialog-light.png';
+import statusLineDark from '../../../../assets/screenshots/kit/controls-status-line-dark.png';
+import statusLineLight from '../../../../assets/screenshots/kit/controls-status-line-light.png';
 
-The blocks of the [UI kit](/development/frontend/kit/) on this page are what a user acts on, such as a button or a dialog. They also show that something is under way, as a progress bar or an empty state does.
+The blocks of the [UI Kit](/development/ui-kit/) on this page are what a user acts on, such as a button or a dialog. They also show that something is under way, as a progress bar or an empty state does.
 
 The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
 
@@ -125,7 +125,7 @@ fn degraded() -> ui::Primitive<Msg> {
 
 A badge is `ui::BADGE_HEIGHT` (20 points) high. In a selected row its fill is one step stronger, so it stays readable on the selection.
 
-Related: [List and list entry](/development/frontend/kit/collections/#list-and-list-entry), [Group](/development/frontend/kit/layout/#group), [Colours](/development/frontend/#colours).
+Related: [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Group](/development/ui-kit/layout/#group), [Colours](/development/frontend/#colours).
 
 ## Progress
 
@@ -196,7 +196,7 @@ fn updating() -> ui::Primitive<Msg> {
 
 `ui::spinner()` takes no arguments.
 
-Related: [Progress](#progress), [Placeholders](/development/frontend/kit/collections/#placeholders).
+Related: [Progress](#progress), [Placeholders](/development/ui-kit/collections/#placeholders).
 
 ## Empty state
 
@@ -227,9 +227,9 @@ fn no_results(query: &str) -> ui::Primitive<Msg> {
 - `description`: an optional hint under the title.
 - `actions`: `Some((key, actions))` makes the empty state an actionable under `key`. A click or <kbd>Enter</kbd> runs the primary action.
 
-To stand it in the middle of the view, as the picture does, put it between two spacers in a column that fills the view. [A spacer in a column](/development/frontend/kit/layout/#a-spacer-in-a-column) shows how a column fills.
+To stand it in the middle of the view, as the picture does, put it between two spacers in a column that fills the view. [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column) shows how a column fills.
 
-Related: [List and list entry](/development/frontend/kit/collections/#list-and-list-entry), [Placeholders](/development/frontend/kit/collections/#placeholders).
+Related: [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Placeholders](/development/ui-kit/collections/#placeholders).
 
 ## Dialog
 
@@ -308,4 +308,4 @@ fn crate_search(list: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
 
 `ui::status_line(text)` takes the text, a `ui::Line`. It has no padding, so the view places it, as the example does with the padding of a column.
 
-Related: [Facts](/development/frontend/kit/facts/), [Progress](#progress).
+Related: [Facts](/development/ui-kit/facts/), [Progress](#progress).

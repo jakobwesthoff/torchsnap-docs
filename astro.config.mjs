@@ -215,20 +215,20 @@ export default defineConfig({
               items: [
                 "development/frontend",
                 "development/frontend/views",
-                {
-                  label: "UI kit",
-                  items: [
-                    "development/frontend/kit",
-                    "development/frontend/kit/layout",
-                    "development/frontend/kit/text",
-                    "development/frontend/kit/collections",
-                    "development/frontend/kit/controls",
-                    "development/frontend/kit/facts",
-                  ],
-                },
                 "development/frontend/inline-views",
                 "development/frontend/settings-panels",
                 "development/frontend/keyboard",
+              ],
+            },
+            {
+              label: "UI Kit",
+              items: [
+                "development/ui-kit",
+                "development/ui-kit/layout",
+                "development/ui-kit/text",
+                "development/ui-kit/collections",
+                "development/ui-kit/controls",
+                "development/ui-kit/facts",
               ],
             },
             "development/packaging",

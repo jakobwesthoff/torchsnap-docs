@@ -5,19 +5,19 @@ sidebar:
   order: 1
 ---
 
-import Screenshot from '../../../../../components/Screenshot.astro';
-import columnDark from '../../../../../assets/screenshots/kit/layout-column-dark.png';
-import columnLight from '../../../../../assets/screenshots/kit/layout-column-light.png';
-import groupDark from '../../../../../assets/screenshots/kit/layout-group-dark.png';
-import groupLight from '../../../../../assets/screenshots/kit/layout-group-light.png';
-import cardDark from '../../../../../assets/screenshots/kit/layout-card-dark.png';
-import cardLight from '../../../../../assets/screenshots/kit/layout-card-light.png';
-import scrollAreaDark from '../../../../../assets/screenshots/kit/layout-scroll-area-dark.png';
-import scrollAreaLight from '../../../../../assets/screenshots/kit/layout-scroll-area-light.png';
-import dividersDark from '../../../../../assets/screenshots/kit/layout-dividers-dark.png';
-import dividersLight from '../../../../../assets/screenshots/kit/layout-dividers-light.png';
+import Screenshot from '../../../../components/Screenshot.astro';
+import columnDark from '../../../../assets/screenshots/kit/layout-column-dark.png';
+import columnLight from '../../../../assets/screenshots/kit/layout-column-light.png';
+import groupDark from '../../../../assets/screenshots/kit/layout-group-dark.png';
+import groupLight from '../../../../assets/screenshots/kit/layout-group-light.png';
+import cardDark from '../../../../assets/screenshots/kit/layout-card-dark.png';
+import cardLight from '../../../../assets/screenshots/kit/layout-card-light.png';
+import scrollAreaDark from '../../../../assets/screenshots/kit/layout-scroll-area-dark.png';
+import scrollAreaLight from '../../../../assets/screenshots/kit/layout-scroll-area-light.png';
+import dividersDark from '../../../../assets/screenshots/kit/layout-dividers-dark.png';
+import dividersLight from '../../../../assets/screenshots/kit/layout-dividers-light.png';
 
-The layout blocks of the [UI kit](/development/frontend/kit/) hold other content and separate it. A column stacks it, a group frames it, a card frames one answer, a scroll area scrolls it, and dividers and spacers set it apart.
+The layout blocks of the [UI Kit](/development/ui-kit/) hold other content and separate it. A column stacks it, a group frames it, a card frames one answer, a scroll area scrolls it, and dividers and spacers set it apart.
 
 The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
 
@@ -126,7 +126,7 @@ fn appearance() -> ui::Primitive<Msg> {
 
 The group adds no padding to its children. Each row sets its own, as the example does with a column.
 
-Related: [Column](#column), [Dividers and spacer](#dividers-and-spacer), [Badge](/development/frontend/kit/controls/#badge).
+Related: [Column](#column), [Dividers and spacer](#dividers-and-spacer), [Badge](/development/ui-kit/controls/#badge).
 
 ## Card
 
@@ -167,11 +167,11 @@ fn conversion_answer() -> ui::Primitive<Msg> {
 }
 ```
 
-`ui::card(child)` has one argument, the child. A child taller than the card keeps its start, and the card cuts its end. Inside an actionable, the card marks the selection as a [list entry](/development/frontend/kit/collections/#list-and-list-entry) does.
+`ui::card(child)` has one argument, the child. A child taller than the card keeps its start, and the card cuts its end. Inside an actionable, the card marks the selection as a [list entry](/development/ui-kit/collections/#list-and-list-entry) does.
 
 The tab group matters because a lone actionable never takes the search field's <kbd>Enter</kbd>. [Keyboard and focus](/development/frontend/keyboard/) explains tab stops.
 
-Related: [Group](#group), [Facts](/development/frontend/kit/facts/).
+Related: [Group](#group), [Facts](/development/ui-kit/facts/).
 
 ## Scroll area
 
@@ -211,7 +211,7 @@ fn changelog(releases: Vec<ui::Primitive<Msg>>) -> ui::Primitive<Msg> {
 
 <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll the area while the search field has focus once you mark it with `.scrolled_by_search_field()`. A view marks at most one area in each layer. [Other components](/development/frontend/views/#other-components) in the views page has the details.
 
-Related: [Column](#column), [Long text](/development/frontend/kit/text/#long-text), [List with detail](/development/frontend/kit/collections/#list-with-detail).
+Related: [Column](#column), [Long text](/development/ui-kit/text/#long-text), [List with detail](/development/ui-kit/collections/#list-with-detail).
 
 ## Dividers and spacer
 
@@ -276,4 +276,4 @@ fn release_summary(title: ui::Primitive<Msg>, buttons: ui::Primitive<Msg>) -> ui
 
 Setting `sizing.grow` to 1 makes the column take the free height. The spacer takes what the title and the buttons leave, so the buttons end at the bottom. The least height of 0 lets the column get shorter than its content when the view has less room.
 
-Related: [Column](#column), [Group](#group), [Empty state](/development/frontend/kit/controls/#empty-state).
+Related: [Column](#column), [Group](#group), [Empty state](/development/ui-kit/controls/#empty-state).

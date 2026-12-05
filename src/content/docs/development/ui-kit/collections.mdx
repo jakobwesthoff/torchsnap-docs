@@ -5,21 +5,21 @@ sidebar:
   order: 3
 ---
 
-import Screenshot from '../../../../../components/Screenshot.astro';
-import listDark from '../../../../../assets/screenshots/kit/collections-list-dark.png';
-import listLight from '../../../../../assets/screenshots/kit/collections-list-light.png';
-import detailDark from '../../../../../assets/screenshots/kit/collections-list-with-detail-dark.png';
-import detailLight from '../../../../../assets/screenshots/kit/collections-list-with-detail-light.png';
-import gridDark from '../../../../../assets/screenshots/kit/collections-grid-dark.png';
-import gridLight from '../../../../../assets/screenshots/kit/collections-grid-light.png';
-import sectionsDark from '../../../../../assets/screenshots/kit/collections-sections-dark.png';
-import sectionsLight from '../../../../../assets/screenshots/kit/collections-sections-light.png';
-import placeholdersDark from '../../../../../assets/screenshots/kit/collections-placeholders-dark.png';
-import placeholdersLight from '../../../../../assets/screenshots/kit/collections-placeholders-light.png';
-import placeholdersDetailDark from '../../../../../assets/screenshots/kit/collections-placeholders-detail-dark.png';
-import placeholdersDetailLight from '../../../../../assets/screenshots/kit/collections-placeholders-detail-light.png';
+import Screenshot from '../../../../components/Screenshot.astro';
+import listDark from '../../../../assets/screenshots/kit/collections-list-dark.png';
+import listLight from '../../../../assets/screenshots/kit/collections-list-light.png';
+import detailDark from '../../../../assets/screenshots/kit/collections-list-with-detail-dark.png';
+import detailLight from '../../../../assets/screenshots/kit/collections-list-with-detail-light.png';
+import gridDark from '../../../../assets/screenshots/kit/collections-grid-dark.png';
+import gridLight from '../../../../assets/screenshots/kit/collections-grid-light.png';
+import sectionsDark from '../../../../assets/screenshots/kit/collections-sections-dark.png';
+import sectionsLight from '../../../../assets/screenshots/kit/collections-sections-light.png';
+import placeholdersDark from '../../../../assets/screenshots/kit/collections-placeholders-dark.png';
+import placeholdersLight from '../../../../assets/screenshots/kit/collections-placeholders-light.png';
+import placeholdersDetailDark from '../../../../assets/screenshots/kit/collections-placeholders-detail-dark.png';
+import placeholdersDetailLight from '../../../../assets/screenshots/kit/collections-placeholders-detail-light.png';
 
-The collection blocks of the [UI kit](/development/frontend/kit/) show many items. They are lists of entries, lists beside the detail of a selection, grids of cells, sections in a list and the placeholders of items on their way. A list and a grid draw only the rows or cells in view.
+The collection blocks of the [UI Kit](/development/ui-kit/) show many items. They are lists of entries, lists beside the detail of a selection, grids of cells, sections in a list and the placeholders of items on their way. A list and a grid draw only the rows or cells in view.
 
 The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
 
@@ -80,7 +80,7 @@ fn file_search(files: &[File]) -> ui::Primitive<Msg> {
 
 The views page covers lists in depth: [Lists](/development/frontend/views/#lists), [Rows and list entries](/development/frontend/views/#rows-and-list-entries), [Filtering a list](/development/frontend/views/#filtering-a-list) and [Long lists](/development/frontend/views/#long-lists).
 
-Related: [Sections](#sections), [List with detail](#list-with-detail), [Badge](/development/frontend/kit/controls/#badge), [Empty state](/development/frontend/kit/controls/#empty-state).
+Related: [Sections](#sections), [List with detail](#list-with-detail), [Badge](/development/ui-kit/controls/#badge), [Empty state](/development/ui-kit/controls/#empty-state).
 
 ## List with detail
 
@@ -133,7 +133,7 @@ The pane adds no padding and clips. You lay the detail out yourself. `ui::DETAIL
 
 The search field scrolls the detail only if you mark its scrolling `div` with `.scrolled_by_search_field()`, as the example does. The views page describes the pane under [A detail beside the list](/development/frontend/views/#a-detail-beside-the-list).
 
-Related: [List and list entry](#list-and-list-entry), [Facts](/development/frontend/kit/facts/), [Scroll area](/development/frontend/kit/layout/#scroll-area).
+Related: [List and list entry](#list-and-list-entry), [Facts](/development/ui-kit/facts/), [Scroll area](/development/ui-kit/layout/#scroll-area).
 
 ## Grid
 
@@ -238,7 +238,7 @@ fn tasks(tasks: &[Task]) -> ui::Primitive<Msg> {
 
 Each header is `ui::SECTION_HEIGHT` (28 points) high. The sections must start in order, one at most per row, and none may start past the last row, or Torchsnap refuses the tree.
 
-Related: [List and list entry](#list-and-list-entry), [Badge](/development/frontend/kit/controls/#badge).
+Related: [List and list entry](#list-and-list-entry), [Badge](/development/ui-kit/controls/#badge).
 
 ## Placeholders
 
@@ -280,4 +280,4 @@ fn loading_inbox(list: ui::List<Msg>) -> ui::Primitive<Msg> {
 
 The placeholders show after 150 ms. Under the system's Reduce Motion setting they stand still.
 
-Related: [List and list entry](#list-and-list-entry), [List with detail](#list-with-detail), [Grid](#grid), [Spinner](/development/frontend/kit/controls/#spinner).
+Related: [List and list entry](#list-and-list-entry), [List with detail](#list-with-detail), [Grid](#grid), [Spinner](/development/ui-kit/controls/#spinner).

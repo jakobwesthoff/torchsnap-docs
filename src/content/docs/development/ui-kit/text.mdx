@@ -5,19 +5,19 @@ sidebar:
   order: 2
 ---
 
-import Screenshot from '../../../../../components/Screenshot.astro';
-import textDark from '../../../../../assets/screenshots/kit/text-text-dark.png';
-import textLight from '../../../../../assets/screenshots/kit/text-text-light.png';
-import longTextDark from '../../../../../assets/screenshots/kit/text-long-text-dark.png';
-import longTextLight from '../../../../../assets/screenshots/kit/text-long-text-light.png';
-import codeDark from '../../../../../assets/screenshots/kit/text-code-dark.png';
-import codeLight from '../../../../../assets/screenshots/kit/text-code-light.png';
-import markdownDark from '../../../../../assets/screenshots/kit/text-markdown-dark.png';
-import markdownLight from '../../../../../assets/screenshots/kit/text-markdown-light.png';
-import timeDark from '../../../../../assets/screenshots/kit/text-time-dark.png';
-import timeLight from '../../../../../assets/screenshots/kit/text-time-light.png';
+import Screenshot from '../../../../components/Screenshot.astro';
+import textDark from '../../../../assets/screenshots/kit/text-text-dark.png';
+import textLight from '../../../../assets/screenshots/kit/text-text-light.png';
+import longTextDark from '../../../../assets/screenshots/kit/text-long-text-dark.png';
+import longTextLight from '../../../../assets/screenshots/kit/text-long-text-light.png';
+import codeDark from '../../../../assets/screenshots/kit/text-code-dark.png';
+import codeLight from '../../../../assets/screenshots/kit/text-code-light.png';
+import markdownDark from '../../../../assets/screenshots/kit/text-markdown-dark.png';
+import markdownLight from '../../../../assets/screenshots/kit/text-markdown-light.png';
+import timeDark from '../../../../assets/screenshots/kit/text-time-dark.png';
+import timeLight from '../../../../assets/screenshots/kit/text-time-light.png';
 
-The text blocks of the [UI kit](/development/frontend/kit/) show words, lines of any length, code, markdown and moments in time. `text`, `markdown` and `time` are primitives. `long_text` and `code` are kit components.
+The text blocks of the [UI Kit](/development/ui-kit/) show words, lines of any length, code, markdown and moments in time. `text`, `markdown` and `time` are primitives. `long_text` and `code` are kit components.
 
 The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
 
@@ -112,7 +112,7 @@ fn file_text(lines: Vec<String>) -> ui::Primitive<Msg> {
 
 A long text does not wrap, and each line scrolls sideways. The lines are read, not chosen, so the search field's arrows and <kbd>Enter</kbd> pass by them.
 
-Related: [Code](#code), [Scroll area](/development/frontend/kit/layout/#scroll-area).
+Related: [Code](#code), [Scroll area](/development/ui-kit/layout/#scroll-area).
 
 ## Code
 
@@ -139,7 +139,7 @@ fn snippet(source: &str) -> ui::Primitive<Msg> {
 - `text`: a `ui::Block`.
 - `wrap`: whether the lines wrap at the area's width instead of scrolling sideways. It starts as `false`.
 
-A wrapped code is one text as tall as its lines. It scrolls with what holds it, such as a [scroll area](/development/frontend/kit/layout/#scroll-area). The clipboard picture under [List with detail](/development/frontend/kit/collections/#list-with-detail) shows one.
+A wrapped code is one text as tall as its lines. It scrolls with what holds it, such as a [scroll area](/development/ui-kit/layout/#scroll-area). The clipboard picture under [List with detail](/development/ui-kit/collections/#list-with-detail) shows one.
 
 Related: [Long text](#long-text), [Markdown](#markdown).
 
@@ -207,6 +207,6 @@ fn last_backup(unix_seconds: i64) -> ui::Primitive<Msg> {
 - `style`: `Relative` (the default), `Date` or `DateTime`. `Relative` reads "just now", "3 min ago", "2 h ago" or "yesterday", and a date from the day before yesterday on. `Date` reads `2026-12-01` and `DateTime` reads `2026-12-03 18:44`.
 - `size`, `weight`, `family` and `color`: as for a [text](#text).
 
-A list entry takes a relative time as a subtitle or an accessory, and [facts](/development/frontend/kit/facts/) take one as a value, so those need no `time` of their own.
+A list entry takes a relative time as a subtitle or an accessory, and [facts](/development/ui-kit/facts/) take one as a value, so those need no `time` of their own.
 
-Related: [Text](#text), [List and list entry](/development/frontend/kit/collections/#list-and-list-entry).
+Related: [Text](#text), [List and list entry](/development/ui-kit/collections/#list-and-list-entry).
