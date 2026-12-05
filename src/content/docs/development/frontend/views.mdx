@@ -451,8 +451,8 @@ fn view(&self) -> ui::Primitive<Msg> {
     ))
 }
 
-/// Over the pane's whole height, the note's text in a scroll area that
-/// Ctrl+D and Ctrl+U scroll from the search field, and under it, out of
+/// Over the pane's whole height, the note's text in a scroll area marked
+/// for Ctrl+D and Ctrl+U in the search field, and under it, out of
 /// the scrolling, its facts.
 fn detail(note: &Note) -> ui::Primitive<Msg> {
     let body = ui::Primitive::from(ui::primitives::MarkdownProps {
@@ -474,7 +474,7 @@ fn detail(note: &Note) -> ui::Primitive<Msg> {
         ui::tokens::TextSize::Base,
     );
     let mut detail = ui::column(ui::Column::new(vec![
-        ui::scroll_area(note.id.as_str(), vec![content]),
+        ui::scroll_area(note.id.as_str(), vec![content]).scrolled_by_search_field(),
         ui::horizontal_divider(),
         facts,
     ]));
@@ -499,7 +499,8 @@ starts at its top.
 - `ui::scroll_area(key, children)` is a column that takes the free height of
   its parent and scrolls vertically. <kbd>Ctrl</kbd>+<kbd>D</kbd> and
   <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll it by half its height while the search
-  field has focus, so a view holds at most one. `key` keeps its offset from
+  field has focus, once it is marked with `.scrolled_by_search_field()`; a
+  view marks at most one area per layer, its base and each overlay. `key` keeps its offset from
   tree to tree, and a new key starts at the top.
 - What does not fit the view's area and is not in a scroll area, a list or a
   grid is clipped.

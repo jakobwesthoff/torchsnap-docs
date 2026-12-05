@@ -143,10 +143,15 @@ by that stop's selection.
 <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll a part of
 the view while the search field has focus:
 
-- A scrolling `div` marked `scroll_from_field` scrolls by half its height. The
-  kit's `ui::scroll_area` is such a `div`, and a view holds at most one. The
+- A scrolling `div` marked `scrolled_by_search_field` scrolls by half its height.
+  The author marks it on purpose with `.scrolled_by_search_field()`, as on
+  the kit's `ui::scroll_area`, which is not marked by itself, so a view may
+  hold several scroll areas. A view marks at most one `div` in its base
+  layer and at most one inside an overlay, and while an overlay shows, only
+  its marked `div` scrolls. `ui::list_with_detail` marks a detail that is a
+  scrolling `div`. The
   [Clipboard Manager](/start/gadgets/clipboard-manager/)'s detail scrolls in
-  one.
+  a marked one.
 - A view without one scrolls its first list of lines to read, such as
   unwrapped [code](/development/frontend/views/#other-components). It moves by
   half its height, as a scrolling `div` does.
