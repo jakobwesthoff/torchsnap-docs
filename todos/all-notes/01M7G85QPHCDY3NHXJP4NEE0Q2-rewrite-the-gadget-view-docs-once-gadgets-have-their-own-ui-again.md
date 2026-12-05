@@ -18,7 +18,7 @@ Valid for the GPUI build, first written on 2026-11-15. The gadget author pages a
 
 Check each against the code before writing.
 
-- Renderer (torchsnap `30bbbd8b9`): a grid child's span and start go along the grid's tracks, which `development/frontend/index.mdx` does not say (it says a `div` lays out as a grid of equal columns or rows). An actionable or animation wrapper takes its child's sizing. The same page names a colour per state for `text`, `time` and `icon`; check that it says that disabled wins over hover and pressed.
+- Renderer (torchsnap `30bbbd8b9`): the grid span and start rule and the sizing an actionable or a pulsing `animate` takes over from its child are on the UI Kit pages `div.mdx` and `interaction.mdx` now. `development/frontend/index.mdx` still says only that a `div` lays out as a grid of equal columns or rows. It names a colour per state for `text`, `time` and `icon`; check that it says that disabled wins over hover and pressed.
 - The emoji picker draws its own caption as `base` text on a 28 pt row (torchsnap `e413b4c2`). `development/frontend/views.mdx` describes the selection event this caption is built from and can carry the example.
 
 ## Gadget user pages

@@ -1,0 +1,257 @@
+---
+title: Layout with div
+description: The div primitive as a flex container and as a grid, with its layout, sizing, look and overflow.
+sidebar:
+  order: 6
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+import divDark from '../../../../assets/screenshots/kit/primitives-div-dark.png';
+import divLight from '../../../../assets/screenshots/kit/primitives-div-light.png';
+import divGridDark from '../../../../assets/screenshots/kit/primitives-div-grid-dark.png';
+import divGridLight from '../../../../assets/screenshots/kit/primitives-div-grid-light.png';
+
+The `div` is the container primitive of the [UI Kit](/development/ui-kit/). It lays out its children as a flex line or as a grid, and it has a look, a look for each state and an overflow for each axis. The kit's [column](/development/ui-kit/layout/#column) is a `div`, and so is a row, which the kit has no block for.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+A `div` is `ui::primitives::DivProps`. You turn it into a node with `ui::Primitive::from`, as [Gadget UI](/development/frontend/#one-calling-convention) describes.
+
+## Div as a flex container
+
+A `div` lays its children out as a flex line, with the rules of CSS flexbox and CSS's defaults. The line is horizontal, the children stretch across it, and there is no gap and no padding.
+
+<Screenshot
+  dark={divDark}
+  light={divLight}
+  alt="A service card with a server icon, the name api-gateway and a Running badge, a row of five tags and two buttons, above three boxes of equal width with a figure each and a list of recent events"
+/>
+
+The card in the picture is a vertical `div` with padding, a gap, a fill and a border:
+
+```rust
+use ui::primitives::{DivProps, Layout};
+use ui::tokens::{Axis, Color, Look, Radius, Style};
+
+fn service_card(header: ui::Primitive<Msg>, tags: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
+    ui::Primitive::from(DivProps {
+        layout: Layout {
+            axis: Axis::Vertical,
+            gap: ui::Space::Points(16.0),
+            padding: ui::Edges::all(ui::Space::Points(18.0)),
+            ..Layout::default()
+        },
+        look: Look {
+            base: Style {
+                fill: Some(Color::SurfaceSubtle),
+                border: Some(Color::Border),
+                radius: Some(Radius::TwoXl),
+                ..Style::default()
+            },
+            ..Look::default()
+        },
+        children: vec![header, tags],
+        ..DivProps::default()
+    })
+}
+```
+
+The header keeps its name at the start and its badge at the end. `align` places the children across the line and `justify` along it:
+
+```rust
+use ui::primitives::{DivProps, Layout, TextProps};
+use ui::tokens::{Align, Justify, Scale};
+
+fn header() -> ui::Primitive<Msg> {
+    let name = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized("api-gateway"),
+        ..Default::default()
+    });
+    ui::Primitive::from(DivProps {
+        layout: Layout {
+            align: Align::Center,
+            justify: Justify::SpaceBetween,
+            ..Layout::default()
+        },
+        children: vec![name, ui::badge("Running", Scale::Success)],
+        ..DivProps::default()
+    })
+}
+```
+
+`Align::Center` centres the children from top to bottom. `Justify::SpaceBetween` puts the first child at the start and the last at the end. A [spacer](/development/ui-kit/layout/#dividers-and-spacer) between two children does the same.
+
+The tags start a new line when they do not fit. That is `wrap`:
+
+```rust
+use ui::primitives::{DivProps, Layout};
+
+fn tag_row(tags: Vec<ui::Primitive<Msg>>) -> ui::Primitive<Msg> {
+    ui::Primitive::from(DivProps {
+        layout: Layout {
+            wrap: true,
+            gap: ui::Space::Points(8.0),
+            ..Layout::default()
+        },
+        children: tags,
+        ..DivProps::default()
+    })
+}
+```
+
+The three figures share the width. Each box takes `grow` 1 from a `basis` of 0 points, so the boxes share the width evenly. A box whose content is wider than its share keeps that width, as a `div` does not shrink below its content. The children stretch, so the boxes are as high as the tallest:
+
+```rust
+use ui::primitives::{DivProps, Sizing};
+
+fn figures(figures: Vec<ui::Primitive<Msg>>) -> ui::Primitive<Msg> {
+    let boxes = figures
+        .into_iter()
+        .map(|figure| {
+            ui::Primitive::from(DivProps {
+                sizing: Sizing {
+                    grow: 1.0,
+                    basis: ui::Size::Points(0.0),
+                    ..Sizing::default()
+                },
+                children: vec![figure],
+                ..DivProps::default()
+            })
+        })
+        .collect();
+    ui::Primitive::from(DivProps {
+        children: boxes,
+        ..DivProps::default()
+    })
+}
+```
+
+A `div` has these fields:
+
+| Field | What it sets |
+|---|---|
+| `key` | Keeps the offset of a scrolling `div` from tree to tree. |
+| `layout` | How the children are placed. |
+| `sizing` | How the `div` sizes itself in its parent. |
+| `overflow` | What happens to content larger than the `div`, for each axis. |
+| `look` | The fill, the border and the radius, and what changes in each state. |
+| `scrolled_by_search_field` | Lets <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll the `div`. |
+| `children` | The primitives inside. |
+
+`ui::primitives::Layout` places the children:
+
+| Field | What it sets |
+|---|---|
+| `display` | `Display::Flex` (the default) or `Display::Grid`. |
+| `axis` | `Axis::Horizontal` (the default) or `Axis::Vertical`. |
+| `align` | Where children sit across the line: `Start`, `Center`, `End` or `Stretch` (the default). |
+| `justify` | Where children sit along the line: `Start` (the default), `Center`, `End`, `SpaceBetween` or `SpaceAround`. |
+| `gap` | The space between children, in a `ui::Space`. It starts at 0. |
+| `row_gap` | The space between rows instead of `gap`, such as between the lines of a wrapping row. |
+| `wrap` | Whether children start a new line when they do not fit. It starts as `false`. |
+| `padding` | The space inside the edges, in a `ui::Edges<ui::Space>`. |
+
+A `ui::Space` is `Points(f32)` or `Fraction(f32)`. A fraction is a share of the parent.
+
+`ui::primitives::Sizing` sizes the `div`:
+
+| Field | What it sets |
+|---|---|
+| `grow` | The share of the free room the `div` takes. It starts at 0. |
+| `shrink` | How much the `div` gives up when the room is short. It starts at 1. |
+| `basis` | The size the `div` starts from, a `ui::Size`. It starts at `Auto`. |
+| `size`, `min`, `max` | A width and a height, each a `ui::Size`. |
+| `aspect` | Width over height, kept when the layout gives one side. |
+
+A `ui::Size` is `Auto`, `Points(f32)` or `Fraction(f32)`. A `div` does not shrink below its content.
+
+`overflow` takes `Visible` (the default), `Hidden`, `Scroll` or `Auto` for `x` and for `y`. `Hidden` cuts the content at the edge. The cut is a rectangle and does not follow rounded corners.
+
+`Scroll` and `Auto` scroll the `div`, and `Scroll` always shows the scrollbar. A `div` that scrolls is a stop of <kbd>Tab</kbd>. [Keyboard and focus](/development/frontend/keyboard/#tab-stops) describes the stops.
+
+A `look` has a `base` style and an optional style for each of `hover`, `selected`, `focused`, `pressed` and `disabled`. A style has `fill`, `border`, `border_sides`, `border_width` and `radius`. A state style sets only what it changes. The state comes from the nearest [actionable](/development/ui-kit/interaction/#actionable) above the `div`. `focus_ring` draws the focus ring around the `div` while that actionable has the focus.
+
+Torchsnap refuses a tree with a `div` that breaks one of these rules:
+
+- A `div` that scrolls has a `key`.
+- A `div` with `focus_ring` does not clip or scroll.
+- A `div` with a `pressed` look has an actionable above it.
+- `scrolled_by_search_field` is set only on a `div` that scrolls vertically, on at most one `div` in the view and at most one in an overlay.
+
+The values have bounds. A length is 0 to 4096 points, or a fraction from 0 to 1. `grow` and `shrink` are 0 or more, `aspect` is 0.25 to 4 and a border is 0 to 4 points wide.
+
+A container holds at most 256 children. A tree holds at most 2 000 nodes and goes 24 levels deep. [Limits](/development/frontend/#limits) in Gadget UI lists them all.
+
+Related: [Column](/development/ui-kit/layout/#column), [Dividers and spacer](/development/ui-kit/layout/#dividers-and-spacer), [Layout and look](/development/frontend/#layout-and-look) in Gadget UI.
+
+## Div as a grid
+
+A grid `div` has equal tracks. Set `layout.display` to `Display::Grid` with a number of tracks. A child takes one track, spans several or names the track it starts at.
+
+<Screenshot
+  dark={divGridDark}
+  light={divGridLight}
+  alt="A weekly summary of tiles in three columns: three figures in a row, a bar chart over two columns beside a coverage figure, and a release note over all three columns"
+/>
+
+The summary has three columns. The chart spans two of them and the release note spans all three:
+
+```rust
+use ui::primitives::{DivProps, Layout, Sizing};
+use ui::tokens::{Display, Grid, TrackMin, Tracks};
+
+fn tile(span: u16, content: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
+    ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            span,
+            ..Sizing::default()
+        },
+        children: vec![content],
+        ..DivProps::default()
+    })
+}
+
+fn weekly_summary(
+    [builds, deploys, failures, chart, coverage, release]: [ui::Primitive<Msg>; 6],
+) -> ui::Primitive<Msg> {
+    ui::Primitive::from(DivProps {
+        layout: Layout {
+            display: Display::Grid(Grid {
+                tracks: Tracks::Columns,
+                count: 3,
+                min: TrackMin::Zero,
+            }),
+            gap: ui::Space::Points(12.0),
+            ..Layout::default()
+        },
+        children: vec![
+            tile(1, builds),
+            tile(1, deploys),
+            tile(1, failures),
+            tile(2, chart),
+            tile(1, coverage),
+            tile(3, release),
+        ],
+        ..DivProps::default()
+    })
+}
+```
+
+Each tile goes after the previous one. The first three fill the first row. The chart takes the first two columns of the next row and the coverage figure the third. The release note spans all three, so it starts a row of its own.
+
+`ui::tokens::Grid` takes these fields:
+
+- `tracks`: `Tracks::Columns` (the default) or `Tracks::Rows`. It says what `count` counts.
+- `count`: the number of equal tracks.
+- `min`: `TrackMin::Zero` (the default) lets the tracks share the room evenly, even when that makes them narrower than their content. `TrackMin::Content` keeps each track as wide as its widest content.
+
+A child sets two fields of its `sizing`:
+
+- `span`: the tracks the child takes. It starts at 1.
+- `start`: the line the child starts at, counted from 1. Without it the grid places the child after the previous one.
+
+`span` and `start` count along the tracks of the grid only, so in a grid of columns `span: 2` takes two columns of one row. Under a flex parent they do nothing. A grid has 1 to 24 tracks, a child spans 1 to 24 of them and a `start` is 1 to 25.
+
+Free track sizes are not offered. A grid always has `count` equal tracks.
+
+Related: [Grid](/development/ui-kit/collections/#grid) for a long collection of cells, [Virtual grid](/development/ui-kit/virtual-collections/#virtual-grid).

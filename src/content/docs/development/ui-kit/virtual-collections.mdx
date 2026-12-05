@@ -1,0 +1,265 @@
+---
+title: Virtual collections
+description: The virtual_list and virtual_grid primitives, which draw only the rows or cells in view, with their own row heights, sections and cells.
+sidebar:
+  order: 9
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+import virtualListDark from '../../../../assets/screenshots/kit/primitives-virtual-list-dark.png';
+import virtualListLight from '../../../../assets/screenshots/kit/primitives-virtual-list-light.png';
+import virtualGridDark from '../../../../assets/screenshots/kit/primitives-virtual-grid-dark.png';
+import virtualGridLight from '../../../../assets/screenshots/kit/primitives-virtual-grid-light.png';
+
+The `virtual_list` and `virtual_grid` primitives of the [UI Kit](/development/ui-kit/) hold collections of any length. They draw only the rows or cells in view. The kit's [list](/development/ui-kit/collections/#list-and-list-entry) and [grid](/development/ui-kit/collections/#grid) are built from them.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+You turn the props of each primitive, from `ui::primitives`, into a node with `ui::Primitive::from`.
+
+## Virtual list
+
+A `virtual_list` is a list in which every row is `row_height` points high and every section header `section_height`. Torchsnap places each row from its index without measuring it. A row is any tree of primitives, cut to the row height.
+
+<Screenshot
+  dark={virtualListDark}
+  light={virtualListLight}
+  alt="An agenda in two sections, Today and Tomorrow. Each row shows a time, a coloured bar, a title and a place, and the first row is selected"
+/>
+
+An agenda row is an actionable around a `div` with a time, a bar and two lines of text. The `div` is as high as the list's rows:
+
+```rust
+use ui::primitives::{ActionableProps, DivProps, Layout, Sizing, TextProps};
+use ui::tokens::{Align, Color, Family, Scale, Step};
+
+fn event_row(index: usize, time: &str, title: &str, tone: Scale) -> ui::Primitive<Msg> {
+    let bar = ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Points(4.0),
+                height: ui::Size::Points(34.0),
+            },
+            ..Sizing::default()
+        },
+        look: ui::tokens::Look {
+            base: ui::tokens::Style {
+                fill: Some(tone.step(Step::of(9))),
+                radius: Some(ui::tokens::Radius::Full),
+                ..ui::tokens::Style::default()
+            },
+            ..ui::tokens::Look::default()
+        },
+        ..DivProps::default()
+    });
+    let clock = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized(time),
+        family: Family::Mono,
+        color: Color::TextSecondary,
+        ..Default::default()
+    });
+    let name = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized(title),
+        ..Default::default()
+    });
+    ui::Primitive::from(ActionableProps {
+        key: format!("event-{index}"),
+        label: title.into(),
+        actions: Actions::new().primary("Open event", Msg::Open(title.into())),
+        disabled: false,
+        query_preview: None,
+        child: ui::Primitive::from(DivProps {
+            layout: Layout {
+                align: Align::Center,
+                gap: ui::Space::Points(14.0),
+                ..Layout::default()
+            },
+            sizing: Sizing {
+                size: ui::Dimensions {
+                    width: ui::Size::Auto,
+                    height: ui::Size::Points(60.0),
+                },
+                ..Sizing::default()
+            },
+            children: vec![clock, bar, name],
+            ..DivProps::default()
+        }),
+    })
+}
+```
+
+The list takes the rows, the heights and where each section starts. `ui::primitives::Section` has a `title` and the index of its `first` row. The agenda has two sections, Today from the first row and Tomorrow from the fifth:
+
+```rust
+use ui::primitives::{Section, VirtualListProps};
+
+fn agenda(rows: Vec<ui::Primitive<Msg>>, placeholder: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
+    ui::Primitive::from(VirtualListProps {
+        key: "agenda".into(),
+        label: "Agenda".into(),
+        row_height: 60.0,
+        section_height: Some(36.0),
+        total: rows.len() as u32,
+        offset: 0,
+        rows: rows.into(),
+        sections: vec![
+            Section { title: "Today".into(), first: 0 },
+            Section { title: "Tomorrow".into(), first: 4 },
+        ],
+        placeholder,
+        scroll_x: false,
+        reading: false,
+        active: true,
+    })
+}
+```
+
+`ui::primitives::VirtualListProps` takes these fields:
+
+| Field | What it sets |
+|---|---|
+| `key` | Names the list's excerpt and keeps its scroll offset. |
+| `label` | What a screen reader names the list by. |
+| `row_height` | The height of every row, in points. |
+| `section_height` | The height of every section header. A list with sections needs it. |
+| `total` | The number of rows in the whole list. |
+| `offset` | The index of the first row in `rows`. It starts at 0. |
+| `rows` | The rows, built or as a `ui::RowSource`. |
+| `sections` | The sections. Each has a `title` and the index of its `first` row. |
+| `placeholder` | The node drawn for every row the gadget has not sent yet. |
+| `scroll_x` | Whether the rows scroll sideways together. |
+| `reading` | Whether the rows are lines to read, such as code, and not items to choose. |
+| `active` | Whether the list takes the keys of the search field. |
+
+A view returns every row. For a list that fits, set `total` to the number of rows and `offset` to 0, as `ui::list` does. For a long list the SDK cuts the rows to the excerpt that Torchsnap asked for and sets `total` and `offset`. [Long lists](/development/frontend/views/#long-lists) in Views describes the excerpts and the `ui::RowSource` that builds only the rows an excerpt sends.
+
+`scroll_x` makes the rows keep the whole width of their content. The list is as wide as the widest row it has drawn so far. `reading` makes the list scroll by pixels, and the list is never the stop that takes the keys of the search field. The kit's [long text](/development/ui-kit/text/#long-text) and [code](/development/ui-kit/text/#code) without wrapping set both.
+
+A list has these limits:
+
+- `row_height` and `section_height` are 16 to 400 points.
+- A list with sections has a `section_height`. The sections start in order, one at most for each row, and none starts past the last row.
+- A list has at most 4 096 sections.
+- One excerpt holds at most 512 rows within 1 000 nodes.
+- A list is at most 2^24 (16 777 216) points high. Its height is the rows times `row_height` plus the sections times `section_height`.
+- A list marked `reading` is never `active`.
+
+A row that is selectable is an actionable at its root, and its key is the item's key. Torchsnap refuses an actionable anywhere else in a row. A row without an actionable shows no selection and runs nothing.
+
+Related: [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Sections](/development/ui-kit/collections/#sections), [Actionable](/development/ui-kit/interaction/#actionable), [Virtual grid](#virtual-grid).
+
+## Virtual grid
+
+A `virtual_grid` is a grid that draws only the rows of cells in view. Torchsnap fits as many columns of at least `min_cell_width` points as the width holds, shares the width evenly between them and makes each cell `aspect` times as wide as high.
+
+<Screenshot
+  dark={virtualGridDark}
+  light={virtualGridLight}
+  alt="A grid of twelve colour swatches in four columns, the steps of the accent scale, each with its name and its job under it. The ninth swatch is selected"
+/>
+
+A cell of the picture is an actionable around a `div` with a swatch and two lines of text. The `div` fills the cell, and the swatch takes the room the text leaves:
+
+```rust
+use ui::primitives::{ActionableProps, DivProps, Layout, Sizing, TextProps};
+use ui::tokens::{Axis, Color, Look, Radius, Scale, Step, Style};
+
+fn step_cell(step: u8, job: &str) -> ui::Primitive<Msg> {
+    let swatch = ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            grow: 1.0,
+            ..Sizing::default()
+        },
+        look: Look {
+            base: Style {
+                fill: Some(Scale::Accent.step(Step::of(step))),
+                radius: Some(Radius::Md),
+                ..Style::default()
+            },
+            ..Look::default()
+        },
+        ..DivProps::default()
+    });
+    let title = format!("Accent {step}");
+    let name = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized(&title),
+        ..Default::default()
+    });
+    let job = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized(job),
+        color: Color::TextSecondary,
+        ..Default::default()
+    });
+    ui::Primitive::from(ActionableProps {
+        key: format!("accent-{step}"),
+        label: title.into(),
+        actions: Actions::new().primary("Copy token", Msg::Copy(step.to_string())),
+        disabled: false,
+        query_preview: None,
+        child: ui::Primitive::from(DivProps {
+            layout: Layout {
+                axis: Axis::Vertical,
+                gap: ui::Space::Points(8.0),
+                padding: ui::Edges::all(ui::Space::Points(10.0)),
+                ..Layout::default()
+            },
+            sizing: Sizing {
+                size: ui::Dimensions {
+                    width: ui::Size::Fraction(1.0),
+                    height: ui::Size::Fraction(1.0),
+                },
+                ..Sizing::default()
+            },
+            children: vec![swatch, name, job],
+            ..DivProps::default()
+        }),
+    })
+}
+```
+
+The grid takes the cells and the size of a cell:
+
+```rust
+use ui::primitives::VirtualGridProps;
+
+fn accent_steps(cells: Vec<ui::Primitive<Msg>>, placeholder: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
+    ui::Primitive::from(VirtualGridProps {
+        key: "steps".into(),
+        label: "Steps of the accent scale".into(),
+        min_cell_width: 150.0,
+        aspect: 1.2,
+        total: cells.len() as u32,
+        offset: 0,
+        cells: cells.into(),
+        placeholder,
+        active: true,
+    })
+}
+```
+
+`ui::primitives::VirtualGridProps` takes these fields:
+
+| Field | What it sets |
+|---|---|
+| `key` | Names the grid's excerpt and keeps its scroll offset. |
+| `label` | What a screen reader names the grid by. |
+| `min_cell_width` | The narrowest a cell gets, in points. |
+| `aspect` | A cell's width over its height. |
+| `total` | The number of cells in the whole grid. |
+| `offset` | The index of the first cell in `cells`. It starts at 0. |
+| `cells` | The cells, built or as a `ui::RowSource`. |
+| `placeholder` | The node drawn for every cell the gadget has not sent yet. |
+| `active` | Whether the grid takes the keys of the search field. |
+
+`total`, `offset` and `cells` work as they do for a list. A grid has no sections.
+
+A grid has these limits:
+
+- `min_cell_width` is 16 to 400 points and `aspect` is 0.25 to 4.
+- One excerpt holds at most 512 cells within 1 000 nodes.
+- A grid is at most 2^24 (16 777 216) points high. Each cell counts as `2 × min_cell_width / aspect` points, since a column is narrower than twice the minimum width.
+- A grid draws no cell in a `div` of width 0.
+
+A cell is an actionable at its root, as a row is. The grid takes all four arrow keys while it has more than one column. Torchsnap draws nothing under a grid, so a view that names the selected cell draws that line itself. [Grids](/development/frontend/views/#grids) in Views shows how.
+
+Related: [Grid](/development/ui-kit/collections/#grid), [Placeholders](/development/ui-kit/collections/#placeholders), [Div as a grid](/development/ui-kit/div/#div-as-a-grid) for a few tiles in a fixed number of columns.

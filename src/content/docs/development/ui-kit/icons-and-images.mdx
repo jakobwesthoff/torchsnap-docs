@@ -1,0 +1,158 @@
+---
+title: Icons and images
+description: The icon and image primitives, with their sizes, sources, fit and limits.
+sidebar:
+  order: 7
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+import iconDark from '../../../../assets/screenshots/kit/primitives-icon-dark.png';
+import iconLight from '../../../../assets/screenshots/kit/primitives-icon-light.png';
+import imageDark from '../../../../assets/screenshots/kit/primitives-image-dark.png';
+import imageLight from '../../../../assets/screenshots/kit/primitives-image-light.png';
+
+The `icon` and `image` primitives of the [UI Kit](/development/ui-kit/) draw small symbols and pictures. An icon is a Heroicons icon, an emoji or a small picture in one of four sizes. An image fills the box its parent gives it with a picture of any shape.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+## Icon
+
+An `icon` draws one icon at one of four sizes. The kit's list entry, button, empty state, dialog and spinner draw their icons with it. You turn its props, `ui::primitives::IconProps`, into a node with `ui::Primitive::from`.
+
+<Screenshot
+  dark={iconDark}
+  light={iconLight}
+  alt="A table of six Heroicons in six colours and six emoji, each shown in the four sizes from 16 to 36 pixels"
+/>
+
+A bolt that a colour token tints, and a rocket that is an emoji:
+
+```rust
+use ui::primitives::IconProps;
+use ui::tokens::{Color, IconSize, Step};
+
+fn icons() -> Vec<ui::Primitive<Msg>> {
+    let bolt = ui::Primitive::from(IconProps {
+        icon: Icon::HeroIcon("bolt".into()),
+        size: IconSize::Lg,
+        color: Color::Warning(Step::of(9)),
+        color_in: Default::default(),
+        label: Some("Fast".into()),
+    });
+    let rocket = ui::Primitive::from(IconProps {
+        icon: Icon::Emoji("🚀".into()),
+        size: IconSize::Lg,
+        color: Color::Text,
+        color_in: Default::default(),
+        label: None,
+    });
+    vec![bolt, rocket]
+}
+```
+
+`IconProps` takes these fields:
+
+- `icon`: an `Icon`. The sizes and the values are below.
+- `size`: `IconSize::Sm` (16 px), `Md` (20 px, the default), `Lg` (28 px) or `Xl` (36 px).
+- `color`: a `ui::tokens::Color`, `Color::Text` by default. It colours a Heroicons icon. [Gadget UI](/development/frontend/#colours) describes the kinds.
+- `color_in`: a colour for each state of the nearest [actionable](/development/ui-kit/interaction/#actionable) above, as a `ui::tokens::States<Color>`.
+- `label`: what a screen reader says for the icon. Without one the icon is decorative and a screen reader skips it.
+
+An `Icon` is one of five cases:
+
+- `HeroIcon(name)`: an icon of the Heroicons set, by name.
+- `Emoji(text)`: one emoji.
+- `DataUrl(url)`: an image inline in a data URL.
+- `AssetIcon(path)`: an image file in the gadget.
+- `AppIcon(id)`: the icon of an installed application.
+
+[Icons](/development/search/#icons) in Search describes the cases, the image formats and the permission `AppIcon` needs.
+
+An emoji takes 80 % of the box at `Sm` and `Md`, 24 px at `Lg` and the whole box at `Xl`. The box clips it.
+
+Torchsnap refuses a tree with an icon that breaks one of these rules:
+
+- An emoji is one grapheme cluster of clean text and not blank.
+- A Heroicons name is 1 to 64 characters of `a` to `z`, `0` to `9` and `-`.
+- A `label` is not blank.
+
+A well-formed Heroicons name that the set lacks draws a fallback glyph.
+
+Related: [Animate](/development/ui-kit/interaction/#animate) for a spinning icon, [Spinner](/development/ui-kit/controls/#spinner), [Empty state](/development/ui-kit/controls/#empty-state).
+
+## Image
+
+An `image` draws a picture from a file of the gadget's package or from bytes the view gives. It fills the box its parent gives it, so you size it with the `div` around it. You turn its props, `ui::primitives::ImageProps`, into a node with `ui::Primitive::from`.
+
+<Screenshot
+  dark={imageDark}
+  light={imageLight}
+  alt="A wide picture of a sunset over hills above four boxes: a square picture shown whole, the same picture cropped to fill its box, an empty grey box and a grey box with a picture symbol in its middle"
+/>
+
+The wide picture at the top is an image of the key `landscape`. The `div` around it is as wide as the view and 212 points high:
+
+```rust
+use ui::primitives::{Alt, DivProps, ImageProps, ImageSource, Sizing};
+use ui::tokens::ImageFit;
+
+fn landscape() -> ui::Primitive<Msg> {
+    let picture = ui::Primitive::from(ImageProps {
+        source: ImageSource::Key("landscape".into()),
+        alt: Alt::Text("A landscape at dusk".into()),
+        fit: ImageFit::Cover,
+    });
+    ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Fraction(1.0),
+                height: ui::Size::Points(212.0),
+            },
+            ..Sizing::default()
+        },
+        children: vec![picture],
+        ..DivProps::default()
+    })
+}
+```
+
+The tree names the key. The view gives the bytes under it when Torchsnap asks, in `View::image`:
+
+```rust
+impl View for PhotosView {
+    // ...
+    fn image(&self, key: &str) -> Option<Arc<[u8]>> {
+        self.pictures.get(key).cloned()
+    }
+}
+```
+
+A view that has no bytes for a key answers `None`, and the image shows its placeholder.
+
+`ImageProps` takes these fields:
+
+- `source`: `ImageSource::Asset(path)` is a file of the gadget's package, by its path inside the package. `ImageSource::Key(key)` is the bytes the view gives under a key of its choice.
+- `alt`: `Alt::Text(line)` is what a screen reader says. `Alt::Decorative` is for a picture that adds nothing the text around it does not say.
+- `fit`: `ImageFit::Contain` (the default) shows the whole picture inside the box. `ImageFit::Cover` fills the box and crops the picture around its middle.
+
+The two squares in the picture show both fits of one square picture in a wide box. The third box is a picture that waits for its turn, and the fourth is a picture that does not come.
+
+While a picture is on its way, the box shows the placeholder fill, which pulses after 150 ms. A picture that does not come keeps the fill, still. A picture does not come when its bytes never arrive or when it does not decode.
+
+The Heroicon `photo` then shows in the middle of the box in the muted text colour. It is two fifths of the box's height and 48 points at most, and it shows only in a box at least 48 points wide and high.
+
+A key's picture is the newest bytes the view sent under it. Use a new key for each picture, as a key whose picture changes is decoded again. [Images](/development/frontend/views/#images) in Views has the rest.
+
+A gadget's pictures have these limits:
+
+| Limit | Value |
+|---|---|
+| One image's bytes | 8 MiB. A larger one is never sent and shows the placeholder. |
+| A raster picture's size | 4 096 pixels a side and 64 MiB to decode. |
+| Decoded pictures per gadget | 64 MiB, together with the bytes of their keys. |
+| Decoding per gadget | 32 million pixels a second. A picture past that waits for the next second. |
+| Images one tree names | 256. A tree with more is refused. |
+
+An `alt` text is not blank. [Images](/development/frontend/views/#images) in Views lists the limits on the bytes Torchsnap keeps for a session.
+
+Related: [Icon](#icon), [Placeholders](/development/ui-kit/collections/#placeholders), [List with detail](/development/ui-kit/collections/#list-with-detail).

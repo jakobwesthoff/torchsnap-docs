@@ -1,19 +1,19 @@
 ---
 title: UI Kit
-description: The functions a gadget calls to build a view, with a picture and an example for each building block.
+description: The functions a gadget calls to build a view and the primitives under them, with a picture and an example for each.
 sidebar:
   order: 0
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-The UI kit is the set of functions a gadget calls to build a view. Each one returns a tree of primitives that Torchsnap draws, and Torchsnap builds its own screens from the same functions. The pages of this reference show each building block with a picture, an example and its options.
+The UI kit is the set of functions a gadget calls to build a view. Each one returns a tree of primitives that Torchsnap draws, and Torchsnap builds its own screens from the same functions. The pages of this reference cover the kit's components and the primitives under them. Each building block has a picture, an example and its options.
 
 The pictures are examples. They show what a gadget's view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
 
-## The groups
+## The components
 
-The building blocks come in five groups, one page each:
+The components come in five groups, one page each:
 
 | Page | Building blocks |
 |---|---|
@@ -23,11 +23,32 @@ The building blocks come in five groups, one page each:
 | [Controls and feedback](/development/ui-kit/controls/) | Button, badge, progress, spinner, empty state, dialog and status line. |
 | [Facts](/development/ui-kit/facts/) | Facts in rows and in cells. |
 
-The kit has no building block for a row. A `div` lays its children out side by side until its axis says otherwise. [Layout](/development/ui-kit/layout/#column) shows one.
+The kit has no building block for a row. A `div` lays its children out side by side until its axis says otherwise. [Layout with div](/development/ui-kit/div/#div-as-a-flex-container) shows one.
+
+## The primitives
+
+Every component returns a tree of primitives, and a gadget can build the same tree itself. No component wraps a `text`, a `markdown` or an `image`, and the kit has no block for a row.
+
+Four pages cover the primitives that no group above has. `text`, `markdown` and `time` have their sections on the Text page.
+
+| Primitive | What it is | Section |
+|---|---|---|
+| `div` | A flex or grid container. | [Div as a flex container](/development/ui-kit/div/#div-as-a-flex-container), [Div as a grid](/development/ui-kit/div/#div-as-a-grid) |
+| `text` | Text in a size, a weight, a font and a colour. | [Text](/development/ui-kit/text/#text) |
+| `time` | A point in time that Torchsnap keeps current. | [Time](/development/ui-kit/text/#time) |
+| `markdown` | Markdown with links. | [Markdown](/development/ui-kit/text/#markdown) |
+| `icon` | A Heroicons icon, an emoji, a picture or an application's icon. | [Icon](/development/ui-kit/icons-and-images/#icon) |
+| `image` | A picture from the gadget's package or from bytes the view gives. | [Image](/development/ui-kit/icons-and-images/#image) |
+| `actionable` | One entry that can be selected and clicked. | [Actionable](/development/ui-kit/interaction/#actionable) |
+| `tabgroup` | Actionables in one stop of <kbd>Tab</kbd>. | [Tab group](/development/ui-kit/interaction/#tab-group) |
+| `overlay` | A modal dialog over the view. | [Overlay](/development/ui-kit/interaction/#overlay) |
+| `animate` | A child that pulses, slides or spins. | [Animate](/development/ui-kit/interaction/#animate) |
+| `virtual_list` | A list that draws only the rows in view. | [Virtual list](/development/ui-kit/virtual-collections/#virtual-list) |
+| `virtual_grid` | A grid that draws only the cells in view. | [Virtual grid](/development/ui-kit/virtual-collections/#virtual-grid) |
 
 ## Reading the examples
 
-Each building block has a heading, a picture in light and dark, an example, a list of its main options and links to related blocks.
+Each building block and each primitive has a heading, a picture in light and dark, an example, a list of its main options and links to related blocks.
 
 An example is a function that returns the view's tree. It compiles in a gadget that has `use torchsnap_gadget_sdk::prelude::*;` and names the kit as `ui::`. Two kinds of names in the examples stand for the gadget's own code:
 

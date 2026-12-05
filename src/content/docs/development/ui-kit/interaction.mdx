@@ -1,0 +1,397 @@
+---
+title: Interaction
+description: The actionable, tabgroup, overlay and animate primitives, which make parts of a view selectable, group them, open a dialog and set them in motion.
+sidebar:
+  order: 8
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+import actionableDark from '../../../../assets/screenshots/kit/primitives-actionable-dark.png';
+import actionableLight from '../../../../assets/screenshots/kit/primitives-actionable-light.png';
+import actionablePressedDark from '../../../../assets/screenshots/kit/primitives-actionable-pressed-dark.png';
+import actionablePressedLight from '../../../../assets/screenshots/kit/primitives-actionable-pressed-light.png';
+import tabgroupDark from '../../../../assets/screenshots/kit/primitives-tabgroup-dark.png';
+import tabgroupLight from '../../../../assets/screenshots/kit/primitives-tabgroup-light.png';
+import overlayDark from '../../../../assets/screenshots/kit/primitives-overlay-dark.png';
+import overlayLight from '../../../../assets/screenshots/kit/primitives-overlay-light.png';
+import animateDark from '../../../../assets/screenshots/kit/primitives-animate-dark.png';
+import animateLight from '../../../../assets/screenshots/kit/primitives-animate-light.png';
+
+Four primitives of the [UI Kit](/development/ui-kit/) make a view respond. An `actionable` makes a part selectable and clickable. A `tabgroup` gathers actionables into one stop of <kbd>Tab</kbd>. An `overlay` opens a dialog over the view. An `animate` sets a part in motion.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+You turn the props of each primitive, from `ui::primitives`, into a node with `ui::Primitive::from`.
+
+## Actionable
+
+An `actionable` makes its child one entry that can be selected and clicked. The entry has a key, a label for screen readers and actions in the slots. The kit's list entries and buttons are actionables.
+
+<Screenshot
+  dark={actionableDark}
+  light={actionableLight}
+  alt="A sound output view with five rows, each an icon, a name and a detail. The first row is selected, with an accent bar at its start and a tinted fill, and the fourth row is dimmed"
+/>
+
+What a row looks like in each state is the gadget's to decide. A `div` takes the state of the nearest actionable above it, and its `look` names the change for each state. The rows of the picture share this look:
+
+```rust
+use ui::tokens::{BorderSides, Color, Look, Step, Style};
+
+fn selectable_look() -> Look {
+    Look {
+        base: Style {
+            border: Some(Color::Clear),
+            border_sides: Some(BorderSides::LEFT),
+            border_width: Some(2.0),
+            ..Style::default()
+        },
+        hover: Some(Style {
+            fill: Some(Color::Hover),
+            ..Style::default()
+        }),
+        selected: Some(Style {
+            fill: Some(Color::Selection),
+            border: Some(Color::Accent(Step::of(9))),
+            ..Style::default()
+        }),
+        pressed: Some(Style {
+            fill: Some(Color::Active),
+            ..Style::default()
+        }),
+        ..Look::default()
+    }
+}
+```
+
+The base look reserves a 2 point edge at the start with the colour `Clear`. A `Clear` border keeps the edge's room in the states that give it no colour. The selected state colours it with the accent, so selecting a row moves nothing.
+
+A row is an actionable around a `div` with that look. An icon and a text inside it name a colour for the selected state with `color_in`:
+
+```rust
+use ui::primitives::{ActionableProps, DivProps, IconProps, Layout, TextProps};
+use ui::tokens::{Align, Color, IconSize, States, Step};
+
+fn output_row(key: &str, icon_name: &str, name: &str) -> ui::Primitive<Msg> {
+    let accent_when_selected = States {
+        selected: Some(Color::Accent(Step::of(11))),
+        ..States::default()
+    };
+    let icon = ui::Primitive::from(IconProps {
+        icon: Icon::HeroIcon(icon_name.into()),
+        size: IconSize::Lg,
+        color: Color::TextSecondary,
+        color_in: accent_when_selected,
+        label: None,
+    });
+    let title = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized(name),
+        color_in: accent_when_selected,
+        ..Default::default()
+    });
+    ui::Primitive::from(ActionableProps {
+        key: key.into(),
+        label: name.into(),
+        actions: Actions::new().primary("Use as output", Msg::Open(key.into())),
+        disabled: false,
+        query_preview: None,
+        child: ui::Primitive::from(DivProps {
+            layout: Layout {
+                align: Align::Center,
+                gap: ui::Space::Points(14.0),
+                padding: ui::Edges::all(ui::Space::Points(14.0)),
+                ..Layout::default()
+            },
+            look: selectable_look(),
+            children: vec![icon, title],
+            ..DivProps::default()
+        }),
+    })
+}
+```
+
+`ActionableProps` takes these fields:
+
+- `key`: names the entry. It is not blank.
+- `label`: what a screen reader says for the entry. It is not blank.
+- `actions`: the `Actions` of the entry, one for each [slot](/development/search/#slots). <kbd>Enter</kbd> and a click run the `primary` action.
+- `disabled`: whether the entry runs nothing.
+- `query_preview`: a line of text that the search field shows in place of the query while the entry is selected. It is not blank.
+- `child`: the one node the entry is made of.
+
+The conference speaker in the picture is `disabled`. A disabled entry runs no action, and Torchsnap ignores the `hover` and `pressed` looks of everything inside it. In a tab group the arrow keys skip it. How a disabled row looks is the gadget's to set. The picture sets the `TextMuted` colour on its text and icon.
+
+The pressed look shows while the pointer is down on a row. Only an actionable is pressed, so Torchsnap refuses a `div` with a `pressed` look that has no actionable above it. In the second picture the pointer is down on the third row, and the row takes the `Active` fill.
+
+<Screenshot
+  dark={actionablePressedDark}
+  light={actionablePressedLight}
+  alt="The sound output view with the pointer pressed on the third row, which shows a grey fill under its accent coloured name and icon"
+/>
+
+An actionable draws an element of its own around its child. That element takes over the child's sizing in the parent, and the child fills it.
+
+A child with `grow` under an actionable takes the free room of the flex row the actionable stands in. A child that spans tracks of a grid makes the actionable span. In a row or cell of a list or grid, the actionable is the cell.
+
+An actionable also has rules about where it stands:
+
+- An actionable inside an actionable is refused, as a click would run both.
+- In a row or cell of a list or grid, an actionable stands only at the row's root.
+- Outside a tab group, a lone actionable is a stop of <kbd>Tab</kbd> of its own. Inside one it joins the group.
+
+[Actionables](/development/frontend/keyboard/#actionables) in Keyboard and focus describes `disabled` and `query_preview` in full.
+
+Related: [Tab group](#tab-group), [Button](/development/ui-kit/controls/#button), [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Virtual list](/development/ui-kit/virtual-collections/#virtual-list).
+
+## Tab group
+
+A `tabgroup` makes the actionables inside its child one stop of <kbd>Tab</kbd>. Inside the stop the arrow keys move the selection from one actionable to the next.
+
+<Screenshot
+  dark={tabgroupDark}
+  light={tabgroupLight}
+  alt="An activity view with a row of four period pills, Week selected and drawn with a focus ring, and two measure pills, Builds selected, above a bar chart with the bar for Friday in a stronger colour"
+/>
+
+Each pill is an actionable around a `div`. Its selected look fills it with the accent, and `focus_ring` draws the focus ring around it while its actionable has the focus:
+
+```rust
+use ui::primitives::{ActionableProps, DivProps, Layout, TextProps};
+use ui::tokens::{Color, Look, Radius, Step, Style};
+
+fn pill(key: &str, label: &str) -> ui::Primitive<Msg> {
+    let look = Look {
+        base: Style {
+            fill: Some(Color::Neutral(Step::of(3))),
+            radius: Some(Radius::Full),
+            ..Style::default()
+        },
+        selected: Some(Style {
+            fill: Some(Color::Accent(Step::of(3))),
+            ..Style::default()
+        }),
+        focus_ring: true,
+        ..Look::default()
+    };
+    ui::Primitive::from(ActionableProps {
+        key: key.into(),
+        label: label.into(),
+        actions: Actions::new().primary(label, Msg::Open(key.into())),
+        disabled: false,
+        query_preview: None,
+        child: ui::Primitive::from(DivProps {
+            layout: Layout {
+                padding: ui::Edges::all(ui::Space::Points(8.0)),
+                ..Layout::default()
+            },
+            look,
+            children: vec![ui::Primitive::from(TextProps {
+                text: ui::Block::sanitized(label),
+                ..Default::default()
+            })],
+            ..DivProps::default()
+        }),
+    })
+}
+```
+
+The pills of one choice go in one tab group. The group is a row, so <kbd>←</kbd> and <kbd>→</kbd> move between them:
+
+```rust
+use ui::primitives::{DivProps, Layout, TabgroupProps};
+
+fn period_picker() -> ui::Primitive<Msg> {
+    ui::Primitive::from(TabgroupProps {
+        key: "period".into(),
+        active: true,
+        initial: Some("week".into()),
+        child: ui::Primitive::from(DivProps {
+            layout: Layout {
+                gap: ui::Space::Points(8.0),
+                ..Layout::default()
+            },
+            children: vec![
+                pill("day", "Day"),
+                pill("week", "Week"),
+                pill("month", "Month"),
+                pill("year", "Year"),
+            ],
+            ..DivProps::default()
+        }),
+    })
+}
+```
+
+`TabgroupProps` takes these fields:
+
+- `key`: keeps the selection of the group from tree to tree. It is not blank.
+- `active`: whether the group takes the keys of the search field. Without a marked stop, the first tab group, list or grid in the tree takes them.
+- `initial`: the key of the member the group selects when it first appears and after a query change. Without it the first member is selected. A key that names no member is refused.
+- `child`: the one node that holds the actionables.
+
+A tab group has no kind. Where its members stand decides which arrows move the selection. Members in one column take <kbd>↑</kbd> and <kbd>↓</kbd>, members in one row take <kbd>←</kbd> and <kbd>→</kbd>, and all others take all four.
+
+In the picture the period group has the keyboard focus, so its selected pill, Week, has the ring. The measure group keeps its own selection, Builds, and shows no ring. <kbd>Tab</kbd> moves between the two groups.
+
+Torchsnap refuses a tab group in these cases:
+
+- The group holds no actionable. A disabled one counts.
+- A tab group, a list, a grid or an overlay stands inside it.
+- Its child is a `div` that scrolls. Put another `div` around it.
+
+[Tab stops](/development/frontend/keyboard/#tab-stops) and [The search field's keys](/development/frontend/keyboard/#the-search-fields-keys) in Keyboard and focus describe the stops in full.
+
+Related: [Actionable](#actionable), [Keyboard and focus](/development/frontend/keyboard/).
+
+## Overlay
+
+An `overlay` is a modal dialog over the view. Torchsnap draws the scrim and the frame, keeps the focus inside and, when the user presses <kbd>Escape</kbd>, closes the overlay and sends its `dismiss` message. You build what stands inside. The kit's [dialog](/development/ui-kit/controls/#dialog) is an overlay with a title, a message and two buttons.
+
+<Screenshot
+  dark={overlayDark}
+  light={overlayLight}
+  alt="A list of notes under a dark scrim, with a dialog Move 3 notes to over it. The dialog lists four folders with the Projects folder selected, and a Cancel and a Move here button"
+/>
+
+The picker holds the folders, which the caller builds as a tab group of actionables, and two buttons. It stands beside the list in a column. A view that shows the picker only sometimes keeps that in its model and returns the list alone otherwise:
+
+```rust
+use ui::primitives::OverlayProps;
+
+fn move_notes(
+    picking: bool,
+    list: ui::Primitive<Msg>,
+    folders: ui::Primitive<Msg>,
+) -> ui::Primitive<Msg> {
+    if !picking {
+        return list;
+    }
+    let cancel = ui::button(ui::Button {
+        kind: ui::ButtonKind::Quiet,
+        ..ui::Button::new("cancel", "Cancel", Actions::new().primary("Cancel", Msg::Dismiss))
+    });
+    let confirm = ui::button(ui::Button {
+        kind: ui::ButtonKind::Filled(ui::tokens::Scale::Accent),
+        ..ui::Button::new("move", "Move here", Actions::new().primary("Move here", Msg::Move))
+    });
+    let picker = ui::Primitive::from(OverlayProps {
+        label: "Move notes to a folder".into(),
+        dismiss: Some(Msg::Dismiss),
+        child: ui::column(ui::Column {
+            gap: 14.0,
+            padding: ui::Edges::all(18.0),
+            ..ui::Column::new(vec![folders, cancel, confirm])
+        }),
+    });
+    ui::column(ui::Column::new(vec![list, picker]))
+}
+```
+
+`OverlayProps` takes these fields:
+
+- `label`: what a screen reader names the dialog by. It is not blank.
+- `dismiss`: the message that <kbd>Escape</kbd> sends. An overlay without one still takes <kbd>Escape</kbd>, so the window behind does not close, and sends nothing.
+- `child`: the one node that stands in the frame.
+
+While the overlay shows, <kbd>Tab</kbd> and the search field reach only the stops inside it. The stops behind it keep their selections, so the view is where it was once the overlay goes. A screen reader reads only the dialog. The footer's <kbd>Escape</kbd> hint names the label of the first button inside the overlay whose primary message is the `dismiss` message, and says "Cancel" without one.
+
+Torchsnap refuses a tree with an overlay in these cases:
+
+- The tree holds a second overlay.
+- The overlay stands inside an actionable, a tab group, or a row or cell of a list or grid.
+- The tree is an inline view, a statistics tree or a view of a settings page.
+
+Related: [Dialog](/development/ui-kit/controls/#dialog), [Tab group](#tab-group), [Overlays](/development/frontend/keyboard/#overlays) in Keyboard and focus.
+
+## Animate
+
+An `animate` sets its one child in motion. The motion is a pulse, a slide or a spin. The kit's [spinner](/development/ui-kit/controls/#spinner), the indeterminate [progress](/development/ui-kit/controls/#progress) and the [placeholders](/development/ui-kit/collections/#placeholders) are built from it.
+
+<Screenshot
+  dark={animateDark}
+  light={animateLight}
+  alt="Three panels. Spin shows a turning arrows icon beside the text Syncing 128 notes. Pulse shows three grey placeholder lines. Slide shows a short bar at the start of a long track"
+/>
+
+The picture shows no motion. It is the still state that Torchsnap draws when the system asks for reduced motion, and under the system's Reduce Motion setting no `animate` moves. Each animation has its own motion:
+
+- `Animation::Pulse`: the opacity of the child rises and falls. A pulse shows only after the loading wait of 150 ms.
+- `Animation::Slide`: the child moves across its parent. In the picture the bar moves along the track.
+- `Animation::Spin`: the child turns. Only an icon can spin.
+
+A bar that slides along a track is an `animate` around the bar. The track clips what moves past its ends:
+
+```rust
+use ui::primitives::{AnimateProps, DivProps, Sizing};
+use ui::tokens::{Animation, Color, Look, Overflow, OverflowMode, Radius, Step, Style};
+
+fn waiting_bar() -> ui::Primitive<Msg> {
+    let rounded = |fill: Color| Look {
+        base: Style {
+            fill: Some(fill),
+            radius: Some(Radius::Full),
+            ..Style::default()
+        },
+        ..Look::default()
+    };
+    let bar = ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Points(120.0),
+                height: ui::Size::Points(6.0),
+            },
+            shrink: 0.0,
+            ..Sizing::default()
+        },
+        look: rounded(Color::Accent(Step::of(9))),
+        ..DivProps::default()
+    });
+    ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Auto,
+                height: ui::Size::Points(6.0),
+            },
+            ..Sizing::default()
+        },
+        overflow: Overflow {
+            x: OverflowMode::Hidden,
+            y: OverflowMode::Hidden,
+        },
+        look: rounded(Color::Border),
+        children: vec![ui::Primitive::from(AnimateProps {
+            animation: Animation::Slide,
+            child: bar,
+        })],
+        ..DivProps::default()
+    })
+}
+```
+
+A turning icon is an `animate` around the icon:
+
+```rust
+use ui::primitives::{AnimateProps, IconProps};
+use ui::tokens::{Animation, Color, IconSize, Step};
+
+fn syncing_icon() -> ui::Primitive<Msg> {
+    ui::Primitive::from(AnimateProps {
+        animation: Animation::Spin,
+        child: ui::Primitive::from(IconProps {
+            icon: Icon::HeroIcon("arrow-path".into()),
+            size: IconSize::Lg,
+            color: Color::Accent(Step::of(9)),
+            color_in: Default::default(),
+            label: None,
+        }),
+    })
+}
+```
+
+`AnimateProps` takes two fields: `animation`, which is `Pulse`, `Slide` or `Spin`, and `child`, the one node that moves.
+
+Size the child, not the `animate`. A pulse draws an element of its own around its child and takes over the child's sizing in the parent. A slide fills its parent, since its child moves across the parent, so the child keeps its sizes against the parent. A spin draws no element of its own.
+
+Torchsnap refuses a spin around anything but an icon.
+
+Related: [Spinner](/development/ui-kit/controls/#spinner), [Progress](/development/ui-kit/controls/#progress), [Placeholders](/development/ui-kit/collections/#placeholders), [Icon](/development/ui-kit/icons-and-images/#icon).
