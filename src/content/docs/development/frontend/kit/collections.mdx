@@ -1,0 +1,283 @@
+---
+title: Collections
+description: The kit's lists, list entries, lists with a detail, grids, sections and placeholders, which show many items in a view.
+sidebar:
+  order: 3
+---
+
+import Screenshot from '../../../../../components/Screenshot.astro';
+import listDark from '../../../../../assets/screenshots/kit/collections-list-dark.png';
+import listLight from '../../../../../assets/screenshots/kit/collections-list-light.png';
+import detailDark from '../../../../../assets/screenshots/kit/collections-list-with-detail-dark.png';
+import detailLight from '../../../../../assets/screenshots/kit/collections-list-with-detail-light.png';
+import gridDark from '../../../../../assets/screenshots/kit/collections-grid-dark.png';
+import gridLight from '../../../../../assets/screenshots/kit/collections-grid-light.png';
+import sectionsDark from '../../../../../assets/screenshots/kit/collections-sections-dark.png';
+import sectionsLight from '../../../../../assets/screenshots/kit/collections-sections-light.png';
+import placeholdersDark from '../../../../../assets/screenshots/kit/collections-placeholders-dark.png';
+import placeholdersLight from '../../../../../assets/screenshots/kit/collections-placeholders-light.png';
+import placeholdersDetailDark from '../../../../../assets/screenshots/kit/collections-placeholders-detail-dark.png';
+import placeholdersDetailLight from '../../../../../assets/screenshots/kit/collections-placeholders-detail-light.png';
+
+The collection blocks of the [UI kit](/development/frontend/kit/) show many items. They are lists of entries, lists beside the detail of a selection, grids of cells, sections in a list and the placeholders of items on their way. A list and a grid draw only the rows or cells in view.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+## List and list entry
+
+`ui::list` is a list of rows, and `ui::list_entry` builds the usual row: an icon, a title, a subtitle and accessories at the end. Use them for anything the user picks from.
+
+<Screenshot
+  dark={listDark}
+  light={listLight}
+  alt="A list of eight files matching config, each with an icon, the file name with config highlighted, its folder as subtitle and its size and age at the end"
+/>
+
+A file search builds one entry per file and puts them in a list:
+
+```rust
+fn file_search(files: &[File]) -> ui::Primitive<Msg> {
+    let rows: Vec<_> = files
+        .iter()
+        .map(|file| {
+            ui::list_entry(ui::ListEntry {
+                icon: Some(Icon::HeroIcon("document-text".into())),
+                subtitle: Some(ui::Subtitle::Text(file.folder.as_str().into())),
+                accessories: vec![
+                    ui::Accessory::Text(file.size.as_str().into()),
+                    ui::Accessory::Time {
+                        unix_seconds: file.changed,
+                    },
+                ],
+                actions: Actions::new().primary("Open", Msg::Open(file.name.clone())),
+                ..ui::ListEntry::new(file.name.as_str(), file.name.as_str())
+            })
+        })
+        .collect();
+    ui::list(ui::List::new("files", "Files", rows))
+}
+```
+
+`ui::List::new(key, label, rows)` takes these fields:
+
+- `key`: names the list and keeps its scroll offset from tree to tree.
+- `label`: names the list for a screen reader.
+- `rows`: a `Vec` of rows, or a `ui::RowSource` for a long list.
+- `size`: the height of every row, a `ui::EntrySize`. Give the list the size of its entries.
+- `sections`: [sections](#sections) with a header above their first row.
+- `active`: makes the list the stop that takes the search field's keys.
+
+`ui::ListEntry::new(key, title)` takes these fields:
+
+- `icon`: any `Icon`. It is drawn at 36 points in the secondary text colour.
+- `subtitle`: `ui::Subtitle::Text(line)` or `ui::Subtitle::Time { unix_seconds }`.
+- `size`: `Single` (56 points, one line of subtitle, the default), `Double` (76 points), `Triple` (96 points) or `Compact` (44 points).
+- `text`: `ui::EntryText::Regular` (the default) or `Small`, which sets the title in `sm` and the subtitle in `xs`.
+- `accessories`: what stands at the end, as `ui::Accessory::Text`, `Time`, `Badge { label, scale }` or `Icon`.
+- `actions`: what the entry runs. The primary action runs on a click or <kbd>Enter</kbd>.
+- `title_highlights` and `subtitle_highlights`: UTF-16 offsets to draw highlighted, such as the matches of the query.
+- `query_preview`: a line the search field shows while the entry is selected.
+
+The views page covers lists in depth: [Lists](/development/frontend/views/#lists), [Rows and list entries](/development/frontend/views/#rows-and-list-entries), [Filtering a list](/development/frontend/views/#filtering-a-list) and [Long lists](/development/frontend/views/#long-lists).
+
+Related: [Sections](#sections), [List with detail](#list-with-detail), [Badge](/development/frontend/kit/controls/#badge), [Empty state](/development/frontend/kit/controls/#empty-state).
+
+## List with detail
+
+`ui::list_with_detail` puts a list beside the detail of its selected row. The clipboard history is built this way.
+
+<Screenshot
+  dark={detailDark}
+  light={detailLight}
+  alt="A clipboard history of ten compact entries on the left and the selected entry's text and facts on the right"
+/>
+
+A history lists its clips and shows the selected clip's text in a scroll area:
+
+```rust
+fn clipboard_history(clips: &[Clip], selected: &Clip) -> ui::Primitive<Msg> {
+    let rows: Vec<_> = clips
+        .iter()
+        .map(|clip| {
+            ui::list_entry(ui::ListEntry {
+                size: ui::EntrySize::Compact,
+                text: ui::EntryText::Small,
+                subtitle: Some(ui::Subtitle::Time {
+                    unix_seconds: clip.copied,
+                }),
+                actions: Actions::new().primary("Copy to Clipboard", Msg::Copy(clip.id.clone())),
+                ..ui::ListEntry::new(clip.id.as_str(), clip.text.as_str())
+            })
+        })
+        .collect();
+    let list = ui::List {
+        size: ui::EntrySize::Compact,
+        ..ui::List::new("history", "Clipboard history", rows)
+    };
+    let text = ui::code(ui::Code {
+        wrap: true,
+        ..ui::Code::new("text", ui::Block::sanitized(&selected.text))
+    });
+    let detail = ui::scroll_area("detail", vec![text]).scrolled_by_search_field();
+    ui::list_with_detail(ui::ListWithDetail::new(list, Some(detail)))
+}
+```
+
+`ui::ListWithDetail::new(list, detail)` takes these fields:
+
+- `list`: a `ui::List`.
+- `detail`: an `Option<ui::Primitive>`. With `None` the pane shows a [placeholder](#placeholders).
+- `share`: the list's share of the width, `ui::Share::Third`, `TwoFifths` (the default) or `Half`. The detail takes the rest.
+
+The pane adds no padding and clips. You lay the detail out yourself. `ui::DETAIL_PADDING` (16 points) is the room between the detail's content and the pane's edges in the clipboard history. A detail that fills the height of the pane sets `sizing.grow` to 1 and `sizing.min.height` to 0. A scroll area does both.
+
+The search field scrolls the detail only if you mark its scrolling `div` with `.scrolled_by_search_field()`, as the example does. The views page describes the pane under [A detail beside the list](/development/frontend/views/#a-detail-beside-the-list).
+
+Related: [List and list entry](#list-and-list-entry), [Facts](/development/frontend/kit/facts/), [Scroll area](/development/frontend/kit/layout/#scroll-area).
+
+## Grid
+
+`ui::grid` is a grid of cells. Torchsnap takes as many columns as cells of the least width fit and shares the width between them. Use it for items shown as pictures, such as emoji.
+
+<Screenshot
+  dark={gridDark}
+  light={gridLight}
+  alt="A grid of food emoji with the strawberry selected and its shortcode and name in a line under the grid"
+/>
+
+An emoji picker makes one actionable cell per emoji:
+
+```rust
+use ui::primitives::{ActionableProps, IconProps};
+use ui::tokens::{Color, IconSize};
+
+fn emoji_grid(emoji: &[Emoji]) -> ui::Primitive<Msg> {
+    let cells: Vec<_> = emoji
+        .iter()
+        .map(|emoji| {
+            ui::Primitive::from(ActionableProps {
+                key: emoji.shortcode.clone(),
+                label: emoji.shortcode.as_str().into(),
+                actions: Actions::new()
+                    .primary("Copy to Clipboard", Msg::Copy(emoji.glyph.clone())),
+                disabled: false,
+                query_preview: None,
+                child: ui::Primitive::from(IconProps {
+                    icon: Icon::Emoji(emoji.glyph.clone()),
+                    size: IconSize::Lg,
+                    color: Color::Text,
+                    color_in: Default::default(),
+                    label: None,
+                }),
+            })
+        })
+        .collect();
+    ui::grid(ui::Grid::new("emoji", "Emoji", 64.0, 1.0, cells))
+}
+```
+
+`ui::Grid::new(key, label, min_cell_width, aspect, cells)` takes these fields:
+
+- `key` and `label`: as for a list.
+- `min_cell_width`: the narrowest a cell gets, in points.
+- `aspect`: a cell's width over its height.
+- `cells`: a `Vec` of cells, or a `ui::RowSource`.
+- `active`: as for a list.
+
+A grid has no sections. A cell is any tree, and an actionable at its root makes it an entry to pick. Torchsnap draws nothing under a grid, so a view that names the selected cell draws that line itself, as the picture does. The views page shows how under [Grids](/development/frontend/views/#grids).
+
+Related: [List and list entry](#list-and-list-entry), [Placeholders](#placeholders).
+
+## Sections
+
+`sections` of a list put a header above the first row of each part. Use them when the rows fall into groups the user knows, such as the day a task is due.
+
+<Screenshot
+  dark={sectionsDark}
+  light={sectionsLight}
+  alt="A list of six tasks in three sections, Overdue, Today and This week, each task with a due date and a priority badge"
+/>
+
+A task list gives each section a title and the index of its first row:
+
+```rust
+use ui::primitives::Section;
+
+fn tasks(tasks: &[Task]) -> ui::Primitive<Msg> {
+    let rows: Vec<_> = tasks
+        .iter()
+        .map(|task| {
+            ui::list_entry(ui::ListEntry {
+                icon: Some(Icon::HeroIcon("check-circle".into())),
+                subtitle: Some(ui::Subtitle::Text(task.due.as_str().into())),
+                accessories: vec![ui::Accessory::Badge {
+                    label: task.priority.as_str().into(),
+                    scale: task.scale,
+                }],
+                actions: Actions::new().primary("Complete", Msg::Open(task.title.clone())),
+                ..ui::ListEntry::new(task.title.as_str(), task.title.as_str())
+            })
+        })
+        .collect();
+    let sections = vec![
+        Section { title: "Overdue".into(), first: 0 },
+        Section { title: "Today".into(), first: 1 },
+        Section { title: "This week".into(), first: 4 },
+    ];
+    ui::list(ui::List {
+        sections,
+        ..ui::List::new("tasks", "Tasks", rows)
+    })
+}
+```
+
+`ui::primitives::Section` has two fields:
+
+- `title`: the header's text.
+- `first`: the index of the section's first row in the whole list.
+
+Each header is `ui::SECTION_HEIGHT` (28 points) high. The sections must start in order, one at most per row, and none may start past the last row, or Torchsnap refuses the tree.
+
+Related: [List and list entry](#list-and-list-entry), [Badge](/development/frontend/kit/controls/#badge).
+
+## Placeholders
+
+The placeholders stand in for content that has not arrived. They pulse after a short wait, so content that arrives quickly never shows one. The kit has five:
+
+- `ui::placeholder_rows(size, rows)`: `rows` placeholder entries of a `ui::EntrySize` under each other, for the content of a view that has not arrived.
+- `ui::placeholder_entry(size)`: one entry of that size. A list draws it for every row it has not been sent yet.
+- `ui::placeholder_cell()`: one grid cell. A grid draws it for every cell it has not been sent yet.
+- `ui::placeholder_detail()`: lines of text, and cells of facts at the bottom. A list with a detail shows it while the detail is `None`.
+- `ui::placeholder_block()`: a rounded box that fills its parent, for content of unknown shape such as a picture.
+
+<Screenshot
+  dark={placeholdersDark}
+  light={placeholdersLight}
+  alt="Eight placeholder entries, each an icon box and two grey bars"
+/>
+
+A view that has nothing to show yet builds its first tree from placeholder rows:
+
+```rust
+fn loading() -> ui::Primitive<Msg> {
+    ui::column(ui::Column::new(vec![ui::placeholder_rows(ui::EntrySize::Single, 8)]))
+}
+```
+
+A list with a detail whose detail is `None` shows `ui::placeholder_detail()` in the pane:
+
+<Screenshot
+  dark={placeholdersDetailDark}
+  light={placeholdersDetailLight}
+  alt="An inbox of nine compact entries on the left and a placeholder of grey lines and three facts on the right"
+/>
+
+```rust
+fn loading_inbox(list: ui::List<Msg>) -> ui::Primitive<Msg> {
+    ui::list_with_detail(ui::ListWithDetail::new(list, None))
+}
+```
+
+The placeholders show after 150 ms. Under the system's Reduce Motion setting they stand still.
+
+Related: [List and list entry](#list-and-list-entry), [List with detail](#list-with-detail), [Grid](#grid), [Spinner](/development/frontend/kit/controls/#spinner).

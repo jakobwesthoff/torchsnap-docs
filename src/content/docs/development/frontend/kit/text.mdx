@@ -1,0 +1,212 @@
+---
+title: Text
+description: The kit's text, long text, code, markdown and time, which show words, lines and moments in a view.
+sidebar:
+  order: 2
+---
+
+import Screenshot from '../../../../../components/Screenshot.astro';
+import textDark from '../../../../../assets/screenshots/kit/text-text-dark.png';
+import textLight from '../../../../../assets/screenshots/kit/text-text-light.png';
+import longTextDark from '../../../../../assets/screenshots/kit/text-long-text-dark.png';
+import longTextLight from '../../../../../assets/screenshots/kit/text-long-text-light.png';
+import codeDark from '../../../../../assets/screenshots/kit/text-code-dark.png';
+import codeLight from '../../../../../assets/screenshots/kit/text-code-light.png';
+import markdownDark from '../../../../../assets/screenshots/kit/text-markdown-dark.png';
+import markdownLight from '../../../../../assets/screenshots/kit/text-markdown-light.png';
+import timeDark from '../../../../../assets/screenshots/kit/text-time-dark.png';
+import timeLight from '../../../../../assets/screenshots/kit/text-time-light.png';
+
+The text blocks of the [UI kit](/development/frontend/kit/) show words, lines of any length, code, markdown and moments in time. `text`, `markdown` and `time` are primitives. `long_text` and `code` are kit components.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+## Text
+
+A `text` shows words in a size, a weight, a font and a colour. No component wraps it. You turn its props into a node with `ui::Primitive::from`.
+
+<Screenshot
+  dark={textDark}
+  light={textLight}
+  alt="A morning summary with a date, a large greeting, a sentence in a larger size, four counts in different colours, an agenda and a small muted line"
+/>
+
+A count, a large number over a label, builds from two texts in a column:
+
+```rust
+use ui::primitives::TextProps;
+use ui::tokens::{Color, Step, TextSize, Weight};
+
+fn done_this_week() -> ui::Primitive<Msg> {
+    let number = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized("12"),
+        size: TextSize::ThreeXl,
+        weight: Weight::Semibold,
+        color: Color::Success(Step::of(11)),
+        ..Default::default()
+    });
+    let label = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized("done this week"),
+        size: TextSize::Sm,
+        color: Color::TextSecondary,
+        ..Default::default()
+    });
+    ui::column(ui::Column {
+        gap: 2.0,
+        ..ui::Column::new(vec![number, label])
+    })
+}
+```
+
+`ui::primitives::TextProps` has these main fields:
+
+- `text`: a `ui::Block`. [Gadget UI](/development/frontend/#text) lists the rules for text.
+- `size`: `TwoXs` (10 px), `Xs`, `Sm`, `Md`, `Base` (14 px, the default), `Lg`, `Xl`, `TwoXl` or `ThreeXl` (28 px).
+- `weight`: `Regular` (the default), `Medium` or `Semibold`.
+- `family`: `Sans` (the default) or `Mono`.
+- `color`: a `ui::tokens::Color`. [Gadget UI](/development/frontend/#colours) describes the kinds.
+- `max_lines`: the most lines the text takes. The last one ends in an ellipsis.
+- `wrap`: whether the text breaks into lines at its width. It starts as `true`.
+- `align`: `Start` (the default), `Center` or `End`.
+- `highlights`: UTF-16 offsets to draw highlighted, strictly ascending.
+
+Related: [Long text](#long-text), [Time](#time), [Layout and look](/development/frontend/#layout-and-look) in Gadget UI.
+
+## Long text
+
+`ui::long_text` shows a text of many lines, one line a row, in the normal font or the monospaced one. Use it for a log or a file. Only the lines in view are drawn, so a long text costs only those lines.
+
+<Screenshot
+  dark={longTextDark}
+  light={longTextLight}
+  alt="A release build log in a monospaced font under a header with a Passed badge"
+/>
+
+A deploy log in the monospaced font:
+
+```rust
+fn deploy_log(log: &str) -> ui::Primitive<Msg> {
+    let lines = ui::long_text(ui::LongText {
+        family: ui::tokens::Family::Mono,
+        ..ui::LongText::new("log", ui::Block::sanitized(log))
+    });
+    ui::column(ui::Column::new(vec![ui::horizontal_divider(), lines]))
+}
+```
+
+`ui::LongText::new(key, text)` takes these fields:
+
+- `key`: keeps the scroll offset from tree to tree.
+- `lines`: one string a line. `LongText::new` splits a `ui::Block` at its line breaks.
+- `family`: `Sans` (the default) or `Mono`.
+
+A `ui::Block` holds at most 128 000 characters. A longer text, or one that you read from a file, goes in as lines:
+
+```rust
+fn file_text(lines: Vec<String>) -> ui::Primitive<Msg> {
+    ui::long_text(ui::LongText::from_lines("file", lines))
+}
+```
+
+`from_lines` also takes a `ui::RowSource`, which builds only the lines the view asks for. The views page describes it under [Long lists](/development/frontend/views/#long-lists).
+
+A long text does not wrap, and each line scrolls sideways. The lines are read, not chosen, so the search field's arrows and <kbd>Enter</kbd> pass by them.
+
+Related: [Code](#code), [Scroll area](/development/frontend/kit/layout/#scroll-area).
+
+## Code
+
+`ui::code` shows code in the monospaced font. Unwrapped, it works as a long text in that font. Use it for source, commands and other text where the line breaks matter.
+
+<Screenshot
+  dark={codeDark}
+  light={codeLight}
+  alt="A Rust source file in a monospaced font under a header with the file name src/lib.rs"
+/>
+
+A source file under a header with its name:
+
+```rust
+fn snippet(source: &str) -> ui::Primitive<Msg> {
+    let code = ui::code(ui::Code::new("lib.rs", ui::Block::sanitized(source)));
+    ui::column(ui::Column::new(vec![ui::horizontal_divider(), code]))
+}
+```
+
+`ui::Code::new(key, text)` takes these fields:
+
+- `key`: keeps the scroll offset from tree to tree.
+- `text`: a `ui::Block`.
+- `wrap`: whether the lines wrap at the area's width instead of scrolling sideways. It starts as `false`.
+
+A wrapped code is one text as tall as its lines. It scrolls with what holds it, such as a [scroll area](/development/frontend/kit/layout/#scroll-area). The clipboard picture under [List with detail](/development/frontend/kit/collections/#list-with-detail) shows one.
+
+Related: [Long text](#long-text), [Markdown](#markdown).
+
+## Markdown
+
+A `markdown` shows formatted text from a Markdown source. No component wraps it. Torchsnap parses the source and draws it.
+
+<Screenshot
+  dark={markdownDark}
+  light={markdownLight}
+  alt="Release notes drawn from Markdown with a large heading, bold text, three smaller headings, a bulleted list, a numbered list, inline code and a link"
+/>
+
+Release notes from a source with a heading, a paragraph and a list:
+
+```rust
+use ui::primitives::MarkdownProps;
+
+fn release_notes() -> ui::Primitive<Msg> {
+    let source = "# Release 2.4.0\n\n\
+                  This release adds **dark mode** to the settings page.\n\n\
+                  - Lists take `sections`\n\
+                  - Facts line up their values in one column\n";
+    ui::Primitive::from(MarkdownProps {
+        source: ui::Block::sanitized(source),
+    })
+}
+```
+
+Torchsnap draws headings, paragraphs, nested lists, code blocks, bold, italic, inline code and links. It drops raw HTML and images. A link keeps its target only when it is an `http` or `https` URL.
+
+A link opens only when the gadget's [`[permissions.opener]`](/development/manifest/#opener) allows its scheme. A link is a stop of <kbd>Tab</kbd>, except inside an actionable and in a row or cell of a list or grid, where it is clicked only. The views page has the rules under [Other components](/development/frontend/views/#other-components).
+
+Related: [Text](#text), [Code](#code).
+
+## Time
+
+A `time` shows a point in time. You give it Unix seconds. Torchsnap writes it in the local time zone. It redraws a relative time every minute, so "3 min ago" changes while the view is open.
+
+<Screenshot
+  dark={timeDark}
+  light={timeLight}
+  alt="A backup status with six times, two written relative to now, three as dates and one as a date with the time of day"
+/>
+
+The time of the last backup, written relative to now:
+
+```rust
+use ui::primitives::TimeProps;
+use ui::tokens::{Color, TimeStyle};
+
+fn last_backup(unix_seconds: i64) -> ui::Primitive<Msg> {
+    ui::Primitive::from(TimeProps {
+        unix_seconds,
+        style: TimeStyle::Relative,
+        color: Color::TextSecondary,
+        ..Default::default()
+    })
+}
+```
+
+`ui::primitives::TimeProps` has these fields:
+
+- `unix_seconds`: the point in time.
+- `style`: `Relative` (the default), `Date` or `DateTime`. `Relative` reads "just now", "3 min ago", "2 h ago" or "yesterday", and a date from the day before yesterday on. `Date` reads `2026-12-01` and `DateTime` reads `2026-12-03 18:44`.
+- `size`, `weight`, `family` and `color`: as for a [text](#text).
+
+A list entry takes a relative time as a subtitle or an accessory, and [facts](/development/frontend/kit/facts/) take one as a value, so those need no `time` of their own.
+
+Related: [Text](#text), [List and list entry](/development/frontend/kit/collections/#list-and-list-entry).

@@ -213,11 +213,22 @@ export default defineConfig({
             {
               label: "Gadget UI",
               items: [
+                "development/frontend",
+                "development/frontend/views",
                 {
-                  autogenerate: {
-                    directory: "development/frontend",
-                  },
+                  label: "UI kit",
+                  items: [
+                    "development/frontend/kit",
+                    "development/frontend/kit/layout",
+                    "development/frontend/kit/text",
+                    "development/frontend/kit/collections",
+                    "development/frontend/kit/controls",
+                    "development/frontend/kit/facts",
+                  ],
                 },
+                "development/frontend/inline-views",
+                "development/frontend/settings-panels",
+                "development/frontend/keyboard",
               ],
             },
             "development/packaging",

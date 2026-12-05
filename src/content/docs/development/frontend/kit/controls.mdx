@@ -1,0 +1,311 @@
+---
+title: Controls and feedback
+description: The kit's buttons, badges, progress bars, spinners, empty states, dialogs and status lines, which a user acts on or which show that something is under way.
+sidebar:
+  order: 4
+---
+
+import Screenshot from '../../../../../components/Screenshot.astro';
+import buttonDark from '../../../../../assets/screenshots/kit/controls-button-dark.png';
+import buttonLight from '../../../../../assets/screenshots/kit/controls-button-light.png';
+import badgeDark from '../../../../../assets/screenshots/kit/controls-badge-dark.png';
+import badgeLight from '../../../../../assets/screenshots/kit/controls-badge-light.png';
+import progressDark from '../../../../../assets/screenshots/kit/controls-progress-dark.png';
+import progressLight from '../../../../../assets/screenshots/kit/controls-progress-light.png';
+import spinnerDark from '../../../../../assets/screenshots/kit/controls-spinner-dark.png';
+import spinnerLight from '../../../../../assets/screenshots/kit/controls-spinner-light.png';
+import emptyStateDark from '../../../../../assets/screenshots/kit/controls-empty-state-dark.png';
+import emptyStateLight from '../../../../../assets/screenshots/kit/controls-empty-state-light.png';
+import dialogDark from '../../../../../assets/screenshots/kit/controls-dialog-dark.png';
+import dialogLight from '../../../../../assets/screenshots/kit/controls-dialog-light.png';
+import statusLineDark from '../../../../../assets/screenshots/kit/controls-status-line-dark.png';
+import statusLineLight from '../../../../../assets/screenshots/kit/controls-status-line-light.png';
+
+The blocks of the [UI kit](/development/frontend/kit/) on this page are what a user acts on, such as a button or a dialog. They also show that something is under way, as a progress bar or an empty state does.
+
+The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+## Button
+
+`ui::button` is a button that runs an action on a click or on <kbd>Enter</kbd>. A button is an actionable, so it takes part in the view's [tab stops](/development/frontend/keyboard/).
+
+<Screenshot
+  dark={buttonDark}
+  light={buttonLight}
+  alt="An Export report view with three rows of buttons: filled, outline and quiet buttons in the regular size, the same three in the small size, and a filled red button beside an outline button for a destructive action"
+/>
+
+An export view offers one suggested action, a second one and a quiet way out:
+
+```rust
+use ui::primitives::{DivProps, Layout};
+use ui::tokens::{Align, Scale};
+
+fn export_buttons() -> ui::Primitive<Msg> {
+    let export = ui::button(ui::Button {
+        kind: ui::ButtonKind::Filled(Scale::Accent),
+        icon: Some(Icon::HeroIcon("arrow-down-tray".into())),
+        ..ui::Button::new(
+            "export",
+            "Export as PDF",
+            Actions::new().primary("Export", Msg::Export),
+        )
+    });
+    let copy = ui::button(ui::Button::new(
+        "copy",
+        "Copy link",
+        Actions::new().primary("Copy", Msg::Copy("link".into())),
+    ));
+    let cancel = ui::button(ui::Button {
+        kind: ui::ButtonKind::Quiet,
+        ..ui::Button::new("cancel", "Cancel", Actions::new().primary("Cancel", Msg::Keep))
+    });
+    ui::Primitive::from(DivProps {
+        layout: Layout {
+            align: Align::Center,
+            gap: ui::Space::Points(10.0),
+            ..Layout::default()
+        },
+        children: vec![export, copy, cancel],
+        ..DivProps::default()
+    })
+}
+```
+
+`ui::Button::new(key, label, actions)` takes these fields:
+
+- `key`: names the button among its siblings.
+- `label`: the text on the button, which a screen reader reads.
+- `actions`: what the button runs. The primary action runs on a click or <kbd>Enter</kbd>.
+- `kind`: `Quiet` (no fill until the pointer is on it), `Outline` (a border, the default) or `Filled(scale)`.
+- `size`: `Regular` (32 points high, the default) or `Small` (24 points).
+- `icon`: an optional `Icon` before the label.
+- `disabled`: the button cannot run its action.
+
+`Filled(Scale::Accent)` is the one action a view suggests. `Filled(Scale::Danger)` is an action that cannot be undone.
+
+Related: [Dialog](#dialog), [Keyboard and focus](/development/frontend/keyboard/).
+
+## Badge
+
+`ui::badge` is a short label on a faint fill of a colour scale. A list entry takes one at its end as an `Accessory::Badge`.
+
+<Screenshot
+  dark={badgeDark}
+  light={badgeLight}
+  alt="A Services view with a heading and two badges, 1 degraded and 1 stopped, above a list of seven services, each with a badge at its end in the colour of its state"
+/>
+
+A service entry shows its state as a badge at its end. A heading can show the same badge on its own:
+
+```rust
+use ui::tokens::Scale;
+
+fn service(name: &str, state: &str, scale: Scale) -> ui::Primitive<Msg> {
+    ui::list_entry(ui::ListEntry {
+        icon: Some(Icon::HeroIcon("server".into())),
+        accessories: vec![ui::Accessory::Badge {
+            label: state.into(),
+            scale,
+        }],
+        actions: Actions::new().primary("Open", Msg::Open(name.to_owned())),
+        ..ui::ListEntry::new(name, name)
+    })
+}
+
+fn degraded() -> ui::Primitive<Msg> {
+    ui::badge("1 degraded", Scale::Warning)
+}
+```
+
+`ui::badge(label, scale)` takes two arguments:
+
+- `label`: the text, a `ui::Line`.
+- `scale`: a `ui::tokens::Scale`: `Neutral`, `Accent`, `Danger`, `Warning`, `Success` or `Info`.
+
+A badge is `ui::BADGE_HEIGHT` (20 points) high. In a selected row its fill is one step stronger, so it stays readable on the selection.
+
+Related: [List and list entry](/development/frontend/kit/collections/#list-and-list-entry), [Group](/development/frontend/kit/layout/#group), [Colours](/development/frontend/#colours).
+
+## Progress
+
+`ui::progress` is a track filled to a fraction, under an optional label. Without a fraction it shows a bar that slides along the track.
+
+<Screenshot
+  dark={progressDark}
+  light={progressLight}
+  alt="A Downloads view with seven progress bars: some part way, one of unknown length, one finished and one that has not started"
+/>
+
+A download that is part way, and one whose size is not known yet:
+
+```rust
+fn downloads() -> ui::Primitive<Msg> {
+    let known = ui::progress(Some("Torchsnap-2.4.0.dmg, 24 of 38 MB".into()), Some(0.62));
+    let unknown = ui::progress(Some("backup.tar.zst, preparing".into()), None);
+    ui::column(ui::Column {
+        gap: 24.0,
+        ..ui::Column::new(vec![known, unknown])
+    })
+}
+```
+
+`ui::progress(label, fraction)` takes two arguments:
+
+- `label`: an `Option<ui::Line>`, shown over the track.
+- `fraction`: an `Option<f32>`. The kit holds it between 0 and 1. A value that is not a number, such as 0/0 for a copy of no bytes, shows nothing done. `None` shows the sliding bar.
+
+The track is `ui::PROGRESS_BAR_HEIGHT` (4 points) high.
+
+Related: [Spinner](#spinner), [Status line](#status-line).
+
+## Spinner
+
+`ui::spinner()` is the turning arrows of a task under way. Put it beside the name of the task. For a bar that fills or slides, see [Progress](#progress).
+
+<Screenshot
+  dark={spinnerDark}
+  light={spinnerLight}
+  alt="An Updating gadgets view with a spinner by the heading, four gadgets with a check mark and a version, one with a spinner and a download, and two waiting"
+/>
+
+A spinner beside the title of the task under way:
+
+```rust
+use ui::primitives::{DivProps, Layout, TextProps};
+use ui::tokens::{Align, TextSize, Weight};
+
+fn updating() -> ui::Primitive<Msg> {
+    let title = ui::Primitive::from(TextProps {
+        text: ui::Block::sanitized("Updating gadgets"),
+        size: TextSize::TwoXl,
+        weight: Weight::Semibold,
+        ..Default::default()
+    });
+    ui::Primitive::from(DivProps {
+        layout: Layout {
+            align: Align::Center,
+            gap: ui::Space::Points(12.0),
+            ..Layout::default()
+        },
+        children: vec![ui::spinner(), title],
+        ..DivProps::default()
+    })
+}
+```
+
+`ui::spinner()` takes no arguments.
+
+Related: [Progress](#progress), [Placeholders](/development/frontend/kit/collections/#placeholders).
+
+## Empty state
+
+`ui::empty_state` is what a list shows when it has nothing: an icon, a title and a hint.
+
+<Screenshot
+  dark={emptyStateDark}
+  light={emptyStateLight}
+  alt="A search for emoji flux with a magnifying glass icon, the title No emoji match flux and the hint Check the spelling or search for a shorter word in the middle of the view"
+/>
+
+A search that matches nothing says so and tells the user what to try:
+
+```rust
+fn no_results(query: &str) -> ui::Primitive<Msg> {
+    ui::empty_state(ui::EmptyState {
+        icon: Some(Icon::HeroIcon("magnifying-glass".into())),
+        description: Some("Check the spelling or search for a shorter word.".into()),
+        ..ui::EmptyState::new(format!("No emoji match \"{query}\""))
+    })
+}
+```
+
+`ui::EmptyState::new(title)` takes these fields:
+
+- `title`: a `ui::Line`.
+- `icon`: an optional `Icon`.
+- `description`: an optional hint under the title.
+- `actions`: `Some((key, actions))` makes the empty state an actionable under `key`. A click or <kbd>Enter</kbd> runs the primary action.
+
+To stand it in the middle of the view, as the picture does, put it between two spacers in a column that fills the view. [A spacer in a column](/development/frontend/kit/layout/#a-spacer-in-a-column) shows how a column fills.
+
+Related: [List and list entry](/development/frontend/kit/collections/#list-and-list-entry), [Placeholders](/development/frontend/kit/collections/#placeholders).
+
+## Dialog
+
+`ui::dialog` is a modal dialog over the view: a question or a notice, and one or two buttons.
+
+<Screenshot
+  dark={dialogDark}
+  light={dialogLight}
+  alt="A list of notes under a dimmed card with a dialog asking Delete Release checklist, a warning icon, a message, and the buttons Keep note and Delete note"
+/>
+
+A notes view asks before it deletes a note:
+
+```rust
+use ui::tokens::Scale;
+
+fn ask_to_delete(notes: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
+    let dialog = ui::dialog(ui::Dialog {
+        icon: Some(Icon::HeroIcon("exclamation-triangle".into())),
+        message: Some(ui::Block::sanitized(
+            "The note and its history are removed. This cannot be undone.",
+        )),
+        cancel: Some(ui::DialogAction {
+            label: "Keep note".into(),
+            message: Msg::Keep,
+        }),
+        ..ui::Dialog::new(
+            "delete-note",
+            Scale::Danger,
+            "Delete \"Release checklist\"?",
+            ui::DialogAction {
+                label: "Delete note".into(),
+                message: Msg::Delete,
+            },
+        )
+    });
+    ui::column(ui::Column::new(vec![notes, dialog]))
+}
+```
+
+`ui::Dialog::new(key, tone, title, confirm)` takes these fields:
+
+- `key`: names the dialog.
+- `tone`: a `ui::tokens::Scale` that colours the icon and fills the confirm button.
+- `title`: a `ui::Line`.
+- `confirm`: a `ui::DialogAction`, a label and the message it sends. <kbd>Enter</kbd> runs it.
+- `icon`: an optional `Icon`.
+- `message`: an optional `ui::Block` under the title.
+- `cancel`: an optional `ui::DialogAction`. <kbd>Escape</kbd> sends its message. Without it the dialog only informs, and <kbd>Escape</kbd> sends the confirm message.
+
+A tree holds one dialog. The views page describes the keys and the launcher's own use of it under [Dialogs](/development/frontend/views/#dialogs).
+
+Related: [Button](#button), [Keyboard and focus](/development/frontend/keyboard/).
+
+## Status line
+
+`ui::status_line` is a line of quiet text, such as "3 items, updated just now", at the bottom of a view.
+
+<Screenshot
+  dark={statusLineDark}
+  light={statusLineLight}
+  alt="A list of six serde crates with the line 6 of 1 204 matches, sorted by relevance in quiet text under the list"
+/>
+
+A crate search shows how many matches the list holds:
+
+```rust
+fn crate_search(list: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
+    let footer = ui::column(ui::Column {
+        padding: ui::Edges { top: 8.0, right: 20.0, bottom: 12.0, left: 20.0 },
+        ..ui::Column::new(vec![ui::status_line("6 of 1 204 matches, sorted by relevance")])
+    });
+    ui::column(ui::Column::new(vec![list, footer]))
+}
+```
+
+`ui::status_line(text)` takes the text, a `ui::Line`. It has no padding, so the view places it, as the example does with the padding of a column.
+
+Related: [Facts](/development/frontend/kit/facts/), [Progress](#progress).

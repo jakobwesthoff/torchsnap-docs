@@ -1,0 +1,78 @@
+---
+title: Facts
+description: The kit's facts, label and value pairs that a view lays out in rows or in cells.
+sidebar:
+  order: 5
+---
+
+import Screenshot from '../../../../../components/Screenshot.astro';
+import weatherDark from '../../../../../assets/screenshots/kit/facts-weather-dark.png';
+import weatherLight from '../../../../../assets/screenshots/kit/facts-weather-light.png';
+
+Facts are label and value pairs, such as "Wind" and "14 km/h NW". `ui::facts` of the [UI kit](/development/frontend/kit/) lays them out in rows or in cells.
+
+The picture on this page is an example. It shows what a view can look like with the kit and was built for this reference. It is not a feature of Torchsnap or of its built-in gadgets.
+
+## Facts
+
+`ui::facts` lays out a list of `ui::Fact`s. Use it for details of one thing, such as the properties of a clip. The statistics block of a gadget's [settings page](/development/frontend/settings-panels/#statistics) is built from facts.
+
+<Screenshot
+  dark={weatherDark}
+  light={weatherLight}
+  alt="The weather in Lisbon with a large temperature, then a Today section with eight facts as cells of a label over a value, and a Next days section with five facts as rows of a label beside a value"
+/>
+
+A weather view shows today's details as cells and the next days as rows:
+
+```rust
+use ui::tokens::TextSize;
+
+fn weather() -> ui::Primitive<Msg> {
+    let fact = |label: &str, value: &str| ui::Fact {
+        label: label.into(),
+        value: ui::FactValue::Text(value.into()),
+    };
+    let today = ui::facts(
+        vec![
+            fact("Wind", "14 km/h NW"),
+            fact("Humidity", "62 %"),
+            fact("Sunrise", "07:42"),
+        ],
+        ui::FactsLayout::Cells,
+        TextSize::Base,
+    );
+    let next_days = ui::facts(
+        vec![
+            fact("Tomorrow", "Sunny, 21° / 13°"),
+            fact("Friday", "Light rain, 17° / 12°"),
+        ],
+        ui::FactsLayout::Rows,
+        TextSize::Base,
+    );
+    ui::column(ui::Column {
+        gap: 16.0,
+        ..ui::Column::new(vec![today, ui::horizontal_divider(), next_days])
+    })
+}
+```
+
+`ui::facts(facts, layout, size)` takes three arguments:
+
+- `facts`: a `Vec` of `ui::Fact`. A fact has a `label`, a `ui::Line`, and a `value`, a `ui::FactValue::Text(line)` or a `ui::FactValue::Time { unix_seconds }`. A time is written relative to now and kept current.
+- `layout`: `ui::FactsLayout::Rows` (the default) or `Cells`.
+- `size`: the `ui::tokens::TextSize` of the text. A view passes `TextSize::Base`. A settings page uses `ui::STATS_TEXT_SIZE`, which is `Sm`.
+
+Facts have no padding. The container places them.
+
+### Rows
+
+Rows put one fact on each line, the labels in one column and the values in the next. The label column is as wide as the widest label, so all values start at the same position. A value that does not fit ends in an ellipsis. A row is `ui::FACT_ROW_HEIGHT` (20 points) high.
+
+A screen reader reads the labels of all rows first and then the values.
+
+### Cells
+
+Cells put the label over the value, as many cells to a line as fit. A cell is 128 points wide (`ui::FACT_CELL_WIDTH`), or as wide as the line when the line is narrower. The label is one text size smaller than the value. Use cells for the footer of a [detail pane](/development/frontend/kit/collections/#list-with-detail).
+
+Related: [Text](/development/frontend/kit/text/#text), [Time](/development/frontend/kit/text/#time), [Status line](/development/frontend/kit/controls/#status-line), [Group](/development/frontend/kit/layout/#group).

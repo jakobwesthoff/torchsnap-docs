@@ -1,0 +1,57 @@
+---
+title: UI kit
+description: The functions a gadget calls to build a view, with a picture and an example for each building block.
+sidebar:
+  order: 0
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The UI kit is the set of functions a gadget calls to build a view. Each one returns a tree of primitives that Torchsnap draws, and Torchsnap builds its own screens from the same functions. The pages of this reference show each building block with a picture, an example and its options.
+
+The pictures are examples. They show what a gadget's view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
+
+## The groups
+
+The building blocks come in five groups, one page each:
+
+| Page | Building blocks |
+|---|---|
+| [Layout](/development/frontend/kit/layout/) | Column, group, card, scroll area, dividers and spacer. |
+| [Text](/development/frontend/kit/text/) | Text, long text, code, markdown and time. |
+| [Collections](/development/frontend/kit/collections/) | List and list entry, list with detail, grid, sections and placeholders. |
+| [Controls and feedback](/development/frontend/kit/controls/) | Button, badge, progress, spinner, empty state, dialog and status line. |
+| [Facts](/development/frontend/kit/facts/) | Facts in rows and in cells. |
+
+The kit has no building block for a row. A `div` lays its children out side by side until its axis says otherwise. [Layout](/development/frontend/kit/layout/#column) shows one.
+
+## Reading the examples
+
+Each building block has a heading, a picture in light and dark, an example, a list of its main options and links to related blocks.
+
+An example is a function that returns the view's tree. It compiles in a gadget that has `use torchsnap_gadget_sdk::prelude::*;` and names the kit as `ui::`. Two kinds of names in the examples stand for the gadget's own code:
+
+- `Msg` is the message type of the view. A button or an entry sends one of its variants when the user runs it.
+- A type such as `File`, `Clip`, `Emoji` or `Task` holds the data the view shows. The example says what it needs from it.
+
+A component with more than two inputs takes a struct of the same name, except `ui::facts`, which takes its three inputs as arguments. A struct update sets the fields you change. [One calling convention](/development/frontend/#one-calling-convention) in Gadget UI describes it. The kit's text, sizes and colours are in [Gadget UI](/development/frontend/#text) as well.
+
+## Next steps
+
+<CardGrid>
+  <LinkCard
+    title="Views"
+    description="Open a view, handle its events and build its lists, grids and dialogs."
+    href="/development/frontend/views/"
+  />
+  <LinkCard
+    title="Gadget UI"
+    description="The primitives, the layout rules, the colours and the limits."
+    href="/development/frontend/"
+  />
+  <LinkCard
+    title="Keyboard and focus"
+    description="Tab stops, the search field's keys and the slot keys in a view."
+    href="/development/frontend/keyboard/"
+  />
+</CardGrid>
