@@ -20,6 +20,18 @@ Valid for the GPUI build, written on 2026-11-15. The Tauri updater goes away wit
 - The update window is drawn by the new app and has a native title bar.
 - The update archive format is whatever the new client expects. If a release changes it, the page about reinstalling by hand needs a sentence.
 
+## Update behaviour settled by the core implementation
+
+From the R8a note, `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/R8a-update-state-machine.md` (the update state machine of the core, written 2026-11-15, not merged then). Check each point against the merged code.
+
+- Settings keys are unchanged from 0.16.x: `updates.automaticChecks` (only an explicit true enables automatic checks), `updates.lastCheck` (Unix seconds of the last successful check) and `updates.skippedVersion`. A profile moves between both generations.
+- Automatic checks: the first one runs 10 seconds after start. Then the app asks every 15 minutes whether one is due. One is due 24 hours after the last success, with a one hour retry floor after a failure within the same process. A last check in the future counts as due. The environment variable `TORCHSNAP_UPDATE_INTERVAL` (seconds) overrides the 24 hours. The docs say "once a day", which stays true. The variable is a testing aid and needs a mention only if the docs list environment variables.
+- A manual check opens the update window and reports every outcome, including "up to date", errors and a skipped version. An automatic check opens it only for an update that was not skipped. Failures of automatic checks only log.
+- **Later** keeps the offer in memory, and the tray reads "Update to X...". Nothing survives a restart, so after a restart the offer comes back through the next check. **Skip This Version** stores the version.
+- Install: downloading with progress about every percent, then installing (verify and swap), then a marker file `.show-launcher-after-update` is written and the relaunch arranged. The next start takes the marker once and shows the launcher. The docs do not say today that the launcher opens after an update. Add it.
+- A copy that cannot replace itself (disk image, translocation, outside a bundle) gets the download link instead of the install button. The existing paragraph on this case should stay true. Check its wording against the window.
+- New outcome: a release that needs a newer macOS than this Mac runs is shown to manual checks as its own phase and is never offered for install. See the todo on the minimum macOS version.
+
 ## Pages that change
 
 - `src/content/docs/start/installation.mdx`, section "Updating": re-verify every button and sentence (**Install and Restart**, **Later**, **Skip This Version**, the menu item "Update to version...", the administrator password prompt, the DMG and translocation case, the note "Updating from 0.11 or earlier"). Add a note for 0.16.x users only if a manual step is needed.

@@ -1,0 +1,38 @@
+---
+title: "Describe the restart marker and the end of undo in the gadget install docs"
+kind: docs
+component: docs
+origin: implementation
+tags: [gpui-rewrite]
+---
+# Describe the restart marker and the end of undo in the gadget install docs
+
+Valid for the GPUI build, written on 2026-11-15. The core part of the gadget install flow (F10a) keeps install, replace, undo and uninstall as they behave in the Tauri app, so the install docs stay mostly true. Three facts need a check or a sentence. Apply this when the GPUI release ships. Unreleased docs work goes to the `next` branch (ADR 0003); public wording stays unchanged until then (Jakob, 2026-11-15).
+
+Source note: `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/rw-f10a-gadget-install-flow.md` (branch `rw-f10a`, not merged when written).
+
+## What is true after the rewrite
+
+- Restart to apply: **Restart now** writes a reopen marker, then relaunches. The next start consumes the marker once and opens Settings on the Gadgets section. If the marker cannot be written, Torchsnap still restarts but Settings does not reopen.
+- Start order: uninstall markers are processed first, before settings and gadget initialisation. A gadget uninstalled in the last session loses its `gadget-home/<id>/` tree and its `enabled.<id>` and `gadgets.<id>.*` settings before anything loads. Then the reopen marker is read, stale `.<id>.torchsnap.prev` backups are deleted and the staging directory is swept.
+- Undo works only until the restart. After it, the archive on disk is the one that runs and the backup of the replaced version is gone.
+- The install review groups permissions as before: Runs programs, Network, Files, Opens links, Clipboard, Own data. Programs carry the sentence "Each program runs outside the gadget's sandbox, with your rights." A rule's folder and variables are listed as written, and open arguments or values are tagged "Any arguments" and "Any value". Paths for other operating systems are set aside. This matches ADR 0066 and the current page.
+- Every entry point (picker, drop, Finder, command line, second launch) ends in one function. An input is a path or `file://` URL ending in `.torchsnap`. Relative paths resolve against the working directory of the launch. Anything else is ignored. The same file queued twice shows one review.
+- The review window comes forward when the queue goes from empty to non-empty, not on every later change.
+
+## Pages that change
+
+All under `src/content/docs/start/gadgets/`:
+
+- `installing.mdx`, "Apply changes with a restart": the text already says Torchsnap opens Settings on the Gadgets section after **Restart now**. Check that it stays true. Optionally add that a failed marker write still restarts without reopening Settings.
+- `installing.mdx`, "Uninstall a gadget" and the Undo sentences: add that Undo works only until the restart, and that the uninstall deletes the gadget's data and settings at the next start before any gadget loads (the page already says so for data and settings).
+- `installing.mdx`, review table ("Runs programs", "Any arguments", "Any value", "Own data"): compare against the GPUI review window row by row.
+- Pages that explain opening a `.torchsnap` file (`installing.mdx` and `development/packaging.mdx`, "Finder or passing its path on the command line"): the note says they need no change. Verify only.
+
+## Screenshots to retake
+
+The install review, the pending-changes list (`settings-gadgets-pending`) and the restart bar (`settings-gadgets-restart-bar`) in light and dark, in the native look. See the todo on the Settings window screenshots.
+
+## Relations
+
+- Relates to: [Retake the Settings window screenshots for the native GPUI look](01M7G84WSETVTZX28BVPNMCQQS-retake-the-settings-window-screenshots-for-the-native-gpui-look.md)

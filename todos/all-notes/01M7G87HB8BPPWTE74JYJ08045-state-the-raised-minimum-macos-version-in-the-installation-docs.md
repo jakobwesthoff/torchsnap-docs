@@ -24,6 +24,7 @@ Not settled: the version number. The release work names it. Do not guess it.
 
 - `src/content/docs/start/installation.mdx`, section "macOS" (opens with "Torchsnap runs on Macs with Apple silicon. Macs with an Intel processor are not supported."): add the minimum version here.
 - `src/content/docs/start/installation.mdx`, section "Updating": one sentence that Macs below the minimum are not offered the update, if the final behaviour is that way.
+- The updater shows a release that needs a newer macOS than the Mac runs as its own phase to manual checks and never offers it for install (R8a note, `/Users/jakob/playground/2026_11_15_torchsnap-gpui-launcher-experiment/plans/doc-notes/R8a-update-state-machine.md`). Automatic checks stay silent about it. This settles part of the open question above: a manual check tells the user. Describe the wording the window uses.
 - Other pages that claim an OS version: `rg -n -i "macOS [0-9]|Sonoma|Sequoia|Tahoe|Ventura" src/content/docs` (none found on 2026-11-15, check again). Also check the README and the site's download area in torchsnap-web.
 
 ## Facts to verify before writing
