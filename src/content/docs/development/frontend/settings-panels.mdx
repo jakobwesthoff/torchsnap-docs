@@ -63,6 +63,7 @@ refresh = true
 | `choice` | `key`, `label`, `description`, `options = [{ value, label }]` |
 | `shortcut` | `shortcut` (the id of a [`[shortcuts]`](/development/manifest/#shortcuts) entry), `label`, `description` |
 | `stats` | `label`, `id`, `refresh` (shows a button that loads the rows again) |
+| `view` | `view` (the name of one of the gadget's [views](/development/frontend/views/)), `label` (a heading row above the view, none when left out) |
 | `action` | `label`, `description`, `id`, `button` (the button's caption, "Run" when left out), `style` (`normal` or `destructive`), `confirm` (a question asked before the action runs) |
 | `note` | `text`, `link = { label, url }` (`http` or `https`) |
 
@@ -126,6 +127,10 @@ section and the item, for example `section 2 "History", item 1 (slider
   `http` or `https` URL with a host.
 - `stats` and `action`: `id` is not empty and uses lowercase letters, digits
   and hyphens between them, and no id is used twice on the page.
+- `view`: `view` uses the same characters as an id, and no view shows twice on
+  one page. The manifest cannot know the gadget's views, so Torchsnap checks the
+  name when the page opens the view, and the SDK's test harness checks it when a
+  test starts the gadget.
 
 A gadget whose page has a `stats` or `action` item needs the `gadget-events`
 export. A gadget written with the Rust SDK always has it.
@@ -153,6 +158,46 @@ with the error `gadget has no statistics: <item>`, and
 `StatsReply::unknown_item(item)` gives the gadget's own fall-through arm the
 same error. A statistics tree holds no actionable, tab group, overlay, list,
 grid or scrolling `div`; Torchsnap refuses one that does.
+
+## Views
+
+A `view` item shows the tree of one of the gadget's
+[views](/development/frontend/views/). The page opens a session for each `view`
+item while it is shown and the gadget is on, and ends it when the page is left
+or the gadget is turned off. The view opens with an empty query and
+`OpenRequest::surface` set to `Surface::Settings`, beside the view the launcher
+may show: a gadget holds one launcher session and one session per `view` item,
+at most 8 in all. A view used only on the page declares no `PREFIX`, so typing
+never opens it.
+
+```toml title="manifest.toml"
+[[settings-page.section]]
+title = "Tools"
+[[settings-page.section.item]]
+type = "view"
+view = "tools"
+```
+
+- The buttons of the tree reach the view as its own messages (`Event::Msg`), as
+  in the launcher. They are not settings actions: `GadgetEvent::SettingsAction`
+  is for `action` items.
+- Torchsnap checks the tree by the rules of a launcher view's tree and also
+  refuses a `virtual_list`, a `virtual_grid`, a scrolling `div` and an
+  `overlay`, with the reason in the gadget's console. The primitives have no
+  input, so a tree cannot hold one.
+- Of a call's effects Torchsnap honours `show_message`, which the page shows
+  under the item, and `rerun_query`, `report_problem` and `clear_problem`. It
+  drops every other effect and names it in the console.
+- A tree Torchsnap refuses, or an error the view returns, shows under the item
+  in red and leaves the last good tree on screen. A view that fails to open, a
+  name the gadget has no view for, and a session that ends because the gadget
+  crashed or was turned off show their reason in place of the tree.
+- Tab moves through the view's tab stops among the controls of the page. The
+  arrows move the selection inside the focused tab group, and Return or Space
+  runs the primary action of what it has selected.
+- The view is not told where its selection rests. The page applies no dwell and
+  asks for no confirmation of an action the view marks destructive. It loads
+  no pictures: `image` nodes and picture icons stay unloaded.
 
 ## Actions
 
