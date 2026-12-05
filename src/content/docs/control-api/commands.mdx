@@ -5,8 +5,6 @@ sidebar:
   order: 1
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
 All commands follow the [JSON-RPC 2.0](https://www.jsonrpc.org/specification)
 request/response format described in the [Introduction](/control-api/). The
 examples below use `$SOCK` as a shorthand for the socket path:
@@ -19,6 +17,10 @@ SOCK="$HOME/Library/Application Support/app.torchsnap/control.sock"
 
 Make the launcher window visible. Positions it on the monitor under the cursor,
 matching the behavior of the global keyboard shortcut.
+
+A `show` that arrives before the launcher is ready (see [`status`](#status)) is
+queued and answers `{"ok": true}`. The launcher shows as soon as it is ready,
+and several early shows count as one.
 
 **Parameters:** none
 
@@ -80,9 +82,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"dismiss"}' | socat - UNIX-CONNECT:"$SOCK
 {"jsonrpc": "2.0", "id": 1, "result": {"ok": true}}
 ```
 
-If the launcher's frontend is not connected, `dismiss` returns error code `-1`
-with the message `launcher frontend is not connected` and leaves the launcher
-as it is. Use [`hide`](#hide) to hide it anyway.
+Until the launcher is ready, `dismiss` returns error code `-1` with the
+message `the launcher is not ready yet`, and so do `hide` and `toggle`.
 
 ## `query`
 
@@ -106,11 +107,10 @@ echo '{"jsonrpc":"2.0","id":1,"method":"query","params":{"text":"firefox"}}' \
 {"jsonrpc": "2.0", "id": 1, "result": {"ok": true}}
 ```
 
-Returns error code `-1` if the `text` parameter is missing, and also when the
-launcher's frontend is not connected yet or its page is gone (message
-`launcher frontend is not connected`). A successful answer means Torchsnap
-handed the text to the launcher's page. While that page reloads, the text can
-still get lost; [`snapshot`](#snapshot) shows whether it arrived.
+Returns error code `-1` if the `text` parameter is missing, and also until the
+launcher is ready (message `the launcher is not ready yet`). A successful
+answer means the launcher took the text; [`snapshot`](#snapshot) shows whether
+the search has run on it.
 
 ## `status`
 
@@ -122,8 +122,9 @@ Report the current launcher state.
 |---|---|---|
 | `visible` | boolean | Whether the launcher window is currently visible. |
 | `focused` | boolean | Whether the launcher window has keyboard focus. Some desktops, such as GNOME on Wayland, can refuse focus to a window that just appeared, so read it a moment after `show`. |
-| `ready` | boolean | Whether the launcher has reported its layout and its frontend is connected. Until then `show` fails, and `query` and `dismiss` return error code `-1`. |
-| `targetMonitor` | object or null | The monitor Torchsnap last placed the launcher on, or `null` before the first placement. See [Target monitor](#target-monitor). |
+| `ready` | boolean | Whether the launcher window is registered. Until then `show` is queued, and `hide`, `toggle`, `dismiss`, `query` and `snapshot` return error code `-1`. |
+| `shownCount` | number | How often the launcher was shown since Torchsnap started. A script that waits for a show reads it before the command and waits for a higher value. |
+| `targetMonitor` | null | Always `null` in this version. |
 
 A script that starts Torchsnap can wait until `ready` is `true` before it
 sends `show` or `query`:
@@ -133,53 +134,29 @@ echo '{"jsonrpc":"2.0","id":1,"method":"status"}' | socat - UNIX-CONNECT:"$SOCK"
 ```
 
 ```json title="Response"
-{"jsonrpc": "2.0", "id": 1, "result": {"visible": false, "focused": false, "ready": true, "targetMonitor": {"name": "Built-in Retina Display", "x": 0.0, "y": 0.0, "width": 1512.0, "height": 982.0, "scaleFactor": 2.0}}}
+{"jsonrpc": "2.0", "id": 1, "result": {"visible": false, "focused": false, "ready": true, "shownCount": 3, "targetMonitor": null}}
 ```
 
-`ready` reflects what Torchsnap's backend knows. It stays `true` while the
-launcher's page reloads, until the new page connects, and it turns `true` one
-render before the launcher shows its real content. When a script needs the
-launcher to have applied a command, it checks with [`snapshot`](#snapshot).
-
-### Target monitor
-
-`targetMonitor` tells you where Torchsnap aimed the launcher: the monitor under
-the mouse pointer, or the primary monitor when no monitor contains it.
-
-| Field | Type | Description |
-|---|---|---|
-| `name` | string or null | The monitor's name as the windowing toolkit reports it. |
-| `x`, `y` | number | The monitor's top-left corner in logical units. |
-| `width`, `height` | number | The monitor's size in logical units. |
-| `scaleFactor` | number | The monitor's scale factor as the windowing toolkit reports it. |
-
-On Linux the name is the monitor's model string, which can be missing or the
-same for two identical monitors, and the scale factor is a whole number rather
-than a fractional desktop scale. Match monitors by their rectangle, not by
-name.
-
-<Aside type="caution" title="Wayland">
-  On Wayland Torchsnap does not learn where the mouse pointer is, so the target
-  is the monitor at (0,0), or the primary one, and the compositor decides where
-  the window really appears.
-</Aside>
+`ready` is `false` from the moment the control socket opens until the launcher
+window is registered, a few start steps later. It says that the window is
+registered, not that it has drawn. When a script needs the launcher to have
+applied a command, it checks with [`snapshot`](#snapshot).
 
 ## `windows`
 
-List Torchsnap's open windows: the launcher, labelled `main`, and whichever of
-the settings, developer tools, update and welcome windows are open. Those four
-exist only while they are open; the launcher always exists.
+List every kind of window Torchsnap has, open or not: the launcher, labelled
+`main`, and the settings, developer tools, update and welcome windows.
 
 **Parameters:** none
 
-The result holds a `windows` array, sorted by label, with one entry per window:
+The result holds a `windows` array with five entries, sorted by label:
 
 | Field | Type | Description |
 |---|---|---|
-| `label` | string | The window's label: `main`, `settings`, `devtools`, `update` or `welcome`. |
-| `title` | string | The window title, empty for the launcher. |
-| `visible` | boolean | Whether the window is visible. |
-| `focused` | boolean | Whether the window has keyboard focus. |
+| `label` | string | The window's label: `devtools`, `main`, `settings`, `update` or `welcome`. |
+| `open` | boolean | Whether the window exists. The launcher exists only while it is shown. |
+| `focused` | boolean | Whether the window has keyboard focus; `false` for a window that is not open. |
+| `title` | string | The title Torchsnap gives the window, the same while it is closed: `Developer Tools`, `Torchsnap`, `Torchsnap Settings`, `Software Update` or `Welcome to Torchsnap`. |
 
 With the settings window open and the launcher hidden:
 
@@ -189,8 +166,11 @@ echo '{"jsonrpc":"2.0","id":1,"method":"windows"}' | socat - UNIX-CONNECT:"$SOCK
 
 ```json title="Response"
 {"jsonrpc": "2.0", "id": 1, "result": {"windows": [
-  {"label": "main", "title": "", "visible": false, "focused": false},
-  {"label": "settings", "title": "Torchsnap Settings", "visible": true, "focused": true}
+  {"label": "devtools", "open": false, "focused": false, "title": "Developer Tools"},
+  {"label": "main", "open": false, "focused": false, "title": "Torchsnap"},
+  {"label": "settings", "open": true, "focused": true, "title": "Torchsnap Settings"},
+  {"label": "update", "open": false, "focused": false, "title": "Software Update"},
+  {"label": "welcome", "open": false, "focused": false, "title": "Welcome to Torchsnap"}
 ]}}
 ```
 
@@ -232,8 +212,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"info"}' | socat - UNIX-CONNECT:"$SOCK"
 
 Report what the launcher shows: the query, the results, the selection, the
 gadget views, whether its content is visible and whether the search input is
-the active element. Unlike [`status`](#status), Torchsnap asks the launcher's
-frontend for these, so the answer can take up to two seconds.
+the active element. Unlike [`status`](#status), the launcher answers on
+Torchsnap's main thread, so the answer can take up to two seconds.
 
 **Parameters:** none
 
@@ -241,13 +221,13 @@ frontend for these, so the answer can take up to two seconds.
 |---|---|---|
 | `query` | string | Text in the search input. A gadget can change it without a new search, so it can differ from the text the results belong to. |
 | `searching` | boolean | The last search started has not finished. |
-| `results` | array | The result list on screen, in display order, each with `source`, `id`, `title`, `subtitle` (string or null), `icon` (`asset:<path>`, `heroicon:<name>` or `emoji:<text>`, or null) and `actions`, the names of the filled action slots (`primary`, `secondary`, `copy`, `reveal`, `delete`, `open_settings`). Empty while a gadget view replaces the list. |
+| `results` | array | The result list on screen, in display order, each with `source`, `id`, `title`, `subtitle` (string or null), `icon` (`asset:<path>`, `heroicon:<name>`, `emoji:<text>`, `app-icon:<identifier>` or a `data:` URL, or null) and `actions`, the names of the filled action slots (`primary`, `secondary`, `copy`, `reveal`, `delete`, `open_settings`) in the order the row lists them. Empty while a gadget view replaces the list. |
 | `selectedIndex` | number or null | Index into `results`; `null` when no list is shown, the inline view holds the selection, or nothing is selected. |
-| `inlineView` | object or null | The gadget's inline view above the list, with `gadgetId`, `view` (the inline view's key) and `title`. |
+| `inlineView` | object or null | The gadget's inline view above the list, with `gadgetId`, `view` (the inline view's key) and `title`; `null` when no gadget shows one for this query. |
 | `inlineViewSelected` | boolean | The inline view holds the selection. |
-| `gadgetView` | object or null | The gadget view that replaces the list, with `gadgetId` and `view` (the view's name). |
-| `contentVisible` | boolean | The launcher's content is not blanked. On Linux the launcher blanks it while hiding and shows it again after showing; on other platforms it is always `true`. |
-| `inputFocused` | boolean | The search input is the page's active element. It stays `true` while the window is hidden or unfocused, so read it together with `visible` and `focused` from `status`. |
+| `gadgetView` | object or null | The gadget view that replaces the list, with `gadgetId`, `view` (the view's name) and `title`, which is always `null`. |
+| `contentVisible` | boolean | The launcher is visible and has drawn a frame since it was last shown. |
+| `inputFocused` | boolean | The launcher is visible, its window is the active window and the search input has focus. `false` while the confirmation of a destructive action waits, as its buttons hold focus. |
 
 After searching for "fire" with Firefox installed:
 
@@ -259,7 +239,10 @@ echo '{"jsonrpc":"2.0","id":1,"method":"snapshot"}' | socat - UNIX-CONNECT:"$SOC
 {"jsonrpc": "2.0", "id": 1, "result": {
   "query": "fire", "searching": false,
   "results": [
-    {"source": "app-launcher", "id": "/Applications/Firefox.app", "title": "Firefox", "subtitle": "/Applications/Firefox.app"}
+    {"source": "app-launcher", "id": "/Applications/Firefox.app", "title": "Firefox",
+     "subtitle": "/Applications/Firefox.app",
+     "icon": "asset:/Users/me/Library/Caches/app.torchsnap/icons/app-launcher/7c/7c3f9a1e5b2d4c8f0a6e9b1d3c5f7a2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a.webp",
+     "actions": ["primary", "secondary"]}
   ],
   "selectedIndex": 0,
   "inlineView": null, "inlineViewSelected": false, "gadgetView": null,
@@ -267,14 +250,12 @@ echo '{"jsonrpc":"2.0","id":1,"method":"snapshot"}' | socat - UNIX-CONNECT:"$SOC
 }}
 ```
 
-The answer comes from the launcher's last render, except `contentVisible` and
-`inputFocused`, which Torchsnap reads from the page when the request arrives.
-Right after `query`,
-`searching` can still be `true`, or the results can still belong to the
-previous text, so poll until `searching` is `false` and `query` matches what
-you sent. `snapshot` returns error code `-1` when the launcher's frontend is
-not connected, `-4` when it does not answer within two seconds or its page
-reloads first, and `-3` when its answer is malformed.
+Right after `query`, `searching` can still be `true`, or the results can still
+belong to the previous text, so poll until `searching` is `false` and `query`
+matches what you sent. While the launcher is hidden, `snapshot` answers the
+state the next show starts from: the kept query and nothing else. `snapshot`
+returns error code `-1` until the launcher is ready, and `-4` when Torchsnap's
+main thread does not answer within two seconds.
 
 ## Error codes
 
@@ -298,9 +279,9 @@ Returned by individual command handlers.
 
 | Code | Meaning |
 |---|---|
-| `-1` | Invalid state: a precondition is not met (for example, the launcher's frontend is not connected) or a required parameter is missing. |
-| `-3` | Internal error: an unexpected failure in the handler, or a malformed answer from the launcher's frontend. |
-| `-4` | Unanswered: the launcher's frontend did not answer in time, or its page reloaded before it did. A retry can succeed. |
+| `-1` | Invalid state: a precondition is not met (for example, the launcher is not ready yet) or a required parameter is missing or invalid. |
+| `-3` | Internal error: an unexpected failure in the handler, such as Torchsnap shutting down. |
+| `-4` | Unanswered: Torchsnap's main thread did not answer within two seconds (message `the launcher did not answer in time`). A retry can succeed. |
 
 ## Scripting examples
 

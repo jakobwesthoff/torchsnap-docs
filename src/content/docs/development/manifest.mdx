@@ -237,7 +237,7 @@ enabled.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `schemes` | list of strings | `[]` | URL schemes allowed for `open_url` (e.g. `"https"`, `"http"`, `"mailto"`), as bare names without `:` or `//`, or `"*"` for any scheme. |
+| `schemes` | list of strings | `[]` | URL schemes allowed for `open_url` (e.g. `"https"`, `"http"`, `"mailto"`), as bare names without `:` or `//`, or `"*"` for any scheme. A scheme starts with a letter and holds only letters, digits, `+`, `-` and `.`; anything else fails the manifest. |
 | `open-path` | bool | `false` | Allow opening filesystem paths with the OS default handler. |
 | `reveal-path` | bool | `false` | Allow revealing filesystem paths in the file manager. |
 
@@ -252,10 +252,12 @@ reveal-path = true
 
 At call time, the host enforces each field independently:
 - **`open_url`**: the host parses the URL and compares its scheme
-  (case-insensitive) against the `schemes` list. A scheme not in the list is
-  blocked with a permission error.
-- **`open_path` / `reveal_path`**: pure boolean gates. If `false`, the call is
-  rejected immediately regardless of which path is requested.
+  (case-insensitive) against the `schemes` list. A scheme not in the list fails
+  with `PermissionDenied`. With `"*"` in the list, every URL passes.
+- **`open_path` / `reveal_path`**: boolean gates. If `false`, the call fails
+  with `PermissionDenied` whatever path it names. If `true`, the call still
+  needs an absolute path: any other string, a URL included, fails with
+  `InvalidPath`.
 
 ### HTTP
 
@@ -268,6 +270,7 @@ databases, or call remote services declare their allowed origins here.
 | Field | Type | Description |
 |---|---|---|
 | `origins` | list of strings | Allowed origins: scheme, host and optional port, such as `"https://api.example.com"`, without a path, query or fragment. Normalized at parse time. Non-empty. Use `"*"` for trust-all. |
+| `local-network` | list of strings | Optional. Origins whose host names may resolve to private addresses, such as a NAS found by name. Each must also be in `origins`; `"*"` is not allowed. Non-empty when present. |
 
 A gadget that fetches data from two endpoints would declare:
 
@@ -280,11 +283,39 @@ At call time, the host parses the request URL and extracts its origin (scheme +
 host + non-default port). A request to `https://api.example.com/v1/data`
 produces the origin `https://api.example.com`, which must be in the list. Port
 normalization is automatic: `https://example.com:443` and
-`https://example.com` are the same origin. 
+`https://example.com` are the same origin. Only `http` and `https` URLs with a
+host are allowed, under `"*"` too, and a redirect is followed only to an
+origin the list allows.
+
+A request never reaches a private address (loopback, `10.0.0.0/8`,
+`172.16.0.0/12`, `192.168.0.0/16`, link-local, the shared range
+`100.64.0.0/10` and their IPv6 counterparts), under `"*"` too and also when a
+listed name resolves to one. Two ways open a private address:
+
+- An origin that names `localhost` or an IP literal, such as
+  `http://localhost:9993`, reaches exactly that address and port. `localhost`
+  means `127.0.0.1` and `::1` without asking DNS. The install review marks such
+  an origin, "on this Mac" for `localhost` and loopback addresses and "on your
+  local network" for the others.
+- `local-network` lists origins whose names may resolve to private addresses.
+  The install review shows each as "on your local network". The name's DNS
+  decides where the request goes.
+
+A gadget that talks to a home server found by name would declare:
+
+```toml title="manifest.toml"
+[permissions.http]
+origins = ["http://nas.lan:8123"]
+local-network = ["http://nas.lan:8123"]
+```
+
+A redirect from a public server never leads to a private address, with or
+without these grants. Gadget requests ignore the proxy environment variables.
+
 <Aside type="danger" title="Trust-all mode">
-  The special value `"*"` disables origin checking entirely. Use it only for
-  gadgets that genuinely need to reach arbitrary endpoints. A gadget with
-  unrestricted HTTP access can exfiltrate data to any server.
+  The special value `"*"` allows every public `http` and `https` origin. Use it
+  only for gadgets that genuinely need to reach arbitrary endpoints. A gadget
+  with unrestricted HTTP access can exfiltrate data to any server.
 </Aside>
 
 ### Filesystem
@@ -297,7 +328,7 @@ may access here.
 
 | Field | Type | Description |
 |---|---|---|
-| `read` | list of strings | Absolute path patterns: each starts with `/`, a substitution variable or, for Windows, a drive letter (`C:\`). Supports `*` (single segment) and `**` (cross-segment) globs. Non-empty. |
+| `read` | list of strings | Absolute path patterns: each starts with `/`, a substitution variable or, for Windows, a drive letter (`C:\`), without `..` segments. Supports `*` (single segment) and `**` (cross-segment) globs; `?`, character classes and braces are not supported. Non-empty. |
 
 Patterns can use substitution variables like `${home}` or `${xdg-config}` to
 reference platform-specific directories without hardcoding paths. See
@@ -345,9 +376,9 @@ invocation shapes of the same binary.
 | `argv` | list of constraints | no | Per-position argument rules. Default: `[]` (zero arguments only). |
 | `cwd` | string | no | The folder the program runs in, and the root of the folders your gadget may pass with `.cwd()`. Supports [substitution variables](#substitution-variables). See [Working directory](#working-directory). |
 | `env` | table | no | Environment variables your gadget may set, each with a value constraint. See [Environment variables](#environment-variables). |
-| `timeout-ms-max` | integer | no | Hard ceiling on per-call timeout in milliseconds, at least 1. Not enforced yet, see below. |
-| `max-output-bytes` | integer | no | Hard ceiling on captured stdout + stderr bytes, at least 1. Not enforced yet, see below. |
-| `max-stdin-bytes` | integer | no | Hard ceiling on stdin input bytes, at least 1. Not enforced yet, see below. |
+| `timeout-ms-max` | integer | no | Ceiling of a call's timeout in milliseconds, at least 1. A longer timeout is cut to it. |
+| `max-output-bytes` | integer | no | Ceiling of the captured bytes of stdout and of stderr each, at least 1. A larger cap is cut to it. |
+| `max-stdin-bytes` | integer | no | Ceiling of the input a call may send, at least 1. A call that sends more is refused. |
 
 Each element in `argv` constrains one argument position using an inline table
 with a `kind` field:
@@ -386,16 +417,16 @@ Without a trailing `rest` constraint, the argument count must match exactly.
 With `rest`, the prefix must match and every trailing argument must satisfy the
 inner constraint. If no rule matches, the call is rejected before the process is spawned.
 
-{/* TODO: Remove once the per-rule limits are enforced. Tracked in
-    the torchsnap todo 01KWG1AJRVFSMXYJMM7BVCS04B-per-rule-command-limits-for-timeout-output-and-stdin-are-parsed-but.md */}
+A call's timeout is 10 seconds unless the gadget sets one, cut to the rule's
+`timeout-ms-max` and to 30 minutes. Its output is capped at 4 MiB per stream
+unless the gadget sets a cap, cut to the rule's `max-output-bytes` and to
+64 MiB. A call that sends more input than the rule's `max-stdin-bytes` is
+refused with `permission-denied` before the program starts.
 
-<Aside type="caution" title="TODO: Per-rule limits are not enforced">
-  The host accepts `timeout-ms-max`, `max-output-bytes`, and
-  `max-stdin-bytes` in a rule but does not apply them yet, and the install
-  review does not show them. The host's own limits apply to every call: a
-  timeout of 10 seconds by default and at most 60, and 4 MiB of captured
-  stdout and of stderr by default and at most 64 MiB each.
-</Aside>
+`open`, `xdg-open` and `start` cannot be a rule's `binary`, by base name in any
+directory and in any letter case, and a call whose program is a symbolic link
+to one of them is refused. A gadget that opens files with their registered
+application declares [`open-path`](#opener) instead.
 
 <Aside type="note">
   No shell wrapping is applied. Arguments go directly to the process via

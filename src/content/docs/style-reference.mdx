@@ -22,69 +22,66 @@ Gadgets run in a **sandboxed WebAssembly** environment. They cannot access the h
 :::
 
 :::tip
-Use `cargo build --target wasm32-wasip2 --release` for optimized builds. Debug builds work but are significantly larger.
+`cargo torchsnap build` builds a gadget, stamps its manifest and packs it into a `.torchsnap` archive in one step.
 :::
 
 :::caution
-Changing a gadget's `id` in the manifest will cause Torchsnap to treat it as a new gadget, losing all stored settings and frecency data.
+A gadget's settings live under `gadgets.<id>.` and its data under its own folder, both by `id`. Changing the `id` in the manifest leaves the old settings and data behind.
 :::
 
 :::danger
-Never grant `shell.execute` permission to untrusted gadgets. This capability allows arbitrary command execution on the host system.
+Read every `[[permissions.command]]` rule before you install a gadget. The programs it names run outside the gadget's sandbox with your rights.
 :::
 
 ### Inline Code & Keyboard Shortcuts
 
-Configure your activation hotkey in `~/.config/torchsnap/settings.json`. The default is <kbd>Option</kbd> + <kbd>Space</kbd>.
+Open the launcher with <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on macOS or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on other platforms.
 
-Use the `gadget-sdk` crate's `prelude` module to import all common types: `use gadget_sdk::prelude::*;`. The `SearchResult` struct requires a `title: String` and an `action: Action`.
+Use the `torchsnap-gadget-sdk` crate's `prelude` module to import all common types: `use torchsnap_gadget_sdk::prelude::*;`. A row of the result list is a `ui::Item`, built with `ui::item(key, title)`.
 
-Press <kbd>Cmd</kbd> + <kbd>K</kbd> to open the command palette, <kbd>Esc</kbd> to dismiss, or <kbd>↵</kbd> to execute.
+In the developer console, press <kbd>Cmd</kbd>+<kbd>F</kbd> to focus the filter, <kbd>C</kbd> to copy the selected record, or <kbd>Escape</kbd> to show every source again.
 
 ### Links
 
 - [Gadget manifest reference](/development/manifest/): all available fields
-- [Search modes](/development/search-modes/): catalog, query, and prefix-routed
+- [Search](/development/search/): rows, catalog entries, prefixes and actions
 - [Permissions](/development/manifest/#permissions): host capabilities
 - [External link example](https://doc.rust-lang.org/book/): The Rust Programming Language
 
 ### Tables
 
-| Permission | Description | Risk Level |
+| Permission | Description | Declared as |
 |---|---|---|
-| `clipboard.read` | Read clipboard contents | Low |
-| `clipboard.write` | Write to clipboard | Low |
-| `http.fetch` | Make outbound HTTP requests | Medium |
-| `fs.read` | Read files from specified paths | Medium |
-| `fs.write` | Write files to specified paths | High |
-| `shell.execute` | Run shell commands on the host | Critical |
+| `clipboard` | Write text to the clipboard | `true` or `false` |
+| `website-metadata` | Look up website titles and favicons | `true` or `false` |
+| `http` | Make HTTP requests to listed origins | a list of origins |
+| `filesystem` | Read files that match listed patterns | a list of path patterns |
+| `command` | Run programs whose arguments match a rule | one table per rule |
 
 ### Blockquote
 
-> Torchsnap's gadget system is designed around the principle of least privilege.
-> Every host capability requires explicit opt-in through the manifest, and users
-> are prompted before granting sensitive permissions.
+> Gadgets run in a sandbox. Every host capability requires an explicit grant
+> in the manifest, and users see every grant before they install a gadget.
 
 ### Lists
 
 **Unordered:**
 
-- Catalog mode: fuzzy match against a finite, pre-built list
-  - App launcher uses this for installed applications
-  - Clipboard history uses this for recent entries
-- Query mode: every keystroke is forwarded to the gadget
-- Prefix-routed mode: a single character prefix routes exclusively
-  - `=` for calculator
-  - `!` for bangs
+- Catalog mode: Torchsnap matches the query against the gadget's entries
+  - The template gadget keeps one catalog entry
+- Query mode: every keystroke reaches the gadget's `query`
+  - The calculator answers math typed without a prefix
+- Prefix routing: a prefix sends the rest of the query to one gadget
+  - `tpl:` for the template gadget
 
 **Ordered:**
 
-1. Create a new Rust project with `cargo init --lib`
-2. Add `gadget-sdk` as a dependency
+1. Copy `gadgets/template/` to `gadgets/<your-id>/`
+2. Set the gadget's `id` in `manifest.toml`
 3. Implement the `Gadget` trait
-4. Write your `gadget.toml` manifest
-5. Build for `wasm32-wasip2`
-6. Package with `torchsnap gadget pack`
+4. Call `define_gadget!` with your type
+5. Install the `wasm32-wasip2` target
+6. Build and pack with `cargo torchsnap build`
 
 ### Badges
 
@@ -103,33 +100,34 @@ Press <kbd>Cmd</kbd> + <kbd>K</kbd> to open the command palette, <kbd>Esc</kbd> 
    rustup target add wasm32-wasip2
    ```
 
-2. **Create a new gadget project**
+2. **Install the gadget tool**
 
    ```bash
-   cargo init --lib my-gadget
-   cd my-gadget
-   cargo add gadget-sdk
+   cargo install --git https://github.com/jakobwesthoff/torchsnap torchsnap-gadget-tool
    ```
 
 3. **Implement the Gadget trait**
 
    ```rust title="src/lib.rs"
-   use gadget_sdk::prelude::*;
+   use torchsnap_gadget_sdk::prelude::*;
 
-   pub struct MyGadget;
+   struct QuotesGadget;
 
-   impl Gadget for MyGadget {
-       fn search(&self, query: &str) -> Vec<SearchResult> {
-           vec![]
+   impl Gadget for QuotesGadget {
+       type Msg = ();
+
+       fn start(_ctx: StartContext) -> Result<(Self, Cmd<()>), String> {
+           Ok((QuotesGadget, Cmd::none()))
        }
    }
+
+   define_gadget!(QuotesGadget);
    ```
 
 4. **Build and package**
 
    ```bash
-   cargo build --target wasm32-wasip2 --release
-   torchsnap gadget pack --manifest gadget.toml
+   cargo torchsnap build gadgets/quotes
    ```
 
 </Steps>
@@ -146,7 +144,7 @@ Press <kbd>Cmd</kbd> + <kbd>K</kbd> to open the command palette, <kbd>Esc</kbd> 
     ```bash
     git clone https://github.com/jakobwesthoff/torchsnap
     cd torchsnap
-    just build-release
+    just bundle
     ```
   </TabItem>
 </Tabs>
@@ -155,46 +153,46 @@ Press <kbd>Cmd</kbd> + <kbd>K</kbd> to open the command palette, <kbd>Esc</kbd> 
 
 <CardGrid>
   <Card title="Catalog Search" icon="list-format">
-    Fuzzy-match against a finite, pre-built list of items. Best for app launchers and clipboard history.
+    Torchsnap matches the query against entries the gadget published.
   </Card>
   <Card title="Query Search" icon="magnifier">
-    Every keystroke is forwarded to the gadget's search function. Best for calculators and web searches.
+    Every keystroke reaches the gadget's `query`, which answers with rows.
   </Card>
   <Card title="Prefix Routing" icon="right-arrow">
-    A single character prefix routes input exclusively to one gadget. Best for bangs and quick commands.
+    A prefix sends the rest of the query to one gadget.
   </Card>
-  <Card title="Background Tasks" icon="setting">
-    Gadgets can declare cron-scheduled background tasks for periodic data refreshes.
+  <Card title="Scheduled Work" icon="setting">
+    A `[schedules.<id>]` table with a `cron` key runs work on a calendar.
   </Card>
 </CardGrid>
 
 ### Link Cards
 
-<LinkCard title="Manifest Reference" description="All available fields in gadget.toml" href="/development/manifest/" />
+<LinkCard title="Manifest Reference" description="All available fields in manifest.toml" href="/development/manifest/" />
 <LinkCard title="Permissions" description="Host capabilities and the permission model" href="/development/manifest/#permissions" />
 
 ### File Tree
 
 <FileTree>
-- my-gadget/
+- quotes/
   - src/
     - lib.rs
   - Cargo.toml
-  - gadget.toml
-  - README.md
+  - manifest.toml
 </FileTree>
 
 ### Details
 
 <details>
-<summary>Advanced: Custom icon resolution</summary>
+<summary>Advanced: Icon kinds</summary>
 
-Gadgets can provide custom icons by including them in the `.torchsnap` archive. Icons are resolved in the following order:
+A row's icon is one of five kinds:
 
-1. Inline `data:` URI in the `SearchResult.icon` field
-2. Named icon from the gadget's bundled asset directory
-3. System icon lookup by application bundle ID
-4. Default fallback icon
+1. `HeroIcon`, a Heroicons outline icon by name
+2. `Emoji`, a single emoji
+3. `DataUrl`, an inline base64 data URL of an image
+4. `AssetIcon`, a file bundled in the gadget archive
+5. `AppIcon`, an installed application's own icon, with `app-icons = true`
 
 </details>
 
@@ -207,131 +205,131 @@ The following examples are temporary and exist solely to verify syntax highlight
 ### Rust
 
 ```rust title="src/lib.rs"
-use gadget_sdk::prelude::*;
+use serde::{Deserialize, Serialize};
+use torchsnap_gadget_sdk::prelude::*;
 
-#[derive(Debug, Clone)]
-pub struct Calculator {
-    history: Vec<String>,
+struct QuotesGadget;
+
+#[derive(Serialize, Deserialize)]
+enum Command {
+    Copy(String),
 }
 
-impl Gadget for Calculator {
-    fn search(&self, query: &str) -> Vec<SearchResult> {
-        let result = match evaluate(query) {
-            Ok(value) => value,
-            Err(_) => return vec![],
-        };
+const QUOTES: &[(&str, &str)] = &[
+    ("Ada Lovelace", "That brain of mine is something more than merely mortal."),
+    ("Grace Hopper", "The most dangerous phrase in the language is: we've always done it this way."),
+];
 
-        vec![SearchResult {
-            title: format!("{result}"),
-            subtitle: Some(format!("{query} = {result}")),
-            icon: Icon::named("calculator"),
-            action: Action::copy(result.to_string()),
-        }]
+impl Gadget for QuotesGadget {
+    type Msg = Command;
+
+    fn start(_ctx: StartContext) -> Result<(Self, Cmd<Command>), String> {
+        info!(quotes = QUOTES.len(); "Quotes gadget enabled");
+        Ok((QuotesGadget, Cmd::none()))
+    }
+
+    fn catalog(&self) -> Vec<ui::Item<Command>> {
+        QUOTES
+            .iter()
+            .enumerate()
+            .map(|(index, (author, text))| {
+                ui::item(format!("quote-{index}"), *text)
+                    .subtitle(*author)
+                    .icon(Icon::HeroIcon("chat-bubble-left-right".into()))
+                    .primary("Copy Quote", Command::Copy((*text).to_owned()))
+            })
+            .collect()
+    }
+
+    fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
+        match event {
+            GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
+                Ok(()) => Cmd::dismiss(),
+                Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+            },
+            _ => Cmd::none(),
+        }
     }
 }
 
-fn evaluate(expr: &str) -> anyhow::Result<f64> {
-    // Recursive descent parser for basic arithmetic
-    let tokens: Vec<char> = expr.chars().filter(|c| !c.is_whitespace()).collect();
-    let (result, _) = parse_expression(&tokens, 0)?;
-    Ok(result)
-}
+define_gadget!(QuotesGadget);
 ```
 
 ### TypeScript
 
-```typescript title="src/launcher/search.ts"
-interface SearchResult {
-  title: string;
-  subtitle?: string;
-  icon: string;
-  score: number;
+```typescript title="src/theme/preference.ts"
+export type ThemePreference = "system" | "light" | "dark";
+export type ResolvedTheme = "light" | "dark";
+
+// Starlight stores the theme preference under this key.
+export const THEME_STORAGE_KEY = "starlight-theme";
+
+export function readPreference(): ThemePreference {
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  return stored === "light" || stored === "dark" ? stored : "system";
 }
 
-async function queryGadgets(
-  input: string,
-  gadgets: Map<string, GadgetHandle>,
-): Promise<SearchResult[]> {
-  const results = await Promise.all(
-    [...gadgets.values()].map(async (gadget) => {
-      try {
-        return await gadget.search(input);
-      } catch (err) {
-        console.error(`Gadget ${gadget.id} failed:`, err);
-        return [];
-      }
-    }),
-  );
-
-  return results
-    .flat()
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 20);
+export function resolvePreference(preference: ThemePreference): ResolvedTheme {
+  if (preference === "system") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return preference;
 }
-
-export type { SearchResult };
 ```
 
 ### TOML
 
-```toml title="gadget.toml"
+```toml title="manifest.toml"
 [gadget]
-id = "com.example.calculator"
-name = "Calculator"
+id = "quotes"
+name = "Quotes"
+description = "Famous quotes to copy"
 version = "0.1.0"
-description = "Evaluate math expressions inline"
-
-[search]
-mode = "query"
-debounce_ms = 50
+wasm = "quotes_gadget.wasm"
+icon = "heroicons:chat-bubble-left-right"
+api = "0.12"
 
 [permissions]
-clipboard = "write"
+clipboard = true
 ```
 
 ### Shell
 
 ```bash title="Building a gadget"
-# Build the gadget for the WASM target
-cargo build --target wasm32-wasip2 --release
+# Install the WASM target once
+rustup target add wasm32-wasip2
 
-# Package into a .torchsnap archive
-torchsnap gadget pack \
-  --manifest gadget.toml \
-  --wasm target/wasm32-wasip2/release/calculator.wasm \
-  --output calculator.torchsnap
+# Build, stamp the manifest and pack gadgets/quotes.torchsnap
+cargo torchsnap build gadgets/quotes
 ```
 
 ### JSON
 
-```json title="settings.json"
+```json title="Control API status"
 {
-  "launcher": {
-    "hotkey": "Option+Space",
-    "max_results": 12,
-    "theme": "system"
-  },
-  "gadgets": {
-    "com.example.calculator": {
-      "enabled": true,
-      "prefix": "="
-    }
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "visible": false,
+    "focused": false,
+    "ready": true,
+    "shownCount": 3,
+    "targetMonitor": null
   }
 }
 ```
 
 ### CSS
 
-```css title="theme.css"
+```css title="src/styles/custom.css"
 @theme {
+  /* --- Accent ---------------------------------------------- */
   --color-accent: var(--color-orange-500);
   --color-accent-hover: var(--color-orange-600);
-  --color-surface-sidebar: #f8f5ef;
-}
+  --color-accent-muted: var(--color-orange-400);
 
-[data-theme="dark"] {
-  --color-surface: #1c1c1e;
-  --color-surface-sidebar: #222224;
-  --color-border: #3a3a3c;
+  /* --- Surfaces -------------------------------------------- */
+  --color-surface-sidebar: #f8f5ef;
+  --color-surface-group: #faf8f3;
 }
 ```

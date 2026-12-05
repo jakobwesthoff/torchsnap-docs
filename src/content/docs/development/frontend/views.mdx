@@ -527,8 +527,9 @@ starts at its top.
 - `ui::badge(label, scale)` is a short label on a faint fill of a colour scale
   (`ui::tokens::Scale`).
 - `ui::progress(label, fraction)` is a track filled to `fraction`, or without
-  one a bar that slides along it. `ui::spinner()` is the turning arrows of a
-  task under way.
+  one a bar that slides along it. A fraction is held to 0 to 1, and one that is
+  not finite, such as 0/0 for a copy of no bytes, shows nothing done.
+  `ui::spinner()` is the turning arrows of a task under way.
 - `ui::placeholder_rows`, `placeholder_entry`, `placeholder_cell`,
   `placeholder_block` and `placeholder_detail` stand in for content on its
   way. They show after 150 ms and pulse. Under the system's Reduce Motion

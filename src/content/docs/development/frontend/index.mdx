@@ -145,11 +145,8 @@ dark appearance:
 - Text sizes run from `2xs` (10 px) through `xs`, `sm`, `md`, `base`
   (14 px), `lg`, `xl` and `2xl` to `3xl` (28 px). Weights are `regular`,
   `medium` and `semibold`, families `sans` and `mono`.
-- A colour is a role, such as `text`, `text_secondary`, `text_muted`,
-  `selection`, `border` or `placeholder`, or a step from 1 to 12 of one of
-  the scales `neutral`, `accent`, `danger`, `warning`, `success` and `info`.
-  Steps 1 and 2 are backgrounds, 3 to 5 fills, 6 to 8 borders, 9 and 10 the
-  solid colour and its hover, 11 and 12 text.
+- A colour serves text, icons, fills and borders alike; see
+  [Colours](#colours).
 - A `div` has a fill, a border per side, a border width of 0 to 4 points and
   a radius from `sm` (4 px) to `xl` (12 px), or `full`.
 
@@ -160,6 +157,53 @@ its colour per state the same way. Torchsnap decides which state applies, and
 the gadget decides how each state looks. With `focus_ring` set on a `div`,
 the host draws its focus ring around the `div` while the actionable above is
 focused. The kit's buttons use it.
+
+### Colours
+
+A gadget names a colour as `ui::tokens::Color`, in one of three kinds:
+
+| Kind | In Rust | In the JSON tree | Resolved |
+|---|---|---|---|
+| Role | `Color::TextMuted` | `"text_muted"` | From Torchsnap's theme, per appearance. |
+| Step | `Color::Accent(Step::of(9))` | `{"accent": 9}` | Step 1 to 12 of a scale, the same step in light and dark. |
+| Contrast | `Color::Contrast(Scale::Accent)` | `{"contrast": "accent"}` | Text and icons on step 9 of the scale. |
+
+The roles are `Text`, `TextSecondary`, `TextMuted`, `Surface`,
+`SurfaceSubtle`, `Hover`, `Active`, `Selection`, `Border`, `Divider`,
+`Placeholder` and `Clear`. Torchsnap resolves a role for the light and the
+dark appearance and may give it a different step in each, such as the fill of
+a selected row, which no single step gives. `Clear` is no colour but a
+border's room: an edge that takes a colour in one state keeps its width in the
+others, so nothing moves. `Placeholder` is the faint fill of content on its
+way.
+
+The scales are `Neutral`, `Accent`, `Danger`, `Warning`, `Success` and
+`Info`, taken from [Radix Colors](https://www.radix-ui.com/colors) (gray,
+orange, red, amber, green and blue). Each scale has its own values per
+appearance, so a step keeps its job in both:
+
+| Steps | Job |
+|---|---|
+| 1 and 2 | Backgrounds |
+| 3, 4 and 5 | The fill of an element at rest, under the pointer and pressed |
+| 6, 7 and 8 | Borders |
+| 9 and 10 | The solid colour and its hover |
+| 11 and 12 | Text |
+
+`Step::of(n)` takes 1 to 12; another number fails to compile in a constant
+and panics otherwise. A tree with a step outside 1 to 12 does not decode.
+`Scale::step(step)` gives the colour of a step of a scale. A warning in the
+danger scale's text colour:
+
+```rust
+use ui::tokens::{Color, Step};
+
+let warning = ui::Primitive::from(ui::primitives::TextProps {
+    text: ui::Block::sanitized("The daemon does not answer"),
+    color: Color::Danger(Step::of(11)),
+    ..Default::default()
+});
+```
 
 ## The host checks every tree
 
