@@ -137,9 +137,7 @@ the view while the search field has focus:
   one.
 - A view without one scrolls its first list of lines to read, such as
   unwrapped [code](/development/frontend/views/#other-components). It moves by
-  half the rows it holds whole, at least one: after <kbd>Ctrl</kbd>+<kbd>D</kbd>
-  the bottom line is whole and flush with the bottom edge, after
-  <kbd>Ctrl</kbd>+<kbd>U</kbd> the top line with the top edge.
+  half its height, as a scrolling `div` does.
 
 The footer names <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd>
 while what they scroll holds more than it shows.
@@ -182,8 +180,9 @@ member a new query selects, and a new tree that holds the selected key at
 another place. The pointer selects without scrolling, so pointing at a row the
 edge cuts selects it where it is.
 
-Lists and grids scroll by whole rows, and a section header counts as a row.
-Where a list rests follows the way it moved:
+Lists and grids scroll by whole rows, and a section header counts as a row. A
+list marked `reading`, such as unwrapped code, scrolls by pixels instead and
+rests where it is dropped. Where a list of rows rests follows the way it moved:
 
 - Scrolled down, by the wheel, the trackpad, <kbd>Page Down</kbd>,
   <kbd>Ctrl</kbd>+<kbd>D</kbd> or a selection that moves down, the bottom row
