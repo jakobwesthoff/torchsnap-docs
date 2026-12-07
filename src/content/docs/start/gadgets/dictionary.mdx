@@ -1,0 +1,67 @@
+---
+title: Dictionary
+description: Look up German and English words in the Ding word list.
+sidebar:
+  order: 10.5
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+import dictionaryDark from '../../../../assets/screenshots/gadget-dictionary-dark.png';
+import dictionaryLight from '../../../../assets/screenshots/gadget-dictionary-light.png';
+
+The Dictionary translates between German and English without leaving the
+launcher. Type `dict` and a word, and it lists the matching entries with a
+detail pane for the one you select. It works offline once you have
+installed the word list.
+
+<Screenshot dark={dictionaryDark} light={dictionaryLight} alt="Typing 'dict laufen' showing the entry for laufen, to run, with a list of matching entries on the left and its verb forms on the right" maxWidth="680px" />
+
+## Set up the word list
+
+Torchsnap does not ship the word list. The Dictionary uses
+[Ding](https://dict.zero-g.net/), the German and English word list of
+TU Chemnitz, which is free under the GPL 2 or later. Until you install it,
+`dict` says that no dictionary is installed. Press <kbd>Enter</kbd> there to
+open the Dictionary's settings page, and press **Download** to fetch the
+current word list from TU Chemnitz.
+
+The import runs in the background and takes about a minute. You can close
+Settings and keep using the launcher meanwhile. If you import a newer
+word list later, the old one stays usable until the new one is ready.
+
+## How to use
+
+Type `dict`, a space, and the word you are looking for. Torchsnap detects
+the language itself, so `laufen` and `run` both work. For example:
+
+- `dict laufen`: the English for the German verb
+- `dict run`: German entries for the English word
+- `dict sich freuen`: a phrase, matched as typed
+- `dict mueller`: umlauts typed as `ae`, `oe` and `ue` find `ä`, `ö` and `ü`
+
+Each row shows the entry in the language you searched and its translation
+below, with a badge for the word class and `DE` or `EN` for the side that
+matched. The letters you typed are highlighted. Select a row to see the
+whole entry on the right: its forms, phrases and example sentences.
+
+Exact matches come first, then entries that start with what you typed, then
+entries that contain it as a word. The list stops at 1,000 entries. Type
+more letters to narrow it down.
+
+## Actions
+
+| Action | Shortcut | Description |
+|---|---|---|
+| **Copy Translation** | <kbd>Enter</kbd> | Copy the first translation of the selected entry. |
+| **Copy Pair** | <kbd>Cmd</kbd>+<kbd>Enter</kbd> | Copy both sides as "German = English". |
+| **Open Settings** | <kbd>Cmd</kbd>+<kbd>,</kbd> | Open the Dictionary's settings page. |
+
+An entry that has no translation on the other side offers only
+**Copy Pair**.
+
+## Settings
+
+The Dictionary's page in [Settings](/start/settings/) is where you get the
+word list: its **Download** button fetches the current Ding word list from
+TU Chemnitz. The page also shows the state of the import and lets you remove
+the imported data again.
