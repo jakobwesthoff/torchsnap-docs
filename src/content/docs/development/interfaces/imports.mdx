@@ -568,6 +568,10 @@ While a transaction is open, a second `begin` and the statements `BEGIN`,
 `InvalidStatement`. A transaction you start with a `BEGIN` statement is yours
 to end: Torchsnap rolls it back only when the gadget stops.
 
+Writes that take longer than a call belong in a job, which commits each chunk
+in a transaction of its own and keeps a checkpoint with it. See
+[Long work in chunks](/development/interfaces/exports/#long-work-in-chunks).
+
 ### Time
 
 A statement runs on Torchsnap's side and counts as the call's own time. Torchsnap
