@@ -65,7 +65,8 @@ refresh = true
 | `stats` | `label`, `id`, `refresh` (shows a button that loads the rows again) |
 | `view` | `view` (the name of one of the gadget's [views](/development/frontend/views/)), `label` (a heading row above the view, none when left out) |
 | `action` | `label`, `description`, `id`, `button` (the button's caption, "Run" when left out), `style` (`normal` or `destructive`), `confirm` (a question asked before the action runs) |
-| `note` | `text`, `link = { label, url }` (`http` or `https`) |
+| `note` | `text`, `link = { label, url }` (`http` or `https`); the link shows in the accent colour, underlined, with an icon that leaves the window |
+| `file` | `key`, `label`, `description`, `button` (the button's caption, "Choose File…" when left out), `extensions` (the extensions a pick may have) |
 
 A slider or number whose default is a TOML integer stores integers. The
 Calculator's retention slider counts days and names a whole year:
@@ -125,6 +126,10 @@ section and the item, for example `section 2 "History", item 1 (slider
   An array holds at least one table.
 - `note`: `text` is not empty. A `link` has a label that is not empty and an
   `http` or `https` URL with a host.
+- `file`: the key is declared in `[settings]` with the empty string as its
+  default, and is letters, digits, hyphens and underscores that do not start
+  with a dot. `extensions` lists at least one extension in lowercase letters
+  and digits without a dot, none twice.
 - `stats` and `action`: `id` is not empty and uses lowercase letters, digits
   and hyphens between them, and no id is used twice on the page.
 - `view`: `view` uses the same characters as an id, and no view shows twice on
@@ -134,6 +139,57 @@ section and the item, for example `section 2 "History", item 1 (slider
 
 A gadget whose page has a `stats` or `action` item needs the `gadget-events`
 export. A gadget written with the Rust SDK always has it.
+
+## Asking for a file
+
+A `file` item lets the user pick a file for your gadget. Declare the key with
+an empty string, the item, and a grant to read the copy Torchsnap makes:
+
+```toml title="manifest.toml"
+[settings]
+data-file = ""
+
+[[settings-page.section.item]]
+type = "file"
+key = "data-file"
+label = "Dictionary file"
+description = "The word list, as .txt or .gz."
+extensions = ["txt", "gz"]
+
+[permissions.filesystem]
+read = ["${gadget-data}/files/*"]
+```
+
+The row shows the name of the chosen file, or "No file chosen", with a button
+that opens the system's file panel and, once a file is chosen, a Remove button.
+
+- Torchsnap checks the last extension of the pick against `extensions`, in any
+  case: `de-en.txt.gz` has `gz`. A pick that does not fit shows a message under
+  the row and changes nothing.
+- A pick that fits is copied to `${gadget-data}/files/<key>` while the row says
+  "Copying…". A copy that fails, a full disk for one, keeps the old copy and
+  the old setting and shows a message.
+- After the copy Torchsnap writes the setting: a record with the file's name,
+  its size in bytes and the time of the pick. Picking the same file again
+  changes the setting too.
+- Remove writes the empty string back and deletes the copy.
+
+Your gadget hears of a pick or a removal as a
+[`SettingChanged`](/development/interfaces/exports/#setting-changes) of the key.
+Read the record with `settings::picked_file`, then open the copy:
+
+```rust
+if let Some(picked) = settings::picked_file("data-file") {
+    let path = settings::picked_file_path("data-file")?;
+    let file = filesystem::open_read(&path)?;
+    debug!(name = picked.name.as_str(), size = file.size_bytes(); "file picked");
+}
+```
+
+`open_read` reads the copy in parts, so a file larger than a whole read allows
+works too (see [Filesystem](/development/interfaces/imports/#filesystem)). Only
+Torchsnap writes the key: your gadget cannot, and no other item may use it. The
+row takes no dropped file.
 
 ## Statistics
 

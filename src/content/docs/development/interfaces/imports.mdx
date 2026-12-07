@@ -152,6 +152,14 @@ default nor at runtime.
 
 `T` must implement `serde::de::DeserializeOwned`.
 
+A [`file` item](/development/frontend/settings-panels/#asking-for-a-file) stores
+a record of the pick. Two more helpers read it:
+
+| Function | Description |
+|---|---|
+| `settings::picked_file(key)` | The `PickedFile { name, size, picked_at }` of the item, or `None` while no file is chosen. |
+| `settings::picked_file_path(key)` | `${gadget-data}/files/<key>`, where Torchsnap keeps the copy. |
+
 ### Example
 
 ```rust
@@ -413,10 +421,24 @@ interface sql-storage {
     other(string),
   }
 
+  record batch-error {
+    row: option<u32>,
+    error: sql-error,
+  }
+
+  enum begin-mode { deferred, immediate }
+
+  resource transaction {
+    commit: func() -> result<_, sql-error>;
+    rollback: func() -> result<_, sql-error>;
+  }
+
   resource sql-handle {
     execute: func(sql: string, params: list<sql-value>) -> result<u64, sql-error>;
     query: func(sql: string, params: list<sql-value>) -> result<list<list<sql-value>>, sql-error>;
     vacuum: func() -> result<_, sql-error>;
+    execute-batch: func(sql: string, rows: list<list<sql-value>>) -> result<u64, batch-error>;
+    begin: func(mode: begin-mode) -> result<transaction, sql-error>;
   }
 
   connection: func() -> result<sql-handle, sql-error>;
@@ -429,6 +451,8 @@ interface sql-storage {
 | `db.execute(sql, params)` | Run an INSERT, UPDATE or DELETE. Returns the number of rows it changed. |
 | `db.query(sql, params)` | Run a SELECT. Returns every row, each a `Vec<SqlValue>` in column order. |
 | `db.vacuum()` | Rebuild the database without the space deleted rows left, so the file shrinks. |
+| `db.execute_batch(sql, &rows)` | Run one INSERT, UPDATE, DELETE or REPLACE statement once for each row. Returns the number of rows it changed. |
+| `db.begin(mode)` | Start a `Transaction`. |
 
 The SDK's `connection()` never fails. When the host holds no open database for
 the gadget, every call on the handle fails with that error instead.
@@ -496,8 +520,53 @@ for row in &rows {
 }
 ```
 
-The interface has no function for transactions. Run `BEGIN`, `COMMIT` and
-`ROLLBACK` with `db.execute`.
+### Many rows at once
+
+`db.execute_batch` prepares the statement once and runs it for every row in
+one call. It is far faster than one `execute` per row:
+
+```rust
+let rows: Vec<Vec<SqlValue>> = entries
+    .iter()
+    .map(|entry| vec![SqlValue::from(entry.term.as_str()), SqlValue::from(entry.translation.as_str())])
+    .collect();
+db.execute_batch("INSERT INTO words (term, translation) VALUES (?, ?)", &rows)
+    .map_err(|failure| format!("import: {failure}"))?;
+```
+
+- The statement is a single INSERT, UPDATE, DELETE or REPLACE. Any other,
+  a SELECT or a transaction statement included, fails with `InvalidStatement`.
+- Outside a transaction the whole batch is one: a failing row undoes all of it.
+  In a transaction the rows before the failing one stay in it for you to keep
+  or roll back.
+- A failure is a `BatchError { row, error }`. `row` is the index of the
+  failing row in your list, and `None` when the batch stopped before its first
+  row.
+- A batch counts against the call's time limit like a statement, checked
+  between two rows. The SDK splits a batch that passes 8 MiB into several
+  calls inside a transaction of its own, so it stays atomic.
+
+### Transactions
+
+`db.begin(BeginMode::Immediate)`, or `Deferred`, returns a `Transaction` with
+`execute`, `query`, `execute_batch`, `commit` and `rollback`. Torchsnap rolls
+back a transaction that is dropped without an end, at once. That includes the
+task that held it being cancelled or replaced, and a `?` that leaves the
+function:
+
+```rust
+fn store(db: &SqlHandle, rows: &[Vec<SqlValue>]) -> Result<(), SqlError> {
+    let tx = db.begin(BeginMode::Immediate)?;
+    tx.execute_batch("INSERT INTO words (term, translation) VALUES (?, ?)", rows)
+        .map_err(|failure| failure.error)?;
+    tx.commit()
+}
+```
+
+While a transaction is open, a second `begin` and the statements `BEGIN`,
+`COMMIT`, `END`, `ROLLBACK`, `SAVEPOINT` and `RELEASE` fail with
+`InvalidStatement`. A transaction you start with a `BEGIN` statement is yours
+to end: Torchsnap rolls it back only when the gadget stops.
 
 ### Time
 
@@ -841,9 +910,16 @@ interface filesystem {
     is-symlink: bool,
   }
 
+  resource file-reader {
+    size-bytes: func() -> u64;
+    modified-unix-ms: func() -> s64;
+    read-at: func(offset: u64, max-bytes: u32) -> result<list<u8>, fs-error>;
+  }
+
   read: func(path: string) -> result<list<u8>, fs-error>;
   exists: func(path: string) -> bool;
   metadata: func(path: string) -> result<file-metadata, fs-error>;
+  open-read: func(path: string) -> result<file-reader, fs-error>;
 }
 ```
 
@@ -852,6 +928,7 @@ interface filesystem {
 | `filesystem::read(path)` | The whole file, as bytes. |
 | `filesystem::exists(path)` | `true` when the file exists and the allowlist covers it; `false` for every other reason, so you can walk a list of candidates. |
 | `filesystem::metadata(path)` | `size_bytes`, `modified_unix_ms` (an `i64` of Unix milliseconds) and `is_symlink`, which is read before the symlink is resolved. |
+| `filesystem::open_read(path)` | A `FileReader` for reading the file in parts. |
 
 Paths must be absolute. A path that is empty, relative or has a `..`, `.` or
 `//` segment or a NUL byte fails with `FsError::InvalidPath`, and one outside
@@ -860,6 +937,33 @@ up to 16 MiB: a longer file is `FsError::TooLarge(limit)`, and a directory, a
 FIFO or a device is `FsError::NotAFile`. A file that iCloud holds and that is
 not on this Mac is `FsError::NotDownloaded` in a call a view makes; any other
 call waits for the download.
+
+### Reading in parts
+
+`open_read` opens a regular file under the same checks as `read`. The length
+of the file is no limit, so it takes files larger than 16 MiB:
+
+```rust
+let file = filesystem::open_read(&path)?;
+let mut offset = 0;
+while offset < file.size_bytes() {
+    let part = file.read_at(offset, 1 << 20)?;   // up to 1 MiB
+    if part.is_empty() {
+        break;
+    }
+    offset += part.len() as u64;
+    // use the part
+}
+```
+
+- `read_at(offset, max_bytes)` returns up to `max_bytes` bytes. It returns
+  fewer only at the end of the file, and nothing at or past it. A `max_bytes`
+  over 16 MiB fails with `FsError::TooLarge`.
+- The reader keeps the file it opened. A rename over the path does not change
+  what it reads. `size_bytes()` and `modified_unix_ms()` are those of the file
+  at the open.
+- A gadget holds at most 8 readers. A ninth `open_read` fails with
+  `FsError::Other`. A reader closes when you drop it and when the gadget stops.
 
 ### Example
 
