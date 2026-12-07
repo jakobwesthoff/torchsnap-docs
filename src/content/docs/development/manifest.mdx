@@ -44,6 +44,10 @@ origins = ["https://api.example.com"]
 
 [permissions.filesystem]
 read = ["${xdg-config}/myapp/config.toml"]
+pick = true
+
+[query]
+root = false
 
 [[permissions.command]]
 binary = "my-tool"
@@ -155,6 +159,23 @@ The developer's wording of the refusal goes to the log as a warning:
 A gadget that you pack without `cargo torchsnap build` needs `api` written by
 hand. Give it the version of the SDK you built against, as
 [Packaging](/development/packaging/#creating-an-archive) describes.
+
+## Search without a prefix
+
+A gadget that answers only behind its prefixes and in its views can tell
+Torchsnap not to ask it for the keystrokes typed without a prefix. Write
+`root = false` in the `[query]` table:
+
+```toml title="manifest.toml"
+[query]
+root = false
+```
+
+Torchsnap then does not call the gadget's `query` while the user types text
+without one of the gadget's prefixes, so the gadget does not wake on every
+letter of every other search. Its prefixes and views work as before. Without
+the table, or without `root`, Torchsnap asks the gadget on every keystroke
+(`root = true`). See [Prefix routing](/development/search/#prefix-routing).
 
 ## Settings defaults
 
@@ -405,13 +426,22 @@ Three limits of the check:
 
 The `[permissions.filesystem]` section controls the
 [`filesystem`](/development/interfaces/imports/#filesystem) host import, which
-lets gadgets read files from the host filesystem. Gadgets that need to read
-configuration files, data directories, or log files declare which paths they
-may access here.
+lets gadgets read files from the host filesystem and ask the user for a file.
+Gadgets that need to read configuration files, data directories, or log files
+declare which paths they may access here.
 
 | Field | Type | Description |
 |---|---|---|
-| `read` | list of strings | Absolute path patterns: each starts with `/`, a substitution variable or, for Windows, a drive letter (`C:\`), without `..` segments. Supports `*` (single segment) and `**` (cross-segment) globs; `?`, character classes and braces are not supported. Non-empty. |
+| `read` | list of strings | Absolute path patterns: each starts with `/`, a substitution variable or, for Windows, a drive letter (`C:\`), without `..` segments. Supports `*` (single segment) and `**` (cross-segment) globs; `?`, character classes and braces are not supported. |
+| `pick` | bool | `true` lets the gadget ask the user for one file with [`filesystem::pick_file`](/development/interfaces/imports/#asking-the-user-for-a-file). The gadget gets a reader for exactly that file. Default: `false`. |
+
+The section needs at least one of the two fields. A gadget that only asks the
+user for files writes `pick = true` and no `read`:
+
+```toml title="manifest.toml"
+[permissions.filesystem]
+pick = true
+```
 
 Patterns can use substitution variables like `${home}` or `${xdg-config}` to
 reference platform-specific directories without hardcoding paths. See

@@ -152,14 +152,6 @@ default nor at runtime.
 
 `T` must implement `serde::de::DeserializeOwned`.
 
-A [`file` item](/development/frontend/settings-panels/#asking-for-a-file) stores
-a record of the pick. Two more helpers read it:
-
-| Function | Description |
-|---|---|
-| `settings::picked_file(key)` | The `PickedFile { name, size, picked_at }` of the item, or `None` while no file is chosen. |
-| `settings::picked_file_path(key)` | `${gadget-data}/files/<key>`, where Torchsnap keeps the copy. |
-
 ### Example
 
 ```rust
@@ -888,10 +880,12 @@ GadgetEvent::Msg(Command::Refresh) => {
 
 ## Filesystem
 
-Read-only access to the host files the manifest's allowlist covers. You can
-read a file, check whether it exists and read its size and modification time.
+Read-only access to the host files the manifest's allowlist covers, and to the
+file the user picks. You can read a file, check whether it exists, read its
+size and modification time, and ask the user for a file.
 
 Requires permission [`[permissions.filesystem]`](/development/manifest/#filesystem) in the manifest.
+`read` covers the first operations and `pick = true` covers `pick_file`.
 
 ### WIT contract
 
@@ -924,6 +918,19 @@ interface filesystem {
   exists: func(path: string) -> bool;
   metadata: func(path: string) -> result<file-metadata, fs-error>;
   open-read: func(path: string) -> result<file-reader, fs-error>;
+
+  record picked-file {
+    name: string,
+    reader: file-reader,
+  }
+
+  variant pick-error {
+    wrong-extension(string),
+    other(string),
+  }
+
+  start-pick-file: func(extensions: list<string>) -> result<request-id, start-error>;
+  take-pick-file: func(request: request-id) -> option<result<option<picked-file>, pick-error>>;
 }
 ```
 
@@ -933,6 +940,7 @@ interface filesystem {
 | `filesystem::exists(path)` | `true` when the file exists and the allowlist covers it; `false` for every other reason, so you can walk a list of candidates. |
 | `filesystem::metadata(path)` | `size_bytes`, `modified_unix_ms` (an `i64` of Unix milliseconds) and `is_symlink`, which is read before the symlink is resolved. |
 | `filesystem::open_read(path)` | A `FileReader` for reading the file in parts. |
+| `filesystem::pick_file(extensions)` | Asks the user for a file. Resolves to a `PickedFile { name, size, reader }`, or `None` when the user cancels. Needs `pick = true`. |
 
 Paths must be absolute. A path that is empty, relative or has a `..`, `.` or
 `//` segment or a NUL byte fails with `FsError::InvalidPath`, and one outside
@@ -968,6 +976,47 @@ while offset < file.size_bytes() {
   at the open.
 - A gadget holds at most 8 readers. A ninth `open_read` fails with
   `FsError::Other`. A reader closes when you drop it and when the gadget stops.
+
+### Asking the user for a file
+
+`pick_file` opens the system's file panel and waits for the answer inside a
+[task](/development/interfaces/exports/#work-that-takes-time). The `reader` of
+the result reads exactly the file the user chose, and nothing else. Torchsnap
+makes no copy.
+
+```rust
+use torchsnap_gadget_sdk::filesystem::{self, PickError};
+
+Cmd::task("pick", async {
+    match filesystem::pick_file(&["txt", "gz"]).await {
+        Ok(Some(picked)) => Msg::Picked(picked.name, picked.reader),
+        Ok(None) => Msg::Cancelled,
+        Err(RequestError::Failed(PickError::WrongExtension(sentence))) => Msg::Refused(sentence),
+        Err(other) => Msg::Failed(other.to_string()),
+    }
+})
+```
+
+- The panel lists all files, so Torchsnap checks the choice. The last
+  extension of the name must be one of `extensions`, in lowercase and without a
+  dot, in any case: `de-en.txt.gz` has `gz`. A file that does not fit is
+  `PickError::WrongExtension` with a sentence you can show, such as
+  `notes.pdf is not a .txt or .gz file`. An empty list takes any file.
+- The reader works like one from `open_read`: it keeps the file it opened,
+  counts toward the 8 readers, and closes when you drop it and when the gadget
+  stops. After a restart the reader is gone, so ask again.
+- Your other calls run while the panel is open: views, settings actions and
+  searches are not held back.
+- One panel is open at a time. A second `pick_file` meanwhile fails with
+  `StartError::Busy`, also when your gadget dropped the first request, since
+  Torchsnap cannot close the panel. It stays on screen until the user answers
+  it, and its answer is discarded.
+- `PickError::Other` says that no panel could be shown or that the file cannot
+  be opened.
+
+Ask when the user did something that calls for it, such as pressing a button on
+the gadget's [settings page](/development/frontend/settings-panels/): an
+`action` item whose `id` the gadget answers by starting the task.
 
 ### Example
 

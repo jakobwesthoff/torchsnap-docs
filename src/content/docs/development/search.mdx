@@ -175,7 +175,10 @@ impl Gadget for TemplatePlugin {
 The prefixes live only in the gadget's code. A manifest with a
 `[gadget] prefixes` key does not load. A gadget that answers only behind its
 prefix returns `QueryResponse::nothing()` when `matched_prefix` is `None`, as
-the example under [Query mode](#query-mode) does.
+the example under [Query mode](#query-mode) does. A gadget that never answers
+without its prefix can write [`[query] root = false`](/development/manifest/#search-without-a-prefix)
+in its manifest instead: Torchsnap then does not call it for those keystrokes
+at all.
 
 A prefix follows these rules, which Torchsnap checks when the gadget starts.
 A prefix that breaks one keeps the gadget from starting, and Settings show the

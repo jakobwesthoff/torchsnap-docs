@@ -29,6 +29,11 @@ The import runs in the background and takes under a minute. You can close
 Settings and keep using the launcher meanwhile. If you import a newer
 word list later, the old one stays usable until the new one is ready.
 
+Without a connection, download `de-en.txt` or its `.gz` archive from the
+[TU Chemnitz page](https://ftp.tu-chemnitz.de/pub/Local/urz/ding/de-en-devel/)
+yourself and press **Import…** on the settings page. Choose the file in the
+panel that opens.
+
 ## How to use
 
 Type `dict`, a space, and the word you are looking for. The Dictionary
@@ -63,6 +68,15 @@ An entry that has no translation on the other side offers only
 ## Settings
 
 The Dictionary's page in [Settings](/start/settings/) is where you get the
-word list: its **Download** button fetches the current Ding word list from
-TU Chemnitz. The page also shows the state of the import and lets you remove
-the imported data again.
+word list:
+
+| Action | What it does |
+|---|---|
+| **Download** | Fetches the current Ding word list from TU Chemnitz and replaces the installed one. |
+| **Import…** | Opens a file panel. Choose a `de-en.txt` file or its `.gz` archive that you downloaded. The panel shows all files, so Torchsnap checks the name: a file that is not `.txt` or `.gz` is refused with a message on the page. Importing replaces the installed word list. If you cancel, nothing changes. |
+| **Remove the dictionary data** | Deletes the imported word list. The file you imported stays where it is. |
+
+The page also shows the state of the import. Torchsnap reads the file you
+chose where it is and keeps no copy. If you quit Torchsnap while a file is
+importing, the import ends with "The import was interrupted. Import the file
+again." and the old word list stays.
