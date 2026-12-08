@@ -133,7 +133,9 @@ The window has three buttons:
   Torchsnap and restarts it. Before installing, Torchsnap checks that the
   update is signed by the Torchsnap project.
 - **Later** closes the window. Until you install or skip the update, the menu
-  item reads **Update to *version*...** and opens the window again.
+  item reads **Update to *version*...** and opens the window again. After a
+  restart, it reads **Check for Updates...** until the next check finds the
+  update again.
 - **Skip This Version** stops automatic checks from offering this version.
   A newer one is offered again, and a check you start yourself still shows
   it.
@@ -167,8 +169,8 @@ The title says which step failed:
 - "The update could not be installed"
 - "The update is installed, but Torchsnap did not restart"
 
-With the last title, the new version is already in place. Start Torchsnap
-yourself.
+Every failure except the last leaves the installed Torchsnap as it was. With
+the last title, the new version is already in place. Start Torchsnap yourself.
 
 **Copy details** copies the reason with its technical cause, which is useful
 in a bug report. **Try Again** installs the update again after a failed
@@ -186,7 +188,9 @@ the update and that the version you have keeps working.
 With automatic checks on, Torchsnap looks for a new version once a day. The
 check downloads `https://torchsnap.app/updates/latest.json`. The request
 carries your IP address and nothing else about you. Turn automatic checks on
-or off in the welcome window or in Settings → General. Prereleases are never
+or off in the welcome window or in Settings → General. An automatic check
+opens the update window only when it finds an update you have not skipped. A
+failed automatic check shows nothing. Prereleases are never
 offered as updates. After you finish the welcome window with automatic checks
 on, the first check runs a minute later.
 
