@@ -70,15 +70,14 @@ the same text for a file over its limit.
 `cargo torchsnap build [<dir>]` builds the gadget in `<dir>` (default: the
 current directory), stamps its manifest and packs it. It is a cargo subcommand
 from the `torchsnap-gadget-tool` crate of the
-[Torchsnap repository](https://github.com/jakobwesthoff/torchsnap):
+[Torchsnap repository](https://github.com/jakobwesthoff/torchsnap). Install it
+from the tag of the Torchsnap release your gadget's SDK comes from:
 
 ```sh
-cargo install --git https://github.com/jakobwesthoff/torchsnap torchsnap-gadget-tool
+cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.17.0 torchsnap-gadget-tool
 ```
 
-In the repository, `just build-gadget <gadget-id>` runs
-`cargo torchsnap build gadgets/<gadget-id>` without installing anything. The
-command works in this order, and writes nothing before the manifest check
+The command works in this order, and writes nothing before the manifest check
 passes:
 
 1. It reads the gadget API from the `torchsnap-gadget-sdk` the gadget
@@ -95,11 +94,10 @@ passes:
    target must be installed (`rustup target add wasm32-wasip2`), and the crate
    needs `crate-type = ["cdylib"]` in its `[lib]`.
 5. It writes `<dir>.torchsnap` next to the directory, for example
-   `gadgets/mygadget.torchsnap`.
+   `quotes.torchsnap` next to `quotes/`.
 
 `cargo torchsnap pack [<dir>]` runs the check and the packing for a gadget
 that is built already. It does not run cargo and does not change the manifest.
-`just package-gadget <gadget-id>` runs it.
 
 A plain `cargo build --release` compiles the component but copies nothing to
 the path the manifest names, so the app does not see it.
@@ -121,36 +119,45 @@ crate named `my-gadget` produces `my_gadget.wasm`.
 The archive holds the files the gadget needs at runtime, not the source code
 or build tooling used to produce them. `cargo torchsnap build` and
 `cargo torchsnap pack` put every file under the gadget's directory into the
-archive except `target/`, `Cargo.toml`, `Cargo.lock`, `src/`, `.gitignore`
-and `.git/` at the top of the directory, and any `*.torchsnap` file.
+archive except `target/`, `Cargo.toml`, `Cargo.lock`, `.cargo/`, `src/`,
+`.gitignore` and `.git/` at the top of the directory, and any `*.torchsnap`
+file.
 
 A new file you add to the gadget directory (migrations, assets, data files) is
 included without any change to the command.
 
 ## Development
 
-During development, gadgets do not need to be packaged into archives. A debug
-build treats the `gadgets/` directory of the checkout as a gadget root of its
-own and loads every gadget it finds there. A release build never reads that
-directory. This lets you iterate without creating a zip file on every change.
-
-The typical development cycle is:
+During development, the gadget's [tests](/development/your-first-gadget/#testing)
+run without Torchsnap: `cargo test --target host-tuple` in the gadget's
+directory. To try the gadget in Torchsnap, install each new build:
 
 1. Edit your gadget's Rust source.
-2. Rebuild with `just build-gadget <gadget-id>`, which writes both the
-   component in the gadget's directory and `gadgets/<gadget-id>.torchsnap`.
-   In the `gadgets/` directory, the archive wins over the directory of the
-   same id.
-3. Restart the app to pick up the changes.
+2. Run `cargo torchsnap build`.
+3. Open the new archive in Torchsnap and confirm the review. It replaces the
+   installed gadget of the same ID and keeps its data and settings.
+4. Restart Torchsnap to load the new build.
 
 <Aside type="caution" title="No hot reload">
   The host loads gadgets at startup and does not watch for file changes. You
-  must restart the app after rebuilding to see your changes. Hot reload is a
-  planned improvement.
+  must restart the app after installing a new build to see your changes. Hot
+  reload is a planned improvement.
 </Aside>
 
-Development gadgets appear with a "Dev" badge in the Gadgets settings panel to
-distinguish them from installed gadgets.
+### In the Torchsnap repository
+
+A debug build of Torchsnap treats the `gadgets/` directory of its checkout as
+a gadget root of its own and loads every gadget it finds there, without an
+install. A release build never reads that directory. `just build-gadget
+<gadget-id>` writes both the component in the gadget's directory and
+`gadgets/<gadget-id>.torchsnap`, and the archive wins over the directory of
+the same id. These development gadgets appear with a "Dev" badge in the
+Gadgets settings panel.
+
+A debug build rejects an install of an archive with the ID of a development
+gadget. To try the install flow with such a gadget, run `just start-bundle`,
+which builds the release bundle and opens it (macOS only), and open the
+archive in that app.
 
 ### Environment variables
 
@@ -227,20 +234,6 @@ the installed one. To make that work smoothly:
 The review marks permissions the installed version didn't have as **New** and
 permissions you dropped as **Removed**, with a summary line above the list.
 Users see every added permission before they confirm the update.
-
-### Testing the install flow
-
-A debug build loads every gadget under `gadgets/` as a development gadget, and
-it rejects an install of an archive with the same ID. The review of your own
-gadget then only shows the rejection. To try the install flow, build and open
-the release bundle, which does not load development gadgets:
-
-```sh
-just start-bundle
-```
-
-Then open your `.torchsnap` archive in that app. `just start-bundle` builds
-`Torchsnap.app` and opens it, and it runs on macOS only.
 
 ### Uninstalling
 

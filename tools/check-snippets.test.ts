@@ -327,23 +327,42 @@ describe("renderModule", () => {
 });
 
 describe("renderManifest", () => {
+  const sdkLine =
+    'torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0" }';
+  const testingLine =
+    'torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0", features = ["testing"] }';
   const manifest = [
     "[package]",
     'name = "quotes-gadget"',
     "",
     "[dependencies]",
-    'torchsnap-gadget-sdk = { path = "../gadget-sdk" }',
+    sdkLine,
     "",
     "[dev-dependencies]",
-    'torchsnap-gadget-sdk = { path = "../gadget-sdk", features = ["testing"] }',
+    testingLine,
     "",
   ].join("\n");
 
   it("points every SDK dependency at the checkout", () => {
     const out = renderManifest(manifest, "/ts/gadgets/gadget-sdk");
     expect(out).toContain('torchsnap-gadget-sdk = { path = "/ts/gadgets/gadget-sdk" }');
-    expect(out).toContain('{ path = "/ts/gadgets/gadget-sdk", features = ["testing"] }');
-    expect(out).not.toContain("../gadget-sdk");
+    expect(out).toContain(
+      'torchsnap-gadget-sdk = { path = "/ts/gadgets/gadget-sdk", features = ["testing"] }',
+    );
+    expect(out).not.toContain("github.com");
+  });
+
+  it("drops a branch or a revision as it drops a tag", () => {
+    for (const reference of ['branch = "main"', 'rev = "5f5b9faa5"']) {
+      const pinned = `[dependencies]\ntorchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", ${reference} }`;
+      expect(renderManifest(pinned, "/sdk")).toContain('torchsnap-gadget-sdk = { path = "/sdk" }');
+    }
+  });
+
+  it("leaves another crate from the same repository alone", () => {
+    const tool = 'tool = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0" }';
+    const out = renderManifest(`${manifest}\n[build-dependencies]\n${tool}\n`, "/sdk");
+    expect(out).toContain(tool);
   });
 
   it("detaches the crate from any workspace above it", () => {
@@ -354,8 +373,19 @@ describe("renderManifest", () => {
     expect(() => renderManifest('[package]\nname = "a"', "/sdk")).toThrow(/no \[dependencies\]/);
   });
 
-  it("rejects a manifest without the SDK path dependency", () => {
-    expect(() => renderManifest('[dependencies]\nserde = "1"', "/sdk")).toThrow(/gadget-sdk path/);
+  it("rejects a manifest without the SDK git dependency", () => {
+    expect(() => renderManifest('[dependencies]\nserde = "1"', "/sdk")).toThrow(/gadget-sdk git/);
+  });
+
+  it("rejects an SDK taken by path, which no reader outside the repository has", () => {
+    const byPath = '[dependencies]\ntorchsnap-gadget-sdk = { path = "../gadget-sdk" }';
+    expect(() => renderManifest(byPath, "/sdk")).toThrow(/gadget-sdk git/);
+  });
+
+  it("rejects an SDK from another git URL, which the patch would not reach", () => {
+    const fork =
+      '[dependencies]\ntorchsnap-gadget-sdk = { git = "https://github.com/someone/torchsnap.git" }';
+    expect(() => renderManifest(fork, "/sdk")).toThrow(/gadget-sdk git/);
   });
 });
 

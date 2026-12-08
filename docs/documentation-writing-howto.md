@@ -299,11 +299,11 @@ Include `TODO` in the aside title so it's findable by both readers and grep.
 Add an MDX comment above with more detail for future editors.
 
 ```mdx
-{/* TODO: Update once the SDK is published as a crate. */}
+{/* TODO: Update once gadgets reload without a restart. */}
 
-<Aside type="caution" title="TODO: Out-of-tree development">
-  Gadget development currently requires working inside the Torchsnap
-  repository. A standalone workflow is planned but not yet available.
+<Aside type="caution" title="TODO: Hot reload">
+  Torchsnap loads gadgets when it starts. Reloading a gadget without a
+  restart is planned but not yet available.
 </Aside>
 ```
 
@@ -400,6 +400,12 @@ matching file wins. A file `<page path>.locals` of the same name holds `let`
 lines that open every `stmts` example of the page, for the variables such an
 example reads. When a new example needs a name, add it to the stub file of its
 page instead of changing the example.
+
+The `check=manifest` block takes the SDK by git from the Torchsnap repository,
+as a reader's gadget does. The check replaces that source, with its tag, by
+the path of `gadgets/gadget-sdk` in the checkout, so it fetches nothing and the
+tag the block names need not exist yet. Any other way of naming the SDK fails
+the check.
 
 An `impl` or `arm` block belongs to `ThisGadget`. Two blocks of a page that
 define a method of the same name need two types: name the second one in the
