@@ -26,6 +26,9 @@ with the **Developer console** switch. Torchsnap collects records only while
 the switch is on, starting from the moment you turn it on. Turning it off
 closes the console window and discards the records it held.
 
+To see what your gadget writes while Torchsnap starts, leave the switch on and
+restart Torchsnap. The list then holds the records of the start too.
+
 While the switch is on, there are two ways to open the window:
 
 - **Menu bar icon**: right-click the Torchsnap icon and select
@@ -67,6 +70,12 @@ level. A
 row of its own marks where records were dropped before the console read them,
 and the counter in the toolbar, such as "317 of 1,521 · 0 missed", says how
 many records the filters show, how many are held, and how many were missed.
+
+<Aside type="note" title="New records while you read">
+  The list keeps the newest record in view. Scroll up to read older records,
+  and the list stays where you are. A button such as "12 new" then counts what
+  arrived in the meantime. Click it to jump back to the newest record.
+</Aside>
 
 ## Filtering
 
@@ -135,6 +144,11 @@ update, is an operation with a number. Every record your gadget writes
 during the call carries that number, and so do the records Torchsnap writes
 about the call. Click the number, or press <kbd>O</kbd> on the row, to see
 everything one call wrote.
+
+<Aside type="note" title="A call that does not end">
+  When a call into your gadget is still running after 5 seconds, Torchsnap
+  writes a warning that names the call and how long it has been running.
+</Aside>
 
 Torchsnap's records of the calls into a gadget (`gadget.enable`,
 `gadget.disable`, `gadget.describe`, `gadget.update`, `gadget.stats` and
@@ -214,6 +228,7 @@ Type the target into the text filter to find them:
 | `gadget.search` | Error or Warn | A search failed, or Torchsnap dropped an icon of a search answer. |
 | `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), or that note went. |
 | `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
+| `gadget.cap.<name>` | Warn | A call of a service the gadget imports failed, for example `read_file failed: not found` under `gadget.cap.filesystem`. |
 | `gadget.cap.sql` | Info or Warn | The gadget's database is still opening while its migrations run, then opened or failed. |
 | `gadget.database` | Debug | The open of the gadget's database ended, with its duration. |
 
@@ -223,7 +238,7 @@ each entry point honours.
 
 {/* TODO: Update once stdout/stderr redirection is implemented */}
 
-<Aside type="caution" title="TODO: println! output">
+<Aside type="caution" title="println! does not reach the console">
   `println!` and `eprintln!` from WASM gadgets do not appear in the developer
   console. They go to the host process's terminal output instead. Use the
   [`logging`](/development/interfaces/imports/#logging) import for output that
