@@ -115,7 +115,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.13"
+api = "0.14"
 
 [permissions]
 clipboard = true
@@ -431,7 +431,7 @@ error when the write fails:
 #[test]
 fn a_heartbeat_that_cannot_write_logs_an_error() {
     let mut gadget = testing::start::<TemplatePlugin>().expect("the template starts");
-    Fakes::current().fail_next_sql(sql_storage::SqlError::Full);
+    Fakes::current().fail_next_sql(sql_storage::SqlError::Full("database or disk is full".to_owned()));
 
     let _ = testing::tick(&mut gadget, "heartbeat");
 

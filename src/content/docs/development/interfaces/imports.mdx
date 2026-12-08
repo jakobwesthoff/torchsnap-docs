@@ -405,9 +405,9 @@ interface sql-storage {
   }
 
   variant sql-error {
-    full,
-    too-large,
-    busy,
+    full(string),
+    too-large(string),
+    busy(string),
     constraint(string),
     invalid-statement(string),
     other(string),
@@ -449,13 +449,14 @@ interface sql-storage {
 The SDK's `connection()` never fails. When Torchsnap holds no open database for
 the gadget, every call on the handle fails with that error instead.
 
-A failed call returns a `SqlError`:
+A failed call returns a `SqlError`. Every case carries a text that says what
+went wrong:
 
 | Case | When |
 |---|---|
-| `Full` | The disk is full, or the database reached its size bound. |
-| `TooLarge` | A value, a row or a result is longer than SQLite or Torchsnap allows, or the statement compiles to too many instructions. |
-| `Busy` | Another connection held the database for as long as the statement may wait. |
+| `Full(text)` | The disk is full, or the database reached its size bound. |
+| `TooLarge(text)` | A value, a row or a result is longer than SQLite or Torchsnap allows, or the statement compiles to too many instructions. |
+| `Busy(text)` | Another connection held the database for as long as the statement may wait. |
 | `Constraint(text)` | A constraint failed. The text names it. |
 | `InvalidStatement(text)` | The statement does not parse, names what does not exist, is more than one statement, has the wrong number of parameters, is a SELECT sent to `execute`, or is one Torchsnap does not run for a gadget. |
 | `Other(text)` | Any other failure, such as a statement that ran out of time. |

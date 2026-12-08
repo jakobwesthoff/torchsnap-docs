@@ -25,7 +25,7 @@ description = "Does something useful"
 version = "0.1.0"
 wasm = "my_gadget.wasm"
 icon = "heroicons:sparkles"
-api = "0.13"
+api = "0.14"
 
 [settings]
 enabled_feature = true
@@ -97,7 +97,7 @@ All fields are required. `cargo torchsnap build` writes `api` for you.
 | `version` | string | A [semantic version](https://semver.org/), such as `"1.2.0"` or `"1.0.0-beta.1"`. Shown after the gadget's name in settings. |
 | `wasm` | string | Path to the compiled WASM binary, relative to the gadget root. |
 | `icon` | string | `"heroicons:<name>"` for a Heroicons icon, `"emoji:<character>"`, a `data:image/<type>` URL, or a path to an image file in the gadget, relative to its root. See [Icons](#icons). |
-| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.13"`. `cargo torchsnap build` writes it. |
+| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.14"`. `cargo torchsnap build` writes it. |
 
 The `wasm` field must match the compiled binary filename. Cargo converts
 hyphens to underscores in crate names, so a crate named `my-gadget` produces
@@ -158,13 +158,13 @@ checks `api` before anything else in the manifest, so a gadget for another API
 gets this message and no other error. A manifest without `api` does not load:
 the error names the key and says that `cargo torchsnap build` writes it. A
 value that is not `major.minor` fails with "invalid manifest: `api` must look
-like `0.13` (major.minor), found `<value>`".
+like `0.3` (major.minor), found `<value>`".
 
 The developer's wording of the refusal goes to the log as a warning:
 
-- "built for gadget API `<X>`, this Torchsnap needs 0.13, rebuild the gadget
+- "built for gadget API `<X>`, this Torchsnap needs 0.14, rebuild the gadget
   against the current SDK".
-- "built for gadget API `<X>`, this Torchsnap supports up to 0.13, update
+- "built for gadget API `<X>`, this Torchsnap supports up to 0.14, update
   Torchsnap".
 
 A gadget that you pack without `cargo torchsnap build` needs `api` written by
