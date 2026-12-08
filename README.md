@@ -14,10 +14,12 @@ with [Starlight](https://starlight.astro.build) on Astro.
 - Node.js 22.12 or newer. `bun run` starts the Astro CLI, and the CLI
   runs on Node. Astro 7 requires at least that version.
 - A checkout of [torchsnap](https://github.com/jakobwesthoff/torchsnap) in
-  `../torchsnap` (or wherever `TORCHSNAP_DIR` points) and Rust with the
+  `../torchsnap`, next to the main working tree also when you work in a
+  worktree (or wherever `TORCHSNAP_DIR` points) and Rust with the
   `wasm32-wasip2` target. `just check-snippets` compiles the Rust examples
   of the pages against its gadget SDK. torchsnap's `rust-toolchain.toml`
-  selects the compiler.
+  selects the compiler. `SKIP_SNIPPET_CHECK=1` skips the check, as the deploy
+  workflow does on `main`.
 - [oxipng](https://github.com/shssoichiro/oxipng) on your `PATH` if you
   regenerate the favicons or the social card. `build-favicon` and
   `build-og` fail without it.

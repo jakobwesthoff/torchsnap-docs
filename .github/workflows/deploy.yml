@@ -25,6 +25,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # The Rust examples are compiled against the gadget SDK of
+      # torchsnap's `main`, which the next step checks out.
+      TORCHSNAP_DIR: ${{ github.workspace }}/.torchsnap
+      # `main` is only ever fast-forwarded to a `next` that passed the
+      # check. After a release torchsnap's `main` moves on to newer APIs,
+      # so checking this `main` against it would fail for the wrong
+      # reason (ADR 0004). Pushes to `next` and pull requests run it.
+      SKIP_SNIPPET_CHECK: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -39,6 +48,21 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: just
+
+      - uses: actions/checkout@v7
+        if: ${{ !env.SKIP_SNIPPET_CHECK }}
+        with:
+          repository: jakobwesthoff/torchsnap
+          ref: main
+          path: .torchsnap
+          fetch-depth: 1
+
+      # Installs the compiler, the `wasm32-wasip2` target and the
+      # components that torchsnap's `rust-toolchain.toml` names. rustup
+      # does not install them on first use.
+      - run: rustup toolchain install
+        if: ${{ !env.SKIP_SNIPPET_CHECK }}
+        working-directory: .torchsnap
 
       - run: just fullcycle
 

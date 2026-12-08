@@ -26,6 +26,15 @@ for `wasm32-wasip2` against the SDK of a torchsnap checkout
 writes one module per block into a scratch crate in `.snippet-check/`
 and runs `cargo check` on it. `just fullcycle` runs the recipe.
 
+The deploy workflow checks out torchsnap's `main` into `.torchsnap`,
+installs the toolchain its `rust-toolchain.toml` pins and sets
+`TORCHSNAP_DIR`. It skips the snippet check on pushes to this
+repository's `main` by setting `SKIP_SNIPPET_CHECK`, which
+`check-snippets` honours. `main` is only fast-forwarded to a `next`
+that passed, and after a release torchsnap's `main` moves on to newer
+APIs, so checking `main` against it would fail for the wrong reason.
+Pushes to `next` and pull requests run the check.
+
 A fence says how its block is compiled with `check=<kind>` in its meta
 (`items`, `file`, `impl`, `arm`, `stmts`, `manifest`, `skip`). A block
 without it is checked as `items`. The kinds, and the stub files that
@@ -36,9 +45,12 @@ stand in for the gadget's own names, are in
 
 - A new example is compiled unless its author marks it `skip`, so a
   wrong API call fails the gate before it reaches the page.
-- The gate needs a torchsnap checkout next to this one and Rust with
-  the `wasm32-wasip2` target. `.github/workflows/deploy.yml` provides
-  neither yet, so its `just fullcycle` step fails until it does.
+- The gate needs a torchsnap checkout and Rust with the `wasm32-wasip2`
+  target. Locally the checkout is the `torchsnap` directory next to
+  the main working tree of this repository, also from a worktree, unless
+  `TORCHSNAP_DIR` says otherwise. The workflow provides both.
+- A change to this repository's `main` is not compiled against any SDK.
+  It was checked on `next` before the fast-forward.
 - An SDK change that breaks an example fails the docs gate. The docs
   branch `next` follows torchsnap's `main` (ADR 0003), so the checkout
   must be on the matching revision.

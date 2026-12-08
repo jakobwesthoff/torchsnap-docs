@@ -24,3 +24,5 @@ pnpm-debug.log*
 
 # scratch crate of `just check-snippets`
 .snippet-check/
+# torchsnap checkout of the CI snippet check
+.torchsnap/

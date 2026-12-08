@@ -280,10 +280,26 @@ function writeIfChanged(path: string, content: string): void {
 export interface CheckOptions {
   root: string;
   torchsnapDir: string;
+  /** Report success without compiling anything. */
+  skip?: boolean;
+}
+
+/**
+ * The `torchsnap` directory next to the main working tree of this
+ * repository. In a linked worktree `../torchsnap` would name a sibling
+ * of the worktree, which holds no checkout, so the main tree is found
+ * through git's common directory (`<main tree>/.git`).
+ */
+export function siblingOfMainTree(commonDir: string): string {
+  return resolve(commonDir, "..", "..", "torchsnap");
 }
 
 export function main(options: CheckOptions): number {
   const { root, torchsnapDir } = options;
+  if (options.skip) {
+    console.log("check-snippets: skipped by SKIP_SNIPPET_CHECK");
+    return 0;
+  }
   const sdkDir = join(torchsnapDir, "gadgets", "gadget-sdk");
   if (!existsSync(join(sdkDir, "Cargo.toml"))) {
     console.error(
@@ -381,6 +397,12 @@ export function main(options: CheckOptions): number {
 
 if (import.meta.main) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const torchsnapDir = resolve(root, process.env.TORCHSNAP_DIR ?? "../torchsnap");
-  process.exit(main({ root, torchsnapDir }));
+  const git = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  const fallback =
+    git.status === 0 ? siblingOfMainTree(git.stdout.trim()) : resolve(root, "../torchsnap");
+  const torchsnapDir = resolve(root, process.env.TORCHSNAP_DIR ?? fallback);
+  process.exit(main({ root, torchsnapDir, skip: Boolean(process.env.SKIP_SNIPPET_CHECK) }));
 }

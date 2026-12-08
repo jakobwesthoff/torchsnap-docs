@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist", ".astro", "coverage", ".snippet-check"]),
+  globalIgnores(["dist", ".astro", "coverage", ".snippet-check", ".torchsnap"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,

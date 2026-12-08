@@ -14,6 +14,7 @@ import {
   renderManifest,
   renderModule,
   rustSnippets,
+  siblingOfMainTree,
   stubModule,
   stubsFor,
   type Snippet,
@@ -347,6 +348,18 @@ describe("mapDiagnostics", () => {
   });
 });
 
+describe("siblingOfMainTree", () => {
+  it("names the torchsnap directory next to the main working tree", () => {
+    expect(siblingOfMainTree("/dev/torchsnap-docs/.git")).toBe("/dev/torchsnap");
+  });
+
+  it("is the same from a worktree, whose common directory is the main tree's", () => {
+    expect(siblingOfMainTree("/dev/torchsnap-docs/.git")).toBe(
+      siblingOfMainTree("/dev/torchsnap-docs/.git/"),
+    );
+  });
+});
+
 describe("main", () => {
   let root: string;
 
@@ -363,6 +376,12 @@ describe("main", () => {
     mkdirSync(join(root, path, ".."), { recursive: true });
     writeFileSync(join(root, path), content);
   }
+
+  it("does nothing when told to skip, not even looking for the SDK", () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(main({ root, torchsnapDir: join(root, "missing"), skip: true })).toBe(0);
+    expect(console.error).not.toHaveBeenCalled();
+  });
 
   it("reports a torchsnap directory without the SDK", () => {
     expect(main({ root, torchsnapDir: join(root, "missing") })).toBe(2);
