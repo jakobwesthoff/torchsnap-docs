@@ -236,11 +236,15 @@ Type the target into the text filter to find them:
 refusals, and [Effects](/development/interfaces/exports/#effects) which effects
 each entry point honours.
 
-{/* TODO: Update once stdout/stderr redirection is implemented */}
+## Printing from your gadget
 
-<Aside type="caution" title="println! does not reach the console">
-  `println!` and `eprintln!` from WASM gadgets do not appear in the developer
-  console. They go to the host process's terminal output instead. Use the
-  [`logging`](/development/interfaces/imports/#logging) import for output that
-  should be visible in the console.
+Each line your gadget prints with `println!` becomes a Debug record of the
+gadget. A line from `eprintln!` becomes a Warn record, so it also reaches the
+log file at its default level. For other levels and typed fields, use the
+[`logging`](/development/interfaces/imports/#logging) import.
+
+<Aside type="note" title="Long output is cut">
+  In one call, Torchsnap takes up to 256 lines or 64 KiB from stdout, and as
+  much from stderr. It drops the rest and writes one Warn record that says how
+  much it dropped.
 </Aside>
