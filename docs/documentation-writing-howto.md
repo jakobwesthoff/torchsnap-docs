@@ -299,11 +299,11 @@ Include `TODO` in the aside title so it's findable by both readers and grep.
 Add an MDX comment above with more detail for future editors.
 
 ```mdx
-{/* TODO: Update once the SDK is published as a crate. */}
+{/* TODO: Update once gadgets reload without a restart. */}
 
-<Aside type="caution" title="TODO: Out-of-tree development">
-  Gadget development currently requires working inside the Torchsnap
-  repository. A standalone workflow is planned but not yet available.
+<Aside type="caution" title="TODO: Hot reload">
+  Torchsnap loads gadgets when it starts. Reloading a gadget without a
+  restart is planned but not yet available.
 </Aside>
 ```
 
