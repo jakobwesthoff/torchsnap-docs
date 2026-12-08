@@ -113,8 +113,10 @@ field goes back one level. With **Close** it closes the launcher.
 | Setting | Description |
 |---|---|
 | **Check for updates automatically** | Look for a new version once a day. Torchsnap downloads `https://torchsnap.app/updates/latest.json`. The request carries your IP address and nothing else about you. Off until you answer in the welcome window or here. |
-| **Check for Updates** | Look for a new version now, whether automatic checks are on or not. |
-| **Show Welcome** | Open the welcome window again. |
+
+Below the switch, **Show Welcome** opens the welcome window again, and
+**Check for Updates** looks for a new version now, whether automatic checks
+are on or not.
 
 [Updating](/start/installation/#updating) describes the update window.
 
@@ -131,7 +133,8 @@ example `Build: v0.17.0 (abc1234)`. The emblem links to torchsnap.app.
 
 <Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section with the drop zone and the list of built-in and bundled gadgets, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="880px" />
 
-The Gadgets page lists every installed gadget. Each row shows the gadget's
+The Gadgets page has a drop zone for `.torchsnap` files at the top and lists
+every installed gadget below it, under **Installed gadgets**. Each row shows the gadget's
 icon, its name with its version, a description and a switch. Built-in and
 bundled gadgets show the badge **Built-in** or **Bundled**. A gadget you
 installed shows an **Uninstall** button instead. In a development build,
@@ -140,7 +143,8 @@ gadgets from the repository show the badge **Dev**.
 Below the description, a line names what the gadget touches: programs,
 network, files, links, the clipboard or its own data. Click it to see every
 permission. The line ends with "broad access" when a group reaches beyond the
-gadget's own data. Built-in gadgets are native code. Their line reads
+gadget's own data. A gadget that asks for nothing reads "No permissions".
+Built-in gadgets are native code. Their line reads
 "Permissions aren't listed for gadgets built into Torchsnap".
 
 | Action | Description |
@@ -153,7 +157,8 @@ gadget's own data. Built-in gadgets are native code. Their line reads
 Installs, updates and uninstalls take effect after a restart. Until then the
 gadget's row says what will happen: "Installs on restart", "Updates to
 *version* on restart", "Reinstalls *version* on restart" or "Removed on
-restart". A bar above the list offers **Restart now**.
+restart". A bar above the list says "1 change applies after a restart", or
+how many changes wait, and offers **Restart now**.
 [Installing Gadgets](/start/gadgets/installing/) covers the review, updates
 and uninstalling in detail.
 
@@ -161,7 +166,8 @@ and uninstalling in detail.
 
 When a gadget that is turned on fails to start, a red box below its row says
 "*Name* failed to start" and gives the reason. The switch stays on. Click
-**Retry** to start the gadget right away. The box goes away once the gadget
+**Retry** to start the gadget right away. While it starts, the box reads
+"Retrying *Name*...". The box goes away once the gadget
 runs, and shows the new reason if it fails again. Turning the gadget off
 removes the box.
 
@@ -269,20 +275,29 @@ network requests.
 
 ## Developer
 
-The page holds what you need to debug Torchsnap or to report a bug.
+The page holds what you need to debug Torchsnap or to report a bug. It has
+two sections, Log file and Tools.
+
+### Log file
 
 | Setting | Description |
 |---|---|
-| **Log level** | The most verbose level that Torchsnap writes to the log file: `trace`, `debug`, `info`, `warn`, `error` or `off`. Default: `warn`. |
-| **Show in Finder** | Show the log file in Finder. |
-| **Control API** | Open the JSON-RPC socket that external programs use to drive Torchsnap. Default: off. See [Control API](/control-api/). |
-| **Developer console** | Collect log records in the developer console and add **Developer Tools...** to the menu bar icon's menu. Default: off. See [Developer Tools](/development/devtools/). |
+| **Log level** | The most verbose level that Torchsnap writes to the log file: `off`, `error`, `warn`, `info`, `debug` or `trace`. Default: `warn`. |
+| **Log file** | **Show in Finder** shows the log file in Finder. The file's path stands below the row. |
 
 A more verbose log level fills the log file faster. Torchsnap keeps
 dependencies at warnings and errors at most. **off** writes nothing and keeps
-an existing file. A development build writes no log file and logs to stderr.
+an existing file. A development build writes no log file and logs to stderr,
+so its **Show in Finder** button is off.
 [Troubleshooting](/start/troubleshooting/) describes the file and what to
 attach to a bug report.
+
+### Tools
+
+| Setting | Description |
+|---|---|
+| **Control API** | Open the JSON-RPC socket that external programs use to drive Torchsnap. Default: off. See [Control API](/control-api/). |
+| **Developer console** | Collect log records in the developer console and add **Developer Tools...** to the menu bar icon's menu. Default: off. See [Developer Tools](/development/devtools/). |
 
 ## Settings file
 
