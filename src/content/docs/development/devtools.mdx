@@ -10,8 +10,8 @@ import Screenshot from '../../../components/Screenshot.astro';
 import consoleDark from '../../../assets/screenshots/devtools-console-dark.png';
 import consoleLight from '../../../assets/screenshots/devtools-console-light.png';
 
-The developer console is a window that lists the log records of Torchsnap and
-of every gadget as they are written: your gadget's own
+The developer console is the Developer Tools window. It lists the log records
+of Torchsnap and of every gadget as they are written: your gadget's own
 [`logging`](/development/interfaces/imports/#logging) records, and the records
 Torchsnap writes about your gadget, such as a tree it refused or an effect it
 dropped. Use it to see what your gadget did during a call, how long the call
@@ -180,7 +180,7 @@ request it took.
 Installing a gadget file is `install:<id>`, with the id of that install
 request. Its records say that the file was queued, staged and reviewed and
 that the gadget was installed or why staging or the install failed, so you can follow your own `.torchsnap` file
-through the install window. An update of Torchsnap itself is
+through the install review. An update of Torchsnap itself is
 `update:<version>`, with the version on offer: the check that found it, the
 download, the install and the restart, and any failure on the way. A check
 that finds nothing has no version and no thread.

@@ -34,7 +34,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"show"}' | socat - UNIX-CONNECT:"$SOCK"
 
 ## `hide`
 
-Hide the launcher window without resetting it. The next show starts with the
+Close the launcher window and keep its query. The next show starts with the
 query the launcher had. Use [`dismiss`](#dismiss) when you want a reset.
 
 **Parameters:** none
@@ -49,7 +49,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"hide"}' | socat - UNIX-CONNECT:"$SOCK"
 
 ## `toggle`
 
-Toggle the launcher's visibility. If hidden, shows it. If visible, dismisses
+Toggle the launcher's visibility. If closed, shows it. If visible, dismisses
 it, which clears the query and selection like [`dismiss`](#dismiss). This
 matches the behavior of the global keyboard shortcut.
 
@@ -65,9 +65,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"toggle"}' | socat - UNIX-CONNECT:"$SOCK"
 
 ## `dismiss`
 
-Hide the launcher and reset its state: the search query and the selection are
-cleared. Prefer `dismiss` over `hide` when the intent is to close the launcher
-cleanly.
+Close the launcher and reset its state: the search query and the selection are
+cleared. Prefer `dismiss` over `hide` when the next show should start empty.
 
 **Parameters:** none
 
@@ -155,7 +154,7 @@ The result holds a `windows` array with five entries, sorted by label:
 | `focused` | boolean | Whether the window has keyboard focus; `false` for a window that is not open. |
 | `title` | string | The title Torchsnap gives the window, the same while it is closed: `Developer Tools`, `Torchsnap`, `Torchsnap Settings`, `Software Update` or `Welcome to Torchsnap`. |
 
-With the settings window open and the launcher hidden:
+With the settings window open and the launcher closed:
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"windows"}' | socat - UNIX-CONNECT:"$SOCK"
@@ -246,7 +245,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"snapshot"}' | socat - UNIX-CONNECT:"$SOC
 
 Right after `query`, `searching` can still be `true`, or the results can still
 belong to the previous text, so poll until `searching` is `false` and `query`
-matches what you sent. While the launcher is hidden, `snapshot` answers the
+matches what you sent. While the launcher is closed, `snapshot` answers the
 state the next show starts from: the kept query and nothing else. `snapshot`
 returns error code `-1` until the launcher is ready, and `-4` when Torchsnap's
 main thread does not answer within two seconds.
@@ -528,6 +527,6 @@ VISIBLE=$(echo '{"jsonrpc":"2.0","id":1,"method":"status"}' \
 if [ "$VISIBLE" = "true" ]; then
   echo "Launcher is visible"
 else
-  echo "Launcher is hidden"
+  echo "Launcher is closed"
 fi
 ```

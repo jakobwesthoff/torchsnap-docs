@@ -389,9 +389,9 @@ a button that runs the action. With the setting off, the action runs at once.
 The `Cmd` that `update` returns for `GadgetEvent::Msg` says what the launcher
 does next:
 
-- `Cmd::dismiss()` hides the launcher.
+- `Cmd::dismiss()` closes the launcher.
 - `Cmd::none()` keeps it open.
-- `Cmd::open_settings()` hides the launcher and opens the Settings window on
+- `Cmd::open_settings()` closes the launcher and opens the Settings window on
   this gadget's section, or on the Gadgets page when the gadget has no section
   of its own. ZeroTier's "token not configured" row has a `primary` action
   labeled "Open settings" whose message `update` answers with
