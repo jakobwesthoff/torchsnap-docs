@@ -127,6 +127,18 @@ block, [SQLite storage](/development/interfaces/imports/#sql-storage), a
 [timer](/development/interfaces/exports/#timers), and tests that run on
 the host target. Copy it, rename the gadget ID, and start from there.
 
+## The bundled gadgets as examples
+
+The bundled gadgets are built with the same SDK, and their source shows
+complete answers to common tasks:
+
+| Gadget | Shows how to |
+|---|---|
+| [Calculator](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/calculator) | Answer a query without a prefix with an inline view, open a view behind `=`, keep a history in SQLite and clean it up with a timer. |
+| [Emoji Picker](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/emoji-picker) | Build a view of its own: a grid filtered with the matcher, a line under the grid for the selected emoji, and frecency. |
+| [Dictionary](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/dictionary) | Import a large file into SQLite with a job, ask the user for the file, search the imported tables behind `dict `, and show a view on the settings page. |
+| [Template](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/template) | Test a gadget: its [`src/tests.rs`](https://github.com/jakobwesthoff/torchsnap/blob/main/gadgets/template/src/tests.rs) covers statistics, timers, setting changes and failing SQL. |
+
 ## Next steps
 
 <CardGrid>
