@@ -12,7 +12,7 @@ Torchsnap draws it in the Settings window under the gadget's name. The page is
 data: a list of sections, each with items. Each item that stores a value names
 a key of the manifest's [`[settings]`](/development/manifest/#settings-defaults)
 table, and the key's default decides the value's type. The gadget's code draws
-nothing on the page; it answers the page's statistics and actions.
+nothing on the page. It answers the page's statistics and actions.
 
 ## Declaring the page
 
@@ -50,35 +50,36 @@ refresh = true
 
 ### Item types
 
-`label` and `description` are text shown with the item. `toggle`, `slider`,
-`number`, `text`, `choice` and `action` also take
-[`enabled-when`](#enabling-an-item-by-another-setting).
+Each item type is one control on the page:
 
-| `type` | Fields |
-|---|---|
-| `toggle` | `key`, `label`, `description` |
-| `slider` | `key`, `label`, `description`, `min`, `max`, `step` (default 1), `format = { unit, plural, labels }` |
-| `number` | `key`, `label`, `description`, `min`, `max` |
-| `text` | `key`, `label`, `description`, `placeholder`, `secret` (masks the value) |
-| `choice` | `key`, `label`, `description`, `options = [{ value, label }]` |
-| `shortcut` | `shortcut` (the id of a [`[shortcuts]`](/development/manifest/#shortcuts) entry), `label`, `description` |
-| `stats` | `label`, `id`, `refresh` (shows a button that loads the rows again) |
-| `view` | `view` (the name of one of the gadget's [views](/development/gadget-ui/views/)), `label` (a heading row above the view, none when left out) |
-| `action` | `label`, `description`, `id`, `button` (the button's caption, "Run" when left out), `style` (`normal` or `destructive`), `confirm` (a question asked before the action runs) |
-| `note` | `text`, `link = { label, url }` (`http` or `https`); the link shows in the accent colour, underlined, with an icon that leaves the window |
+| `type` | What the user sees | Fields |
+|---|---|---|
+| `toggle` | A switch. | `key`, `label`, `description` |
+| `slider` | A slider with its value as text next to it. | `key`, `label`, `description`, `min`, `max`, `step`, `format` |
+| `number` | A text field for a number. | `key`, `label`, `description`, `min`, `max` |
+| `text` | A text field. | `key`, `label`, `description`, `placeholder`, `secret` |
+| `choice` | Segments for up to four options, a drop-down list for more. | `key`, `label`, `description`, `options` |
+| `shortcut` | A shortcut recorder. | `shortcut`, `label`, `description` |
+| `stats` | The rows the gadget answers. | `label`, `id`, `refresh` |
+| `view` | The tree of one of the gadget's views. | `view`, `label` |
+| `action` | A button. | `label`, `description`, `id`, `button`, `style`, `confirm` |
+| `note` | Plain text, with a link button if the item has a `link`. | `text`, `link` |
 
-Torchsnap draws each item type as one control:
+`label` and `description` are the text shown with the item. The other fields:
 
-| `type` | What the user sees |
-|---|---|
-| `toggle` | A switch. |
-| `slider` | A slider with its value as text next to it. |
-| `number`, `text` | A text field. |
-| `choice` | Segments for up to four options, a drop-down list for more. |
-| `shortcut` | A shortcut recorder. |
-| `stats`, `view` | The gadget's rows or tree. |
-| `action` | A button. |
-| `note` | Plain text, with a link button if the item has a `link`. |
+- `step` of a slider defaults to 1. `format = { unit, plural, labels }` sets the
+  text beside the slider.
+- `secret = true` masks the value of a text field.
+- `options` of a choice is a list of `{ value, label }` tables.
+- `shortcut` names the id of a [`[shortcuts]`](/development/manifest/#shortcuts)
+  entry. Without a `label`, the item takes the shortcut's label.
+- `refresh = true` adds a button that loads the statistics again.
+- `view` names one of the gadget's [views](/development/gadget-ui/views/). Its
+  `label` is a heading row above the view, and none shows without it.
+- `button` is the caption of an action's button, "Run" when left out. `style`
+  is `normal` or `destructive`, and `confirm` is a question the page asks
+  before the action runs.
+- `link = { label, url }` of a note takes an `http` or `https` URL.
 
 A slider or number whose default is a TOML integer stores integers. The
 Calculator's retention slider counts days and names a whole year:
@@ -99,9 +100,10 @@ enabled-when = { key = "history_enabled", is = true }
 
 ### Enabling an item by another setting
 
-`enabled-when` is one table or an array of tables. Each table has a `key` and
-exactly one of `is` and `is-not`, with a boolean, number or string. The item
-is enabled only while all conditions hold:
+`toggle`, `slider`, `number`, `text`, `choice` and `action` take
+`enabled-when`. It is one table or an array of tables. Each table has a `key`
+and exactly one of `is` and `is-not`, with a boolean, number or string. The
+item is enabled only while all conditions hold:
 
 ```toml
 enabled-when = { key = "history_enabled", is = true }
@@ -109,44 +111,22 @@ enabled-when = { key = "history_enabled", is = true }
 
 ### Rules Torchsnap checks
 
-A manifest that breaks one of these rules fails to load. The message names the
+A manifest that breaks a rule of the page fails to load. The message names the
 section and the item, for example `section 2 "History", item 1 (slider
-"retention_days")`, and reports the first problem found.
+"retention_days")`, and reports the first problem found. Among the rules:
 
-- A page has at least one section, and a section at least one item. A `title`
-  that is given is not empty.
-- Every table is strict. A field the item type does not have is an error, and
-  so is an unknown item `type`.
-- `label`, `description`, `placeholder`, `confirm`, `button` and the other
-  texts of an item are not blank when given.
+- A field the item type does not have is an error, and so is an unknown item
+  `type`.
 - Each key belongs to one item.
-- `toggle`: the key's default is a boolean. `text`: the default is a string.
-- `slider`: `min` and `max` are finite and `min` is less than `max`. `step` is
-  finite and greater than 0. The default lies between `min` and `max`. With an
-  integer default, `min`, `max` and `step` are whole numbers. In `format`,
-  `unit` and `plural` are not empty, each key of `labels` is a number between
-  `min` and `max`, and its text is not empty.
-- `number`: `min` and `max` are optional and finite, `min` is not greater
-  than `max`, and the default lies within them. With an integer default, they
-  are whole numbers.
-- `choice`: at least two options, each with a non-empty `value` and `label`,
-  no value twice, and the key's default is one of the values.
-- `shortcut`: the `shortcut` id is declared in `[shortcuts]`. Without a
-  `label` the item takes the shortcut's label.
-- `enabled-when`: the `key` is declared in `[settings]`, the table has exactly
-  one of `is` and `is-not`, and the value has the type of the key's default.
-  An array holds at least one table.
-- `note`: `text` is not empty. A `link` has a label that is not empty and an
-  `http` or `https` URL with a host.
-- `stats` and `action`: `id` is not empty and uses lowercase letters, digits
-  and hyphens between them, and no id is used twice on the page.
-- `view`: `view` uses the same characters as an id, and no view shows twice on
-  one page. The manifest cannot know the gadget's views, so Torchsnap checks the
-  name when the page opens the view, and the SDK's test harness checks it when a
-  test starts the gadget.
-
-A gadget whose page has a `stats` or `action` item needs the `gadget-events`
-export. A gadget written with the Rust SDK always has it.
+- The key's default fits the control. A `toggle` needs a boolean and a `text`
+  a string. A `choice` has at least two options, and the default is one of
+  their values.
+- A slider's or number's default lies between `min` and `max`. With an integer
+  default, `min`, `max` and `step` are whole numbers.
+- The `key` of `enabled-when` is declared in `[settings]`, and the value has
+  the type of the key's default.
+- The `id` of a `stats` or `action` item uses lowercase letters, digits and
+  hyphens between them, and no id is used twice on the page.
 
 To take a file from the user, add an `action` item and call
 [`filesystem::pick_file`](/development/interfaces/imports/#asking-the-user-for-a-file)
@@ -154,13 +134,9 @@ when the action arrives. The Dictionary's Import… button works this way.
 
 ## Statistics
 
-A `stats` item shows a display-only tree of
-[primitives](/development/gadget-ui/). Its `id` names the block the gadget
-answers in `Gadget::stats(&self, request)`, where `request.item` is that id.
-The answer is a `StatsReply`, built row by row: each row is a label and a value
-the gadget formats as text. The SDK sends the rows as the kit's `facts`, laid
-out in rows, one fact a row, each label and value cleaned and cut to a line and
-set in `ui::STATS_TEXT_SIZE`, the size of a settings row's secondary line.
+A `stats` item shows rows of a label and a value. Its `id` names the block the
+gadget answers in `Gadget::stats(&self, request)`, where `request.item` is that
+id. The answer is a `StatsReply`, built row by row:
 
 ```rust check=impl
 fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String> {
@@ -171,22 +147,14 @@ fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String> {
 }
 ```
 
-`Err(text)` shows as the item's error. The default `stats` answers every item
-with the error `gadget has no statistics: <item>`, and
-`StatsReply::unknown_item(item)` gives the gadget's own fall-through arm the
-same error. A statistics tree holds no actionable, tab group, overlay, list,
-grid or scrolling `div`; Torchsnap refuses one that does.
+The gadget formats each value as text. The SDK sends the rows as the kit's
+[facts](/development/ui-kit/facts/). `Err(text)` shows as the item's error, and
+`StatsReply::unknown_item(item)` answers an id the gadget does not know.
 
 ## Views
 
-A `view` item shows the tree of one of the gadget's
-[views](/development/gadget-ui/views/). The page opens a session for each `view`
-item while it is shown and the gadget is on, and ends it when the page is left
-or the gadget is turned off. The view opens with an empty query and
-`OpenRequest::surface` set to `Surface::Settings`, beside the view the launcher
-may show: a gadget holds one launcher session and one session per `view` item,
-at most 8 in all. A view used only on the page declares no `PREFIX`, so typing
-never opens it.
+To put a tool of the gadget's own on the page, add a `view` item. It shows the
+tree of one of the gadget's [views](/development/gadget-ui/views/):
 
 ```toml title="manifest.toml"
 [[settings-page.section]]
@@ -196,28 +164,30 @@ type = "view"
 view = "tools"
 ```
 
-- The buttons of the tree reach the view as its own messages (`Event::Msg`), as
-  in the launcher. They are not settings actions: `GadgetEvent::SettingsAction`
-  is for `action` items.
-- Torchsnap checks the tree by the rules of a launcher view's tree and also
-  refuses a `virtual_list`, a `virtual_grid`, a scrolling `div` and an
-  `overlay`, with the reason in the gadget's console.
-  [Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed)
-  lists the kit's components by place. The primitives have no input, so a tree
-  cannot hold one.
-- Of a call's effects Torchsnap honours `show_message`, which the page shows
-  under the item, and `rerun_query`, `report_problem` and `clear_problem`. It
-  drops every other effect and names it in the console.
-- A tree Torchsnap refuses, or an error the view returns, shows under the item
-  in red and leaves the last good tree on screen. A view that fails to open, a
-  name the gadget has no view for, and a session that ends because the gadget
-  crashed or was turned off show their reason in place of the tree.
-- Tab moves through the view's tab stops among the controls of the page. The
-  arrows move the selection inside the focused tab group, and Return or Space
-  runs the primary action of what it has selected.
-- The view is not told where its selection rests. The page applies no dwell and
-  asks for no confirmation of an action the view marks destructive. It loads
-  no pictures: `image` nodes and picture icons stay unloaded.
+The page opens a session for the view while the page is shown and the gadget
+is on. The view opens with an empty query, and `OpenRequest::surface` is
+`Surface::Settings`. A view used only on the page declares no `PREFIX`, so
+typing never opens it.
+
+The buttons of the tree reach the view as its own messages (`Event::Msg`), as
+in the launcher. `GadgetEvent::SettingsAction` is for `action` items only.
+
+A view on the page holds no lists, grids, scrolling `div`s or dialogs, and its
+pictures do not load.
+[Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed)
+lists the blocks by place. A tree Torchsnap refuses, or an error the view
+returns, shows under the item in red, and the last good tree stays.
+
+Of a call's effects, Torchsnap runs `show_message`, which the page shows under
+the item, and `rerun_query`, `report_problem` and `clear_problem`. It drops
+every other effect and names it in the console. The view is not told where its
+selection rests, so `Event::Selected` does not arrive.
+
+<Aside type="caution" title="No confirmation on the settings page">
+  The page asks no question before an action the view marks destructive, and a
+  view on the page cannot show a dialog. A click runs such an action without a
+  question.
+</Aside>
 
 ## Actions
 
@@ -236,12 +206,11 @@ GadgetEvent::SettingsAction(action) => match action.as_str() {
 ```
 
 An action that worked returns `Cmd::none()`. An action that failed returns
-`Cmd::show_message(text)`: the page shows the text as a red error under the
-item until the action runs again. A blank text shows "The settings action
-failed", and of several messages the first counts. A settings action also
-honours `rerun_query`, `report_problem` and `clear_problem`. `open_settings`
-does nothing, since the user is in Settings already. A gadget cannot show a
-success text on the page.
+`Cmd::show_message(text)`, and the page shows the text as a red error under the
+item until the action runs again. The page has no place for a success text.
+
+A settings action may also answer with `rerun_query`, `report_problem` and
+`clear_problem`.
 
 An action whose work waits returns at once and runs the work in a
 [task](/development/interfaces/exports/#work-that-takes-time). The
@@ -250,7 +219,7 @@ downloads the list, and the task's message reports a failure with
 `Cmd::report_problem` and clears it with `Cmd::clear_problem` when a later
 refresh succeeds.
 
-<Aside type="note">
+<Aside type="note" title="An answer that takes too long">
   The Settings window gives a `stats` or `action` call 10 seconds. After that
   the item shows "The gadget did not answer in time".
 </Aside>
@@ -258,20 +227,10 @@ refresh succeeds.
 ## When a change is written
 
 An edit on the page shows at once. Torchsnap writes it to the settings file
-after 150 ms in which no setting changed, so a slider being dragged is written
-once with its last value. A window that closes, and quitting, write what is
-still waiting. `GadgetEvent::SettingChanged` reaches the gadget after the
+once the settings stop changing, so a slider being dragged is written once,
+with its last value. `GadgetEvent::SettingChanged` reaches the gadget after the
 write.
 
-<Aside type="note" title="When a text field stores its value">
-  A `text` or `number` field stores its value later than the other controls.
-  The user types into a draft. Torchsnap stores it when the user presses
-  <kbd>Enter</kbd> or leaves the field, and <kbd>Escape</kbd> puts the stored
-  value back.
-</Aside>
-
-<Aside type="note" title="A number that does not fit">
-  A `number` draft that is not a number, not whole for an integer key or
-  outside `min` and `max` is not stored. A note under the field says why, for
-  example "Enter a number from 1 to 30."
-</Aside>
+A `text` or `number` field holds a draft while the user types. Torchsnap
+stores it when the user presses <kbd>Enter</kbd> or leaves the field, and
+<kbd>Escape</kbd> puts the stored value back.

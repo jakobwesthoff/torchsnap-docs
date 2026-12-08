@@ -385,8 +385,8 @@ let recent: Vec<String> = if frecency::is_enabled() {
 
 ## SQL storage
 
-A per-gadget, isolated SQLite database. The host creates the database file and
-runs the migrations declared in the manifest's
+Each gadget has a SQLite database of its own. Torchsnap creates the database
+file and runs the migrations of the manifest's
 [`[storage.sql]`](/development/manifest/#sql-storage) section before the
 gadget's `start` runs. By the time your code runs, the schema is ready.
 
@@ -446,19 +446,19 @@ interface sql-storage {
 | `db.execute_batch(sql, &rows)` | Run one INSERT, UPDATE, DELETE or REPLACE statement once for each row. Returns the number of rows it changed. |
 | `db.begin(mode)` | Start a `Transaction`. |
 
-The SDK's `connection()` never fails. When the host holds no open database for
+The SDK's `connection()` never fails. When Torchsnap holds no open database for
 the gadget, every call on the handle fails with that error instead.
 
 A failed call returns a `SqlError`:
 
 | Case | When |
 |---|---|
-| `Full` | The disk is full, or the gadget's database reached its size bound. |
+| `Full` | The disk is full, or the database reached its size bound. |
 | `TooLarge` | A value, a row or a result is longer than SQLite or Torchsnap allows, or the statement compiles to too many instructions. |
-| `Busy` | Another connection holds the database and the statement waited as long as it may. |
-| `Constraint(text)` | A constraint failed; the text names it. |
+| `Busy` | Another connection held the database for as long as the statement may wait. |
+| `Constraint(text)` | A constraint failed. The text names it. |
 | `InvalidStatement(text)` | The statement does not parse, names what does not exist, is more than one statement, has the wrong number of parameters, is a SELECT sent to `execute`, or is one Torchsnap does not run for a gadget. |
-| `Other(text)` | Any other failure, such as a statement that stopped at the call's time limit. |
+| `Other(text)` | Any other failure, such as a statement that ran out of time. |
 
 ### SDK helpers
 
@@ -514,8 +514,9 @@ for row in &rows {
 
 ### Many rows at once
 
-`db.execute_batch` prepares the statement once and runs it for every row in
-one call. It is far faster than one `execute` per row:
+To write many rows, use `db.execute_batch`. It prepares the statement once and
+runs it for every row in one call, which is far faster than one `execute` per
+row:
 
 ```rust check=stmts
 let rows: Vec<Vec<SqlValue>> = entries
@@ -526,25 +527,20 @@ db.execute_batch("INSERT INTO words (term, translation) VALUES (?, ?)", &rows)
     .map_err(|failure| format!("import: {failure}"))?;
 ```
 
-- The statement is a single INSERT, UPDATE, DELETE or REPLACE. Any other,
-  a SELECT or a transaction statement included, fails with `InvalidStatement`.
-- Outside a transaction the whole batch is one: a failing row undoes all of it.
-  In a transaction the rows before the failing one stay in it for you to keep
-  or roll back.
-- A failure is a `BatchError { row, error }`. `row` is the index of the
-  failing row in your list, and `None` when the batch stopped before its first
-  row.
-- A batch counts against the call's time limit like a statement, checked
-  between two rows. The SDK splits a batch that passes 8 MiB into several
-  calls inside a transaction of its own, so it stays atomic.
+The statement is a single INSERT, UPDATE, DELETE or REPLACE. Any other fails
+with `InvalidStatement`.
+
+A failure is a `BatchError { row, error }`. `row` is the index of the failing
+row in your list, or `None` when the batch stopped before its first row.
+
+Outside a transaction, a failing row undoes the whole batch. Inside a
+transaction, the rows before the failing one stay in it, and you decide whether
+to commit or roll back.
 
 ### Transactions
 
 `db.begin(BeginMode::Immediate)`, or `Deferred`, returns a `Transaction` with
-`execute`, `query`, `execute_batch`, `commit` and `rollback`. Torchsnap rolls
-back a transaction that is dropped without an end, at once. That includes the
-task that held it being cancelled or replaced, and a `?` that leaves the
-function:
+`execute`, `query`, `execute_batch`, `commit` and `rollback`:
 
 ```rust check=items
 fn store(db: &SqlHandle, rows: &[Vec<SqlValue>]) -> Result<(), SqlError> {
@@ -555,71 +551,39 @@ fn store(db: &SqlHandle, rows: &[Vec<SqlValue>]) -> Result<(), SqlError> {
 }
 ```
 
-While a transaction is open, a second `begin` and the statements `BEGIN`,
-`COMMIT`, `END`, `ROLLBACK`, `SAVEPOINT` and `RELEASE` fail with
-`InvalidStatement`. A transaction you start with a `BEGIN` statement is yours
-to end: Torchsnap rolls it back only when the gadget stops.
+Torchsnap rolls back a transaction that is dropped without `commit` or
+`rollback`. That happens when a `?` leaves the function, as above, and when the
+task that held the transaction is cancelled or replaced.
+
+One transaction is open at a time. While it is open, a second `begin` fails
+with `InvalidStatement`, and so do the statements `BEGIN`, `COMMIT`, `END`,
+`ROLLBACK`, `SAVEPOINT` and `RELEASE`.
+
+A transaction you start with a `BEGIN` statement instead is yours to end.
+Torchsnap rolls it back only when the gadget stops.
 
 Writes that take longer than a call belong in a job, which commits each chunk
 in a transaction of its own and keeps a checkpoint with it. See
 [Long work in chunks](/development/interfaces/exports/#long-work-in-chunks).
 
-### Time
+### Time limits
 
-A statement runs on Torchsnap's side and counts as the call's own time. Torchsnap
-interrupts it when the time the call has left is used up, and it fails with
-"the statement ran past the call's time limit". The connection keeps working.
+A statement counts against the time of the call that runs it, and so does the
+wait for a lock that another connection holds. When the call's time is used
+up, Torchsnap interrupts the statement and it fails. The connection keeps
+working.
 
-Waiting for a lock held by another connection to the same file counts too. The
-wait ends at the call's time limit, when the gadget is turned off or after 5
-seconds, and then fails with the same text. `PRAGMA busy_timeout` reads 0 on a
-gadget's connection.
+An FTS5 `'rebuild'` and `db.vacuum()` run under the call's time limit too.
+Rebuild a large index in a [migration](/development/manifest/#how-migrations-work),
+which may run for up to 5 minutes. `db.vacuum()` takes time and temporary disk
+space in proportion to the database, and it fails inside an open transaction.
+Call it from `update` or a task, not from `query`.
 
-SQLite looks at the clock only at the end of a loop and when it returns a row.
-A statement without a loop is not interrupted that way, so Torchsnap runs every
-statement on a thread of the gadget's own. It waits at most 250 ms past the
-time limit, or past the moment the gadget is turned off, and then gives the
-statement up:
+### Database size
 
-- The call ends with the time limit, and the gadget is turned off.
-- The gadget's database does not open again until the given-up statement ends.
-- Turning the gadget on meanwhile fails with "the gadget's previous SQL
-  statement is still ending".
-- The gadget's card in Settings says that such a statement still runs.
-
-A single call of `like`, `glob`, `instr`, `replace`, `unhex` or `json_patch`
-over long values can run for minutes or longer, and no time limit stops one
-call. Keep their arguments short, or bound them with `substr`.
-
-An FTS5 `'rebuild'` runs under the call's time limit like any other statement.
-For a large index, rebuild in a [migration](/development/manifest/#how-migrations-work),
-which may run for up to 5 minutes. `db.vacuum()` runs under the call's time
-limit as well, takes time and temporary disk space in proportion to the
-database and fails inside an open transaction. Call it from `update` or a task,
-not from `query`.
-
-### Memory and size
-
-Everything SQLite allocates for the gadget's connection counts against 128 MiB:
-the cache, a statement's values and rows, sorts and temporary tables. A
-statement that needs more fails with "needed more than the 128 MiB of memory
-its database may use". The call ends and the gadget is turned off. A statement
-that fails for its own reason, such as a constraint, keeps that error.
-
-These limits apply to one statement:
-
-- A statement is at most 1 MiB of SQL and compiles to at most 16 384
-  instructions. Past that it fails with "the statement compiles to more than
-  16 384 instructions or needs more memory than SQLite could get".
-- A call holds one statement. Several fail with "Multiple statements
-  provided".
-- A statement has at most 2 000 columns, and a function takes at most 127
-  arguments.
-- A query whose result would take more than 16 MiB fails, and a single value of
-  more than 16 MiB can be neither written nor read.
-
-The database file may grow to its [`max-size`](/development/manifest/#sql-storage),
-256 MiB by default. A write past it fails with `Full`.
+The database file may grow to the manifest's
+[`max-size`](/development/manifest/#sql-storage), 256 MiB by default. A write
+past it fails with `Full`.
 
 <Aside type="caution" title="A full database can end your transaction">
   A write past the bound can end an open transaction. In a transaction you
@@ -631,88 +595,27 @@ The database file may grow to its [`max-size`](/development/manifest/#sql-storag
 
 ### What your SQL can reach
 
-Your SQL, migrations included, works on your gadget's own database and
-nothing else. The host refuses the statements below: `execute` and `query`
-return an error and the statement does not run. The connection keeps working
-afterwards, inside an open transaction too.
+Your SQL, migrations included, works on your gadget's own database and nothing
+else. Torchsnap refuses a statement that reaches past it: `execute` and `query`
+return an error, and the statement does not run. The connection keeps working,
+inside an open transaction too.
 
-- `ATTACH DATABASE` and `DETACH DATABASE` fail with `not authorized`, however
-  you write the file name.
-- `VACUUM INTO` fails, and so does plain `VACUUM`. To shrink the file, call
+- `ATTACH DATABASE` and `DETACH DATABASE` fail.
+- `VACUUM` fails, and so does `VACUUM INTO`. To shrink the file, call
   `db.vacuum()`.
-- Writes to `sqlite_schema`, even after `PRAGMA writable_schema = ON`, and to
-  the internal tables of FTS and R\*Tree indexes (such as `notes_segdir` or
-  `notes_data` for an index named `notes`) fail with `may not be modified`.
+- Writes to `sqlite_schema` fail, and so do writes to the internal tables of a
+  full-text or R\*Tree index, such as `notes_data` for an index named `notes`.
   Write to the index table itself, and SQLite keeps its internal tables up to
   date.
 
-#### Pragmas
-
-A gadget may set these pragmas:
-
-- `user_version`, `application_id`, `foreign_keys`, `defer_foreign_keys`,
-  `query_only` and `recursive_triggers`.
-- `journal_mode`, to `wal`.
-
-It may run `quick_check` and `integrity_check` over the whole database or one
-table. They take time in proportion to the database and stop at the call's
-time limit.
-
-It may read the schema with `table_info`, `table_xinfo`, `table_list`,
-`index_list`, `index_info`, `index_xinfo`, `foreign_key_list` and
-`foreign_key_check`. It may also read the settings Torchsnap chose:
-`journal_mode`, `synchronous`, `busy_timeout`, `cache_size`, `temp_store`,
-`page_size`, `page_count`, `freelist_count`, `auto_vacuum`, `encoding`,
-`schema_version`, `data_version` and `collation_list`.
-
-Every other pragma fails with `not authorized`, reading as well as setting.
-
-#### Functions
+A gadget may set the pragmas `user_version`, `application_id`, `foreign_keys`,
+`defer_foreign_keys`, `query_only` and `recursive_triggers`, and set
+`journal_mode` to `wal`. It may read its schema with pragmas such as
+`table_info` and `index_list`, and check the database with `quick_check` and
+`integrity_check`. Every other pragma fails with `not authorized`.
 
 The core, aggregate, window, date and time, JSON and full-text search
-functions work, and so do FTS3's `optimize` and R\*Tree's `rtreecheck`. These
-functions fail with `not authorized to use function`:
-
-- `load_extension`, `fts3_tokenizer`, `sqlite_log`, `rtreedepth`, `rtreenode`
-  and the `sqlite_compileoption_*` functions.
-- A function that a later SQLite version adds, until Torchsnap lists it.
-
-Reading `dbstat` and creating a table of that module fail the same way.
-
-A refused function in a column default, a CHECK constraint, an index or a
-generated column of a database written before fails with "`<name>()` is not
-allowed in a gadget's SQL".
-
-A statement that names one of SQLite's internal functions for `ALTER TABLE`
-fails with "a gadget's SQL may not name SQLite's internal function `<name>`".
-The names are `sqlite_rename_column`, `sqlite_rename_table`,
-`sqlite_rename_test`, `sqlite_rename_quotefix`, `sqlite_drop_column`,
-`sqlite_drop_constraint`, `sqlite_fail`, `sqlite_add_constraint` and
-`sqlite_find_constraint`. The check ignores case and quoting, and it also
-finds a name inside a string or a comment. A longer name such as
-`sqlite_failure_count` is fine.
-
-#### ALTER TABLE
-
-`ALTER TABLE` renames tables and columns, adds and drops columns, adds and
-drops constraints (`ADD CHECK`, `ADD CONSTRAINT`, `DROP CONSTRAINT`) and sets
-and drops NOT NULL. Adding a constraint or setting NOT NULL fails with
-"constraint failed" when an existing row breaks it.
-
-#### Triggers
-
-Triggers, foreign key actions included, may fire each other at most 16 levels
-deep. Past that the statement fails with "too many levels of trigger
-recursion".
-
-#### Full-text tables
-
-`CREATE INDEX` on an internal table of a full-text table fails, in a statement
-and in a migration. For the FTS5 table `notes` that includes `notes_data`,
-`notes_idx`, `notes_docsize`, `notes_content` and `notes_config`. The error
-reads "the index `<name>` on `notes_data` is not allowed: indexes on the
-internal tables of the full-text table `notes` are not allowed". A database that
-already holds such an index does not open, and the gadget's console says why.
+functions work. `load_extension` fails with `not authorized to use function`.
 
 ## Requests
 

@@ -13,8 +13,6 @@ import divGridLight from '../../../../assets/screenshots/kit/primitives-div-grid
 
 The `div` is the container primitive of the [UI Kit](/development/ui-kit/). It lays out its children as a flex line or as a grid, and it has a look, a look for each state and an overflow for each axis. The kit's [column](/development/ui-kit/layout/#column) is a `div`, and so is a row, which the kit has no block for.
 
-The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
-
 A `div` is `ui::primitives::DivProps`. You turn it into a node with `ui::Primitive::from`, as [Gadget UI](/development/gadget-ui/#one-calling-convention) describes.
 
 ## Div as a flex container
@@ -165,11 +163,19 @@ A `ui::Space` is `Points(f32)` or `Fraction(f32)`. A fraction is a share of the 
 
 A `ui::Size` is `Auto`, `Points(f32)` or `Fraction(f32)`. A `div` does not shrink below its content.
 
+### Overflow and scrolling
+
 `overflow` takes `Visible` (the default), `Hidden`, `Scroll` or `Auto` for `x` and for `y`. `Hidden` cuts the content at the edge. The cut is a rectangle and does not follow rounded corners.
 
-`Scroll` and `Auto` scroll the `div`, and `Scroll` always shows the scrollbar. A `div` that scrolls is a stop of <kbd>Tab</kbd>. [Keyboard and focus](/development/gadget-ui/keyboard/#tab-stops) describes the stops.
+`Scroll` and `Auto` scroll the `div`, and `Scroll` always shows the scrollbar. A `div` that scrolls needs a `key`, which keeps its offset from tree to tree. It is a stop of <kbd>Tab</kbd>, as [Keyboard and focus](/development/gadget-ui/keyboard/#tab-stops) describes.
 
-A `look` has a `base` style and an optional style for each of `hover`, `selected`, `focused`, `pressed` and `disabled`. A style has `fill`, `border`, `border_sides`, `border_width` and `radius`. A state style sets only what it changes. The state comes from the nearest [actionable](/development/ui-kit/interaction/#actionable) above the `div`. `focus_ring` draws the focus ring around the `div` while that actionable has the focus.
+### Look and states
+
+A `look` has a `base` style and an optional style for each of `hover`, `selected`, `focused`, `pressed` and `disabled`. A style has `fill`, `border`, `border_sides`, `border_width` and `radius`. A state style sets only what it changes.
+
+The state comes from the nearest [actionable](/development/ui-kit/interaction/#actionable) above the `div`. `focus_ring` draws the focus ring around the `div` while that actionable has the focus.
+
+### What Torchsnap refuses
 
 Torchsnap refuses a tree with a `div` that breaks one of these rules:
 
@@ -178,9 +184,7 @@ Torchsnap refuses a tree with a `div` that breaks one of these rules:
 - A `div` with a `pressed` look has an actionable above it.
 - `scrolled_by_search_field` is set only on a `div` that scrolls vertically, on at most one `div` in the view and at most one in an overlay.
 
-The values have bounds. A length is 0 to 4096 points, or a fraction from 0 to 1. `grow` and `shrink` are 0 or more, `aspect` is 0.25 to 4 and a border is 0 to 4 points wide.
-
-A container holds at most 256 children. A tree holds at most 2 000 nodes and goes 24 levels deep. [Limits](/development/gadget-ui/#limits) in Gadget UI lists them all.
+[Limits](/development/gadget-ui/#limits) in Gadget UI lists the limits of a tree, such as the children of one container.
 
 Related: [Column](/development/ui-kit/layout/#column), [Dividers and spacer](/development/ui-kit/layout/#dividers-and-spacer), [Layout and look](/development/gadget-ui/#layout-and-look) in Gadget UI.
 
@@ -250,8 +254,6 @@ A child sets two fields of its `sizing`:
 - `span`: the tracks the child takes. It starts at 1.
 - `start`: the line the child starts at, counted from 1. Without it the grid places the child after the previous one.
 
-`span` and `start` count along the tracks of the grid only, so in a grid of columns `span: 2` takes two columns of one row. Under a flex parent they do nothing. A grid has 1 to 24 tracks, a child spans 1 to 24 of them and a `start` is 1 to 25.
-
-Free track sizes are not offered. A grid always has `count` equal tracks.
+`span` and `start` count along the tracks of the grid only, so in a grid of columns `span: 2` takes two columns of one row. Under a flex parent they do nothing.
 
 Related: [Grid](/development/ui-kit/collections/#grid) for a long collection of cells, [Virtual grid](/development/ui-kit/virtual-collections/#virtual-grid).

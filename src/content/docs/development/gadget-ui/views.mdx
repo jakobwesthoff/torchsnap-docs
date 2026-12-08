@@ -9,14 +9,16 @@ import { Aside } from '@astrojs/starlight/components';
 
 A view is a screen of the gadget's own that the launcher shows in the place of
 the result list. The [Emoji Picker](/start/gadgets/emoji-picker/)'s grid behind
-`:` is a view, and so is the
-[Clipboard](/start/gadgets/clipboard-manager/)'s history with its
-detail pane. A view builds its screen as a tree of primitives, mostly from the
-kit's components, as [Gadget UI](/development/gadget-ui/) describes.
+`:` is a view, and so is the [Clipboard](/start/gadgets/clipboard-manager/)'s
+history with its detail pane. A view builds its screen as a tree of primitives,
+mostly from the kit's components, as [Gadget UI](/development/gadget-ui/)
+describes.
 
 Each open view is a session. The gadget keeps one model per session, and
-Torchsnap calls that model with the session's events. A gadget has at most 8
-sessions open at once.
+Torchsnap calls that model with the session's events.
+
+[A complete view](/development/gadget-ui/a-complete-view/) builds one view step
+by step. This page explains each part on its own.
 
 ## The View trait
 
@@ -48,154 +50,146 @@ impl View for ToolsView {
 ```
 
 This is the shape of the view in the template gadget. The model, `ToolsView`,
-holds whatever the view shows.
-
-The trait has these items:
+holds whatever the view shows. The trait has these items:
 
 | Item | Required | What it is |
 |---|---|---|
-| `const NAME` | yes | The view's name, by which Torchsnap opens it. |
-| `const TITLE` | no | What people call the view, such as "Calculator". |
-| `const PREFIX` | no | The prefix that opens the view when the user types it. |
-| `const RECORD_FRECENCY` | no | Whether Torchsnap records frecency for the view's items. |
-| `type Context` | yes | The gadget type, which the view shares with its gadget. |
-| `type Msg` | yes | The view's messages. |
+| `const NAME` | yes | The name Torchsnap opens the view by. |
+| `const TITLE` | no | The name Settings shows, such as "Calculator". Without it, Settings shows `NAME`. |
+| `const PREFIX` | no | The prefix that opens the view. It follows the [prefix rules](/development/search/#prefix-routing). |
+| `const RECORD_FRECENCY` | no | Records [frecency](/development/interfaces/imports/#frecency) when an action of the view's items runs. It defaults to `false`. |
+| `type Context` | yes | The gadget type. `open`, `update` and `close` get it. |
+| `type Msg` | yes | The view's messages. They ride in the tree, so they are `Serialize + DeserializeOwned`. |
 | `open` | yes | Builds the model. |
 | `update` | yes | Reacts to one event. |
 | `view` | yes | Builds the whole screen as a tree of primitives. |
-| `image` | no | Returns the bytes of a picture the tree names. |
+| `image` | no | Returns the bytes of a picture the tree names, as [Images](#images) describes. |
 | `subscriptions` | no | Lists what the session listens to. |
 | `close` | no | Runs when the session ends while the gadget still runs. |
 
-Each item in detail:
+`open` returns the model and a `Cmd`. When it returns `Err`, no view opens,
+and the launcher shows the text with the gadget's name.
 
-- `TITLE` defaults to none. The gadget's card in Settings says "Opens the
-  Calculator view" by it, and shows `NAME` when there is no title.
-- `PREFIX` follows the rules of [prefix routing](/development/search/#prefix-routing).
-  It defaults to none.
-- `RECORD_FRECENCY` turns on [frecency](/development/interfaces/imports/#frecency)
-  for the view's items when one of their actions runs. It defaults to `false`.
-- `Context` is what `open`, `update` and `close` get. `view` does not get it.
-- `Msg` rides in the tree as the commands of actions, so it is
-  `Serialize + DeserializeOwned`.
-- `open` returns the model and a `Cmd`. An `Err` opens nothing, and the
-  launcher shows the text with the gadget's name.
-- `view` returns every row of the view's lists and grids too.
-- `image` is described under [Images](#images).
+<Aside type="caution" title="Going back runs open again">
+  When the user goes back to the view from a view it opened, Torchsnap calls
+  `open` again, and the view starts from the model it returns. Keep `open`
+  cheap.
+</Aside>
 
-`open` runs again when the launcher goes back to the view from a view it
-opened, so keep it cheap. That rebuild carries no user event, and Torchsnap
-drops every effect it asks for but `show_message`.
-
-The gadget lists its views in `define_gadget!`:
+The gadget lists its views in `define_gadget!`. Torchsnap opens only the views
+of that list:
 
 ```rust check=skip
 define_gadget!(Notes, views: [NotesView, NoteView]);
 ```
 
-Torchsnap opens only the views of that list. A request for another shows
-`<gadget>: this view is not available` in the launcher's footer.
-
-A gadget whose actions all belong to its views has no use for `Gadget::Msg`. It
-names `Never`, a type with no values, as the Emoji Picker does:
+A gadget whose actions all belong to its views has no use for `Gadget::Msg`.
+It names `Never`, a type with no values, as the Emoji Picker does:
 `type Msg = Never;`.
 
 ### One call, one tree
 
-Each call of a session runs `update` once per event, in order, then `view` and
-`subscriptions` once, and sends the tree only when it changed. The tree is a
-function of the model alone, which is why `view` gets no context. Keep in the
-model everything the tree shows.
+Each call of a session runs `update` once per event, in order. Then it runs
+`view` and `subscriptions` once and sends the tree only when it changed.
+
+The tree is a function of the model alone, which is why `view` gets no
+context. Keep in the model everything the tree shows.
 
 ## Opening a view
 
 A view opens in one of two ways:
 
-- **By prefix.** `const PREFIX` names it. A gadget's card in Settings lists
-  these under "View prefixes". The Emoji Picker's view has `":"`.
+- **By prefix.** `const PREFIX` names it. The Emoji Picker's view has `":"`.
+  A gadget's card in Settings lists these under "View prefixes".
 - **By an effect.** An action of a row or a catalog entry, or a global
-  shortcut, answers with
-  `Cmd::open_view(ViewRequest::new::<NoteView>().argument(id))`.
-  `.query(text)` sets the query the launcher opens with.
+  shortcut, answers with `Cmd::open_view`. `.query(text)` sets the query the
+  launcher opens with:
 
-`OpenRequest` holds three fields:
+```rust check=skip
+Cmd::open_view(ViewRequest::new::<NoteView>().argument(id))
+```
+
+`open` gets an `OpenRequest` with three fields:
 
 - `query`: the launcher's text after the prefix.
 - `argument`: the free text of the request that opened the view, such as an
   item id.
-- `surface`: where the view is shown, `Surface::Launcher` or
-  `Surface::Settings` for a view on the gadget's
-  [settings page](/development/gadget-ui/settings-panels/#views).
+- `surface`: `Surface::Launcher`, or `Surface::Settings` for a view on the
+  gadget's [settings page](/development/gadget-ui/settings-panels/#views).
 
 Where <kbd>Escape</kbd> leads depends on how the view opened. A view an action
 opened goes back to the result list, with its query and the row the action ran
-on. A view the gadget holds a prefix for opens as if the prefix and the query
-were typed, and <kbd>Escape</kbd> treats them as typed text.
+on. A view opened by its prefix opens as if the user had typed the prefix and
+the query, and <kbd>Escape</kbd> treats them as typed text.
 
 ## Events
 
-`Event<Msg>` is what `update` gets:
+`update` gets an `Event<Msg>`:
 
-| Variant | When |
+| Variant | When it arrives |
 |---|---|
-| `Query(text)` | The launcher's text after the prefix changed. Torchsnap sends only the newest of several that wait. |
-| `Selected { stop_key_path, key }` | The selection came to rest on an actionable or a row. `key` is its key and `stop_key_path` the key path of the tab group, list or grid it is in. Both are `None` when nothing is selected. Only while the view subscribes with `Sub::selection()`. |
+| `Query(text)` | The launcher's text after the prefix changed. |
+| `Selected { stop_key_path, key }` | The selection came to rest on an actionable or a row. |
 | `SettingChanged { key, value }` | A setting the view subscribed to with `Sub::setting(key)` changed. |
-| `Msg(msg)` | An action the user ran, a timer of `Sub::every(key, interval, msg)`, a [`notify`](#talking-to-the-gadget-and-to-other-sessions), or the message of a finished task. |
+| `Msg(msg)` | An action ran, a timer of `Sub::every` fired, a [`notify`](#talking-to-the-gadget-and-to-other-sessions) came or a task finished. |
 
-`Event::Selected` arrives once the selection has rested for 50 ms, so holding
-an arrow key loads one item, not one per row passed. It is also the first event
-after the open, and Torchsnap sends one when a new tree removed the selected
-key. A view filters its own lists: it does so in `update`, from
-`Event::Query`.
+Torchsnap does not filter a view's lists. The view keeps the text of
+`Event::Query` and filters itself, as [Filtering a list](#filtering-a-list)
+shows.
+
+`Event::Selected` arrives only while the view subscribes with
+`Sub::selection()`. It is also the first event after the open. `key` is the
+selected item's key, and `stop_key_path` the key path of the tab group, list or
+grid it is in. Both are `None` when nothing is selected.
 
 ## What a view's calls may ask for
 
-`update` and `open` return a `Cmd`. Torchsnap honours its effects by what the
-call was:
+`open` and `update` return a `Cmd` with effects such as `show_message` or
+`close_view`. Which effects Torchsnap runs depends on what caused the call:
 
-| Call | Effects Torchsnap honours |
-|---|---|
-| The user's open, and an update with a user event (typing, an action, a selection) | `dismiss`, `close_view`, `open_view`, `show_message`, `set_query` and `select`; `open_settings` only when the call answers what the user typed or ran |
-| The rebuild when the launcher goes back to the view, and an open without a user event | `show_message` |
-| An update without a user event (a timer, a `notify`, a setting change) | `show_message` and `close_view` |
-| Any of them | `rerun_query`, `report_problem` and `clear_problem`, which a view asks for through `to_gadget` |
+- **The user typed, ran an action or moved the selection.** `dismiss`,
+  `close_view`, `open_view`, `show_message`, `set_query` and `select` work.
+  `open_settings` works only when the call answers what the user typed or ran.
+- **A timer fired, a `notify` came or a setting changed.** `show_message` and
+  `close_view` work.
+- **The launcher went back to the view, or the view opened without a user
+  event.** Only `show_message` works.
 
-A tree Torchsnap refused loses its `set_query` and `select`, which point into
-a tree the launcher never shows. The developer console names every effect
-Torchsnap dropped. A view gets at most one footer line per 2 seconds, its
-failures included, so a view that sets a line on every keystroke does not make
-the footer flicker.
+`rerun_query`, `report_problem` and `clear_problem` work in every call. A view
+asks for them through [`to_gadget`](#talking-to-the-gadget-and-to-other-sessions).
 
-A view runs tasks as the gadget does: `Cmd::task(key, future)` and
-`Cmd::run(key, future)` start tasks that belong to the session, and closing the
+Torchsnap drops every other effect. The
+[developer console](/development/devtools/) names each one it dropped.
+
+A view runs tasks as the gadget does. `Cmd::task(key, future)` and
+`Cmd::run(key, future)` start tasks that belong to the session. Closing the
 session cancels every request they started. The message of a finished
 `Cmd::task` reaches `update` as `Event::Msg`.
 
 ## Talking to the gadget and to other sessions
 
+A view can hand a message to its gadget or to the other open sessions:
+
 - `Self::to_gadget(message)` in a view's `update` delivers `message` to the
-  gadget's `update` as `GadgetEvent::Msg`, in the same call. The tree of the
-  call shows what the gadget did, as the view's `view` runs last.
+  gadget's `update` as `GadgetEvent::Msg`, in the same call. The view's `view`
+  runs last, so the tree of the call shows what the gadget did.
 - `Self::to_gadget(Delete(key)).then(Reload)` also hands the view `Reload` once
-  the gadget's `update` ran for `Delete`. One event leads to at most 16 replies.
+  the gadget's `update` ran for `Delete`.
 - `notify::<V>(&message)` delivers `message` to every open session of the view
   `V` as `Event::Msg`, in each session's next call. It returns at once and does
   nothing while no session is open.
 
 The [Calculator](/start/gadgets/calculator/) uses `notify` from its retention
-timer: an open calculator view may still list the rows that went.
+timer, as an open calculator view may still list the rows that went.
 
 ## Lists
 
-`ui::list(ui::List { .. })` is a virtual list: it draws only the rows in view.
-`ui::List::new(key, label, rows)` is a list of single-line entries without
-sections. `key` names the list and keeps its scroll offset from tree to tree,
-`label` names it for a screen reader, and `rows` is a `Vec` of rows or a
-[`ui::RowSource`](#long-lists). `size` sets the height of every row,
-`sections` puts headers above rows, and `active` makes the list the stop that
-takes the search field's keys (see
-[Keyboard and focus](/development/gadget-ui/keyboard/)).
+`ui::list` is a list that draws only the rows in view.
+`ui::List::new(key, label, rows)` is a list of single-line entries:
+
+- `key` names the list and keeps its scroll offset from tree to tree.
+- `label` names it for a screen reader.
+- `rows` is a `Vec` of rows or a [`ui::RowSource`](#long-lists).
 
 A row is any tree, usually a `ui::list_entry`. A notes view that lists pinned
 notes under a section of their own, and shows an empty state while there are
@@ -249,6 +243,16 @@ fn row(note: &Note) -> ui::Primitive<Msg> {
 }
 ```
 
+- `size` sets the height of every row. Give the list the same size as its
+  entries.
+- `sections` puts a header above the first row of each section. A section
+  names the index of its first row in the whole list.
+- While there is nothing to list, `ui::empty_state` stands in the list's place.
+  With `actions`, a click on it runs its primary action.
+
+[List and list entry](/development/ui-kit/collections/#list-and-list-entry) in
+the UI Kit lists every field of a list and an entry.
+
 <Aside type="note" title="Collect into a Vec">
   `rows` takes anything that converts into a `ui::RowSource`, so a `collect()`
   that feeds it directly cannot infer its type. Collect into `Vec<_>` first, as
@@ -257,45 +261,23 @@ fn row(note: &Note) -> ui::Primitive<Msg> {
 
 ### Rows and list entries
 
-- A row has one action. A row the user can select is an actionable at the
-  row's root, as a `ui::list_entry` is, and its key is the row's key. The
-  row's further actions go into its slots (`secondary`, `copy`, `reveal`,
-  `delete`, `open_settings`), which the slot keys and the footer run. An
-  actionable anywhere else in a row, such as two buttons side by side, refuses
-  the tree. A row without an actionable shows no selection and runs nothing.
-- `ui::ListEntry::new(key, title)` is an entry with a title only. `key` names
-  the entry among its siblings and keeps its selection from tree to tree.
-- `ui::EntrySize` sets the entry's height and the lines of its subtitle:
-  `Single` (56 points, one line, the default), `Double` (76 points, two),
-  `Triple` (96 points, three) and `Compact` (44 points, one line). Give the
-  list the same size as its entries.
-- `ui::EntryText::Small` sets the title in `sm` and the subtitle in `xs`
-  instead of `base` and `sm`.
-- The entry's icon, of any kind, is drawn at 36 points in the secondary text
-  colour.
-- The subtitle is a text (`ui::Subtitle::Text`) or a relative time that the
-  launcher keeps current (`ui::Subtitle::Time { unix_seconds }`).
-- `accessories` stand at the entry's end: `ui::Accessory::Text`, `Time`,
-  `Badge { label, scale }` and `Icon`.
-- `title_highlights` and `subtitle_highlights` are UTF-16 offsets the entry
-  draws highlighted. The entry sorts them and drops repeats. A `text`'s own
-  `highlights` must be strictly ascending, or Torchsnap refuses the tree.
-- `query_preview` is an optional line the search field shows while the user has
-  the entry selected, such as a history row's expression (see
-  [Keyboard and focus](/development/gadget-ui/keyboard/)).
-- A `ui::primitives::Section` gives a section's title and the index of its
-  first row in the whole list. Each section takes a header `ui::SECTION_HEIGHT`
-  (28) points high above its first row.
-- While there is nothing to list, show `ui::empty_state` in the list's place.
-  `ui::EmptyState::new(title)` has no icon, hint or actions. With
-  `actions: Some((key, actions))`, the empty state is an actionable keyed
-  `key`, and a click runs its primary action.
-- `Cmd::select(key)` selects the actionable keyed `key` in the first stop in
-  tree order that holds it. `Cmd::select_in(stop_key_path, key)` selects it in
-  the tab group, list or grid at that key path, for a key that more than one
-  stop holds.
+A row the user can select has an actionable at its root, as a
+`ui::list_entry` has. The row's key is the actionable's key, and the selection
+follows it from tree to tree. A row without an actionable shows no selection
+and runs nothing.
+
+A row has one actionable. Its further actions go into the slots of its
+`Actions`, such as `secondary` or `delete`, which the slot keys and the footer
+run. Torchsnap refuses a tree with an actionable anywhere else in a row, such
+as two buttons side by side.
 
 Moving the pointer over a row selects it, and a click runs its primary action.
+
+To select a row from code, answer with `Cmd::select(key)`. It selects the
+actionable keyed `key` in the first list, grid or tab group in tree order that
+holds it.
+When more than one of them holds the key, `Cmd::select_in(stop_key_path, key)`
+names the one.
 
 ### Filtering a list
 
@@ -326,45 +308,19 @@ fn filtered_rows(notes: &[Note], query: &str) -> Vec<ui::Primitive<Msg>> {
 ```
 
 For a blank query every note scores 0, so the notes keep the gadget's order.
-An empty result of a list that had items means the query left nothing, so the
-view can say "No matches". A list with sections ranks each section's range on
-its own. The matcher is `Send + Sync`, so a `RowSource` can call `highlights`
-for the rows it builds.
+When a list that had items ranks to nothing, the query left nothing, and the
+view can say "No matches".
 
 ## Long lists
 
-`view` returns every row of its lists and grids. The SDK cuts the finished
-tree before it sends it, and you do not see the threshold:
+`view` returns every row of its lists and grids. The SDK sends Torchsnap only
+an excerpt of each list or grid, with the count of all its items as `total`
+and the index of its first item as `offset`. The launcher asks for other
+excerpts as the user scrolls.
 
-- Every list or grid is cut to the excerpt the launcher asked for, at most 512
-  items within 1 000 nodes, and carries the count of all its items as `total`
-  and the index of its first sent item as `offset`. A short collection is one
-  excerpt from the top with all its items. The launcher asks for other
-  excerpts as the user scrolls.
-- A `RowSource` builds only the rows the excerpt sends, plus the one that did
-  not fit the node budget.
-- An excerpt centres on the key of a `select` effect; else it starts at the
-  top after a query change; else, as the view opens, it centres on the item
-  the launcher remembered; else it starts where the launcher asked. A
-  collection the launcher has not asked about sends the items from the top that
-  the node budget holds, at most 512: all of a short one.
-- A row must stay under the excerpt's budget of 1 000 nodes. An excerpt whose
-  first wanted row alone is over it sends no row, and the SDK writes a warning
-  with the row's node count and the budget.
-- A tree that still holds more than 2 000 nodes goes as it is and Torchsnap
-  refuses it. The SDK writes a warning with its node count, so show less
-  beside the lists.
-- The SDK also warns of a list or grid higher than 2^24 points, which
-  Torchsnap refuses. A list's height is its rows times its row height plus its
-  section headers times their height. A grid's cells count
-  `2 × min_cell_width / aspect` points each.
-- A row the gadget has not sent yet draws as the list's placeholder, a pulsing
-  outline of an entry that shows after 150 ms. While the selection rests on
-  such a row, its placeholder draws selected.
-
-A long list builds its rows from a source instead of a `Vec`, so a call of
-`view` builds only the rows the SDK sends. The source holds its data through an
-`Arc`:
+A long list builds its rows from a `ui::RowSource` instead of a `Vec`. Then a
+call of `view` builds only the rows the SDK sends. The source holds its data
+through an `Arc`:
 
 ```rust check=skip
 struct History {
@@ -380,39 +336,23 @@ fn view(&self) -> ui::Primitive<Msg> {
 }
 ```
 
-`RowSource::new(total, build)` holds `total` rows and calls `build` with a
-range inside `0..total`, which answers one row per index, in order. The
-closure owns what it reads and is `Send` and `Sync`. The SDK calls it as
-follows:
+`RowSource::new(total, build)` holds `total` rows. The SDK calls `build` with a
+range inside `0..total`, and `build` answers one row per index, in order. The
+range can have any length, down to one row. The closure owns what it reads and
+is `Send` and `Sync`.
 
-- The excerpt's rows are built a few at a time, from where it starts: one row
-  first, as its nodes are known only once it is built, then as many as the
-  rest of the 1 000-node budget holds at that row's size, and so on until a
-  row does not fit or the excerpt has `count` rows. A call of `view` builds
-  the rows sent and at most one more. `build` has to answer a range of any
-  length, down to one row.
-- When the excerpt would run past the end, the SDK builds the last rows from
-  the back, up to `count`, and keeps what the budget takes.
-- To centre on the key of a `select` effect, or on the remembered item as the
-  view opens, the SDK builds rows 256 at a time from the top until it finds
-  the key, and keeps none of them.
-
-Nothing else builds rows. `rows.built()` reads the rows that are built (all of
-built rows, none of a source), and `rows.build_all()` builds every row, for a
-test that looks at a view's rows.
-
-A view that filters filters to indices and builds rows for the range. The
-Emoji Picker keeps its matches in an `Arc<[_]>` and builds the cells of the
-range. `ui::Grid` and the list of a `ui::ListWithDetail` take a source too.
+A view that filters ranks to indices and builds the rows of the range from
+them. The Emoji Picker keeps its matches in an `Arc<[_]>` and builds the cells
+of the range. A `ui::Grid` and the list of a `ui::ListWithDetail` take a source
+too.
 
 ## Grids
 
-`ui::grid(ui::Grid::new(key, label, min_cell_width, aspect, cells))` is a
-virtual grid. Torchsnap takes as many columns as cells of `min_cell_width`
-points fit, shares the width evenly between them and makes each cell `aspect`
-times as wide as high. A grid has no sections. `active` marks the grid as it
-marks a list. A cell is any tree, and an actionable at its root makes it an
-entry to pick:
+`ui::grid(ui::Grid::new(key, label, min_cell_width, aspect, cells))` is a grid
+that draws only the cells in view. Torchsnap fits as many columns of at least
+`min_cell_width` points as the width allows. `aspect` is a cell's width over
+its height. A cell is any tree, and an actionable at its root makes it an entry
+to pick:
 
 ```rust check=items
 fn emoji_grid(matches: &[Emoji]) -> ui::Primitive<Msg> {
@@ -440,40 +380,25 @@ fn cell(emoji: &Emoji) -> ui::Primitive<Msg> {
 ```
 
 <kbd>↑</kbd> and <kbd>↓</kbd> move by a line of cells, <kbd>←</kbd> and
-<kbd>→</kbd> by a cell. While the grid has one column, <kbd>←</kbd> and
-<kbd>→</kbd> stay with the search field and move its cursor. The actionable's
-`label` is what a screen reader says for the cell.
+<kbd>→</kbd> by a cell. The actionable's `label` is what a screen reader says
+for the cell.
 
-Torchsnap draws nothing under a grid. A view that names the selected cell
-draws the line itself: it subscribes with `Sub::selection()`, keeps the key
-that `Event::Selected` brings, and puts the line under the grid in its tree.
-The Emoji Picker shows the selected emoji's shortcode and name there, with the
-query's matches as highlights. It stands the grid in a `div` that grows into
-the room the line leaves, with a least height of 0, so the grid scrolls inside
-it.
+Torchsnap draws nothing under a grid. To name the selected cell in a line
+under the grid, the view draws that line itself:
+
+1. It subscribes with `Sub::selection()`.
+2. It keeps the key that `Event::Selected` brings.
+3. It puts the line under the grid in its tree.
+
+The grid stands in a `div` that grows into the room the line leaves, with a
+minimum height of 0, so the grid scrolls inside it. The Emoji Picker shows the
+selected emoji's shortcode and name this way.
 
 ## A detail beside the list
 
-`ui::list_with_detail(ui::ListWithDetail::new(list, detail))` puts a
-`ui::List` at its share of the width (`share`: `ui::Share::Third`,
-`TwoFifths`, the default, or `Half`) and gives the rest of the width and the
-whole height to the detail of the selected row. The detail pane has the
-divider to the list as its left border and no padding of its own. It clips,
-and it stretches the one tree the view sends as `detail` across its width.
-
-The view lays the detail out itself: the pane keeps the `grow` and
-`min.height` the view set on the detail's root. A detail that fills the pane's
-height sets `grow` to 1, and `min.height` to 0 so that a scroll area inside it
-scrolls instead of the pane cutting it. While `detail` is `None`, the pane
-shows the detail placeholder, an outline of lines and facts.
-
-The component marks nothing for the search field. Mark the detail's
-scrolling `div` yourself with `.scrolled_by_search_field()`, as the example
-below does on its scroll area. Without a mark,
-<kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll
-nothing here, unless the list is marked `reading`.
-
-A view loads its detail by subscribing to the selection:
+`ui::list_with_detail(ui::ListWithDetail::new(list, detail))` shows the detail
+of the selected row beside a list. While `detail` is `None`, the pane shows a
+placeholder. A view loads its detail by subscribing to the selection:
 
 ```rust check=skip
 fn subscriptions(&self) -> Sub<Msg> {
@@ -533,90 +458,37 @@ fn detail(note: &Note) -> ui::Primitive<Msg> {
 }
 ```
 
-`ui::DETAIL_PADDING` (16 points) is the room the Clipboard's history
-leaves between its detail and the pane's edges. The scroll area keyed by the
-note keeps its offset while the same note is shown, and another note's detail
-starts at its top.
+The pane adds no padding, so the view lays the detail out itself.
+`ui::DETAIL_PADDING` is the room the Clipboard's history leaves around its
+detail.
+
+A detail that fills the pane's height sets `grow` to 1 on its root. It also
+sets `min.height` to 0, so a scroll area inside it scrolls instead of the pane
+cutting it.
+
+The scroll area is keyed by the note. It keeps its offset while the same note
+is shown, and another note's detail starts at its top.
+
+`.scrolled_by_search_field()` lets <kbd>Ctrl</kbd>+<kbd>D</kbd> and
+<kbd>Ctrl</kbd>+<kbd>U</kbd> scroll the area while the search field has focus.
+Neither the pane nor the scroll area sets this mark, so without it the keys do
+not scroll the detail.
+[Scrolling from the search field](/development/gadget-ui/keyboard/#scrolling-from-the-search-field)
+has the rules.
 
 ## Other components
 
-- `ui::column(ui::Column::new(children))` stacks its children, each as wide as
-  the column, `gap` points apart, inside `padding`, a `ui::Edges` of points.
-  Both start at 0.
-- `ui::scroll_area(key, children)` is a column that takes the free height of
-  its parent and scrolls vertically. <kbd>Ctrl</kbd>+<kbd>D</kbd> and
-  <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll it by half its height while the search
-  field has focus, once it is marked with `.scrolled_by_search_field()`; a
-  view marks at most one area per layer, its base and each overlay. `key` keeps its offset from
-  tree to tree, and a new key starts at the top.
-- What does not fit the view's area and is not in a scroll area, a list or a
-  grid is clipped.
-- `ui::code(ui::Code::new(key, text))` draws text in a monospaced face and has
-  no label. Unwrapped, each line is a row of a list that scrolls sideways, so
-  only the lines in view are drawn and a long text is cut into excerpts like
-  any list. Its lines are read, not chosen: the search field's arrows and
-  <kbd>Enter</kbd> pass it by. Wrapped (`wrap: true`), the text is one `text`
-  as tall as its lines, which scrolls with what holds it, such as a scroll
-  area.
-- `ui::long_text(ui::LongText::new(key, text))` shows a text of many lines in
-  the normal font, or in the monospaced one with `family:
-  ui::tokens::Family::Mono`. It is the list of lines of `code`, without
-  wrapping: each line is a row that scrolls sideways, only the lines in view
-  are drawn, and the search field's arrows and <kbd>Enter</kbd> pass it by.
-  `ui::LongText::new` takes a `ui::Block`, at most 128 000 characters.
-  `ui::LongText::from_lines(key, lines)` takes one string a line, as a
-  `Vec<String>` or a `ui::RowSource` that builds the lines of the range it is
-  asked for, such as a log read from a file. The whole text is never held, so
-  it has no bound: the 512 KiB of text in one tree apply to the excerpt in
-  view. A line break inside a string is drawn as a space. A long text that
-  wraps has no component, because a list's rows have one height.
-- A `markdown` (`ui::primitives::MarkdownProps { source }`) is drawn from
-  Torchsnap's own parse of the source. A link opens only when the gadget's
-  [`[permissions.opener]`](/development/manifest/#opener) schemes include its
-  scheme and Torchsnap's link rule accepts it; otherwise it keeps its text
-  without a target. The rule accepts a host of digits only as a dotted quad
-  such as `192.168.1.1`. Each link is a stop of
-  <kbd>Tab</kbd>, and the footer shows "Opens `<host>`" for the focused one.
-- `ui::group(title, children)` draws its children in a rounded, bordered body
-  with a hairline between each two, under the title when it has one.
-- `ui::horizontal_divider()` is a 1 point line across a column,
-  `ui::vertical_divider()` one as high as a line of body text between two
-  children of a row, and `ui::spacer()` pushes what follows it to the end of
-  its parent.
-- `ui::facts(ui::Facts)` lists `ui::Fact`s, each a label and a text or a
-  relative time. `ui::Facts::new(facts)` is rows in the base size, and the
-  fields `layout` and `size` change that. `ui::FactsLayout::Rows` is a label
-  beside its value per line, and `Cells` are cells of a label over its
-  value, as many to a line as fit. `size` is the `ui::tokens::TextSize` of the text: in rows label and
-  value take it, in cells the value takes it and the label is one step
-  smaller. A view keeps `TextSize::Base`; the statistics of a settings page
-  set `ui::STATS_TEXT_SIZE`, the size of a settings row's secondary line.
-- `ui::status_line(text)` is a line of quiet status text, such as "3 items,
-  updated just now".
-- `ui::badge(label, scale)` is a short label on a faint fill of a colour scale
-  (`ui::tokens::Scale`).
-- `ui::progress(label, fraction)` is a track filled to `fraction`, or without
-  one a bar that slides along it. A fraction is held to 0 to 1, and one that is
-  not finite, such as 0/0 for a copy of no bytes, shows nothing done.
-  `ui::spinner()` is the turning arrows of a task under way.
-- `ui::placeholder_rows`, `placeholder_entry`, `placeholder_cell`,
-  `placeholder_block` and `placeholder_detail` stand in for content on its
-  way. They show after 150 ms and pulse. Under the system's Reduce Motion
-  setting they stand still.
-- `ui::button(ui::Button::new(key, label, actions))` is an outline button of
-  the regular size. `kind` (`Quiet`, `Outline` or `Filled(scale)`, where `Filled(Accent)` is
-  the one action a view suggests and `Filled(Danger)` one that cannot be
-  undone), `size`, `icon` and `disabled` change it. Buttons and tab
-  groups are covered in [Keyboard and focus](/development/gadget-ui/keyboard/).
+The [UI Kit](/development/ui-kit/) shows every other building block with a
+picture and an example: columns, groups and scroll areas, text, code and
+markdown, facts, buttons, badges and progress. Its table
+[Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed)
+lists the blocks a view may hold.
 
 ## Dialogs
 
-`ui::dialog(ui::Dialog { .. })` is a modal dialog over the view: a `tone` (a
-colour scale), an optional icon, a title, an optional message, a `confirm`
-action and an optional `cancel` action, each a label and a message.
-`ui::Dialog::new(key, tone, title, confirm)` has no icon, message or cancel. A
-view shows the dialog by putting it in its tree, and a tree holds one at a
-time. A notes view that asks before it drops a draft:
+A view shows a dialog by putting `ui::dialog` in its tree. A tree holds one
+dialog at a time. The model says whether the dialog shows, as in this notes
+view that asks before it drops a draft:
 
 ```rust check=items
 fn ask(view: &NotesView, list: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
@@ -640,37 +512,18 @@ fn ask(view: &NotesView, list: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
 }
 ```
 
-<kbd>Enter</kbd> runs confirm. <kbd>Escape</kbd> sends the cancel message, or
-the confirm message for a dialog without cancel, which only informs, wherever
-the focus is. The dialog darkens the launcher's whole card, search row and
-footer included, and stands centred on it. The selections behind it stay, so
-after Cancel the list is where it was, and a screen reader reads only the
-dialog while it shows. A held <kbd>Enter</kbd> or <kbd>Space</kbd> presses no
-button of the dialog, so the <kbd>Enter</kbd> that ran the action that showed
-it does not also confirm it.
+<kbd>Enter</kbd> sends the confirm message. <kbd>Escape</kbd> sends the cancel
+message, or the confirm message for a dialog without cancel. The list behind
+the dialog keeps its selection.
 
-The launcher's own question before a destructive action is the same dialog,
-in the danger tone with a warning icon.
+[Dialog](/development/ui-kit/controls/#dialog) in the UI Kit lists the fields.
+The launcher's own question before a destructive action is the same dialog, in
+the danger tone with a warning icon.
 
 ## Images
 
-An `image` (`ui::primitives::ImageProps`) draws a picture from a `source`:
-
-- `ImageSource::Asset(path)`: a file of the gadget's package, by its path
-  inside the package.
-- `ImageSource::Key(key)`: bytes the view gives under a key of its choice. The
-  SDK asks `View::image(key)` for the bytes of each key the tree names that
-  Torchsnap does not hold yet, and sends them once per session. A key's
-  picture is the newest bytes sent under it. If the SDK sends other bytes
-  under a key Torchsnap holds, the new bytes replace the old ones and the view
-  shows the new picture. Torchsnap writes a `gadget.ui` warning naming the
-  key, once per key and session. A new key for each picture is better
-  practice, as a key whose picture changes is decoded again.
-
-`alt` is `Alt::Text(line)`, or `Alt::Decorative` for a picture that adds
-nothing the text around it does not say. `fit` is `ImageFit::Contain` (the
-whole picture inside the box, the default) or `Cover` (the box filled, cropped
-around the middle):
+An `image` with `ImageSource::Key(key)` shows bytes the view gives under a key
+of its choice:
 
 ```rust check=items
 fn picture(key: &str) -> ui::Primitive<Msg> {
@@ -682,51 +535,39 @@ fn picture(key: &str) -> ui::Primitive<Msg> {
 }
 ```
 
-An image lies over the box its parent gives it and never sizes that box, so
-size it with the `div` around it, such as a `div` of the full width with an
-`aspect` that sets its height. A picture of another shape keeps the box. While
-the picture is on its way, the box shows the placeholder fill, which pulses
-after 150 ms. A picture that does not come, such as one whose bytes the view
-never gave or that does not decode, keeps the fill, still, with the Heroicon
-`photo` in the muted colour in its middle when the box is at least 48 points
-wide and high.
+The SDK asks the view's `image` method for the bytes of each key the tree
+names and Torchsnap does not hold yet. It sends the bytes of a key once per
+session. Give each picture a key of its own, as a key whose bytes change is
+decoded again.
 
-| Limit | Value |
-|---|---|
-| One image's bytes | 8 MiB. A larger one is never sent, shows the placeholder, and the SDK writes a warning. |
-| Bytes Torchsnap keeps per session | 32 MiB. A key that does not fit stays unsent, and a later call sends it when it fits. |
-| Images per tree | 256. A tree with more is refused. |
-| A raster picture's size | 4 096 pixels a side and 64 MiB to decode. |
-
-The SDK sends the bytes of the items in view first, then those below them,
-then those above, and forgets a key when no tree names it any more.
+[Image](/development/ui-kit/icons-and-images/#image) in the UI Kit shows the
+`image` method, how to size an image and what it shows while its bytes are on
+their way.
 
 ## Testing a view
 
 `testing::open::<V>(&gadget, OpenRequest::new(query))` opens a session of the
 view `V` on a started test gadget and returns a `TestSession<V>`. Each call of
-the session checks what Torchsnap checks: the tree passes the host's check of
-a view, and every effect is one Torchsnap honours for that call. Among its
-methods:
+the session checks the tree and the effects as Torchsnap does, so a tree
+Torchsnap would refuse fails the test. These methods drive the session:
 
 | Method | What it does |
 |---|---|
 | `query(text)` | Types `text` after the view's prefix. |
-| `run_slot(key, slot)` | Runs the action in `slot` of the actionable keyed `key`. A disabled actionable runs nothing. |
-| `select(key)` | The selection came to rest on `key`, or on nothing. |
-| `select_in(stop_key_path, key)` | The selection came to rest on `key` in the stop at `stop_key_path`. |
-| `send(message)` | Delivers `message` as an action the user ran, for a message the tree does not carry. |
-| `scroll_to(key_path, start, count)` | Asks the list or grid at `key_path` for `count` items from `start`, as the launcher does when the user scrolls. |
+| `run_slot(key, slot)` | Runs the action in `slot` of the actionable keyed `key`. |
+| `select(key)` | Lets the selection come to rest on `key`, or on nothing. |
+| `select_in(stop_key_path, key)` | Lets the selection come to rest on `key` in the stop at `stop_key_path`. |
+| `send(message)` | Delivers `message` as an action the user ran. |
+| `scroll_to(key_path, start, count)` | Asks the list or grid at `key_path` for `count` items from `start`, as a scroll does. |
 | `tick(key)`, `notify(&message)`, `setting(key, value)` | Fire a timer, deliver a `notify`, change a setting. |
 | `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata` and `answer_pick` answer the other kinds. |
-| `elapse(duration)` | Lets time pass on the test's clock, so sleeps that run out finish. |
+| `elapse(duration)` | Lets time pass on the test's clock. |
 | `run_woken()` | Makes the call Torchsnap makes when another owner woke a task of the session. |
 | `close()` | Ends the session. |
 
-Each call returns the `Cmd` the view answered. `pick` is the position of the
-request among the pending ones of its kind, oldest first, or its URL, binary
-or domain. `pending()` lists the requests the session's tasks started that nothing
-answered yet.
+Each call returns the `Cmd` the view answered. The `pick` of an answer is the
+request's position among the pending ones of its kind, oldest first, or its
+URL, binary or domain. `pending()` lists the requests nothing answered yet.
 
 These methods read the last tree:
 
@@ -739,4 +580,7 @@ These methods read the last tree:
 | `texts()` | Every text and markdown source, in tree order. |
 | `outline()` | The actionables as a screen reader meets them, one line each. |
 | `images()` | The keys and byte counts of the images the last call sent. |
-| `subscriptions()` | What the view listens to now. |
+| `subscriptions()` | What the view listens to. |
+
+A `ui::RowSource` builds rows only for an excerpt. `rows.build_all()` builds
+every row, for a test that looks at all of a view's rows.

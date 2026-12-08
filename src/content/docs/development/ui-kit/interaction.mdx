@@ -19,8 +19,6 @@ import animateLight from '../../../../assets/screenshots/kit/primitives-animate-
 
 Four primitives of the [UI Kit](/development/ui-kit/) make a view respond. An `actionable` makes a part selectable and clickable. A `tabgroup` gathers actionables into one stop of <kbd>Tab</kbd>. An `overlay` opens a dialog over the view. An `animate` sets a part in motion.
 
-The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
-
 You turn the props of each primitive, from `ui::primitives`, into a node with `ui::Primitive::from`.
 
 ## Actionable
@@ -112,16 +110,16 @@ fn output_row(key: &str, icon_name: &str, name: &str) -> ui::Primitive<Msg> {
 
 `ActionableProps` takes these fields:
 
-- `key`: names the entry. It is not blank.
-- `label`: what a screen reader says for the entry. It is not blank.
+- `key`: names the entry.
+- `label`: what a screen reader says for the entry.
 - `actions`: the `Actions` of the entry, one for each [slot](/development/search/#slots). <kbd>Enter</kbd> and a click run the `primary` action.
 - `disabled`: whether the entry runs nothing.
-- `query_preview`: a line of text that the search field shows in place of the query while the entry is selected. It is not blank.
+- `query_preview`: a line of text that the search field shows in place of the query while the entry is selected.
 - `child`: the one node the entry is made of.
 
 The conference speaker in the picture is `disabled`. A disabled entry runs no action, and Torchsnap ignores the `hover` and `pressed` looks of everything inside it. In a tab group the arrow keys skip it. How a disabled row looks is the gadget's to set. The picture sets the `TextMuted` colour on its text and icon.
 
-The pressed look shows while the pointer is down on a row. Only an actionable is pressed, so Torchsnap refuses a `div` with a `pressed` look that has no actionable above it. In the second picture the pointer is down on the third row, and the row takes the `Active` fill.
+The pressed look shows while the pointer is down on a row. In the second picture the pointer is down on the third row, and the row takes the `Active` fill. Only an actionable is pressed, so Torchsnap refuses a `div` with a `pressed` look that has no actionable above it.
 
 <Screenshot
   dark={actionablePressedDark}
@@ -129,16 +127,14 @@ The pressed look shows while the pointer is down on a row. Only an actionable is
   alt="The sound output view with the pointer pressed on the third row, which shows a grey fill under its accent coloured name and icon"
 />
 
-An actionable draws an element of its own around its child. That element takes over the child's sizing in the parent, and the child fills it.
-
-A child with `grow` under an actionable takes the free room of the flex row the actionable stands in. A child that spans tracks of a grid makes the actionable span. In a row or cell of a list or grid, the actionable is the cell.
-
-An actionable also has rules about where it stands:
+An actionable has rules about where it stands:
 
 - An actionable inside an actionable is refused, as a click would run both.
 - In a row or cell of a list or grid, an actionable stands only at the row's root.
 - Outside a tab group, a lone actionable is a stop of <kbd>Tab</kbd> of its own. Inside one it joins the group.
 - An inline view and the statistics hold no actionable. [Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed) lists what each place takes.
+
+To size an actionable, size its child. The actionable takes over its child's sizing in the parent, and the child fills it. A child with `grow` takes the free room of the row the actionable stands in, and a child that spans tracks of a grid makes the actionable span them. In a row or cell of a list or grid, the actionable is the cell.
 
 [Actionables](/development/gadget-ui/keyboard/#actionables) in Keyboard and focus describes `disabled` and `query_preview` in full.
 
@@ -225,7 +221,7 @@ fn period_picker() -> ui::Primitive<Msg> {
 
 `TabgroupProps` takes these fields:
 
-- `key`: keeps the selection of the group from tree to tree. It is not blank.
+- `key`: keeps the selection of the group from tree to tree.
 - `active`: whether the group takes the keys of the search field. Without a marked stop, the first tab group, list or grid in the tree takes them.
 - `initial`: the key of the member the group selects when it first appears and after a query change. Without it the first member is selected. A key that names no member is refused.
 - `child`: the one node that holds the actionables.
@@ -290,19 +286,18 @@ fn move_notes(
 
 `OverlayProps` takes these fields:
 
-- `label`: what a screen reader names the dialog by. It is not blank.
+- `label`: what a screen reader names the dialog by.
 - `dismiss`: the message that <kbd>Escape</kbd> sends. An overlay without one still takes <kbd>Escape</kbd>, so the window behind does not close, and sends nothing.
 - `child`: the one node that stands in the frame.
 
-While the overlay shows, <kbd>Tab</kbd> and the search field reach only the stops inside it. The stops behind it keep their selections, so the view is where it was once the overlay goes. A screen reader reads only the dialog. The footer's <kbd>Escape</kbd> hint names the label of the first button inside the overlay whose primary message is the `dismiss` message, and says "Cancel" without one.
+While the overlay shows, <kbd>Tab</kbd> and the search field reach only the stops inside it, and a screen reader reads only the dialog. The stops behind it keep their selections, so the view is where it was once the overlay goes.
 
 Torchsnap refuses a tree with an overlay in these cases:
 
 - The tree holds a second overlay.
 - The overlay stands inside an actionable, a tab group, or a row or cell of a list or grid.
-- The tree is an inline view, a statistics tree or a view of a settings page.
 
-[Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed) lists what each place takes.
+An overlay belongs only in a view in the launcher. [Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed) lists what each place takes.
 
 Related: [Dialog](/development/ui-kit/controls/#dialog), [Tab group](#tab-group), [Overlays](/development/gadget-ui/keyboard/#overlays) in Keyboard and focus.
 
@@ -316,7 +311,7 @@ An `animate` sets its one child in motion. The motion is a pulse, a slide or a s
   alt="Three panels. Spin shows a turning arrows icon beside the text Syncing 128 notes. Pulse shows three grey placeholder lines. Slide shows a short bar at the start of a long track"
 />
 
-The picture shows no motion. It is the still state that Torchsnap draws when the system asks for reduced motion, and under the system's Reduce Motion setting no `animate` moves. Each animation has its own motion:
+The picture shows the still state. Under the system's Reduce Motion setting no `animate` moves. Each animation has its own motion:
 
 - `Animation::Pulse`: the opacity of the child rises and falls. A pulse shows only after the loading wait of 150 ms.
 - `Animation::Slide`: the child moves across its parent. In the picture the bar moves along the track.
@@ -393,7 +388,7 @@ fn syncing_icon() -> ui::Primitive<Msg> {
 
 `AnimateProps` takes two fields: `animation`, which is `Pulse`, `Slide` or `Spin`, and `child`, the one node that moves.
 
-Size the child, not the `animate`. A pulse draws an element of its own around its child and takes over the child's sizing in the parent. A slide fills its parent, since its child moves across the parent, so the child keeps its sizes against the parent. A spin draws no element of its own.
+Size the child, not the `animate`. A pulse takes over its child's sizing in the parent, as an actionable does. A slide fills its parent, and its child keeps its sizes against the parent as it moves across it.
 
 Torchsnap refuses a spin around anything but an icon.
 

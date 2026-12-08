@@ -17,7 +17,7 @@ opening the ZeroTier menu.
 <Screenshot dark={zerotierDark} light={zerotierLight} alt="Typing 'harbor' showing the connected harbor-lab network with its address and network ID" />
 
 <Aside type="caution" title="Not bundled with Torchsnap">
-  ZeroTier is not part of the Torchsnap download yet. The gadget works, but you
+  ZeroTier is not part of the Torchsnap download. The gadget works, but you
   have to build and install it yourself. See [Installation](#installation)
   below.
 </Aside>
@@ -33,44 +33,12 @@ checkout of the repository, run:
 just build-gadget zerotier
 ```
 
-This produces `gadgets/zerotier.torchsnap`. Double-click it, or drop it onto
-the drop zone in [Settings](/start/settings/#gadgets), confirm the review, and
-restart Torchsnap. [Installing Gadgets](/start/gadgets/installing/) describes
-each step.
+This produces `gadgets/zerotier.torchsnap`. Install it as
+[Installing Gadgets](/start/gadgets/installing/) describes, and restart
+Torchsnap.
 
 The gadget talks to the ZeroTier service running on your computer, so you also
 need [ZeroTier One](https://www.zerotier.com/download/) installed and running.
-
-## Connecting to ZeroTier
-
-ZeroTier protects its local service with an auth token. The gadget looks for
-this token when it is enabled:
-
-1. `/Library/Application Support/ZeroTier/One/authtoken.secret`, the system
-   copy. It is usually readable only by the administrator, so this often fails.
-2. `~/Library/Application Support/ZeroTier/One/authtoken.secret`, a copy the
-   official ZeroTier app creates for your user account.
-
-If neither file is readable, set the token yourself as described in
-[Setting the token manually](#setting-the-token-manually). You can read it
-from the system copy with
-`sudo cat "/Library/Application Support/ZeroTier/One/authtoken.secret"`.
-
-If something is wrong, a warning result appears below the other results. It
-shows up only for searches about ZeroTier: when the query starts with
-`zerotier` (`zer` is enough), is a network ID, or matches the name of a
-[remembered network](#remembered-networks).
-
-| Result | What to do |
-|---|---|
-| **ZeroTier token not configured** | No token was found. [Set the token manually](#setting-the-token-manually). |
-| **ZeroTier authentication failed** | ZeroTier rejected the token. Check the token you set. |
-| **ZeroTier daemon not running** | Start ZeroTier One. This result has no action. |
-
-While one of these warnings is active, the gadget looks for the token and
-contacts ZeroTier again on your next ZeroTier search, at most every five
-seconds. Once ZeroTier is running, your networks show up without restarting
-Torchsnap.
 
 ## How to use
 
@@ -87,11 +55,15 @@ Connected networks rank above joined ones, and joined networks rank above
 stored ones. Networks you pick often move up over time through
 [frecency](/start/settings/#frecency).
 
-To join a network you have never used, paste its 16-character network ID. If
-the gadget doesn't know the ID yet, the result reads **Join ZeroTier Network**.
-Press <kbd>Enter</kbd> to join. If the network is private, you still have to
-authorize your device in the network's controller, for example in ZeroTier
-Central. Until then the result shows `Connecting…` or `Access denied`.
+### Joining a new network
+
+Paste the network's 16-character network ID. If the gadget doesn't know the ID
+yet, the result reads **Join ZeroTier Network**. Press <kbd>Enter</kbd> to
+join.
+
+A private network also needs you to authorize your device in the network's
+controller, for example in ZeroTier Central. Until then the result shows
+`Connecting…` or `Access denied`.
 
 ### Remembered networks
 
@@ -116,16 +88,51 @@ gadget disconnects first.
 The gadget has its own page in [Settings](/start/settings/#gadget-pages). It
 has the **Enabled** switch and no other control.
 
+## When ZeroTier does not answer
+
+When something is wrong, a warning result appears below the other results. It
+shows up only for searches about ZeroTier: a query that starts with `zerotier`
+(`zer` is enough), is a network ID, or matches the name of a
+[remembered network](#remembered-networks).
+
+| Result | What to do |
+|---|---|
+| **ZeroTier token not configured** | No token was found. [Set the token manually](#setting-the-token-manually). |
+| **ZeroTier authentication failed** | ZeroTier rejected the token. Check the token you set. |
+| **ZeroTier daemon not running** | Start ZeroTier One. This result has no action. |
+
+While a warning shows, the gadget looks for the token and contacts ZeroTier
+again on your next ZeroTier search, at most every five seconds. Once ZeroTier
+runs, your networks show up without restarting Torchsnap.
+
+### The auth token
+
+ZeroTier protects its local service with an auth token. When the gadget is
+enabled, it looks for the token in two files:
+
+1. `/Library/Application Support/ZeroTier/One/authtoken.secret`, the system
+   copy.
+2. `~/Library/Application Support/ZeroTier/One/authtoken.secret`, a copy the
+   official ZeroTier app creates for your user account.
+
+If it can read neither file, set the token yourself.
+
 ### Setting the token manually
 
-The gadget reads a manual token from the key `gadgets.zerotier.manual_token`
-in [`settings.json`](/start/settings/#settings-file). An empty value means
-that no token is set:
+Read the token from the system copy:
+
+```sh
+sudo cat "/Library/Application Support/ZeroTier/One/authtoken.secret"
+```
+
+Put it into the key `gadgets.zerotier.manual_token` in
+[`settings.json`](/start/settings/#settings-file). An empty value means that no
+token is set:
 
 ```json title="settings.json"
 {"gadgets.zerotier.manual_token": "a1b2c3d4e5f6a7b8c9d0e1f2"}
 ```
 
-The gadget uses the manual token only when it finds no token file of the
-ZeroTier daemon. Torchsnap reads `settings.json` when it starts and does not
-watch the file, so edit it while Torchsnap is not running.
+Torchsnap reads `settings.json` when it starts and does not watch the file, so
+edit it while Torchsnap is not running. The gadget uses the manual token only
+when it can read neither token file.
