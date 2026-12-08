@@ -373,10 +373,26 @@ Rows, catalog entries and the `icon` primitive take an `Icon`:
 `DataUrl` and `AssetIcon` take a PNG, WebP, ICO, JPEG, GIF or SVG image of at
 most 1 MiB, and at most 1024 pixels a side for the pixel formats. Anything
 else, a missing file, and an `AssetIcon` path that is absolute or leaves the
-gadget archive show the default icon, and the app logs why. An SVG image is
-rebuilt from a subset of SVG before it is drawn, and one outside the subset
-shows the default icon. A `HeroIcon` name that is not in the set shows the
-`command-line` icon.
+gadget archive show the default icon, and the app logs why. A `HeroIcon` name
+that is not in the set shows the `command-line` icon.
+
+An SVG icon may use these elements:
+
+- `svg`, `g` and `defs` for structure.
+- `path`, `rect`, `circle`, `ellipse`, `line`, `polyline` and `polygon` for
+  shapes.
+- `linearGradient`, `radialGradient` and `stop` for gradients.
+
+An SVG with any other element shows the default icon. That covers text, `use`,
+masks, clip paths, filters, patterns, `style` elements and embedded images. If
+your editor exports one of them, convert the text to outlines and flatten the
+rest to plain paths before you bundle the file.
+
+<Aside type="note" title="Why so few elements">
+  Icons come from gadgets that anyone can write. None of the allowed elements
+  can load a file or another document, and Torchsnap can bound what drawing
+  them costs.
+</Aside>
 
 `AppIcon` needs `app-icons = true` under
 [`[permissions]`](/development/manifest/#boolean-flags). If the application

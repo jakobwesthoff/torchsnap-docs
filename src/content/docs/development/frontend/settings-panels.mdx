@@ -67,6 +67,19 @@ refresh = true
 | `action` | `label`, `description`, `id`, `button` (the button's caption, "Run" when left out), `style` (`normal` or `destructive`), `confirm` (a question asked before the action runs) |
 | `note` | `text`, `link = { label, url }` (`http` or `https`); the link shows in the accent colour, underlined, with an icon that leaves the window |
 
+Torchsnap draws each item type as one control:
+
+| `type` | What the user sees |
+|---|---|
+| `toggle` | A switch. |
+| `slider` | A slider with its value as text next to it. |
+| `number`, `text` | A text field. |
+| `choice` | Segments for up to four options, a drop-down list for more. |
+| `shortcut` | A shortcut recorder. |
+| `stats`, `view` | The gadget's rows or tree. |
+| `action` | A button. |
+| `note` | Plain text, with a link button if the item has a `link`. |
+
 A slider or number whose default is a TOML integer stores integers. The
 Calculator's retention slider counts days and names a whole year:
 
@@ -247,3 +260,16 @@ after 150 ms in which no setting changed, so a slider being dragged is written
 once with its last value. A window that closes, and quitting, write what is
 still waiting. `GadgetEvent::SettingChanged` reaches the gadget after the
 write.
+
+<Aside type="note" title="When a text field stores its value">
+  A `text` or `number` field stores its value later than the other controls.
+  The user types into a draft. Torchsnap stores it when the user presses
+  <kbd>Enter</kbd> or leaves the field, and <kbd>Escape</kbd> puts the stored
+  value back.
+</Aside>
+
+<Aside type="note" title="A number that does not fit">
+  A `number` draft that is not a number, not whole for an integer key or
+  outside `min` and `max` is not stored. A note under the field says why, for
+  example "Enter a number from 1 to 30."
+</Aside>

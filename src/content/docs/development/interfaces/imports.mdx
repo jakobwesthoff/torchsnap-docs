@@ -621,6 +621,14 @@ These limits apply to one statement:
 The database file may grow to its [`max-size`](/development/manifest/#sql-storage),
 256 MiB by default. A write past it fails with `Full`.
 
+<Aside type="caution" title="A full database can end your transaction">
+  A write past the bound can end an open transaction. In a transaction you
+  began with a `BEGIN` statement, SQLite then rolls everything back, and your
+  `COMMIT` fails with "cannot commit - no transaction is active". Check the
+  result of every `COMMIT`: a failed one means the transaction's writes are
+  gone.
+</Aside>
+
 ### What your SQL can reach
 
 Your SQL, migrations included, works on your gadget's own database and

@@ -108,6 +108,17 @@ character `.`: only lowercase letters, digits and hyphens are allowed, use
 `app-calc`". Write a reverse-domain id with hyphens, such as
 `app-torchsnap-calculator`.
 
+Users trust the `name` they see in Settings and in the install review, so
+Torchsnap refuses a name that could pass for another. A name:
+
+- has at most 40 characters and no control or invisible characters,
+- does not look like "Torchsnap" or the name of a built-in or bundled gadget,
+- does not look like the name of another installed gadget.
+
+Looking alike ignores case, spaces and look-alike letters, so `Tоrch snap` with
+a Cyrillic `о` is refused. The install review shows `The name "<name>" cannot
+be used: <reason>.` and the user cannot install the gadget.
+
 A `version` that is not a semantic version, such as `latest` or `1.0`, fails
 the manifest. When a user installs a new version of your gadget over an
 installed one, the host compares the two `version` values to tell an update
