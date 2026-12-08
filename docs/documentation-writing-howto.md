@@ -401,6 +401,12 @@ lines that open every `stmts` example of the page, for the variables such an
 example reads. When a new example needs a name, add it to the stub file of its
 page instead of changing the example.
 
+The `check=manifest` block takes the SDK by git from the Torchsnap repository,
+as a reader's gadget does. The check replaces that source, with its tag, by
+the path of `gadgets/gadget-sdk` in the checkout, so it fetches nothing and the
+tag the block names need not exist yet. Any other way of naming the SDK fails
+the check.
+
 An `impl` or `arm` block belongs to `ThisGadget`. Two blocks of a page that
 define a method of the same name need two types: name the second one in the
 fence, `check=impl on=SnippetsGadget`, and define it in the stub file.

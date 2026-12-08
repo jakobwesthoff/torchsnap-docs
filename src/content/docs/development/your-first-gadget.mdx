@@ -7,53 +7,105 @@ sidebar:
 
 import { Aside, Steps, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This tutorial builds a gadget from the template. By the end you have a gadget
-that lists famous quotes in the launcher and copies one to the clipboard when
-you press <kbd>Enter</kbd>. It has tests that run on your machine.
+This tutorial builds a gadget as a Rust crate of its own. By the end you have
+a gadget that lists famous quotes in the launcher and copies one to the
+clipboard when you press <kbd>Enter</kbd>. It has tests that run on your
+machine.
 
 ## Prerequisites
 
 <Steps>
 
-1. **[Rust](https://www.rust-lang.org/tools/install) via rustup.** The
-   Torchsnap repository pins its Rust release in `rust-toolchain.toml`.
-   rustup installs that release and the `wasm32-wasip2` target the first
-   time you run `cargo` in the repository. A `cargo` installed any other way
-   ignores the pin.
+1. **[Rust](https://www.rust-lang.org/tools/install) 1.100 or newer, via
+   rustup.** Gadgets compile to the `wasm32-wasip2` target. Add it:
 
-2. **The [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap)**
-   cloned locally. Run `just doctor` to check the remaining tools, then
-   `just install` once.
+   ```sh
+   rustup target add wasm32-wasip2
+   ```
+
+2. **The packaging tool.** It builds a gadget and packs it into a
+   `.torchsnap` file. Install it from the tag of the Torchsnap release you
+   build for:
+
+   ```sh
+   cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.17.0 torchsnap-gadget-tool
+   ```
+
+   It adds the `cargo torchsnap` command.
+
+3. **[Torchsnap](/start/installation/)**, to run the gadget.
 
 </Steps>
 
-<Aside type="caution" title="TODO: Out-of-tree development">
-  This tutorial works inside the Torchsnap repository: the gadget depends on
-  the Rust SDK by a workspace-local `path`. A published SDK crate is not
-  available yet.
+<Aside type="note" title="The SDK comes from git">
+  Torchsnap, its SDK and the packaging tool still live in one repository, so
+  a gadget takes the SDK by git at a Torchsnap release tag. With 1.0, the SDK
+  gets releases of its own on crates.io.
 </Aside>
 
-## Copy the template
+## Create the crate
 
-The `gadgets/template/` directory is a working starting point. Copy it and
-pick a name for your gadget:
-
-```sh
-cp -r gadgets/template gadgets/quotes
-```
-
-The template shows more than this tutorial needs: SQL storage, a timer and a
-settings page. Remove its migrations, which only the SQL storage uses:
+Create a library crate for the gadget, anywhere you like:
 
 ```sh
-rm -r gadgets/quotes/migrations
+cargo new --lib quotes
+cd quotes
 ```
 
-Then update the identity in three places.
+Besides its code, the gadget needs three files: `Cargo.toml`,
+`.cargo/config.toml` and `manifest.toml`.
+
+### Cargo.toml
+
+Replace the generated `Cargo.toml` with:
+
+```toml title="Cargo.toml" check=manifest
+[package]
+name = "quotes-gadget"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0", features = ["testing"] }
+```
+
+`crate-type = ["cdylib"]` makes cargo build the WebAssembly component that
+Torchsnap loads. The SDK comes from the Torchsnap repository at the same tag
+as the packaging tool. The SDK's `testing` feature, turned on for tests only,
+lets the gadget's tests run on your machine instead of in WebAssembly.
+
+### Cargo configuration
+
+Create `.cargo/config.toml`:
+
+```toml title=".cargo/config.toml"
+[build]
+target = "wasm32-wasip2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+```
+
+`target` makes `cargo build` compile for WebAssembly without a `--target`
+flag. The release profile is the one of the gadgets that ship with Torchsnap.
+It optimises across the SDK and the gadget and drops the debug information, so
+the component gets smaller.
 
 ### Manifest
 
-Replace `gadgets/quotes/manifest.toml` with:
+Create `manifest.toml` next to `Cargo.toml`:
 
 ```toml title="manifest.toml"
 [gadget]
@@ -79,44 +131,6 @@ calls a service its manifest does not grant does not start. The
 [Permissions](/development/manifest/#permissions) section of the manifest
 reference has the full model.
 
-### Cargo.toml
-
-Change the package name in `gadgets/quotes/Cargo.toml`:
-
-```toml title="Cargo.toml" check=manifest
-[package]
-name = "quotes-gadget"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-torchsnap-gadget-sdk = { path = "../gadget-sdk" }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-
-[dev-dependencies]
-torchsnap-gadget-sdk = { path = "../gadget-sdk", features = ["testing"] }
-
-[lib]
-crate-type = ["cdylib"]
-```
-
-`crate-type = ["cdylib"]` is required for WASM component output. The SDK's
-`testing` feature, turned on for tests only, lets the gadget's tests run on
-your machine instead of in WebAssembly.
-
-### Workspace
-
-Add the new crate to the workspace in `gadgets/Cargo.toml`:
-
-```toml title="gadgets/Cargo.toml"
-[workspace]
-members = [
-    # ... existing members
-    "quotes",
-]
-```
-
 ## Writing the gadget
 
 A gadget is one Rust type that holds its state and implements the SDK's
@@ -124,7 +138,7 @@ A gadget is one Rust type that holds its state and implements the SDK's
 we are building lists three quotes and copies one to the clipboard. It uses
 catalog mode: it hands Torchsnap a fixed list of entries, and Torchsnap matches
 them against what the user types. The blocks below, in order, make up
-`gadgets/quotes/src/lib.rs`. Replace the template's file with them one by one.
+`src/lib.rs`. Replace the generated file with them one by one.
 
 ### The gadget type
 
@@ -255,14 +269,14 @@ With the SDK's `testing` feature, the gadget's tests run on your machine. The
 SDK answers every host service from fakes, and its drivers call the gadget the
 way Torchsnap does.
 
-Add this line at the end of `gadgets/quotes/src/lib.rs`:
+Add this line at the end of `src/lib.rs`:
 
 ```rust check=skip
 #[cfg(test)]
 mod tests;
 ```
 
-Then replace the template's tests in `gadgets/quotes/src/tests.rs` with:
+Then create `src/tests.rs` with:
 
 ```rust title="src/tests.rs" check=skip
 use super::*;
@@ -295,13 +309,13 @@ runs the action as the launcher does and checks what the gadget asked for and
 what it wrote to the clipboard. The second checks the catalog. Run the tests:
 
 ```sh
-just test-gadget quotes
+cargo test --target host-tuple
 ```
 
-The gadget workspace builds for `wasm32-wasip2` by default, so a plain
-`cargo test` there builds the tests for WebAssembly and runs none of them.
-`just test-gadget` runs them on your machine. Further arguments go to
-`cargo test`, so `just test-gadget quotes every_quote` runs one test.
+The crate builds for `wasm32-wasip2` by default, so a plain `cargo test`
+builds the tests for WebAssembly and runs none of them. `--target host-tuple`
+builds them for your machine. A test name after it runs one test:
+`cargo test --target host-tuple every_quote`.
 
 ### The drivers
 
@@ -409,8 +423,9 @@ waited for it. `http_ok(body)` is a response with status 200. An
 ### A failing SQL statement
 
 `fail_next_sql` makes the gadget's next statement fail with an error such as
-`Full`, which a test cannot make SQLite give. The template's heartbeat timer
-writes a row and logs an error when the write fails:
+`Full`, which a test cannot make SQLite give. The heartbeat timer of the
+[template gadget](/development/#the-template-gadget) writes a row and logs an
+error when the write fails:
 
 ```rust check=skip
 #[test]
@@ -430,40 +445,39 @@ later statement fails, such as one inside a transaction.
 
 ## Building
 
-Build the gadget:
+Build the gadget in its directory:
 
 ```sh
-just build-gadget quotes
+cargo torchsnap build
 ```
 
-This runs `cargo torchsnap build gadgets/quotes`, which:
+The command:
 
 1. writes the gadget API of the SDK into the manifest's `api`;
 2. checks the manifest with the rules Torchsnap applies, and stops with the
    same words where Torchsnap would refuse it;
 3. compiles the component for `wasm32-wasip2` and copies it to the path the
    manifest's `wasm` field names;
-4. packs `gadgets/quotes.torchsnap` next to the directory.
+4. packs `quotes.torchsnap` next to the `quotes` directory.
 
 [Packaging](/development/packaging/#creating-an-archive) describes the command
-in full. A plain `cargo build` compiles the component but copies nothing to the
-path the manifest names, so the app does not see it.
+in full.
 
 ## Running
 
-Start the debug app from the repository:
+Open `quotes.torchsnap` in Torchsnap: drop it onto the drop zone in
+[Settings → Gadgets](/start/settings/#gadgets), or double-click it in Finder.
+Torchsnap shows a review of the gadget with its one permission, **Clipboard**.
+Click **Install**, then **Restart now** in the bar above the list.
 
-```sh
-just start
-```
+A gadget Torchsnap has not seen before is switched on. Search for "einstein"
+or "lovelace", and press <kbd>Enter</kbd> to copy the quote to the clipboard.
 
-In a debug build, the `gadgets/` directory of the checkout is a gadget root of
-its own, so your gadget loads without being installed. A gadget the app has not
-seen before is switched on. Search for "einstein" or "lovelace", and press
-<kbd>Enter</kbd> to copy the quote to the clipboard.
-
-The app reads the gadgets when it starts. After a change, rebuild with
-`just build-gadget quotes`, then quit the app and start it again.
+Torchsnap loads gadgets when it starts. After a change, run
+`cargo torchsnap build` again and open the new `quotes.torchsnap`. The review
+asks to replace the installed gadget, which keeps its data and settings.
+Restart Torchsnap to load the new build. The tests need neither the install
+nor the restart.
 
 <Aside type="tip" title="Congratulations!">
   You just built your first Torchsnap gadget! From here you can answer queries

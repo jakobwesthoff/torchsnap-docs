@@ -229,17 +229,32 @@ export function renderModule(snippet: Snippet, stubs: Stubs | null): string {
   }
 }
 
+/** The git source the pages take the SDK from, as a reader's gadget does. */
+const SDK_GIT = "https://github.com/jakobwesthoff/torchsnap";
+
+/**
+ * An SDK dependency on `SDK_GIT` up to the end of its source: the URL and
+ * the tag, branch or revision that may follow it.
+ */
+const SDK_FROM_GIT = new RegExp(
+  `(torchsnap-gadget-sdk\\s*=\\s*\\{\\s*)git\\s*=\\s*"${SDK_GIT.replaceAll(".", "\\.")}"(?:\\s*,\\s*(?:tag|branch|rev)\\s*=\\s*"[^"]*")?`,
+  "g",
+);
+
 /**
  * The checked crate's Cargo.toml: the manifest block of the pages with
- * the SDK path pointing at the torchsnap checkout. The empty
- * `[workspace]` keeps cargo from attaching the crate to a workspace
- * further up the directory tree.
+ * the SDK's git source replaced by the SDK of the torchsnap checkout, so
+ * cargo fetches nothing and the tag the page names need not exist yet.
+ * The empty `[workspace]` keeps cargo from attaching the crate to a
+ * workspace further up the directory tree.
  */
 export function renderManifest(manifest: string, sdkDir: string): string {
   const depends = /^\s*\[dependencies\]/m.test(manifest);
   if (!depends) throw new Error("the manifest block has no [dependencies] table");
-  const pointed = manifest.replaceAll(/path\s*=\s*"[^"]*gadget-sdk"/g, `path = "${sdkDir}"`);
-  if (pointed === manifest) throw new Error("the manifest block has no gadget-sdk path dependency");
+  const pointed = manifest.replaceAll(SDK_FROM_GIT, `$1path = "${sdkDir}"`);
+  if (pointed === manifest) {
+    throw new Error(`the manifest block has no gadget-sdk git dependency on ${SDK_GIT}`);
+  }
   return `${pointed.trimEnd()}\n\n[workspace]\n`;
 }
 
