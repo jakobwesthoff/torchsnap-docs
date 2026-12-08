@@ -567,12 +567,26 @@ Writes that take longer than a call belong in a job, which commits each chunk
 in a transaction of its own and keeps a checkpoint with it. See
 [Long work in chunks](/development/interfaces/exports/#long-work-in-chunks).
 
-### Time limits
+### Time and memory limits
 
 A statement counts against the time of the call that runs it, and so does the
 wait for a lock that another connection holds. When the call's time is used
 up, Torchsnap interrupts the statement and it fails. The connection keeps
 working.
+
+<Aside type="caution" title="A statement that runs on turns the gadget off">
+  A statement that still runs 250 ms after the call's time limit is given up.
+  Torchsnap ends the call and turns the gadget off. Until the statement ends,
+  the gadget's card in Settings says that it is still running, and the gadget
+  does not start again.
+</Aside>
+
+<Aside type="caution" title="A statement that needs too much memory turns the gadget off">
+  SQLite may hold up to 128 MiB of memory for your gadget's database, its
+  cache, sorts and temporary tables included. A statement that needs more
+  fails, and Torchsnap turns the gadget off. The log file says the statement
+  "needed more than the 128 MiB of memory its database may use".
+</Aside>
 
 An FTS5 `'rebuild'` and `db.vacuum()` run under the call's time limit too.
 Rebuild a large index in a [migration](/development/manifest/#how-migrations-work),
