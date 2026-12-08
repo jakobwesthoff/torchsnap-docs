@@ -587,11 +587,17 @@ The database file may grow to the manifest's
 past it fails with `Full`.
 
 <Aside type="caution" title="A full database can end your transaction">
-  A write past the bound can end an open transaction. In a transaction you
-  began with a `BEGIN` statement, SQLite then rolls everything back, and your
-  `COMMIT` fails with "cannot commit - no transaction is active". Check the
-  result of every `COMMIT`: a failed one means the transaction's writes are
-  gone.
+  A write past the bound can make SQLite roll back the whole open transaction.
+  The error of that write then says "the statement failed and SQLite rolled
+  the transaction back".
+</Aside>
+
+<Aside type="caution" title="End a transaction that SQLite rolled back">
+  After such a rollback, every call fails with `InvalidStatement`, a query
+  included, until you end the transaction. For a `Transaction` from
+  `db.begin`, call `rollback()`. For a transaction you began with `BEGIN`, run
+  `ROLLBACK`. A commit ends it as well, but fails with "nothing was
+  committed".
 </Aside>
 
 ### What your SQL can reach
