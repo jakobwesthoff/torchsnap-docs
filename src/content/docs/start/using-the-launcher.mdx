@@ -52,15 +52,20 @@ is. Click a row to run it.
 Below the results, the footer shows the keys that apply to the selected result.
 [Searching and launching](/start/#searching-and-launching) explains the hints.
 
-Two lines replace the hints for a moment:
+Three lines replace the hints for a moment:
 
 - **Something failed.** The footer shows an error line with the reason, for
   example "*Result* failed:" followed by what went wrong. The launcher stays
   open.
+- **A view did not open.** The footer shows "*Gadget*: this view is not
+  available" or "*Gadget*: the view could not open".
 - **The results changed under the selection.** When a row changes just as you
   press <kbd>Enter</kbd>, Torchsnap ignores that press. The footer shows the
   amber line "Changed, press again". Press <kbd>Enter</kbd> once more. The
   window for this is 400 ms after the change.
+
+A line that is longer than the footer is cut to one row. Hold the pointer over
+it to read the whole message in a tooltip.
 
 The line goes away with the next key you press. Pressing only
 <kbd>Shift</kbd>, <kbd>Cmd</kbd>, <kbd>Alt</kbd> or <kbd>Ctrl</kbd> keeps it.
