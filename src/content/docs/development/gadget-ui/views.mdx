@@ -118,9 +118,14 @@ A view opens in one of two ways:
   `Cmd::open_view(ViewRequest::new::<NoteView>().argument(id))`.
   `.query(text)` sets the query the launcher opens with.
 
-`OpenRequest` holds `query`, the launcher's text after the prefix, and
-`argument`, the free text of the request that opened the view, such as an item
-id.
+`OpenRequest` holds three fields:
+
+- `query`: the launcher's text after the prefix.
+- `argument`: the free text of the request that opened the view, such as an
+  item id.
+- `surface`: where the view is shown, `Surface::Launcher` or
+  `Surface::Settings` for a view on the gadget's
+  [settings page](/development/gadget-ui/settings-panels/#views).
 
 Where <kbd>Escape</kbd> leads depends on how the view opened. A view an action
 opened goes back to the result list, with its query and the row the action ran
@@ -727,11 +732,28 @@ methods:
 | `run_slot(key, slot)` | Runs the action in `slot` of the actionable keyed `key`. A disabled actionable runs nothing. |
 | `select(key)` | The selection came to rest on `key`, or on nothing. |
 | `select_in(stop_key_path, key)` | The selection came to rest on `key` in the stop at `stop_key_path`. |
+| `send(message)` | Delivers `message` as an action the user ran, for a message the tree does not carry. |
 | `scroll_to(key_path, start, count)` | Asks the list or grid at `key_path` for `count` items from `start`, as the launcher does when the user scrolls. |
 | `tick(key)`, `notify(&message)`, `setting(key, value)` | Fire a timer, deliver a `notify`, change a setting. |
+| `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata` and `answer_pick` answer the other kinds. |
+| `elapse(duration)` | Lets time pass on the test's clock, so sleeps that run out finish. |
+| `run_woken()` | Makes the call Torchsnap makes when another owner woke a task of the session. |
 | `close()` | Ends the session. |
 
-Each call returns the `Cmd` the view answered. `tree()` reads the last tree as
-Torchsnap took it, `collection(key_path)` the list or grid there,
-`item_keys()` and `item_titles()` the actionables in its rows and cells, and
-`stop_keys()` the keys the selection steps through.
+Each call returns the `Cmd` the view answered. `pick` is the position of the
+request among the pending ones of its kind, oldest first, or its URL, binary
+or domain. `pending()` lists the requests the session's tasks started that nothing
+answered yet.
+
+These methods read the last tree:
+
+| Method | What it returns |
+|---|---|
+| `tree()` | The last tree, as Torchsnap took it. |
+| `collection(key_path)` | The list or grid at `key_path`, with its total and the excerpt it carries. |
+| `item_keys()`, `item_titles()` | The keys and labels of the actionables in its rows and cells. |
+| `stop_keys()` | The keys the selection steps through. |
+| `texts()` | Every text and markdown source, in tree order. |
+| `outline()` | The actionables as a screen reader meets them, one line each. |
+| `images()` | The keys and byte counts of the images the last call sent. |
+| `subscriptions()` | What the view listens to now. |

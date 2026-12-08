@@ -65,6 +65,7 @@ fn done_this_week() -> ui::Primitive<Msg> {
 - `weight`: `Regular` (the default), `Medium` or `Semibold`.
 - `family`: `Sans` (the default) or `Mono`.
 - `color`: a `ui::tokens::Color`. [Gadget UI](/development/gadget-ui/#colours) describes the kinds.
+- `color_in`: a colour for each state of the nearest [actionable](/development/ui-kit/interaction/#actionable) above, as a `ui::tokens::States<Color>`.
 - `max_lines`: the most lines the text takes. The last one ends in an ellipsis.
 - `wrap`: whether the text breaks into lines at its width. It starts as `true`.
 - `align`: `Start` (the default), `Center` or `End`.
@@ -205,7 +206,7 @@ fn last_backup(unix_seconds: i64) -> ui::Primitive<Msg> {
 
 - `unix_seconds`: the point in time.
 - `style`: `Relative` (the default), `Date` or `DateTime`. `Relative` reads "just now", "3 min ago", "2 h ago" or "yesterday", and a date from the day before yesterday on. `Date` reads `2026-12-01` and `DateTime` reads `2026-12-03 18:44`.
-- `size`, `weight`, `family` and `color`: as for a [text](#text).
+- `size`, `weight`, `family`, `color` and `color_in`: as for a [text](#text).
 
 A list entry takes a relative time as a subtitle or an accessory, and [facts](/development/ui-kit/facts/) take one as a value, so those need no `time` of their own.
 
