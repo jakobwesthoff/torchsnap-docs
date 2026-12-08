@@ -845,7 +845,7 @@ The manifest declares no periodic work. A gadget that needs to clean up old
 database rows, refresh a cached dataset or sync with an external service asks
 for a [timer](/development/interfaces/exports/#timers) in its code:
 
-```rust
+```rust check=impl
 fn subscriptions(&self) -> Sub<Command> {
     Sub::batch([
         Sub::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp)
@@ -857,7 +857,7 @@ fn subscriptions(&self) -> Sub<Command> {
 
 and answers the messages in `update`:
 
-```rust
+```rust check=arm
 GadgetEvent::Msg(Command::CleanUp) => {
     if let Err(failure) = cleanup_expired_history(self.retention_days) {
         error!("{failure}");

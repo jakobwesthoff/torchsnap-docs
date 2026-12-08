@@ -52,7 +52,7 @@ Use `nothing()` when the query does not concern your gadget, and an empty
 
 A row is built with `ui::item(key, title)` and ranked with `.scored(score)`:
 
-```rust
+```rust check=impl
 fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
     let query = request.query.as_str();
     if request.matched_prefix.is_none() || query.is_empty() {
@@ -129,7 +129,7 @@ query without a prefix itself, by fuzzy matching across `title` and
 result list. The [App Launcher](/start/gadgets/app-launcher/) and
 [System Commands](/start/gadgets/system-commands/) work this way.
 
-```rust
+```rust check=impl
 fn catalog(&self) -> Vec<ui::Item<Command>> {
     vec![
         ui::item("template-demo", "Template Demo")
@@ -164,7 +164,7 @@ starts with one, Torchsnap strips the prefix and routes the query only to
 that gadget: no catalog runs and no other gadget is asked. `matched_prefix` is
 `Some(prefix)` then. The longest matching prefix wins.
 
-```rust
+```rust check=skip
 impl Gadget for TemplatePlugin {
     type Msg = Command;
     const PREFIXES: &'static [&'static str] = &["tpl:"];
@@ -209,7 +209,7 @@ says what running the action does. A message holds whatever `update` needs.
 The [Bangs](/start/gadgets/bangs/) gadget puts the resolved search URL into
 `Command::OpenUrl(url)`:
 
-```rust
+```rust check=skip
 #[derive(Serialize, Deserialize)]
 enum Command {
     OpenUrl(String),
@@ -278,7 +278,7 @@ converts into an action with the default label. The slot builders on
 `ui::item` and on `Actions` take a label for `primary` and `secondary` and an
 action for the other slots:
 
-```rust
+```rust check=items
 /// A network row: Enter joins or leaves (`label` says which), Cmd+C
 /// copies the id, Cmd+Backspace forgets the network.
 fn network_row(network_id: &str, name: &str, label: &str) -> ui::Item<Command> {

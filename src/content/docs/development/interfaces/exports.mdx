@@ -25,7 +25,7 @@ component has it:
 A gadget written with the Rust SDK implements one trait, `Gadget`, and
 `define_gadget!` answers every export of the world from it:
 
-```rust
+```rust check=skip
 use torchsnap_gadget_sdk::prelude::*;
 
 struct MyGadget;
@@ -64,7 +64,7 @@ needed.
 
 The signatures are:
 
-```rust
+```rust check=skip
 type Msg: Serialize + DeserializeOwned + 'static;
 const PREFIXES: &'static [&'static str] = &[];
 
@@ -181,7 +181,7 @@ When one of the gadget's settings changes, `update` gets
 `GadgetEvent::SettingChanged { key, value }`. A gadget keeps the value in a
 field of its state:
 
-```rust
+```rust check=skip
 GadgetEvent::SettingChanged { key, value } => {
     if key == "history_enabled" && let Ok(enabled) = serde_json::from_value(value) {
         self.history_enabled = enabled;
@@ -291,7 +291,7 @@ future that runs inside the gadget and awaits requests Torchsnap runs for it.
 The pattern is a task, a message and a
 [rerun](/development/search/#running-the-query-again):
 
-```rust
+```rust check=skip
 /// The task that waits for `SETTLE_DELAY` and reports `query`.
 fn settle(query: &str) -> Cmd<Command> {
     let query = query.to_owned();
@@ -373,7 +373,7 @@ that is cancelled, fails or is cut by a restart can be undone or continued.
 A job is a type with two plain functions. They are not `async`, so a chunk
 cannot hold a transaction while it waits:
 
-```rust
+```rust check=items
 use torchsnap_gadget_sdk::jobs::{self, Budget, Job, JobError, JobOptions, Progress, Step, Tx};
 
 #[derive(Serialize, Deserialize)]
@@ -458,7 +458,7 @@ between two chunks and starts it again, which calls your `resume`.
 asks for the whole list after every call, so a timer runs while it is in the
 list and stops when it leaves it:
 
-```rust
+```rust check=impl
 fn subscriptions(&self) -> Sub<Command> {
     if self.polling {
         Sub::every("poll", Duration::from_secs(5), Command::Poll).exactly()

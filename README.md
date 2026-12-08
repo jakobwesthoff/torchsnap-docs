@@ -13,6 +13,11 @@ with [Starlight](https://starlight.astro.build) on Astro.
   `bun.lock` is the committed lockfile.
 - Node.js 22.12 or newer. `bun run` starts the Astro CLI, and the CLI
   runs on Node. Astro 7 requires at least that version.
+- A checkout of [torchsnap](https://github.com/jakobwesthoff/torchsnap) in
+  `../torchsnap` (or wherever `TORCHSNAP_DIR` points) and Rust with the
+  `wasm32-wasip2` target. `just check-snippets` compiles the Rust examples
+  of the pages against its gadget SDK. torchsnap's `rust-toolchain.toml`
+  selects the compiler.
 - [oxipng](https://github.com/shssoichiro/oxipng) on your `PATH` if you
   regenerate the favicons or the social card. `build-favicon` and
   `build-og` fail without it.
@@ -46,9 +51,10 @@ just preview
 writes the static site to `dist/`, and `just preview` serves that folder
 on <http://localhost:4321>.
 
-`just fullcycle` is the quality gate: it installs, runs every check and
-builds the site. It must pass before every push, and the deploy workflow
-runs it as well.
+`just fullcycle` is the quality gate: it installs, runs every check,
+including the compile check of the Rust examples, and builds the site.
+The build fails on an internal link or anchor that points nowhere. It
+must pass before every push, and the deploy workflow runs it as well.
 
 The build output contains:
 

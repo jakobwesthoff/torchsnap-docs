@@ -1,0 +1,2 @@
+let rows: Vec<ui::Primitive<Msg>> = Vec::new();
+let sections: Vec<ui::primitives::Section> = Vec::new();

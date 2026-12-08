@@ -22,7 +22,7 @@ sessions open at once.
 
 `View` is implemented on the type that holds one session's model:
 
-```rust
+```rust check=skip
 impl View for ToolsView {
     const NAME: &'static str = "tools";
     const TITLE: Option<&'static str> = Some("Tools");
@@ -89,7 +89,7 @@ drops every effect it asks for but `show_message`.
 
 The gadget lists its views in `define_gadget!`:
 
-```rust
+```rust check=skip
 define_gadget!(Notes, views: [NotesView, NoteView]);
 ```
 
@@ -196,7 +196,7 @@ A row is any tree, usually a `ui::list_entry`. A notes view that lists pinned
 notes under a section of their own, and shows an empty state while there are
 no notes:
 
-```rust
+```rust check=impl
 fn view(&self) -> ui::Primitive<Msg> {
     if self.notes.is_empty() {
         return ui::empty_state(ui::EmptyState {
@@ -312,7 +312,7 @@ the configuration of the host's catalog. Searching and showing are two steps:
   for the rows you build, also inside a `RowSource`: the matcher is
   `Send + Sync`.
 
-```rust
+```rust check=items
 fn filtered_rows(notes: &[Note], query: &str) -> Vec<ui::Primitive<Msg>> {
     let matcher = ui::Matcher::new(query);
     matcher
@@ -378,7 +378,7 @@ A long list builds its rows from a source instead of a `Vec`, so a call of
 `view` builds only the rows the SDK sends. The source holds its data through an
 `Arc`:
 
-```rust
+```rust check=skip
 struct History {
     entries: Arc<[Entry]>,
 }
@@ -426,7 +426,7 @@ times as wide as high. A grid has no sections. `active` marks the grid as it
 marks a list. A cell is any tree, and an actionable at its root makes it an
 entry to pick:
 
-```rust
+```rust check=items
 fn emoji_grid(matches: &[Emoji]) -> ui::Primitive<Msg> {
     let cells: Vec<_> = matches.iter().map(cell).collect();
     ui::grid(ui::Grid::new("emoji", "Emoji", 64.0, 1.0, cells))
@@ -487,7 +487,7 @@ nothing here, unless the list is marked `reading`.
 
 A view loads its detail by subscribing to the selection:
 
-```rust
+```rust check=skip
 fn subscriptions(&self) -> Sub<Msg> {
     Sub::selection()
 }
@@ -630,7 +630,7 @@ action and an optional `cancel` action, each a label and a message.
 view shows the dialog by putting it in its tree, and a tree holds one at a
 time. A notes view that asks before it drops a draft:
 
-```rust
+```rust check=items
 fn ask(view: &NotesView, list: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
     if !view.asking {
         return list;
@@ -684,7 +684,7 @@ nothing the text around it does not say. `fit` is `ImageFit::Contain` (the
 whole picture inside the box, the default) or `Cover` (the box filled, cropped
 around the middle):
 
-```rust
+```rust check=items
 fn picture(key: &str) -> ui::Primitive<Msg> {
     ui::Primitive::from(ui::primitives::ImageProps {
         source: ui::primitives::ImageSource::Key(key.into()),

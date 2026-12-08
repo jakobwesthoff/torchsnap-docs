@@ -21,3 +21,6 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# scratch crate of `just check-snippets`
+.snippet-check/

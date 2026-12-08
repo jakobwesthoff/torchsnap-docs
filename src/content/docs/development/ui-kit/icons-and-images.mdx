@@ -118,7 +118,7 @@ fn landscape() -> ui::Primitive<Msg> {
 
 The tree names the key. The view gives the bytes under it when Torchsnap asks, in `View::image`:
 
-```rust
+```rust check=skip
 impl View for PhotosView {
     // ...
     fn image(&self, key: &str) -> Option<Arc<[u8]>> {

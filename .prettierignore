@@ -6,3 +6,4 @@ bun.lock
 # Prose in Markdown and MDX pages is wrapped by hand.
 *.md
 *.mdx
+.snippet-check/

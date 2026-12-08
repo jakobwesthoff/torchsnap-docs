@@ -346,6 +346,63 @@ Use `<kbd>` tags for individual keys, joined with `+`:
 - When mentioning a gadget, link to its page:
   `[App Launcher](/start/gadgets/app-launcher/)`.
 - When mentioning a configurable setting, link to the Configuration page.
+- The build fails on an internal link or anchor that points nowhere
+  (starlight-links-validator). External links are not checked. A link to the
+  landing page or to another Astro page in `src/pages/` is listed under
+  `exclude` in `astro.config.mjs`, because the validator only knows the docs
+  pages.
+
+### Checked code examples
+
+`just check-snippets` compiles every ```` ```rust ```` block of the pages for
+`wasm32-wasip2` against the SDK of the torchsnap checkout in `../torchsnap`.
+Set `TORCHSNAP_DIR` to use another checkout. The first run builds the SDK and
+its dependencies, which took 25 seconds with the crates already downloaded.
+A later run takes under a second when nothing changed, because the scratch
+crate in `.snippet-check/` is kept. `just fullcycle` runs the check.
+
+A compile error is reported with the page and the line of the page, not of the
+generated file. Fix the example against the SDK source. Do not mark an example
+`skip` to get past an error that points at a real mistake.
+
+The fence meta says how a block is compiled. Starlight's code blocks ignore
+`check=...`, so it does not show on the page:
+
+````md
+```rust check=stmts
+let theme: String = settings::get_or("theme", "dark".to_owned());
+```
+````
+
+| Meta | The block is | Names in scope |
+|---|---|---|
+| none, or `check=items` | Functions, types and impls as they stand in a gadget's source. This is the default. | The SDK prelude and the page's stubs. |
+| `check=file` | A whole file such as `lib.rs`, compiled as written. | None. A missing `use` is an error, as it is for a reader who copies the file. |
+| `check=impl` | Methods from inside an `impl` block. | As for items. The code sits in `impl ThisGadget { ... }`. |
+| `check=arm` | Match arms of `update`. | As for items. The code sits in a `match` on an event, with a catch-all arm after it. |
+| `check=stmts` | Statements from inside a function. | As for items. `?` and `.await` work. A value the example reads from its surroundings comes from the page's locals. |
+| `check=manifest` | The `Cargo.toml` of the examples. Exactly one block, on the `toml` fence of the tutorial. | Its `[dependencies]` are the crates the examples may use. |
+| `check=skip` | Shown, not compiled. | |
+
+An unmarked block is checked, because a new example that was never compiled is
+the likely way for a wrong API call to reach the page. Mark a block `skip` only
+when it cannot compile on its own: a signature list, an `impl` with `// ...`
+in it, a fragment whose type cannot be inferred without its context. A
+`toml` or shell block needs no mark. `check=` on any other language is an
+error.
+
+The names an example takes from the gadget's own code (`Msg`, `Note`,
+`ThisGadget` and so on) are defined in `tools/snippet-stubs/`. A stub file
+`<page path>.rs`, with `/` written as `__`, serves the page and every page
+below it. `development__ui-kit.rs` serves the UI kit pages. The longest
+matching file wins. A file `<page path>.locals` of the same name holds `let`
+lines that open every `stmts` example of the page, for the variables such an
+example reads. When a new example needs a name, add it to the stub file of its
+page instead of changing the example.
+
+The check compiles the library for the target. It does not build `#[cfg(test)]`
+code, because the SDK's `testing` feature runs on the host target only, so
+mark test examples `skip`.
 
 ## Screenshots
 

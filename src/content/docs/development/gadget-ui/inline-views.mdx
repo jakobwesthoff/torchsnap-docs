@@ -28,7 +28,7 @@ as `GadgetEvent::Msg`. `scored(score)` ranks it from 0 to 1 000. An answer of
 the value of `2+2` that copies it on <kbd>Enter</kbd> and on
 <kbd>Cmd</kbd>+<kbd>C</kbd>:
 
-```rust
+```rust check=skip
 let value = ui::Primitive::from(ui::primitives::TextProps {
     text: ui::Block::sanitized("4"),
     size: ui::tokens::TextSize::ThreeXl,

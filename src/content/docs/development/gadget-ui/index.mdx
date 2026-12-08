@@ -78,7 +78,7 @@ Every component is called the same way:
 A list of two-line entries under section headers is a `ui::List` whose `size`
 and `sections` the struct update sets:
 
-```rust
+```rust check=stmts
 ui::list(ui::List {
     size: ui::EntrySize::Double,
     sections,
@@ -91,7 +91,7 @@ A primitive that no component wraps, such as a `text`, a `markdown` or an
 `ui::Primitive::from(..)`. The tokens (sizes, colours, axes) are in
 `ui::tokens`:
 
-```rust
+```rust check=skip
 let caption = ui::Primitive::from(ui::primitives::TextProps {
     text: ui::Block::sanitized("2+2"),
     size: ui::tokens::TextSize::Sm,
@@ -199,7 +199,7 @@ and panics otherwise. A tree with a step outside 1 to 12 does not decode.
 `Scale::step(step)` gives the colour of a step of a scale. A warning in the
 danger scale's text colour:
 
-```rust
+```rust check=skip
 use ui::tokens::{Color, Step};
 
 let warning = ui::Primitive::from(ui::primitives::TextProps {

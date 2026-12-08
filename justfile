@@ -50,6 +50,14 @@ check:
     bun run astro check
     bunx tsc -p tools
 
+# The pages' Rust examples are compiled against the gadget SDK of a
+# torchsnap checkout, `../torchsnap` unless TORCHSNAP_DIR names another.
+# The scratch crate in `.snippet-check/` is kept between runs.
+
+# Compile the Rust examples of the pages for wasm32-wasip2
+check-snippets:
+    bun run tools/check-snippets.ts
+
 # Run all tests (the site's modules and the scripts in tools/)
 test:
     bunx vitest run
@@ -61,11 +69,12 @@ test-coverage:
 # The frozen install comes first so the gates run against the versions
 # in bun.lock, not whatever an older install left in node_modules.
 
-# Run the full quality cycle: install, format check, lint, type check, test, then build
+# Run the full quality cycle: install, format check, lint, type check, snippet check, test, then build
 fullcycle:
     just install
     just fmt-check
     just lint
     just check
+    just check-snippets
     just test
     just build

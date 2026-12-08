@@ -83,7 +83,7 @@ reference has the full model.
 
 Change the package name in `gadgets/quotes/Cargo.toml`:
 
-```toml title="Cargo.toml"
+```toml title="Cargo.toml" check=manifest
 [package]
 name = "quotes-gadget"
 version = "0.1.0"
@@ -127,7 +127,7 @@ them against what the user types. The blocks below, in order, make up
 
 ### The gadget type
 
-```rust title="src/lib.rs"
+```rust title="src/lib.rs" check=skip
 use serde::{Deserialize, Serialize};
 use torchsnap_gadget_sdk::prelude::*;
 
@@ -143,7 +143,7 @@ modules such as `clipboard` and the logging macros such as `info!` into scope.
 
 ### The message type
 
-```rust
+```rust check=items
 #[derive(Serialize, Deserialize)]
 enum Command {
     Copy(String),
@@ -157,7 +157,7 @@ type derives serde's `Serialize` and `Deserialize`.
 
 ### Implementing the trait
 
-```rust
+```rust check=skip
 impl Gadget for QuotesGadget {
     type Msg = Command;
 
@@ -170,7 +170,7 @@ inside this `impl`.
 
 ### Starting
 
-```rust
+```rust check=impl
 fn start(_ctx: StartContext) -> Result<(Self, Cmd<Command>), String> {
     info!(quotes = QUOTES.len(); "Quotes gadget enabled");
     Ok((QuotesGadget, Cmd::none()))
@@ -186,7 +186,7 @@ gadget asks Torchsnap for. `Cmd::none()` asks for nothing.
 
 ### Catalog entries
 
-```rust
+```rust check=impl
 const QUOTES: &[(&str, &str)] = &[
     ("Albert Einstein", "Imagination is more important than knowledge."),
     ("Ada Lovelace", "That brain of mine is something more than merely mortal."),
@@ -228,7 +228,7 @@ for results the gadget computes on every keystroke.
 
 ### Running an action
 
-```rust
+```rust check=impl
 fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
     match event {
         GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
@@ -256,14 +256,14 @@ way Torchsnap does.
 
 Add this line at the end of `gadgets/quotes/src/lib.rs`:
 
-```rust
+```rust check=skip
 #[cfg(test)]
 mod tests;
 ```
 
 Then replace the template's tests in `gadgets/quotes/src/tests.rs` with:
 
-```rust title="src/tests.rs"
+```rust title="src/tests.rs" check=skip
 use super::*;
 use torchsnap_gadget_sdk::testing::{self, Fakes};
 

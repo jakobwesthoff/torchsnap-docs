@@ -162,7 +162,7 @@ the gadget formats as text. The SDK sends the rows as the kit's `facts`, laid
 out in rows, one fact a row, each label and value cleaned and cut to a line and
 set in `ui::STATS_TEXT_SIZE`, the size of a settings row's secondary line.
 
-```rust
+```rust check=impl
 fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String> {
     match request.item.as_str() {
         "stats" => Ok(StatsReply::new().row("History entries", count()?.to_string())),
@@ -223,7 +223,7 @@ An `action` item shows a button. A click reaches the gadget's `update` as
 `GadgetEvent::SettingsAction(id)`, where `id` is the item's `id`. Where the
 item sets `confirm`, the page asks the question first.
 
-```rust
+```rust check=arm
 GadgetEvent::SettingsAction(action) => match action.as_str() {
     "clear-history" => match clear_history() {
         Ok(()) => Cmd::none(),

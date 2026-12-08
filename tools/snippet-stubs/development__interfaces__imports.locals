@@ -1,0 +1,11 @@
+let names = vec![String::new()];
+let url = "https://example.com";
+let query = "query";
+let rows: Vec<&str> = Vec::new();
+let expression = "1 + 1";
+let result = "2";
+let timestamp = 0_i64;
+let entries: Vec<Entry> = Vec::new();
+let path = "/tmp/file";
+let domain = "example.com";
+let db = sql_storage::connection();

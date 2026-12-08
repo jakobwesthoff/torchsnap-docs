@@ -111,7 +111,7 @@ A record's message is cut to 4 KiB, a field key to 64 bytes and a text value to
 
 ### Example
 
-```rust
+```rust check=stmts
 info!("Enabled with {} petnames", names.len());
 warn!(url = url, status = 503; "Fetch failed, keeping the cached list");
 info!(query = query, results = rows.len(); "Searched the notes");
@@ -154,7 +154,7 @@ default nor at runtime.
 
 ### Example
 
-```rust
+```rust check=stmts
 let theme: String = settings::get_or("theme", "dark".to_owned());
 let max_results: u32 = settings::get_or("max-results", 10);
 let greeting: String = settings::get_or_else("greeting", || "Hello".to_owned());
@@ -202,7 +202,7 @@ file, so keep an asset you need again in memory after the first read.
 
 ### Example
 
-```rust
+```rust check=skip
 use torchsnap_gadget_sdk::assets::AssetsError;
 
 let bytes = match assets::read("data/wordlist.txt") {
@@ -238,7 +238,7 @@ interface platform {
 
 ### Example
 
-```rust
+```rust check=stmts
 use torchsnap_gadget_sdk::platform::Os;
 
 let finder = match platform::current_os() {
@@ -288,7 +288,7 @@ end of the template. Plain text passes through unchanged.
 
 ### Example
 
-```rust
+```rust check=stmts
 let helper = path_resolver::resolve("${gadget-archive}/bin/helper")
     .map_err(|e| format!("resolve the helper: {e}"))?;
 ```
@@ -320,7 +320,7 @@ outside the window after a key press, which Torchsnap does not apply yet.
 
 ### Example
 
-```rust
+```rust check=arm
 GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
     Ok(()) => Cmd::dismiss(),
     Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
@@ -372,7 +372,7 @@ function to record an item.
 
 ### Example
 
-```rust
+```rust check=stmts
 let recent: Vec<String> = if frecency::is_enabled() {
     frecency::top_items(Some("picker"), 20)
         .into_iter()
@@ -484,7 +484,7 @@ has no list: build an `IN (?, ?, ?)` clause with one `?` per element.
 
 ### Example
 
-```rust
+```rust check=stmts
 use torchsnap_gadget_sdk::sql_storage::{SqlValue, query_all};
 
 let db = sql_storage::connection();
@@ -517,7 +517,7 @@ for row in &rows {
 `db.execute_batch` prepares the statement once and runs it for every row in
 one call. It is far faster than one `execute` per row:
 
-```rust
+```rust check=stmts
 let rows: Vec<Vec<SqlValue>> = entries
     .iter()
     .map(|entry| vec![SqlValue::from(entry.term.as_str()), SqlValue::from(entry.translation.as_str())])
@@ -546,7 +546,7 @@ back a transaction that is dropped without an end, at once. That includes the
 task that held it being cancelled or replaced, and a `?` that leaves the
 function:
 
-```rust
+```rust check=items
 fn store(db: &SqlHandle, rows: &[Vec<SqlValue>]) -> Result<(), SqlError> {
     let tx = db.begin(BeginMode::Immediate)?;
     tx.execute_batch("INSERT INTO words (term, translation) VALUES (?, ?)", rows)
@@ -761,7 +761,7 @@ an `i64` count since the Unix epoch. A clock set before 1970 reads as 0.
 
 ### Example
 
-```rust
+```rust check=items
 fn settle(query: &str) -> Cmd<Command> {
     let query = query.to_owned();
     Cmd::task("settle", async move {
@@ -862,7 +862,7 @@ the gadget reaches.
 
 ### Example
 
-```rust
+```rust check=skip
 use std::time::Duration;
 use torchsnap_gadget_sdk::http::Request;
 
@@ -963,7 +963,7 @@ call waits for the download.
 `open_read` opens a regular file under the same checks as `read`. The length
 of the file is no limit, so it takes files larger than 16 MiB:
 
-```rust
+```rust check=stmts
 let file = filesystem::open_read(&path)?;
 let mut offset = 0;
 while offset < file.size_bytes() {
@@ -992,7 +992,7 @@ while offset < file.size_bytes() {
 the result reads exactly the file the user chose, and nothing else. Torchsnap
 makes no copy.
 
-```rust
+```rust check=skip
 use torchsnap_gadget_sdk::filesystem::{self, PickError};
 
 Cmd::task("pick", async {
@@ -1028,7 +1028,7 @@ the gadget's [settings page](/development/gadget-ui/settings-panels/): an
 
 ### Example
 
-```rust
+```rust check=skip
 const CANDIDATES: [&str; 2] = [
     "/opt/homebrew/etc/quotes/quotes.json",
     "/usr/local/etc/quotes/quotes.json",
@@ -1093,7 +1093,7 @@ file, returns its error to the gadget.
 
 ### Example
 
-```rust
+```rust check=stmts
 opener::open_url("https://example.com")
     .map_err(|e| format!("open the page: {e}"))?;
 
@@ -1199,7 +1199,7 @@ The output cap applies to stdout and to stderr each, not to both together.
 
 ### Example
 
-```rust
+```rust check=items
 use std::time::Duration;
 
 async fn recent_commits(repository: String) -> Result<String, String> {
@@ -1277,7 +1277,7 @@ again, a minute later at the earliest.
 
 ### Example
 
-```rust
+```rust check=stmts
 // In `query`, which runs on every keystroke:
 let icon = website_metadata::favicon_or(&domain, Icon::HeroIcon("globe-alt".into()));
 
