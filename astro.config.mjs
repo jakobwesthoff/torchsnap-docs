@@ -219,6 +219,7 @@ export default defineConfig({
                 "development/gadget-ui/inline-views",
                 "development/gadget-ui/settings-panels",
                 "development/gadget-ui/keyboard",
+                "development/gadget-ui/a-complete-view",
               ],
             },
             {
