@@ -76,7 +76,7 @@ In the developer console, press <kbd>Cmd</kbd>+<kbd>F</kbd> to focus the filter,
 
 **Ordered:**
 
-1. Copy `gadgets/template/` to `gadgets/<your-id>/`
+1. Copy `gadgets/template/` to a directory of your own, such as `~/src/quotes/`
 2. Set the gadget's `id` in `manifest.toml`
 3. Implement the `Gadget` trait
 4. Call `define_gadget!` with your type
@@ -127,7 +127,7 @@ In the developer console, press <kbd>Cmd</kbd>+<kbd>F</kbd> to focus the filter,
 4. **Build and package**
 
    ```bash
-   cargo torchsnap build gadgets/quotes
+   cargo torchsnap build
    ```
 
 </Steps>
@@ -299,8 +299,8 @@ clipboard = true
 # Install the WASM target once
 rustup target add wasm32-wasip2
 
-# Build, stamp the manifest and pack gadgets/quotes.torchsnap
-cargo torchsnap build gadgets/quotes
+# Build, stamp the manifest and pack quotes.torchsnap next to the directory
+cargo torchsnap build
 ```
 
 ### JSON

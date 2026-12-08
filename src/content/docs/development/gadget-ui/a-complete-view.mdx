@@ -17,7 +17,7 @@ This page adds a [view](/development/gadget-ui/views/) to the Quotes gadget of
 5. gets tests.
 
 Each step shows only the code that changes. Everything goes into
-`gadgets/quotes/src/lib.rs`, below the gadget, and the tests into
+`src/lib.rs`, below the gadget, and the tests into
 `src/tests.rs`. The [finished view](#the-finished-view) is at the end of the
 page in one piece.
 
@@ -119,8 +119,10 @@ row. The view then gets `QuotesMsg::Copy` in `update`.
 Each row has a key, `quote-0` to `quote-2`. Torchsnap keeps the selection by
 it, which the [fourth step](#a-key-of-its-own) relies on.
 
-Rebuild with `just build-gadget quotes`, start the app again and type
-`quote `. The launcher shows the three quotes in place of the result list.
+Run `cargo torchsnap build` again, open the new `quotes.torchsnap` and restart
+Torchsnap, as [Running](/development/your-first-gadget/#running) describes.
+Then type `quote `. The launcher shows the three quotes in place of
+the result list.
 
 ## Filtering with the matcher
 
@@ -384,7 +386,7 @@ fn the_selected_quote_shows_beside_the_list() {
   the tree.
 
 Each call checks the new tree with Torchsnap's own rules, so a tree Torchsnap
-would refuse fails the test. Run the tests with `just test-gadget quotes`.
+would refuse fails the test. Run the tests with `cargo test --target host-tuple`.
 [Testing a view](/development/gadget-ui/views/#testing-a-view) lists every
 driver of the session.
 
