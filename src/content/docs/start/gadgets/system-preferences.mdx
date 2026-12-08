@@ -18,15 +18,17 @@ searching for its name.
 ## How it works
 
 All available settings panes are indexed at startup. You can also search using
-the keywords "settings" or "preferences" to browse the full list.
+the keywords "settings", "preferences" or "system" to browse the full list.
 
 After a macOS update, open the gadget's page in
 [Settings](/start/settings/#gadget-pages) and press **Rescan now** to index
 the panes again without restarting Torchsnap. The page then says how many
-panes it found.
+panes it found. If the rescan fails, the page says why, and the list stays
+as it was.
 
 Each result shows the pane name, "System Settings" as the subtitle, and the
-pane's icon.
+pane's icon. The names are in the first language of your macOS language list.
+A pane that has no name in that language shows its English name.
 
 ### Technical details
 
@@ -41,10 +43,15 @@ Settings panes are discovered dynamically by scanning
 `/System/Library/ExtensionKit/Extensions` for `.appex` bundles. Each
 bundle's `Info.plist` is checked for the
 `allowsXAppleSystemPreferencesURLScheme` flag. Only panes that support
-the `x-apple.systempreferences:` URL scheme are included.
+the `x-apple.systempreferences:` URL scheme are included. A bundle that
+cannot be read is skipped, and the other panes stay listed.
 
-The display name is read from the bundle's localized `Info.plist`. Icons
-are extracted from the `.appex` bundle via `NSWorkspace.iconForFile()`.
+Torchsnap reads the display name from the bundle's `InfoPlist.loctable`,
+by the language part of your first macOS language (`de` for `de-DE`), else
+in English. A pane without such a name shows the
+`CFBundleDisplayName` or `CFBundleName` of its `Info.plist`, or else its
+file name. Icons are extracted from the `.appex` bundle via
+`NSWorkspace.iconForFile()`.
 
 When you select a pane, Torchsnap opens a deep-link URL in the format
 `x-apple.systempreferences:<BundleIdentifier>`, which launches System
