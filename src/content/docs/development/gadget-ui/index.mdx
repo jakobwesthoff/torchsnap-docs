@@ -24,53 +24,35 @@ Search results and catalog entries are not trees of primitives. They are rows
 of data (title, subtitle, icon, keywords and actions) that the launcher draws
 with its shared list entry, as [Search](/development/search/) describes.
 
+To build a first view step by step, start with
+[A complete view](/development/gadget-ui/a-complete-view/).
+
 <Aside type="caution" title="Gadget API 0.13">
-  The gadget UI is part of gadget API 0.13. Before 1.0, each new minor version
-  of the gadget API is a hard cut: Torchsnap refuses a gadget built for an
-  older minor when it loads, so you rebuild your gadget against the current
-  SDK. These pages describe 0.13 as it is and list no changes against older
-  versions.
+  The gadget UI is part of gadget API 0.13. Before 1.0, Torchsnap refuses a
+  gadget built for an older minor version when it loads. Rebuild your gadget
+  against the current SDK.
 </Aside>
 
 ## Primitives and components
 
-The host draws a small set of primitives, and only primitives travel from the
-gadget to the host:
+Torchsnap draws a small set of primitives, such as `div`, `text`, `image` and
+`virtual_list`. Only primitives travel from the gadget to Torchsnap.
+[The primitives](/development/ui-kit/#the-primitives) in the UI Kit lists all
+of them.
 
-| Primitive | What it is |
-|---|---|
-| `div` | A flex or grid container with its layout, its look, a look per state and overflow per axis. |
-| `text` | Text with a size, weight, family, colour, line limit, highlights and alignment, which wraps or not. |
-| `time` | A point in time, written relative, as a date, or as date and time, and kept current by the host. |
-| `icon` | A [Heroicons](https://heroicons.com/) icon, an emoji, a picture or an application's icon. |
-| `image` | A picture from the gadget's package or from bytes the view gives. |
-| `markdown` | Markdown drawn from Torchsnap's own parse of the source, with links. |
-| `virtual_list` | A list that draws only the rows in view. |
-| `virtual_grid` | A grid that draws only the cells in view. |
-| `actionable` | Makes its subtree one entry that can be selected and clicked, with a key, actions and a screen reader label. |
-| `tabgroup` | Groups the actionables inside it into one stop of <kbd>Tab</kbd>. |
-| `overlay` | A modal dialog over the view. |
-| `animate` | Pulses, slides or spins its one child. |
-
-You rarely write primitives by hand. The UI kit's components are functions
-that return a tree of primitives, and Torchsnap builds its own screens from the
-same components. The SDK's `ui` module has them all: `list_entry`, `list`,
-`grid`, `list_with_detail`, `column`, `scroll_area`, `group`,
-`horizontal_divider`, `vertical_divider`, `spacer`, `facts`, `status_line`,
-`badge`, `code`, `long_text`, `button`, `empty_state`, `dialog`, `progress`, `spinner`,
-`card` and the placeholders. The [UI Kit](/development/ui-kit/) pages show
-each one, and each primitive, with a picture and an example.
+You rarely write primitives by hand. The UI kit's components, such as
+`ui::list`, `ui::column` and `ui::button`, are functions that return a tree of
+primitives. Torchsnap builds its own screens from the same components. The
+[UI Kit](/development/ui-kit/) pages show each one with a picture and an
+example.
 
 ### One calling convention
 
 Every component is called the same way:
 
-- A component with more than two inputs takes a struct of the same name.
-  Its `new` takes what the component needs, the other fields start at their
-  defaults, and a struct update sets them. The structs are `ui::List`,
-  `ui::Grid`, `ui::Code`, `ui::LongText`, `ui::Column`, `ui::ListWithDetail`,
-  `ui::ListEntry`, `ui::Facts`, `ui::Button`, `ui::EmptyState` and
-  `ui::Dialog`.
+- A component with more than two inputs takes a struct of the same name, such
+  as `ui::List` for `ui::list`. Its `new` takes what the component needs, the
+  other fields start at their defaults, and a struct update sets them.
 - A text input takes anything that converts into a `ui::Line` or a
   `ui::Block`. An optional one takes an `Option<ui::Line>`.
 - A length is a number of points (`f32`).
@@ -100,19 +82,15 @@ let caption = ui::Primitive::from(ui::primitives::TextProps {
 });
 ```
 
-The heights the components draw at are constants beside them, such as
-`ui::SECTION_HEIGHT` (28 points), and `ui::EntrySize::height()` gives a list
-entry's.
-
 ### Text
 
-Every text in a tree is a `ui::Line` (a label, a title, an alt text) or a
-`ui::Block` (the text of a `text`, the source of a `markdown`). A line holds
-at most 256 graphemes, a block at most 128 000 characters, and neither holds
-control, bidi or invisible characters. A block keeps line breaks and tabs.
+Every text in a tree is a `ui::Line` or a `ui::Block`. A line is one line,
+such as a label, a title or an alt text. A block is the text of a `text` or the
+source of a `markdown`, and it keeps line breaks and tabs. Neither holds control, bidi or
+invisible characters.
 
 - A `&str` or a `String` converts into a line with `.into()`, which cleans it
-  and cuts it to 256 graphemes.
+  and cuts it to the line's [limit](#limits).
 - `ui::Line::sanitized(text)` and `ui::Block::sanitized(text)` make text from
   data, such as a copied clip, fit: they clean it and cut it to the limit,
   ending in an ellipsis.
@@ -122,65 +100,50 @@ control, bidi or invisible characters. A block keeps line breaks and tabs.
 ## Layout and look
 
 The layout is CSS flexbox as [taffy](https://github.com/DioxusLabs/taffy)
-implements it, with no rules of Torchsnap's own:
+implements it, with no rules of Torchsnap's own. Every item starts at grow 0,
+shrink 1 and basis auto, and does not shrink below its content.
+[Layout with div](/development/ui-kit/div/) shows the fields.
 
-- Every item starts at grow 0, shrink 1 and basis auto, and does not shrink
-  below its content. A scroll container and a list have the minimum size 0,
-  and so does the width of a `text` that wraps.
-- In a row, a wrapping text shrinks to the room its neighbours leave and
-  wraps there. A short label does too and then breaks mid-word, so put a
-  label that must stay whole in a `div` with `shrink: 0`.
-- Sizes are points, a fraction of the parent, or auto. Gap and padding are
-  points or a fraction.
-- A `div` lays out as flex or as a grid of equal columns or rows. An
-  `aspect` (width over height) keeps its proportion when one side comes from
-  the layout.
-- `overflow` is set per axis: `visible` (the default), `hidden`, `scroll` or
-  `auto`. A `div` that scrolls is a stop of <kbd>Tab</kbd>, and the host draws
-  its scrollbar. In the launcher the bar shows on hover only, and with `scroll`
-  always.
-- A view is as high as its content, at most as high as the area it is shown
-  in, and the launcher's height follows.
+A view is as high as its content, at most as high as the area it is shown in,
+and the launcher's height follows.
 
-The look is set only through tokens, which the host maps to its light and
-dark appearance:
+In a row, a wrapping text shrinks to the room its neighbours leave and wraps
+there. A short label does the same and then breaks mid-word. Put a label that
+must stay whole in a `div` with `shrink: 0`.
+
+The look is set only through tokens, which Torchsnap maps to its light and dark
+appearance:
 
 - Text sizes run from `2xs` (10 px) through `xs`, `sm`, `md`, `base`
   (14 px), `lg`, `xl` and `2xl` to `3xl` (28 px). Weights are `regular`,
   `medium` and `semibold`, families `sans` and `mono`.
-- A colour serves text, icons, fills and borders alike; see
-  [Colours](#colours).
-- A `div` has a fill, one border colour on all four sides or on the sides
-  `border_sides` names (`BorderSides::LEFT`), a border width of 0 to 4 points and
-  a radius of `sm` (4 px), `md` (6 px), `lg` (8 px), `xl` (12 px), `2xl`
-  (16 px) or `full`.
+- A colour serves text, icons, fills and borders alike, as
+  [Colours](#colours) describes.
+- A `div` has a fill, a border and a radius of `sm` (4 px), `md` (6 px), `lg`
+  (8 px), `xl` (12 px), `2xl` (16 px) or `full`.
 
 A `div` can name how it looks while the nearest actionable above it is
-hovered, selected, focused, pressed or disabled, so the text inside a row can
-change its colour when the row is selected. A `text`, `time` or `icon` names
-its colour per state the same way. Torchsnap decides which state applies, and
-the gadget decides how each state looks. With `focus_ring` set on a `div`,
-the host draws its focus ring around the `div` while the actionable above is
-focused. The kit's buttons use it.
+hovered, selected, focused, pressed or disabled. So the text inside a row can
+change its colour when the row is selected. Torchsnap decides which state
+applies, and the gadget decides how each state looks.
 
 ### Colours
 
 A gadget names a colour as `ui::tokens::Color`, in one of three kinds:
 
-| Kind | In Rust | In the JSON tree | Resolved |
-|---|---|---|---|
-| Role | `Color::TextMuted` | `"text_muted"` | From Torchsnap's theme, per appearance. |
-| Step | `Color::Accent(Step::of(9))` | `{"accent": 9}` | Step 1 to 12 of a scale, the same step in light and dark. |
-| Contrast | `Color::Contrast(Scale::Accent)` | `{"contrast": "accent"}` | Text and icons on step 9 of the scale. |
+| Kind | In Rust | Resolved |
+|---|---|---|
+| Role | `Color::TextMuted` | From Torchsnap's theme, per appearance. |
+| Step | `Color::Accent(Step::of(9))` | Step 1 to 12 of a scale, the same step in light and dark. |
+| Contrast | `Color::Contrast(Scale::Accent)` | Text and icons on step 9 of the scale. |
 
 The roles are `Text`, `TextSecondary`, `TextMuted`, `Surface`,
 `SurfaceSubtle`, `Hover`, `Active`, `Selection`, `Border`, `Divider`,
 `Placeholder` and `Clear`. Torchsnap resolves a role for the light and the
-dark appearance and may give it a different step in each, such as the fill of
-a selected row, which no single step gives. `Clear` is no colour but a
-border's room: an edge that takes a colour in one state keeps its width in the
-others, so nothing moves. `Placeholder` is the faint fill of content on its
-way.
+dark appearance and may give it a different step in each. `Clear` is no colour
+but a border's room: an edge that takes a colour in one state keeps its width
+in the others, so nothing moves. `Placeholder` is the faint fill of content on
+its way.
 
 The scales are `Neutral`, `Accent`, `Danger`, `Warning`, `Success` and
 `Info`, taken from [Radix Colors](https://www.radix-ui.com/colors) (gray,
@@ -195,10 +158,8 @@ appearance, so a step keeps its job in both:
 | 9 and 10 | The solid colour and its hover |
 | 11 and 12 | Text |
 
-`Step::of(n)` takes 1 to 12; another number fails to compile in a constant
-and panics otherwise. A tree with a step outside 1 to 12 does not decode.
-`Scale::step(step)` gives the colour of a step of a scale. A warning in the
-danger scale's text colour:
+`Step::of(n)` takes 1 to 12. Another number fails to compile in a constant and
+panics otherwise. A warning in the danger scale's text colour:
 
 ```rust check=skip
 use ui::tokens::{Color, Step};
@@ -216,18 +177,15 @@ Before Torchsnap shows a tree, it checks the tree against the rules of the
 primitives and against its limits. It repairs nothing: a tree that breaks a
 rule is refused as a whole. Among the reasons for a refusal:
 
-- a list or grid that sends more than 512 rows or cells at once;
 - two siblings with the same key, or two lists, grids, tab groups or
   scrolling `div`s with the same key path;
 - text with control, bidi or invisible characters;
 - an actionable in a row of a list anywhere but at the row's root;
 - a value outside its bounds, such as a row height of 2 points.
 
-The developer console names the node's path and the rule (see
-[Devtools](/development/devtools/)). For a view, the launcher keeps the last
-tree it showed, and its footer says `<gadget>: <reason>`. When the refused
-tree answered a new query, the launcher shows the reason alone. A refused
-inline view costs the gadget none of its result rows.
+For a view, the launcher keeps the last tree it showed and names the reason in
+its footer. The developer console names the node's path and the rule (see
+[Devtools](/development/devtools/)).
 
 <Aside type="tip">
   The SDK's test harness checks every tree with the host's own rules, so a
@@ -239,28 +197,18 @@ inline view costs the gadget none of its result rows.
 | Limit | Value |
 |---|---|
 | Nodes in one tree | 2 000 |
-| Text in one tree | 512 KiB, every string of every node together. A [long text as lines](/development/gadget-ui/views/#other-components) is cut to the excerpt in view first, so its whole text has no bound |
+| Text in one tree | 512 KiB, every string of every node together |
 | Depth of a tree | 24 levels |
 | Children of one container | 256 |
 | A key | 1 to 128 bytes |
 | A line of text | 256 graphemes |
 | A block of text | 128 000 characters |
 | An action's command | 4 KiB |
-| Rows or cells one list or grid sends at once | 512, within 1 000 nodes |
-| Height of one list or grid | 2^24 (16 777 216) points |
-| Row and section height of a list | 16 to 400 points |
-| Minimum cell width of a grid | 16 to 400 points |
-| Aspect of a grid's cells | 0.25 to 4 |
-| Sections of one list | 4 096; a tree with more is refused |
-| Markdown links one tree opens | 200; later links keep their text |
 | Images one tree names | 256 |
 | Overlays | One per tree |
-| Scroll areas that <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll | One per view |
 
-A list or grid with more rows than it sends at once is no problem: the SDK
-cuts it into excerpts, as [Long lists](/development/gadget-ui/views/#long-lists)
-describes. The height limit allows 1 048 576 rows of 16 points, or 299 593
-rows of 56 points, the height of a list entry with one line of subtitle.
+A long list or grid is no problem: the SDK sends only an excerpt of it, as
+[Long lists](/development/gadget-ui/views/#long-lists) describes.
 
 ## Next steps
 
