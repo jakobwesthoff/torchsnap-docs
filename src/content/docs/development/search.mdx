@@ -21,8 +21,8 @@ A gadget can answer in three ways, in any combination:
 | [Prefix](#prefix-routing) | `query()` and `PREFIXES` | The launcher to itself while the query starts with the gadget's prefix. |
 
 Beside rows, a query can answer with an
-[inline view](/development/frontend/inline-views/) above the results, and a
-prefix can open a [view](/development/frontend/views/) of the gadget's own in
+[inline view](/development/gadget-ui/inline-views/) above the results, and a
+prefix can open a [view](/development/gadget-ui/views/) of the gadget's own in
 place of the result list.
 
 ## Query mode
@@ -42,7 +42,7 @@ The answer is a `QueryResponse<Msg>`:
   [rerun](#running-the-query-again) the rows it sent before stay.
 - `QueryResponse::results(rows)`: the gadget's rows for this query.
 - `QueryResponse::inline(view)`: an
-  [inline view](/development/frontend/inline-views/) and no rows;
+  [inline view](/development/gadget-ui/inline-views/) and no rows;
   `.with_inline(view)` adds one to an answer with rows.
 
 `nothing()` and `results(vec![])` differ: an empty `results` says the gadget
@@ -197,7 +197,7 @@ When two running gadgets claim the same prefix, a bundled gadget owns it, else
 the one that started first, and the other keeps its other prefixes. The
 gadget's Settings page lists its prefixes.
 
-A [view](/development/frontend/views/) can claim a prefix of its own with
+A [view](/development/gadget-ui/views/) can claim a prefix of its own with
 `const PREFIX`: typing it opens the view. The [Emoji Picker](/start/gadgets/emoji-picker/)'s
 `:` is a view prefix, and so is the [Calculator](/start/gadgets/calculator/)'s
 `=`. The same rules apply to it.
@@ -319,7 +319,7 @@ does next:
   and shows `<entry title> failed: <text>` in its footer until the user's next
   key press, action, query or selection change. Return the message alone: the
   test drivers fail an action that returns it beside another effect.
-- `Cmd::open_view(..)` opens a [view](/development/frontend/views/#opening-a-view)
+- `Cmd::open_view(..)` opens a [view](/development/gadget-ui/views/#opening-a-view)
   of the gadget in the result list's place. <kbd>Escape</kbd> on an empty field
   brings the result list back with its query and the row the action ran on.
 

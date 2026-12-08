@@ -20,7 +20,7 @@ component has it:
 | [`lifecycle`](#lifecycle) | Turning the gadget on (`enable`) and off (`disable`). |
 | [`gadget-events`](#gadget-events) | Every event that is not a query, and the statistics of the settings page. |
 | [`query`](#query) | The prefixes the gadget answers behind, and its answer to each keystroke. |
-| [`ui`](#ui) | The gadget's [views](/development/frontend/views/). |
+| [`ui`](#ui) | The gadget's [views](/development/gadget-ui/views/). |
 
 A gadget written with the Rust SDK implements one trait, `Gadget`, and
 `define_gadget!` answers every export of the world from it:
@@ -82,7 +82,7 @@ Four of the items have their own sections:
 
 - `PREFIXES` is in [Prefix routing](/development/search/#prefix-routing).
 - `query` is in [Query mode](/development/search/#query-mode).
-- `stats` is in the [settings page](/development/frontend/settings-panels/#statistics).
+- `stats` is in the [settings page](/development/gadget-ui/settings-panels/#statistics).
 - `catalog` is in [Catalog mode](/development/search/#catalog-mode).
 
 `QueryRequest` holds `query` and `matched_prefix`, `StatsRequest` holds
@@ -257,7 +257,7 @@ What Torchsnap honours depends on where the call came from:
 | A settings page action | `show_message` (the action's failure), `rerun_query`, `report_problem`, `clear_problem`; `open_settings` does nothing |
 | `start`, a setting change, a timer | `rerun_query`, `report_problem`, `clear_problem` |
 | The message of a task | `rerun_query`, `report_problem`, `clear_problem`, and `dismiss` and `show_message` while the user action the task descends from is recent |
-| A view's call | See [What a view's calls may ask for](/development/frontend/views/#what-a-views-calls-may-ask-for). |
+| A view's call | See [What a view's calls may ask for](/development/gadget-ui/views/#what-a-views-calls-may-ask-for). |
 | `query` | none |
 
 `close_view`, `set_query`, `select` and `extension` are dropped at these
@@ -504,7 +504,7 @@ interface query {
 `describe` is called once after `enable` and returns the gadget's prefixes,
 which the SDK takes from `PREFIXES`. `answer` is called on every keystroke.
 Its `results` are the rows, `none` for no part in the list, and its `inline`
-is an [inline view](/development/frontend/inline-views/). The SDK builds both
+is an [inline view](/development/gadget-ui/inline-views/). The SDK builds both
 from the gadget's `QueryResponse`. A component without this export claims no
 prefix.
 
@@ -525,7 +525,7 @@ and its first tree, `update` gets every event that waited for the session and
 the host's state (the excerpt each list or grid shows and its selected item),
 and answers with the new tree, image bytes, effects and subscriptions. The SDK
 answers all four from the views in `define_gadget!`, as
-[Views](/development/frontend/views/) describes.
+[Views](/development/gadget-ui/views/) describes.
 
 ## What a gadget imports from its own package
 
@@ -574,4 +574,4 @@ and the gadget is turned off like one that [crashed](#crashes):
   still matches meanwhile.
 
 The limits of trees, lists and images are listed under
-[Gadget UI](/development/frontend/#limits).
+[Gadget UI](/development/gadget-ui/#limits).

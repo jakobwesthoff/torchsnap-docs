@@ -63,7 +63,7 @@ refresh = true
 | `choice` | `key`, `label`, `description`, `options = [{ value, label }]` |
 | `shortcut` | `shortcut` (the id of a [`[shortcuts]`](/development/manifest/#shortcuts) entry), `label`, `description` |
 | `stats` | `label`, `id`, `refresh` (shows a button that loads the rows again) |
-| `view` | `view` (the name of one of the gadget's [views](/development/frontend/views/)), `label` (a heading row above the view, none when left out) |
+| `view` | `view` (the name of one of the gadget's [views](/development/gadget-ui/views/)), `label` (a heading row above the view, none when left out) |
 | `action` | `label`, `description`, `id`, `button` (the button's caption, "Run" when left out), `style` (`normal` or `destructive`), `confirm` (a question asked before the action runs) |
 | `note` | `text`, `link = { label, url }` (`http` or `https`); the link shows in the accent colour, underlined, with an icon that leaves the window |
 
@@ -155,7 +155,7 @@ when the action arrives. The Dictionary's Import… button works this way.
 ## Statistics
 
 A `stats` item shows a display-only tree of
-[primitives](/development/frontend/). Its `id` names the block the gadget
+[primitives](/development/gadget-ui/). Its `id` names the block the gadget
 answers in `Gadget::stats(&self, request)`, where `request.item` is that id.
 The answer is a `StatsReply`, built row by row: each row is a label and a value
 the gadget formats as text. The SDK sends the rows as the kit's `facts`, laid
@@ -180,7 +180,7 @@ grid or scrolling `div`; Torchsnap refuses one that does.
 ## Views
 
 A `view` item shows the tree of one of the gadget's
-[views](/development/frontend/views/). The page opens a session for each `view`
+[views](/development/gadget-ui/views/). The page opens a session for each `view`
 item while it is shown and the gadget is on, and ends it when the page is left
 or the gadget is turned off. The view opens with an empty query and
 `OpenRequest::surface` set to `Surface::Settings`, beside the view the launcher

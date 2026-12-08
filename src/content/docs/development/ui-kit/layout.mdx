@@ -70,7 +70,7 @@ The kit has no row. A `div` lays its children out side by side until its `layout
 
 A column is as high as its content. To make it fill the height of the view, see [A spacer in a column](#a-spacer-in-a-column).
 
-Related: [Group](#group), [Scroll area](#scroll-area), [Other components](/development/frontend/views/#other-components) in the views page.
+Related: [Group](#group), [Scroll area](#scroll-area), [Other components](/development/gadget-ui/views/#other-components) in the views page.
 
 ## Group
 
@@ -130,7 +130,7 @@ Related: [Column](#column), [Dividers and spacer](#dividers-and-spacer), [Badge]
 
 ## Card
 
-`ui::card` frames one answer. It is as wide as the list and between `ui::MIN_CARD_HEIGHT` (56 points) and `ui::MAX_CARD_HEIGHT` (140 points) high, and it centres its child. The launcher draws an [inline view](/development/frontend/inline-views/) in the same card.
+`ui::card` frames one answer. It is as wide as the list and between `ui::MIN_CARD_HEIGHT` (56 points) and `ui::MAX_CARD_HEIGHT` (140 points) high, and it centres its child. The launcher draws an [inline view](/development/gadget-ui/inline-views/) in the same card.
 
 <Screenshot
   dark={cardDark}
@@ -169,7 +169,7 @@ fn conversion_answer() -> ui::Primitive<Msg> {
 
 `ui::card(child)` has one argument, the child. A child taller than the card keeps its start, and the card cuts its end. Inside an actionable, the card marks the selection as a [list entry](/development/ui-kit/collections/#list-and-list-entry) does.
 
-The tab group matters because a lone actionable never takes the search field's <kbd>Enter</kbd>. [Keyboard and focus](/development/frontend/keyboard/) explains tab stops.
+The tab group matters because a lone actionable never takes the search field's <kbd>Enter</kbd>. [Keyboard and focus](/development/gadget-ui/keyboard/) explains tab stops.
 
 Related: [Group](#group), [Facts](/development/ui-kit/facts/).
 
@@ -209,7 +209,7 @@ fn changelog(releases: Vec<ui::Primitive<Msg>>) -> ui::Primitive<Msg> {
 - `key`: keeps the area's scroll offset from tree to tree. A new key starts at the top.
 - `children`: the primitives to scroll, each as wide as the area.
 
-<kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll the area while the search field has focus once you mark it with `.scrolled_by_search_field()`. A view marks at most one area in each layer. [Other components](/development/frontend/views/#other-components) in the views page has the details.
+<kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll the area while the search field has focus once you mark it with `.scrolled_by_search_field()`. A view marks at most one area in each layer. [Other components](/development/gadget-ui/views/#other-components) in the views page has the details.
 
 Related: [Column](#column), [Long text](/development/ui-kit/text/#long-text), [List with detail](/development/ui-kit/collections/#list-with-detail).
 

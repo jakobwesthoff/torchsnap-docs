@@ -15,7 +15,7 @@ The `div` is the container primitive of the [UI Kit](/development/ui-kit/). It l
 
 The pictures on this page are examples. They show what a view can look like with the kit and were built for this reference. They are not features of Torchsnap or of its built-in gadgets.
 
-A `div` is `ui::primitives::DivProps`. You turn it into a node with `ui::Primitive::from`, as [Gadget UI](/development/frontend/#one-calling-convention) describes.
+A `div` is `ui::primitives::DivProps`. You turn it into a node with `ui::Primitive::from`, as [Gadget UI](/development/gadget-ui/#one-calling-convention) describes.
 
 ## Div as a flex container
 
@@ -167,7 +167,7 @@ A `ui::Size` is `Auto`, `Points(f32)` or `Fraction(f32)`. A `div` does not shrin
 
 `overflow` takes `Visible` (the default), `Hidden`, `Scroll` or `Auto` for `x` and for `y`. `Hidden` cuts the content at the edge. The cut is a rectangle and does not follow rounded corners.
 
-`Scroll` and `Auto` scroll the `div`, and `Scroll` always shows the scrollbar. A `div` that scrolls is a stop of <kbd>Tab</kbd>. [Keyboard and focus](/development/frontend/keyboard/#tab-stops) describes the stops.
+`Scroll` and `Auto` scroll the `div`, and `Scroll` always shows the scrollbar. A `div` that scrolls is a stop of <kbd>Tab</kbd>. [Keyboard and focus](/development/gadget-ui/keyboard/#tab-stops) describes the stops.
 
 A `look` has a `base` style and an optional style for each of `hover`, `selected`, `focused`, `pressed` and `disabled`. A style has `fill`, `border`, `border_sides`, `border_width` and `radius`. A state style sets only what it changes. The state comes from the nearest [actionable](/development/ui-kit/interaction/#actionable) above the `div`. `focus_ring` draws the focus ring around the `div` while that actionable has the focus.
 
@@ -180,9 +180,9 @@ Torchsnap refuses a tree with a `div` that breaks one of these rules:
 
 The values have bounds. A length is 0 to 4096 points, or a fraction from 0 to 1. `grow` and `shrink` are 0 or more, `aspect` is 0.25 to 4 and a border is 0 to 4 points wide.
 
-A container holds at most 256 children. A tree holds at most 2 000 nodes and goes 24 levels deep. [Limits](/development/frontend/#limits) in Gadget UI lists them all.
+A container holds at most 256 children. A tree holds at most 2 000 nodes and goes 24 levels deep. [Limits](/development/gadget-ui/#limits) in Gadget UI lists them all.
 
-Related: [Column](/development/ui-kit/layout/#column), [Dividers and spacer](/development/ui-kit/layout/#dividers-and-spacer), [Layout and look](/development/frontend/#layout-and-look) in Gadget UI.
+Related: [Column](/development/ui-kit/layout/#column), [Dividers and spacer](/development/ui-kit/layout/#dividers-and-spacer), [Layout and look](/development/gadget-ui/#layout-and-look) in Gadget UI.
 
 ## Div as a grid
 

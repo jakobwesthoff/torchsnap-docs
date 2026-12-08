@@ -131,7 +131,7 @@ fn agenda(rows: Vec<ui::Primitive<Msg>>, placeholder: ui::Primitive<Msg>) -> ui:
 | `reading` | Whether the rows are lines to read, such as code, and not items to choose. |
 | `active` | Whether the list takes the keys of the search field. |
 
-A view returns every row. For a list that fits, set `total` to the number of rows and `offset` to 0, as `ui::list` does. For a long list the SDK cuts the rows to the excerpt that Torchsnap asked for and sets `total` and `offset`. [Long lists](/development/frontend/views/#long-lists) in Views describes the excerpts and the `ui::RowSource` that builds only the rows an excerpt sends.
+A view returns every row. For a list that fits, set `total` to the number of rows and `offset` to 0, as `ui::list` does. For a long list the SDK cuts the rows to the excerpt that Torchsnap asked for and sets `total` and `offset`. [Long lists](/development/gadget-ui/views/#long-lists) in Views describes the excerpts and the `ui::RowSource` that builds only the rows an excerpt sends.
 
 `scroll_x` makes the rows keep the whole width of their content. The list is as wide as the widest row it has drawn so far. `reading` makes the list scroll by pixels, and the list is never the stop that takes the keys of the search field. The kit's [long text](/development/ui-kit/text/#long-text) and [code](/development/ui-kit/text/#code) without wrapping set both.
 
@@ -260,6 +260,6 @@ A grid has these limits:
 - A grid is at most 2^24 (16 777 216) points high. Each cell counts as `2 × min_cell_width / aspect` points, since a column is narrower than twice the minimum width.
 - A grid draws no cell in a `div` of width 0.
 
-A cell is an actionable at its root, as a row is. The grid takes all four arrow keys while it has more than one column. Torchsnap draws nothing under a grid, so a view that names the selected cell draws that line itself. [Grids](/development/frontend/views/#grids) in Views shows how.
+A cell is an actionable at its root, as a row is. The grid takes all four arrow keys while it has more than one column. Torchsnap draws nothing under a grid, so a view that names the selected cell draws that line itself. [Grids](/development/gadget-ui/views/#grids) in Views shows how.
 
 Related: [Grid](/development/ui-kit/collections/#grid), [Placeholders](/development/ui-kit/collections/#placeholders), [Div as a grid](/development/ui-kit/div/#div-as-a-grid) for a few tiles in a fixed number of columns.

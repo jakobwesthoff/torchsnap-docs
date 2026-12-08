@@ -49,7 +49,7 @@ Exports are interfaces the gadget implements and the host calls into. Only
 | [`lifecycle`](/development/interfaces/exports/#lifecycle) | Torchsnap calls it to turn the gadget on and off. |
 | [`gadget-events`](/development/interfaces/exports/#gadget-events) | Torchsnap calls it with every event that is not a query, and for the settings page statistics. |
 | [`query`](/development/interfaces/exports/#query) | The gadget names its prefixes and answers each keystroke. |
-| [`ui`](/development/interfaces/exports/#ui) | The gadget describes and runs its [views](/development/frontend/views/). |
+| [`ui`](/development/interfaces/exports/#ui) | The gadget describes and runs its [views](/development/gadget-ui/views/). |
 
 ### Imports
 
@@ -103,15 +103,15 @@ its own screens. The SDK's UI kit has the components to build them: lists,
 grids, a list with a detail pane, buttons, dialogs and more. Three parts of
 Torchsnap take such a tree:
 
-- a [view](/development/frontend/views/) in place of the result list, like the
+- a [view](/development/gadget-ui/views/) in place of the result list, like the
   [Emoji Picker](/start/gadgets/emoji-picker/)'s grid;
-- an [inline view](/development/frontend/inline-views/) above the results, like
+- an [inline view](/development/gadget-ui/inline-views/) above the results, like
   the [Calculator](/start/gadgets/calculator/)'s answer;
-- the statistics of a [settings page](/development/frontend/settings-panels/),
+- the statistics of a [settings page](/development/gadget-ui/settings-panels/),
   which Torchsnap draws from the manifest.
 
 There is no separate frontend: no React, no TypeScript and no `frontend/`
-folder. The [Gadget UI](/development/frontend/) section covers all of it.
+folder. The [Gadget UI](/development/gadget-ui/) section covers all of it.
 
 ## The template gadget
 
@@ -122,7 +122,7 @@ starting point for new gadgets. It has a
 [prefix](/development/search/#prefix-routing), actions, a
 [task](/development/interfaces/exports/#work-that-takes-time) that waits for
 the user to stop typing, [settings](/development/interfaces/imports/#settings),
-a [settings page](/development/frontend/settings-panels/) with a statistics
+a [settings page](/development/gadget-ui/settings-panels/) with a statistics
 block, [SQLite storage](/development/interfaces/imports/#sql-storage), a
 [timer](/development/interfaces/exports/#timers), and tests that run on
 the host target. Copy it, rename the gadget ID, and start from there.
@@ -148,6 +148,6 @@ the host target. Copy it, rename the gadget ID, and start from there.
   <LinkCard
     title="Gadget UI"
     description="Views, inline views and settings pages from layout primitives."
-    href="/development/frontend/"
+    href="/development/gadget-ui/"
   />
 </CardGrid>

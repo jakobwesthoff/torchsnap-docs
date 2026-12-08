@@ -161,7 +161,7 @@ let greeting: String = settings::get_or_else("greeting", || "Hello".to_owned());
 ```
 
 A gadget cannot write its settings: the user changes them on the gadget's
-[settings page](/development/frontend/settings-panels/). The gadget learns of a
+[settings page](/development/gadget-ui/settings-panels/). The gadget learns of a
 change through
 [`GadgetEvent::SettingChanged`](/development/interfaces/exports/#setting-changes).
 
@@ -362,7 +362,7 @@ relative ordering key and no magnitude. Items with a score of zero are left
 out. A key that starts with `view:<name>:` belongs to the view `name`, so the
 prefix `view:` is reserved: Torchsnap records no result row whose key starts
 with it. A view whose items Torchsnap should record sets
-[`RECORD_FRECENCY`](/development/frontend/views/#the-view-trait). There is no
+[`RECORD_FRECENCY`](/development/gadget-ui/views/#the-view-trait). There is no
 function to record an item.
 
 <Aside type="note">
@@ -1023,7 +1023,7 @@ Cmd::task("pick", async {
   be opened.
 
 Ask when the user did something that calls for it, such as pressing a button on
-the gadget's [settings page](/development/frontend/settings-panels/): an
+the gadget's [settings page](/development/gadget-ui/settings-panels/): an
 `action` item whose `id` the gadget answers by starting the task.
 
 ### Example

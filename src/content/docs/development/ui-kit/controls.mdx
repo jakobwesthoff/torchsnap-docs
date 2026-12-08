@@ -27,7 +27,7 @@ The pictures on this page are examples. They show what a view can look like with
 
 ## Button
 
-`ui::button` is a button that runs an action on a click or on <kbd>Enter</kbd>. A button is an actionable, so it takes part in the view's [tab stops](/development/frontend/keyboard/).
+`ui::button` is a button that runs an action on a click or on <kbd>Enter</kbd>. A button is an actionable, so it takes part in the view's [tab stops](/development/gadget-ui/keyboard/).
 
 <Screenshot
   dark={buttonDark}
@@ -84,7 +84,7 @@ fn export_buttons() -> ui::Primitive<Msg> {
 
 `Filled(Scale::Accent)` is the one action a view suggests. `Filled(Scale::Danger)` is an action that cannot be undone.
 
-Related: [Dialog](#dialog), [Keyboard and focus](/development/frontend/keyboard/).
+Related: [Dialog](#dialog), [Keyboard and focus](/development/gadget-ui/keyboard/).
 
 ## Badge
 
@@ -125,7 +125,7 @@ fn degraded() -> ui::Primitive<Msg> {
 
 A badge is `ui::BADGE_HEIGHT` (20 points) high. In a selected row its fill is one step stronger, so it stays readable on the selection.
 
-Related: [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Group](/development/ui-kit/layout/#group), [Colours](/development/frontend/#colours).
+Related: [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Group](/development/ui-kit/layout/#group), [Colours](/development/gadget-ui/#colours).
 
 ## Progress
 
@@ -280,9 +280,9 @@ fn ask_to_delete(notes: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
 - `message`: an optional `ui::Block` under the title.
 - `cancel`: an optional `ui::DialogAction`. <kbd>Escape</kbd> sends its message. Without it the dialog only informs, and <kbd>Escape</kbd> sends the confirm message.
 
-A tree holds one dialog. The views page describes the keys and the launcher's own use of it under [Dialogs](/development/frontend/views/#dialogs).
+A tree holds one dialog. The views page describes the keys and the launcher's own use of it under [Dialogs](/development/gadget-ui/views/#dialogs).
 
-Related: [Button](#button), [Keyboard and focus](/development/frontend/keyboard/).
+Related: [Button](#button), [Keyboard and focus](/development/gadget-ui/keyboard/).
 
 ## Status line
 

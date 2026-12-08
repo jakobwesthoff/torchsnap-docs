@@ -12,7 +12,7 @@ the result list. The [Emoji Picker](/start/gadgets/emoji-picker/)'s grid behind
 `:` is a view, and so is the
 [Clipboard](/start/gadgets/clipboard-manager/)'s history with its
 detail pane. A view builds its screen as a tree of primitives, mostly from the
-kit's components, as [Gadget UI](/development/frontend/) describes.
+kit's components, as [Gadget UI](/development/gadget-ui/) describes.
 
 Each open view is a session. The gadget keeps one model per session, and
 Torchsnap calls that model with the session's events. A gadget has at most 8
@@ -190,7 +190,7 @@ sections. `key` names the list and keeps its scroll offset from tree to tree,
 [`ui::RowSource`](#long-lists). `size` sets the height of every row,
 `sections` puts headers above rows, and `active` makes the list the stop that
 takes the search field's keys (see
-[Keyboard and focus](/development/frontend/keyboard/)).
+[Keyboard and focus](/development/gadget-ui/keyboard/)).
 
 A row is any tree, usually a `ui::list_entry`. A notes view that lists pinned
 notes under a section of their own, and shows an empty state while there are
@@ -277,7 +277,7 @@ fn row(note: &Note) -> ui::Primitive<Msg> {
   `highlights` must be strictly ascending, or Torchsnap refuses the tree.
 - `query_preview` is an optional line the search field shows while the user has
   the entry selected, such as a history row's expression (see
-  [Keyboard and focus](/development/frontend/keyboard/)).
+  [Keyboard and focus](/development/gadget-ui/keyboard/)).
 - A `ui::primitives::Section` gives a section's title and the index of its
   first row in the whole list. Each section takes a header `ui::SECTION_HEIGHT`
   (28) points high above its first row.
@@ -619,7 +619,7 @@ starts at its top.
   the regular size. `kind` (`Quiet`, `Outline` or `Filled(scale)`, where `Filled(Accent)` is
   the one action a view suggests and `Filled(Danger)` one that cannot be
   undone), `size`, `icon` and `disabled` change it. Buttons and tab
-  groups are covered in [Keyboard and focus](/development/frontend/keyboard/).
+  groups are covered in [Keyboard and focus](/development/gadget-ui/keyboard/).
 
 ## Dialogs
 

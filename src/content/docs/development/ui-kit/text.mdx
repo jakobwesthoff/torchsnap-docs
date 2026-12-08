@@ -60,17 +60,17 @@ fn done_this_week() -> ui::Primitive<Msg> {
 
 `ui::primitives::TextProps` has these main fields:
 
-- `text`: a `ui::Block`. [Gadget UI](/development/frontend/#text) lists the rules for text.
+- `text`: a `ui::Block`. [Gadget UI](/development/gadget-ui/#text) lists the rules for text.
 - `size`: `TwoXs` (10 px), `Xs`, `Sm`, `Md`, `Base` (14 px, the default), `Lg`, `Xl`, `TwoXl` or `ThreeXl` (28 px).
 - `weight`: `Regular` (the default), `Medium` or `Semibold`.
 - `family`: `Sans` (the default) or `Mono`.
-- `color`: a `ui::tokens::Color`. [Gadget UI](/development/frontend/#colours) describes the kinds.
+- `color`: a `ui::tokens::Color`. [Gadget UI](/development/gadget-ui/#colours) describes the kinds.
 - `max_lines`: the most lines the text takes. The last one ends in an ellipsis.
 - `wrap`: whether the text breaks into lines at its width. It starts as `true`.
 - `align`: `Start` (the default), `Center` or `End`.
 - `highlights`: UTF-16 offsets to draw highlighted, strictly ascending.
 
-Related: [Long text](#long-text), [Time](#time), [Layout and look](/development/frontend/#layout-and-look) in Gadget UI.
+Related: [Long text](#long-text), [Time](#time), [Layout and look](/development/gadget-ui/#layout-and-look) in Gadget UI.
 
 ## Long text
 
@@ -108,7 +108,7 @@ fn file_text(lines: Vec<String>) -> ui::Primitive<Msg> {
 }
 ```
 
-`from_lines` also takes a `ui::RowSource`, which builds only the lines the view asks for. The views page describes it under [Long lists](/development/frontend/views/#long-lists).
+`from_lines` also takes a `ui::RowSource`, which builds only the lines the view asks for. The views page describes it under [Long lists](/development/gadget-ui/views/#long-lists).
 
 A long text does not wrap, and each line scrolls sideways. The lines are read, not chosen, so the search field's arrows and <kbd>Enter</kbd> pass by them.
 
@@ -171,7 +171,7 @@ fn release_notes() -> ui::Primitive<Msg> {
 
 Torchsnap draws headings, paragraphs, nested lists, code blocks, bold, italic, inline code and links. It drops raw HTML and images. A link keeps its target only when it is an `http` or `https` URL.
 
-A link opens only when the gadget's [`[permissions.opener]`](/development/manifest/#opener) allows its scheme. A link is a stop of <kbd>Tab</kbd>, except inside an actionable and in a row or cell of a list or grid, where it is clicked only. The views page has the rules under [Other components](/development/frontend/views/#other-components).
+A link opens only when the gadget's [`[permissions.opener]`](/development/manifest/#opener) allows its scheme. A link is a stop of <kbd>Tab</kbd>, except inside an actionable and in a row or cell of a list or grid, where it is clicked only. The views page has the rules under [Other components](/development/gadget-ui/views/#other-components).
 
 Related: [Text](#text), [Code](#code).
 

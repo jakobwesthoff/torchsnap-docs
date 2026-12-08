@@ -147,7 +147,7 @@ export default defineConfig({
               label: "Gadget UI",
               description:
                 "views, inline views and settings pages built from layout primitives, and their keyboard rules",
-              paths: ["development/frontend/**"],
+              paths: ["development/gadget-ui/**"],
             },
             {
               label: "Packaging",
@@ -214,11 +214,11 @@ export default defineConfig({
             {
               label: "Gadget UI",
               items: [
-                "development/frontend",
-                "development/frontend/views",
-                "development/frontend/inline-views",
-                "development/frontend/settings-panels",
-                "development/frontend/keyboard",
+                "development/gadget-ui",
+                "development/gadget-ui/views",
+                "development/gadget-ui/inline-views",
+                "development/gadget-ui/settings-panels",
+                "development/gadget-ui/keyboard",
               ],
             },
             {

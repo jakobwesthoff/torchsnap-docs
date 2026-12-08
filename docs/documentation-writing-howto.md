@@ -13,7 +13,7 @@ src/
       gadgets/            Gadget sub-pages
     development/          "Development" section
       interfaces/         Interface sub-pages
-      frontend/           Frontend sub-pages
+      gadget-ui/          Gadget UI sub-pages
     control-api/          "Control API" section
   pages/                  Non-docs pages (landing, impressum)
 todos/                    Outstanding work items

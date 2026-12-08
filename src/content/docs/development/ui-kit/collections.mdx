@@ -78,7 +78,7 @@ fn file_search(files: &[File]) -> ui::Primitive<Msg> {
 - `title_highlights` and `subtitle_highlights`: UTF-16 offsets to draw highlighted, such as the matches of the query.
 - `query_preview`: a line the search field shows while the entry is selected.
 
-The views page covers lists in depth: [Lists](/development/frontend/views/#lists), [Rows and list entries](/development/frontend/views/#rows-and-list-entries), [Filtering a list](/development/frontend/views/#filtering-a-list) and [Long lists](/development/frontend/views/#long-lists).
+The views page covers lists in depth: [Lists](/development/gadget-ui/views/#lists), [Rows and list entries](/development/gadget-ui/views/#rows-and-list-entries), [Filtering a list](/development/gadget-ui/views/#filtering-a-list) and [Long lists](/development/gadget-ui/views/#long-lists).
 
 Related: [Sections](#sections), [List with detail](#list-with-detail), [Badge](/development/ui-kit/controls/#badge), [Empty state](/development/ui-kit/controls/#empty-state).
 
@@ -131,7 +131,7 @@ fn clipboard_history(clips: &[Clip], selected: &Clip) -> ui::Primitive<Msg> {
 
 The pane adds no padding and clips. You lay the detail out yourself. `ui::DETAIL_PADDING` (16 points) is the room between the detail's content and the pane's edges in the clipboard history. A detail that fills the height of the pane sets `sizing.grow` to 1 and `sizing.min.height` to 0. A scroll area does both.
 
-The search field scrolls the detail only if you mark its scrolling `div` with `.scrolled_by_search_field()`, as the example does. The views page describes the pane under [A detail beside the list](/development/frontend/views/#a-detail-beside-the-list).
+The search field scrolls the detail only if you mark its scrolling `div` with `.scrolled_by_search_field()`, as the example does. The views page describes the pane under [A detail beside the list](/development/gadget-ui/views/#a-detail-beside-the-list).
 
 Related: [List and list entry](#list-and-list-entry), [Facts](/development/ui-kit/facts/), [Scroll area](/development/ui-kit/layout/#scroll-area).
 
@@ -184,7 +184,7 @@ fn emoji_grid(emoji: &[Emoji]) -> ui::Primitive<Msg> {
 - `cells`: a `Vec` of cells, or a `ui::RowSource`.
 - `active`: as for a list.
 
-A grid has no sections. A cell is any tree, and an actionable at its root makes it an entry to pick. Torchsnap draws nothing under a grid, so a view that names the selected cell draws that line itself, as the picture does. The views page shows how under [Grids](/development/frontend/views/#grids).
+A grid has no sections. A cell is any tree, and an actionable at its root makes it an entry to pick. Torchsnap draws nothing under a grid, so a view that names the selected cell draws that line itself, as the picture does. The views page shows how under [Grids](/development/gadget-ui/views/#grids).
 
 Related: [List and list entry](#list-and-list-entry), [Placeholders](#placeholders).
 

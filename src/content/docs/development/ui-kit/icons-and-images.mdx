@@ -54,7 +54,7 @@ fn icons() -> Vec<ui::Primitive<Msg>> {
 
 - `icon`: an `Icon`. The sizes and the values are below.
 - `size`: `IconSize::Sm` (16 px), `Md` (20 px, the default), `Lg` (28 px) or `Xl` (36 px).
-- `color`: a `ui::tokens::Color`, `Color::Text` by default. It colours a Heroicons icon. [Gadget UI](/development/frontend/#colours) describes the kinds.
+- `color`: a `ui::tokens::Color`, `Color::Text` by default. It colours a Heroicons icon. [Gadget UI](/development/gadget-ui/#colours) describes the kinds.
 - `color_in`: a colour for each state of the nearest [actionable](/development/ui-kit/interaction/#actionable) above, as a `ui::tokens::States<Color>`.
 - `label`: what a screen reader says for the icon. Without one the icon is decorative and a screen reader skips it.
 
@@ -141,7 +141,7 @@ While a picture is on its way, the box shows the placeholder fill, which pulses 
 
 The Heroicon `photo` then shows in the middle of the box in the muted text colour. It is two fifths of the box's height and 48 points at most, and it shows only in a box at least 48 points wide and high.
 
-A key's picture is the newest bytes the view sent under it. Use a new key for each picture, as a key whose picture changes is decoded again. [Images](/development/frontend/views/#images) in Views has the rest.
+A key's picture is the newest bytes the view sent under it. Use a new key for each picture, as a key whose picture changes is decoded again. [Images](/development/gadget-ui/views/#images) in Views has the rest.
 
 A gadget's pictures have these limits:
 
@@ -153,6 +153,6 @@ A gadget's pictures have these limits:
 | Decoding per gadget | 32 million pixels a second. A picture past that waits for the next second. |
 | Images one tree names | 256. A tree with more is refused. |
 
-An `alt` text is not blank. [Images](/development/frontend/views/#images) in Views lists the limits on the bytes Torchsnap keeps for a session.
+An `alt` text is not blank. [Images](/development/gadget-ui/views/#images) in Views lists the limits on the bytes Torchsnap keeps for a session.
 
 Related: [Icon](#icon), [Placeholders](/development/ui-kit/collections/#placeholders), [List with detail](/development/ui-kit/collections/#list-with-detail).

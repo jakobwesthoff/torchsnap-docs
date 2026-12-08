@@ -7,11 +7,11 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A [view](/development/frontend/views/) does not handle keys itself. Torchsnap
+A [view](/development/gadget-ui/views/) does not handle keys itself. Torchsnap
 reads the view's tree, decides from it where <kbd>Tab</kbd> stops and which
 stop takes the search field's keys, and runs the actions of the actionables.
 The gadget never sees a key press, only the
-[events](/development/frontend/views/#events) that follow from it.
+[events](/development/gadget-ui/views/#events) that follow from it.
 
 ## Actionables
 
@@ -152,7 +152,7 @@ the view while the search field has focus:
   [Clipboard](/start/gadgets/clipboard-manager/)'s detail scrolls in
   a marked one.
 - A view without one scrolls its first list of lines to read, such as
-  unwrapped [code](/development/frontend/views/#other-components). It moves by
+  unwrapped [code](/development/gadget-ui/views/#other-components). It moves by
   half its height, as a scrolling `div` does.
 
 The footer names <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd>
@@ -173,7 +173,7 @@ nothing.
 
 ## Overlays
 
-A [dialog](/development/frontend/views/#dialogs) sits on the view's level,
+A [dialog](/development/gadget-ui/views/#dialogs) sits on the view's level,
 one at a time. While it shows, <kbd>Tab</kbd> and the search field reach only
 its stops, and the card behind it is hidden from assistive technology.
 <kbd>Escape</kbd> closes it and sends its dismiss message wherever the focus

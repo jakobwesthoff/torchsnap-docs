@@ -270,7 +270,7 @@ doesn't, with no further scoping. All default to `false`.
 | `website-metadata` | Look up website titles and favicons via [`website-metadata`](/development/interfaces/imports/#website-metadata). The cache is shared across all gadgets. |
 | `path-resolver` | Resolve substitution variables via [`path-resolver`](/development/interfaces/imports/#path-resolver). |
 | `app-icons` | Show the real icon of an installed application with the `AppIcon` [icon](/development/search/#icons). Without this flag, an entry with `AppIcon` is shown without an icon. |
-| `inline-view` | Answer a query with an [inline view](/development/frontend/inline-views/) above the results. Without this flag, the host drops the view with a warning. The install review lists it as "an answer above the results, without you asking for the gadget". |
+| `inline-view` | Answer a query with an [inline view](/development/gadget-ui/inline-views/) above the results. Without this flag, the host drops the view with a warning. The install review lists it as "an answer above the results, without you asking for the gadget". |
 
 A gadget's SQLite database is granted by its [`[storage.sql]`](#sql-storage)
 section, not by a permission. For example, a gadget that copies results to the
@@ -924,7 +924,7 @@ key = "history_enabled"
 label = "Save calculation history"
 ```
 
-[Settings pages](/development/frontend/settings-panels/) lists every item type
+[Settings pages](/development/gadget-ui/settings-panels/) lists every item type
 with its fields, the rules the host checks, and how a gadget answers the
 page's statistics and actions.
 
@@ -933,7 +933,7 @@ page's statistics and actions.
   `[frontend.settings]` tables have no effect: the host reads none of the files
   they name and warns about the `frontend` key in the gadget's console. Delete
   them. A gadget's views and inline views are built in its Rust code, as
-  [Gadget UI](/development/frontend/) describes.
+  [Gadget UI](/development/gadget-ui/) describes.
 </Aside>
 
 ## Shortcuts
@@ -962,6 +962,6 @@ open-clipboard = { label = "Open Clipboard History", default = "CmdOrCtrl+Shift+
 When the user presses the combination, the gadget's `update` gets
 `GadgetEvent::Shortcut(id)`. No launcher is open then: `Cmd::open_settings()`
 opens the gadget's section in Settings, and `Cmd::open_view(..)` shows the
-launcher on one of the gadget's [views](/development/frontend/views/). A
+launcher on one of the gadget's [views](/development/gadget-ui/views/). A
 `shortcut` item on the [settings page](#settings-page) lets the user change the
 combination.

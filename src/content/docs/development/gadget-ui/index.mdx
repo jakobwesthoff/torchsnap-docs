@@ -16,9 +16,9 @@ Three parts of Torchsnap take such a tree:
 
 | Root | What it is | Where it shows |
 |---|---|---|
-| [View](/development/frontend/views/) | A screen of the gadget's own, with lists, grids, buttons and dialogs. | In the launcher, in place of the result list. |
-| [Inline view](/development/frontend/inline-views/) | One framed answer, display only, such as the Calculator's value of `2+2`. | In the launcher, above the search results. |
-| [Settings statistics](/development/frontend/settings-panels/#statistics) | A display-only tree, built with the kit's `facts`. | In a statistics block of the gadget's settings page. |
+| [View](/development/gadget-ui/views/) | A screen of the gadget's own, with lists, grids, buttons and dialogs. | In the launcher, in place of the result list. |
+| [Inline view](/development/gadget-ui/inline-views/) | One framed answer, display only, such as the Calculator's value of `2+2`. | In the launcher, above the search results. |
+| [Settings statistics](/development/gadget-ui/settings-panels/#statistics) | A display-only tree, built with the kit's `facts`. | In a statistics block of the gadget's settings page. |
 
 Search results and catalog entries are not trees of primitives. They are rows
 of data (title, subtitle, icon, keywords and actions) that the launcher draws
@@ -238,7 +238,7 @@ inline view costs the gadget none of its result rows.
 | Limit | Value |
 |---|---|
 | Nodes in one tree | 2 000 |
-| Text in one tree | 512 KiB, every string of every node together. A [long text as lines](/development/frontend/views/#other-components) is cut to the excerpt in view first, so its whole text has no bound |
+| Text in one tree | 512 KiB, every string of every node together. A [long text as lines](/development/gadget-ui/views/#other-components) is cut to the excerpt in view first, so its whole text has no bound |
 | Depth of a tree | 24 levels |
 | Children of one container | 256 |
 | A key | 1 to 128 bytes |
@@ -257,7 +257,7 @@ inline view costs the gadget none of its result rows.
 | Scroll areas that <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> scroll | One per view |
 
 A list or grid with more rows than it sends at once is no problem: the SDK
-cuts it into excerpts, as [Long lists](/development/frontend/views/#long-lists)
+cuts it into excerpts, as [Long lists](/development/gadget-ui/views/#long-lists)
 describes. The height limit allows 1 048 576 rows of 16 points, or 299 593
 rows of 56 points, the height of a list entry with one line of subtitle.
 
@@ -267,7 +267,7 @@ rows of 56 points, the height of a list entry with one line of subtitle.
   <LinkCard
     title="Views"
     description="Screens of a gadget's own in place of the result list."
-    href="/development/frontend/views/"
+    href="/development/gadget-ui/views/"
   />
   <LinkCard
     title="UI kit"
@@ -277,16 +277,16 @@ rows of 56 points, the height of a list entry with one line of subtitle.
   <LinkCard
     title="Inline views"
     description="One framed answer above the search results."
-    href="/development/frontend/inline-views/"
+    href="/development/gadget-ui/inline-views/"
   />
   <LinkCard
     title="Settings pages"
     description="The settings page Torchsnap draws from the manifest."
-    href="/development/frontend/settings-panels/"
+    href="/development/gadget-ui/settings-panels/"
   />
   <LinkCard
     title="Keyboard and focus"
     description="Tab stops, the search field's keys and the slot keys in a view."
-    href="/development/frontend/keyboard/"
+    href="/development/gadget-ui/keyboard/"
   />
 </CardGrid>
