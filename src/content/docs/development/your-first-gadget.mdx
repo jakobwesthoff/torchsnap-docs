@@ -336,10 +336,31 @@ The drivers fail the test where Torchsnap would refuse the call:
 ### The fakes
 
 `Fakes::current()` reads what the gadget did and sets what Torchsnap answers.
-It covers the clipboard, the opener, settings, frecency, files and assets, the
-platform, HTTP, website metadata, logging and SQL. A test reads
-`Fakes::current().clipboard_writes()` as the one above does, and a test of a
-gadget with an HTTP call answers the request with `answer_http`.
+A test reads `Fakes::current().clipboard_writes()` as the one above does.
+
+These methods set what Torchsnap answers:
+
+- `set_setting(key, json)`: a setting's value, as JSON text.
+- `put_file(path, bytes)` and `put_asset(path, bytes)`: a file the gadget may
+  read, and a file of its package.
+- `set_platform(os, arch)` and `set_path_variable(name, value)`: the platform
+  and what a path variable resolves to.
+- `set_website(domain, metadata)` and `set_frecency(enabled, items)`: the
+  website metadata and the frecency records Torchsnap holds.
+- `fail_next_sql(error)`, `fail_sql_after(passes, error)` and
+  `fail_connection(error)`: SQL that fails, such as a full disk.
+- `fail_clipboard(true)` and `fail_opener(true)`: a clipboard or opener that
+  fails.
+- `refuse_next_start(kind, error)`: Torchsnap refuses the next request of a
+  kind.
+- `advance_clock(duration)` and `set_log_level(level)`: the monotonic clock
+  and the lowest log level Torchsnap takes.
+
+These read what the gadget did: `clipboard_writes()`, `opened()`,
+`http_requests()`, `http_urls()`, `take_logs()`, `published_catalogs()` and
+`notified()`. What the gadget reads in `start`, such as a setting or a file,
+goes into the fakes before the start: `testing::start_with` hands its closure
+the fakes.
 
 The fakes follow the manifest. A scheme, an origin or a path the manifest does
 not grant is refused, as Torchsnap refuses it. SQL runs on an in-memory SQLite
@@ -352,6 +373,60 @@ fakes belongs to the test's thread, and `testing::start` begins a fresh one.
   limit. The [limits](/development/interfaces/exports/#limits) of each call
   are on the exports page.
 </Aside>
+
+### Answering an HTTP request
+
+A gadget that fetches something starts the request in a task, and the test
+answers it. The [Bangs](/start/gadgets/bangs/) gadget starts with the bangs of
+its package and downloads newer ones at the start:
+
+```rust
+use torchsnap_gadget_sdk::testing::{self, Fakes, http_ok};
+
+const NETWORK_URL: &str = "https://duckduckgo.com/bang.js";
+
+#[test]
+fn the_network_answer_replaces_the_bundled_bangs() {
+    let mut gadget = testing::start_with::<BangsPlugin>(|fakes| {
+        fakes.put_asset(BUNDLED_BANG_PATH, BANGS.as_bytes())
+    })
+    .expect("bangs starts");
+    assert_eq!(Fakes::current().http_urls(), [NETWORK_URL]);
+
+    let cmd = testing::answer_http(&mut gadget, NETWORK_URL, http_ok(NETWORK_BANGS));
+
+    assert!(cmd.effects().is_empty());
+    assert_eq!(testing::query(&gadget, "!x rust").0.rows().len(), 1);
+}
+```
+
+`BANGS` and `NETWORK_BANGS` are two short bang lists in the test file, and only
+the second has a bang `!x`. `answer_http` finds the pending request by its URL,
+or by its position among the pending HTTP requests, and runs the task that
+waited for it. `http_ok(body)` is a response with status 200. An
+`Err(http::HttpError::TimedOut)` in its place tests a failed download.
+
+### A failing SQL statement
+
+`fail_next_sql` makes the gadget's next statement fail with an error such as
+`Full`, which a test cannot make SQLite give. The template's heartbeat timer
+writes a row and logs an error when the write fails:
+
+```rust
+#[test]
+fn a_heartbeat_that_cannot_write_logs_an_error() {
+    let mut gadget = testing::start::<TemplatePlugin>().expect("the template starts");
+    Fakes::current().fail_next_sql(sql_storage::SqlError::Full);
+
+    let _ = testing::tick(&mut gadget, "heartbeat");
+
+    let logs = Fakes::current().take_logs();
+    assert!(logs.iter().any(|record| record.message.contains("could not record its row")));
+}
+```
+
+`fail_sql_after(passes, error)` lets `passes` statements through first, so a
+later statement fails, such as one inside a transaction.
 
 ## Building
 
@@ -400,6 +475,11 @@ The app reads the gadgets when it starts. After a change, rebuild with
 ## Next steps
 
 <CardGrid>
+  <LinkCard
+    title="A complete view"
+    description="Give the Quotes gadget a view of its own, step by step."
+    href="/development/gadget-ui/a-complete-view/"
+  />
   <LinkCard
     title="Search"
     description="Query mode, prefixes, actions and slots."

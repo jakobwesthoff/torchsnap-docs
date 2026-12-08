@@ -251,6 +251,66 @@ state the next show starts from: the kept query and nothing else. `snapshot`
 returns error code `-1` until the launcher is ready, and `-4` when Torchsnap's
 main thread does not answer within two seconds.
 
+## `view.trace`
+
+Report the steps a gadget view's round trip passed through, so a script can
+measure what each step of a keystroke costs. Torchsnap stamps each step on one
+monotonic clock and keeps the newest 512. A script reads the steps it has not
+seen yet with a cursor.
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `since` | number | no | The `seq` of the newest step the script has seen. Without it, the answer holds every step kept. |
+
+The answer has three fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `events` | array | The steps after `since`, oldest first. |
+| `next` | number | The `since` for the next call: the `seq` of the newest step recorded. |
+| `dropped` | number | How many steps after `since` were pushed out before this call could return them. |
+
+Each step has `seq` (its place among all steps, from 1), `at_us`
+(microseconds since the first step) and `step`, one of these:
+
+| Step | When |
+|---|---|
+| `text_changed` | The search field's text changed, from a key or from `query`. |
+| `open_sent` | The launcher asked the gadget to open the view. |
+| `query_sent` | The launcher handed a query to the open view. |
+| `lane_replied` | The gadget's answer left the gadget, before the launcher saw it. |
+| `tree_received` | The launcher took the tree of an update. |
+| `panel_started` | The launcher started to build a frame that shows a view. |
+| `prepainted` | Every element of the view's tree is laid out in a frame, before it is painted. |
+| `excerpt_asked` | The launcher asked the gadget for an excerpt of a long list or grid. |
+
+A step carries further fields only where they apply: `version` (the tree's
+version), `query` (the query text), `total` and `sent` (the items of the
+tree's first list or grid in all, and those that came with the tree), and
+`first` and `count` (the excerpt asked for).
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"view.trace","params":{"since":5}}' \
+  | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {
+  "events": [
+    {"seq": 8, "at_us": 800, "step": "query_sent", "query": ":kiss"},
+    {"seq": 9, "at_us": 900, "step": "tree_received",
+     "version": 3, "total": 120, "sent": 48}
+  ],
+  "next": 9, "dropped": 2
+}}
+```
+
+A `since` that is not a non-negative integer, or one past the newest step,
+returns error code `-1`. A cursor from an earlier run of Torchsnap can be
+past the newest step. Leave `since` out to read from the start.
+
 ## `window.open`
 
 Open a window, or bring it forward when it is open.

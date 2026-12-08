@@ -46,6 +46,29 @@ Four pages cover the primitives that no group above has. `text`, `markdown` and 
 | `virtual_list` | A list that draws only the rows in view. | [Virtual list](/development/ui-kit/virtual-collections/#virtual-list) |
 | `virtual_grid` | A grid that draws only the cells in view. | [Virtual grid](/development/ui-kit/virtual-collections/#virtual-grid) |
 
+## Where each building block is allowed
+
+A tree goes to one of four places: a [view](/development/gadget-ui/views/) in
+the launcher, an [inline view](/development/gadget-ui/inline-views/) above the
+results, the statistics of a [settings page](/development/gadget-ui/settings-panels/#statistics),
+or a [view on a settings page](/development/gadget-ui/settings-panels/#views).
+Torchsnap refuses a tree that holds a building block its place does not allow.
+A gadget does not build the statistics tree itself: the SDK builds it as facts
+from the rows of a `StatsReply`.
+
+| Building block | Launcher view | Inline view | Statistics | Settings view |
+|---|---|---|---|---|
+| Column, group, card, dividers, spacer, a `div` that does not scroll | yes | yes | no | yes |
+| Text, time, markdown, icon, wrapped code, badge, status line, progress, spinner, placeholders, empty state without actions, `animate` | yes | yes | no | yes |
+| Facts | yes | yes | yes | yes |
+| Image | yes | files of the package only | no | not loaded |
+| Button, empty state with actions, `actionable`, `tabgroup` | yes | no | no | yes |
+| List, list with detail, grid, long text, unwrapped code, `virtual_list`, `virtual_grid` | yes | no | no | no |
+| Scroll area, a `div` that scrolls | yes | no | no | no |
+| Dialog, `overlay` | yes | no | no | no |
+
+A markdown link in an inline view shows as text and opens nothing.
+
 ## Reading the examples
 
 Each building block and each primitive has a heading, a picture in light and dark, an example, a list of its main options and links to related blocks.

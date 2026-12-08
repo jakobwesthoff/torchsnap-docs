@@ -278,6 +278,62 @@ fn loading_inbox(list: ui::List<Msg>) -> ui::Primitive<Msg> {
 }
 ```
 
+A list whose rows arrive in pages ends in a placeholder entry while the next page is on its way:
+
+```rust
+fn tracks(found: &[Track], more_coming: bool) -> ui::Primitive<Msg> {
+    let mut rows: Vec<_> = found.iter().map(track_row).collect();
+    if more_coming {
+        rows.push(ui::placeholder_entry(ui::EntrySize::Single));
+    }
+    ui::list(ui::List::new("tracks", "Tracks", rows))
+}
+```
+
+A grid of photos shows a placeholder cell for each photo whose thumbnail has not loaded:
+
+```rust
+fn photos(photos: &[Photo]) -> ui::Primitive<Msg> {
+    let cells: Vec<_> = photos
+        .iter()
+        .map(|photo| match &photo.thumbnail {
+            Some(key) => thumbnail_cell(photo, key),
+            None => ui::placeholder_cell(),
+        })
+        .collect();
+    ui::grid(ui::Grid::new("photos", "Photos", 96.0, 1.0, cells))
+}
+```
+
+A placeholder block takes the size of the `div` around it, such as the box of an album cover that is still loading:
+
+```rust
+use ui::primitives::{Alt, DivProps, ImageProps, ImageSource, Sizing};
+use ui::tokens::ImageFit;
+
+fn cover(key: Option<&str>) -> ui::Primitive<Msg> {
+    let inside = match key {
+        Some(key) => ui::Primitive::from(ImageProps {
+            source: ImageSource::Key(key.into()),
+            alt: Alt::Decorative,
+            fit: ImageFit::Cover,
+        }),
+        None => ui::placeholder_block(),
+    };
+    ui::Primitive::from(DivProps {
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Points(96.0),
+                height: ui::Size::Points(96.0),
+            },
+            ..Sizing::default()
+        },
+        children: vec![inside],
+        ..DivProps::default()
+    })
+}
+```
+
 The placeholders show after 150 ms. Under the system's Reduce Motion setting they stand still.
 
 Related: [List and list entry](#list-and-list-entry), [List with detail](#list-with-detail), [Grid](#grid), [Spinner](/development/ui-kit/controls/#spinner).

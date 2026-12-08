@@ -118,9 +118,14 @@ A view opens in one of two ways:
   `Cmd::open_view(ViewRequest::new::<NoteView>().argument(id))`.
   `.query(text)` sets the query the launcher opens with.
 
-`OpenRequest` holds `query`, the launcher's text after the prefix, and
-`argument`, the free text of the request that opened the view, such as an item
-id.
+`OpenRequest` holds three fields:
+
+- `query`: the launcher's text after the prefix.
+- `argument`: the free text of the request that opened the view, such as an
+  item id.
+- `surface`: where the view is shown, `Surface::Launcher` or
+  `Surface::Settings` for a view on the gadget's
+  [settings page](/development/gadget-ui/settings-panels/#views).
 
 Where <kbd>Escape</kbd> leads depends on how the view opened. A view an action
 opened goes back to the result list, with its query and the row the action ran
@@ -294,23 +299,10 @@ Moving the pointer over a row selects it, and a click runs its primary action.
 
 ### Filtering a list
 
-A view filters its list itself with `ui::Matcher`, the launcher's matcher with
-the configuration of the host's catalog. Searching and showing are two steps:
-
-- `matcher.rank(items, |item| matcher.score(&texts))` keeps the items the
-  closure scores, best first, as `ui::Hit { index, score }`. Items of equal
-  score keep their order. The closure may add a bonus of its own, or return
-  `None` for an item that never shows.
-- `matcher.score(&texts)` matches each of an item's texts on its own and takes
-  the best. When no text holds every word of the query, it matches the texts
-  joined by spaces, so the words may fall into different texts. It reads the
-  texts as you hand them over, borrowed, so a search over thousands of items
-  builds nothing.
-- `matcher.highlights(shown)` returns the UTF-16 offsets of the matched
-  letters in `shown`, the exact string a row draws, such as a cleaned
-  `ui::Line`. It is empty when `shown` alone does not hold every word. Call it
-  for the rows you build, also inside a `RowSource`: the matcher is
-  `Send + Sync`.
+A view filters its list itself with `ui::Matcher`, the matcher a gadget's
+search uses. [Ranking with the matcher](/development/search/#ranking-with-the-matcher)
+describes its methods and the query operators it understands. A notes view
+that filters its notes by title and excerpt:
 
 ```rust check=items
 fn filtered_rows(notes: &[Note], query: &str) -> Vec<ui::Primitive<Msg>> {
@@ -333,15 +325,11 @@ fn filtered_rows(notes: &[Note], query: &str) -> Vec<ui::Primitive<Msg>> {
 }
 ```
 
-A query of only spaces, or of a lone `^` or `!`, is blank
-(`matcher.is_blank()`): every text scores 0 and lights nothing, so the items
-keep the gadget's order. An empty result of a list that had items means the
-query left nothing, so the view can say "No matches". A list with sections
-ranks each section's range on its own. A gadget's search ranks its rows the
-same way, on the catalog's score scale, and answers with `.scored(hit.score)`.
-For a gadget that matches by itself, `ui::highlight::chars(text,
-char_indices)` and `ui::highlight::range(text, byte_range)` turn char indices
-or a byte range into the UTF-16 offsets that highlights take.
+For a blank query every note scores 0, so the notes keep the gadget's order.
+An empty result of a list that had items means the query left nothing, so the
+view can say "No matches". A list with sections ranks each section's range on
+its own. The matcher is `Send + Sync`, so a `RowSource` can call `highlights`
+for the rows it builds.
 
 ## Long lists
 
@@ -727,11 +715,28 @@ methods:
 | `run_slot(key, slot)` | Runs the action in `slot` of the actionable keyed `key`. A disabled actionable runs nothing. |
 | `select(key)` | The selection came to rest on `key`, or on nothing. |
 | `select_in(stop_key_path, key)` | The selection came to rest on `key` in the stop at `stop_key_path`. |
+| `send(message)` | Delivers `message` as an action the user ran, for a message the tree does not carry. |
 | `scroll_to(key_path, start, count)` | Asks the list or grid at `key_path` for `count` items from `start`, as the launcher does when the user scrolls. |
 | `tick(key)`, `notify(&message)`, `setting(key, value)` | Fire a timer, deliver a `notify`, change a setting. |
+| `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata` and `answer_pick` answer the other kinds. |
+| `elapse(duration)` | Lets time pass on the test's clock, so sleeps that run out finish. |
+| `run_woken()` | Makes the call Torchsnap makes when another owner woke a task of the session. |
 | `close()` | Ends the session. |
 
-Each call returns the `Cmd` the view answered. `tree()` reads the last tree as
-Torchsnap took it, `collection(key_path)` the list or grid there,
-`item_keys()` and `item_titles()` the actionables in its rows and cells, and
-`stop_keys()` the keys the selection steps through.
+Each call returns the `Cmd` the view answered. `pick` is the position of the
+request among the pending ones of its kind, oldest first, or its URL, binary
+or domain. `pending()` lists the requests the session's tasks started that nothing
+answered yet.
+
+These methods read the last tree:
+
+| Method | What it returns |
+|---|---|
+| `tree()` | The last tree, as Torchsnap took it. |
+| `collection(key_path)` | The list or grid at `key_path`, with its total and the excerpt it carries. |
+| `item_keys()`, `item_titles()` | The keys and labels of the actionables in its rows and cells. |
+| `stop_keys()` | The keys the selection steps through. |
+| `texts()` | Every text and markdown source, in tree order. |
+| `outline()` | The actionables as a screen reader meets them, one line each. |
+| `images()` | The keys and byte counts of the images the last call sent. |
+| `subscriptions()` | What the view listens to now. |

@@ -138,6 +138,7 @@ An actionable also has rules about where it stands:
 - An actionable inside an actionable is refused, as a click would run both.
 - In a row or cell of a list or grid, an actionable stands only at the row's root.
 - Outside a tab group, a lone actionable is a stop of <kbd>Tab</kbd> of its own. Inside one it joins the group.
+- An inline view and the statistics hold no actionable. [Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed) lists what each place takes.
 
 [Actionables](/development/gadget-ui/keyboard/#actionables) in Keyboard and focus describes `disabled` and `query_preview` in full.
 
@@ -300,6 +301,8 @@ Torchsnap refuses a tree with an overlay in these cases:
 - The tree holds a second overlay.
 - The overlay stands inside an actionable, a tab group, or a row or cell of a list or grid.
 - The tree is an inline view, a statistics tree or a view of a settings page.
+
+[Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed) lists what each place takes.
 
 Related: [Dialog](/development/ui-kit/controls/#dialog), [Tab group](#tab-group), [Overlays](/development/gadget-ui/keyboard/#overlays) in Keyboard and focus.
 

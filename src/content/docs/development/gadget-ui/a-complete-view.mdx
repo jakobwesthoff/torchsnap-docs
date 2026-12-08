@@ -1,0 +1,514 @@
+---
+title: A complete view
+description: One view of the Quotes gadget, built step by step, from a fixed list to filtering, a detail pane, a key of its own and tests.
+sidebar:
+  order: 5
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+This page adds a [view](/development/gadget-ui/views/) to the Quotes gadget of
+[Your first gadget](/development/your-first-gadget/). Step by step, the view:
+
+1. lists the quotes;
+2. filters them as the user types;
+3. shows the selected quote beside the list;
+4. pins a quote with <kbd>Cmd</kbd>+<kbd>Enter</kbd>;
+5. gets tests.
+
+Each step shows only the code that changes. Everything goes into
+`gadgets/quotes/src/lib.rs`, below the gadget, and the tests into
+`src/tests.rs`. The [finished view](#the-finished-view) is at the end of the
+page in one piece.
+
+## A fixed list
+
+The gadget lists its views in `define_gadget!`. Change the line at the top:
+
+```rust
+define_gadget!(QuotesGadget, views: [QuotesView]);
+```
+
+The view needs a model and a message type. The model holds what the view
+shows. In this first step that is nothing, as the quotes are constants:
+
+```rust
+struct QuotesView;
+
+#[derive(Serialize, Deserialize)]
+enum QuotesMsg {
+    Copy(usize),
+}
+```
+
+A message rides in the tree as the command of an action. When the user runs
+the action, Torchsnap hands the message back to the view. So it derives
+`Serialize` and `Deserialize`, as the gadget's `Command` does. A command may
+hold at most [4 KiB](/development/gadget-ui/#limits). `Copy` carries the
+quote's index, which stays far below that, and the view looks the text up.
+
+Now the view itself:
+
+```rust
+impl View for QuotesView {
+    const NAME: &'static str = "quotes";
+    const TITLE: Option<&'static str> = Some("Quotes");
+    const PREFIX: Option<&'static str> = Some("quote ");
+
+    type Context = QuotesGadget;
+    type Msg = QuotesMsg;
+
+    fn open(_gadget: &QuotesGadget, _request: OpenRequest) -> Result<(Self, Cmd<QuotesMsg>), String> {
+        Ok((QuotesView, Cmd::none()))
+    }
+
+    fn update(&mut self, _gadget: &QuotesGadget, event: Event<QuotesMsg>) -> Cmd<QuotesMsg> {
+        match event {
+            Event::Msg(QuotesMsg::Copy(index)) => copy(QUOTES[index].1),
+            _ => Cmd::none(),
+        }
+    }
+
+    fn view(&self) -> ui::Primitive<QuotesMsg> {
+        let rows: Vec<_> = (0..QUOTES.len()).map(row).collect();
+        ui::list(ui::List::new("quotes", "Quotes", rows))
+    }
+}
+```
+
+- Typing `quote ` opens the view. A prefix follows the
+  [prefix rules](/development/search/#prefix-routing), and `quote ` passes as
+  it ends in a space.
+- `open` builds the model.
+- `update` gets one event at a time. The message of an action the user ran
+  arrives as `Event::Msg`.
+- `view` returns the whole tree, here one list.
+
+Three helpers build the rest:
+
+```rust
+fn copy(text: &str) -> Cmd<QuotesMsg> {
+    match clipboard::write_text(text) {
+        Ok(()) => Cmd::dismiss(),
+        Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+    }
+}
+
+fn quote_key(index: usize) -> String {
+    format!("quote-{index}")
+}
+
+fn row(index: usize) -> ui::Primitive<QuotesMsg> {
+    let (author, text) = QUOTES[index];
+    ui::list_entry(ui::ListEntry {
+        subtitle: Some(ui::Subtitle::Text(author.into())),
+        actions: Actions::new().primary("Copy Quote", QuotesMsg::Copy(index)),
+        ..ui::ListEntry::new(quote_key(index), text)
+    })
+}
+```
+
+`copy` does what the gadget's `update` does: it writes the clipboard and
+closes the launcher.
+
+A list entry is an actionable: Torchsnap can select it, click it and run its
+actions. The view never sees a key press. Torchsnap moves the selection with
+the arrows, and <kbd>Enter</kbd> runs the `primary` action of the selected
+row. The view then gets `QuotesMsg::Copy` in `update`.
+
+Each row has a key, `quote-0` to `quote-2`. Torchsnap keeps the selection by
+it, which the [fourth step](#a-key-of-its-own) relies on.
+
+Rebuild with `just build-gadget quotes`, start the app again and type
+`quote `. The launcher shows the three quotes in place of the result list.
+
+## Filtering with the matcher
+
+A view filters its own list. Torchsnap sends the text after the prefix as
+`Event::Query`. The model keeps it:
+
+```rust
+struct QuotesView {
+    query: String,
+}
+```
+
+`open` takes the query the view opens with, and `update` takes each new one:
+
+```rust
+fn open(_gadget: &QuotesGadget, request: OpenRequest) -> Result<(Self, Cmd<QuotesMsg>), String> {
+    Ok((QuotesView { query: request.query }, Cmd::none()))
+}
+```
+
+```rust
+Event::Query(query) => {
+    self.query = query;
+    Cmd::none()
+}
+```
+
+`update` changes only the model. After it, Torchsnap calls `view` and sends
+the new tree if it differs from the last one. So `view` does the filtering:
+
+```rust
+fn view(&self) -> ui::Primitive<QuotesMsg> {
+    let matcher = ui::Matcher::new(&self.query);
+    let hits = matcher.rank(QUOTES, |(author, text)| matcher.score(&[text, author]));
+    if hits.is_empty() {
+        return ui::empty_state(ui::EmptyState::new("No matching quotes"));
+    }
+    let rows: Vec<_> = hits.iter().map(|hit| row(hit.index, &matcher)).collect();
+    ui::list(ui::List::new("quotes", "Quotes", rows))
+}
+```
+
+`rank` keeps the quotes whose text or author matches, best first. Each hit
+names the quote by its `index`. A blank query keeps every quote in its order.
+The [query operators](/development/search/#query-operators), such as `^` and
+`!`, work here too.
+
+The row lights the letters the query matched:
+
+```rust
+fn row(index: usize, matcher: &ui::Matcher) -> ui::Primitive<QuotesMsg> {
+    let (author, text) = QUOTES[index];
+    let title = ui::Line::sanitized(text);
+    let subtitle = ui::Line::sanitized(author);
+    ui::list_entry(ui::ListEntry {
+        title_highlights: matcher.highlights(title.as_str()),
+        subtitle_highlights: matcher.highlights(subtitle.as_str()),
+        subtitle: Some(ui::Subtitle::Text(subtitle)),
+        actions: Actions::new().primary("Copy Quote", QuotesMsg::Copy(index)),
+        ..ui::ListEntry::new(quote_key(index), title)
+    })
+}
+```
+
+`highlights` counts the letters of the exact text the row draws. The row
+builds each `ui::Line` first and lights that.
+
+When the query changes, Torchsnap selects the first row, so <kbd>Enter</kbd>
+copies the best match.
+
+## A detail beside the list
+
+The view shows the selected quote in a pane beside the list. Torchsnap owns
+the selection, and a view that wants to hear about it subscribes:
+
+```rust
+fn subscriptions(&self) -> Sub<QuotesMsg> {
+    Sub::selection()
+}
+```
+
+`Event::Selected` then arrives when the selection comes to rest on a row, and
+once right after the open. `key` is the row's key, or `None` when nothing is
+selected. The model keeps the quote it names:
+
+```rust
+struct QuotesView {
+    query: String,
+    shown: Option<usize>,
+}
+```
+
+```rust
+Event::Selected { key, .. } => {
+    self.shown = key.and_then(|key| (0..QUOTES.len()).find(|&index| quote_key(index) == key));
+    Cmd::none()
+}
+```
+
+`open` starts with `shown: None`. In `view`, the list goes into a
+`ui::list_with_detail`:
+
+```rust
+let list = ui::List::new("quotes", "Quotes", rows);
+ui::list_with_detail(ui::ListWithDetail::new(list, self.shown.map(detail)))
+```
+
+With `None`, the pane shows its placeholder. The detail is the quote in large
+text over its author:
+
+```rust
+fn detail(index: usize) -> ui::Primitive<QuotesMsg> {
+    let (author, text) = QUOTES[index];
+    let quote = ui::Primitive::from(ui::primitives::TextProps {
+        text: ui::Block::sanitized(text),
+        size: ui::tokens::TextSize::Lg,
+        ..Default::default()
+    });
+    let facts = ui::facts(ui::Facts::new(vec![ui::Fact {
+        label: "Author".into(),
+        value: ui::FactValue::Text(author.into()),
+    }]));
+    ui::column(ui::Column {
+        gap: 12.0,
+        padding: ui::Edges::all(ui::DETAIL_PADDING),
+        ..ui::Column::new(vec![quote, facts])
+    })
+}
+```
+
+`ui::DETAIL_PADDING` is the room the kit's detail panes leave around their
+content.
+
+## A key of its own
+
+A row has [slots](/development/search/#slots), and each slot has its key.
+<kbd>Enter</kbd> runs `primary`, <kbd>Cmd</kbd>+<kbd>Enter</kbd> runs
+`secondary`. This step puts "Pin" into `secondary`. A pinned quote stays at
+the top of the list.
+
+A new message and a new field:
+
+```rust
+#[derive(Serialize, Deserialize)]
+enum QuotesMsg {
+    Copy(usize),
+    TogglePin(usize),
+}
+
+struct QuotesView {
+    query: String,
+    shown: Option<usize>,
+    pinned: Vec<usize>,
+}
+```
+
+`open` starts with `pinned: Vec::new()`. `update` pins or unpins:
+
+```rust
+Event::Msg(QuotesMsg::TogglePin(index)) => {
+    if let Some(at) = self.pinned.iter().position(|&pinned| pinned == index) {
+        self.pinned.remove(at);
+    } else {
+        self.pinned.push(index);
+    }
+    Cmd::none()
+}
+```
+
+`view` moves the pinned hits to the front. The sort is stable, so the matcher's
+order holds within each part:
+
+```rust
+let mut hits = matcher.rank(QUOTES, |(author, text)| matcher.score(&[text, author]));
+hits.sort_by_key(|hit| !self.pinned.contains(&hit.index));
+```
+
+```rust
+let rows: Vec<_> = hits
+    .iter()
+    .map(|hit| row(hit.index, self.pinned.contains(&hit.index), &matcher))
+    .collect();
+```
+
+The row takes the new flag and fills the slot. Its label follows the model:
+
+```rust
+fn row(index: usize, pinned: bool, matcher: &ui::Matcher) -> ui::Primitive<QuotesMsg> {
+    // ...
+    let pin = if pinned { "Unpin" } else { "Pin" };
+    ui::list_entry(ui::ListEntry {
+        // ...
+        actions: Actions::new()
+            .primary("Copy Quote", QuotesMsg::Copy(index))
+            .secondary(pin, QuotesMsg::TogglePin(index)),
+        ..ui::ListEntry::new(quote_key(index), title)
+    })
+}
+```
+
+Select Grace Hopper's quote and press <kbd>Cmd</kbd>+<kbd>Enter</kbd>. The row
+moves to the top, and the selection moves with it. A selection follows its
+row's key from tree to tree. That is why every row needs a key that names the
+quote, not the row's place in the list. When the selected key is gone from the
+new tree, the selection keeps its place instead.
+
+<Aside>
+  The pins live in the model, so they go when the view closes. A gadget that
+  keeps them across sessions stores them, for example in
+  [SQLite](/development/interfaces/imports/#sql-storage).
+</Aside>
+
+## Tests
+
+`testing::open` opens the view on a started gadget. The session then drives it
+as the launcher would. Add to `src/tests.rs`:
+
+```rust
+fn opened() -> testing::TestSession<QuotesView> {
+    let gadget = testing::start::<QuotesGadget>().expect("the gadget starts");
+    testing::open::<QuotesView>(&gadget, OpenRequest::new("")).expect("the view opens")
+}
+
+#[test]
+fn typing_filters_the_quotes() {
+    let mut session = opened();
+    let _ = session.query("lovelace");
+    assert_eq!(session.item_keys(), ["quote-1"]);
+}
+
+#[test]
+fn pinning_a_quote_moves_it_to_the_top() {
+    let mut session = opened();
+    let _ = session.run_slot("quote-2", Slot::Secondary);
+    assert_eq!(session.item_keys(), ["quote-2", "quote-0", "quote-1"]);
+}
+
+#[test]
+fn enter_copies_the_quote_and_dismisses() {
+    let mut session = opened();
+    let cmd = session.run_slot("quote-0", Slot::Primary);
+    assert_eq!(cmd.effects(), [Effect::Dismiss]);
+    assert_eq!(
+        Fakes::current().clipboard_writes(),
+        ["Imagination is more important than knowledge."]
+    );
+}
+
+#[test]
+fn the_selected_quote_shows_beside_the_list() {
+    let mut session = opened();
+    let _ = session.select(Some("quote-1"));
+    assert!(session.texts().iter().any(|text| text.starts_with("That brain of mine")));
+}
+```
+
+- `query` types after the prefix.
+- `run_slot` runs a slot of the row with that key, as the slot's key would.
+- `select` lets the selection come to rest on a row.
+- `item_keys` lists the keys of the rows in order, and `texts` every text of
+  the tree.
+
+Each call checks the new tree with Torchsnap's own rules, so a tree Torchsnap
+would refuse fails the test. Run the tests with `just test-gadget quotes`.
+[Testing a view](/development/gadget-ui/views/#testing-a-view) lists every
+driver of the session.
+
+## The finished view
+
+```rust
+struct QuotesView {
+    query: String,
+    shown: Option<usize>,
+    pinned: Vec<usize>,
+}
+
+#[derive(Serialize, Deserialize)]
+enum QuotesMsg {
+    Copy(usize),
+    TogglePin(usize),
+}
+
+impl View for QuotesView {
+    const NAME: &'static str = "quotes";
+    const TITLE: Option<&'static str> = Some("Quotes");
+    const PREFIX: Option<&'static str> = Some("quote ");
+
+    type Context = QuotesGadget;
+    type Msg = QuotesMsg;
+
+    fn open(_gadget: &QuotesGadget, request: OpenRequest) -> Result<(Self, Cmd<QuotesMsg>), String> {
+        let view = QuotesView {
+            query: request.query,
+            shown: None,
+            pinned: Vec::new(),
+        };
+        Ok((view, Cmd::none()))
+    }
+
+    fn update(&mut self, _gadget: &QuotesGadget, event: Event<QuotesMsg>) -> Cmd<QuotesMsg> {
+        match event {
+            Event::Msg(QuotesMsg::Copy(index)) => copy(QUOTES[index].1),
+            Event::Query(query) => {
+                self.query = query;
+                Cmd::none()
+            }
+            Event::Selected { key, .. } => {
+                self.shown = key.and_then(|key| (0..QUOTES.len()).find(|&index| quote_key(index) == key));
+                Cmd::none()
+            }
+            Event::Msg(QuotesMsg::TogglePin(index)) => {
+                if let Some(at) = self.pinned.iter().position(|&pinned| pinned == index) {
+                    self.pinned.remove(at);
+                } else {
+                    self.pinned.push(index);
+                }
+                Cmd::none()
+            }
+            _ => Cmd::none(),
+        }
+    }
+
+    fn view(&self) -> ui::Primitive<QuotesMsg> {
+        let matcher = ui::Matcher::new(&self.query);
+        let mut hits = matcher.rank(QUOTES, |(author, text)| matcher.score(&[text, author]));
+        hits.sort_by_key(|hit| !self.pinned.contains(&hit.index));
+        if hits.is_empty() {
+            return ui::empty_state(ui::EmptyState::new("No matching quotes"));
+        }
+        let rows: Vec<_> = hits
+            .iter()
+            .map(|hit| row(hit.index, self.pinned.contains(&hit.index), &matcher))
+            .collect();
+        let list = ui::List::new("quotes", "Quotes", rows);
+        ui::list_with_detail(ui::ListWithDetail::new(list, self.shown.map(detail)))
+    }
+
+    fn subscriptions(&self) -> Sub<QuotesMsg> {
+        Sub::selection()
+    }
+}
+
+fn copy(text: &str) -> Cmd<QuotesMsg> {
+    match clipboard::write_text(text) {
+        Ok(()) => Cmd::dismiss(),
+        Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+    }
+}
+
+fn quote_key(index: usize) -> String {
+    format!("quote-{index}")
+}
+
+fn row(index: usize, pinned: bool, matcher: &ui::Matcher) -> ui::Primitive<QuotesMsg> {
+    let (author, text) = QUOTES[index];
+    let title = ui::Line::sanitized(text);
+    let subtitle = ui::Line::sanitized(author);
+    let pin = if pinned { "Unpin" } else { "Pin" };
+    ui::list_entry(ui::ListEntry {
+        title_highlights: matcher.highlights(title.as_str()),
+        subtitle_highlights: matcher.highlights(subtitle.as_str()),
+        subtitle: Some(ui::Subtitle::Text(subtitle)),
+        actions: Actions::new()
+            .primary("Copy Quote", QuotesMsg::Copy(index))
+            .secondary(pin, QuotesMsg::TogglePin(index)),
+        ..ui::ListEntry::new(quote_key(index), title)
+    })
+}
+
+fn detail(index: usize) -> ui::Primitive<QuotesMsg> {
+    let (author, text) = QUOTES[index];
+    let quote = ui::Primitive::from(ui::primitives::TextProps {
+        text: ui::Block::sanitized(text),
+        size: ui::tokens::TextSize::Lg,
+        ..Default::default()
+    });
+    let facts = ui::facts(ui::Facts::new(vec![ui::Fact {
+        label: "Author".into(),
+        value: ui::FactValue::Text(author.into()),
+    }]));
+    ui::column(ui::Column {
+        gap: 12.0,
+        padding: ui::Edges::all(ui::DETAIL_PADDING),
+        ..ui::Column::new(vec![quote, facts])
+    })
+}
+```
+
+[Views](/development/gadget-ui/views/) describes every part used here in
+full, and [Keyboard and focus](/development/gadget-ui/keyboard/) how the
+selection moves.

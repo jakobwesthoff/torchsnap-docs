@@ -201,8 +201,10 @@ view = "tools"
   is for `action` items.
 - Torchsnap checks the tree by the rules of a launcher view's tree and also
   refuses a `virtual_list`, a `virtual_grid`, a scrolling `div` and an
-  `overlay`, with the reason in the gadget's console. The primitives have no
-  input, so a tree cannot hold one.
+  `overlay`, with the reason in the gadget's console.
+  [Where each building block is allowed](/development/ui-kit/#where-each-building-block-is-allowed)
+  lists the kit's components by place. The primitives have no input, so a tree
+  cannot hold one.
 - Of a call's effects Torchsnap honours `show_message`, which the page shows
   under the item, and `rerun_query`, `report_problem` and `clear_problem`. It
   drops every other effect and names it in the console.
