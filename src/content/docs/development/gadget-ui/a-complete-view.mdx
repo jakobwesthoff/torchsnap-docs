@@ -25,14 +25,14 @@ page in one piece.
 
 The gadget lists its views in `define_gadget!`. Change the line at the top:
 
-```rust
+```rust check=skip
 define_gadget!(QuotesGadget, views: [QuotesView]);
 ```
 
 The view needs a model and a message type. The model holds what the view
 shows. In this first step that is nothing, as the quotes are constants:
 
-```rust
+```rust check=items
 struct QuotesView;
 
 #[derive(Serialize, Deserialize)]
@@ -49,7 +49,7 @@ quote's index, which stays far below that, and the view looks the text up.
 
 Now the view itself:
 
-```rust
+```rust check=skip
 impl View for QuotesView {
     const NAME: &'static str = "quotes";
     const TITLE: Option<&'static str> = Some("Quotes");
@@ -86,7 +86,7 @@ impl View for QuotesView {
 
 Three helpers build the rest:
 
-```rust
+```rust check=items
 fn copy(text: &str) -> Cmd<QuotesMsg> {
     match clipboard::write_text(text) {
         Ok(()) => Cmd::dismiss(),
@@ -127,7 +127,7 @@ Rebuild with `just build-gadget quotes`, start the app again and type
 A view filters its own list. Torchsnap sends the text after the prefix as
 `Event::Query`. The model keeps it:
 
-```rust
+```rust check=skip
 struct QuotesView {
     query: String,
 }
@@ -135,13 +135,13 @@ struct QuotesView {
 
 `open` takes the query the view opens with, and `update` takes each new one:
 
-```rust
+```rust check=skip
 fn open(_gadget: &QuotesGadget, request: OpenRequest) -> Result<(Self, Cmd<QuotesMsg>), String> {
     Ok((QuotesView { query: request.query }, Cmd::none()))
 }
 ```
 
-```rust
+```rust check=skip
 Event::Query(query) => {
     self.query = query;
     Cmd::none()
@@ -151,7 +151,7 @@ Event::Query(query) => {
 `update` changes only the model. After it, Torchsnap calls `view` and sends
 the new tree if it differs from the last one. So `view` does the filtering:
 
-```rust
+```rust check=skip
 fn view(&self) -> ui::Primitive<QuotesMsg> {
     let matcher = ui::Matcher::new(&self.query);
     let hits = matcher.rank(QUOTES, |(author, text)| matcher.score(&[text, author]));
@@ -170,7 +170,7 @@ The [query operators](/development/search/#query-operators), such as `^` and
 
 The row lights the letters the query matched:
 
-```rust
+```rust check=skip
 fn row(index: usize, matcher: &ui::Matcher) -> ui::Primitive<QuotesMsg> {
     let (author, text) = QUOTES[index];
     let title = ui::Line::sanitized(text);
@@ -196,7 +196,7 @@ copies the best match.
 The view shows the selected quote in a pane beside the list. Torchsnap owns
 the selection, and a view that wants to hear about it subscribes:
 
-```rust
+```rust check=skip
 fn subscriptions(&self) -> Sub<QuotesMsg> {
     Sub::selection()
 }
@@ -206,14 +206,14 @@ fn subscriptions(&self) -> Sub<QuotesMsg> {
 once right after the open. `key` is the row's key, or `None` when nothing is
 selected. The model keeps the quote it names:
 
-```rust
+```rust check=skip
 struct QuotesView {
     query: String,
     shown: Option<usize>,
 }
 ```
 
-```rust
+```rust check=skip
 Event::Selected { key, .. } => {
     self.shown = key.and_then(|key| (0..QUOTES.len()).find(|&index| quote_key(index) == key));
     Cmd::none()
@@ -223,7 +223,7 @@ Event::Selected { key, .. } => {
 `open` starts with `shown: None`. In `view`, the list goes into a
 `ui::list_with_detail`:
 
-```rust
+```rust check=skip
 let list = ui::List::new("quotes", "Quotes", rows);
 ui::list_with_detail(ui::ListWithDetail::new(list, self.shown.map(detail)))
 ```
@@ -231,7 +231,7 @@ ui::list_with_detail(ui::ListWithDetail::new(list, self.shown.map(detail)))
 With `None`, the pane shows its placeholder. The detail is the quote in large
 text over its author:
 
-```rust
+```rust check=items
 fn detail(index: usize) -> ui::Primitive<QuotesMsg> {
     let (author, text) = QUOTES[index];
     let quote = ui::Primitive::from(ui::primitives::TextProps {
@@ -263,7 +263,7 @@ the top of the list.
 
 A new message and a new field:
 
-```rust
+```rust check=skip
 #[derive(Serialize, Deserialize)]
 enum QuotesMsg {
     Copy(usize),
@@ -279,7 +279,7 @@ struct QuotesView {
 
 `open` starts with `pinned: Vec::new()`. `update` pins or unpins:
 
-```rust
+```rust check=skip
 Event::Msg(QuotesMsg::TogglePin(index)) => {
     if let Some(at) = self.pinned.iter().position(|&pinned| pinned == index) {
         self.pinned.remove(at);
@@ -293,12 +293,12 @@ Event::Msg(QuotesMsg::TogglePin(index)) => {
 `view` moves the pinned hits to the front. The sort is stable, so the matcher's
 order holds within each part:
 
-```rust
+```rust check=skip
 let mut hits = matcher.rank(QUOTES, |(author, text)| matcher.score(&[text, author]));
 hits.sort_by_key(|hit| !self.pinned.contains(&hit.index));
 ```
 
-```rust
+```rust check=skip
 let rows: Vec<_> = hits
     .iter()
     .map(|hit| row(hit.index, self.pinned.contains(&hit.index), &matcher))
@@ -307,7 +307,7 @@ let rows: Vec<_> = hits
 
 The row takes the new flag and fills the slot. Its label follows the model:
 
-```rust
+```rust check=skip
 fn row(index: usize, pinned: bool, matcher: &ui::Matcher) -> ui::Primitive<QuotesMsg> {
     // ...
     let pin = if pinned { "Unpin" } else { "Pin" };
@@ -338,7 +338,7 @@ new tree, the selection keeps its place instead.
 `testing::open` opens the view on a started gadget. The session then drives it
 as the launcher would. Add to `src/tests.rs`:
 
-```rust
+```rust check=skip
 fn opened() -> testing::TestSession<QuotesView> {
     let gadget = testing::start::<QuotesGadget>().expect("the gadget starts");
     testing::open::<QuotesView>(&gadget, OpenRequest::new("")).expect("the view opens")
@@ -390,7 +390,7 @@ driver of the session.
 
 ## The finished view
 
-```rust
+```rust check=items
 struct QuotesView {
     query: String,
     shown: Option<usize>,

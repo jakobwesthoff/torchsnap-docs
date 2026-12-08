@@ -31,7 +31,8 @@ import { fileURLToPath } from "node:url";
  *   scope.
  * - `impl`: methods and associated items from the inside of an
  *   `impl` block, wrapped in `impl ThisGadget { ... }`. The page's stubs
- *   define `ThisGadget` as the gadget's own type.
+ *   define `ThisGadget` as the gadget's own type, and `on=<Type>` in the
+ *   fence names another one.
  * - `arm`: match arms of a gadget's `update`, wrapped in a `match` on
  *   `event: GadgetEvent<Command>` with a catch-all arm after them, inside
  *   a method of `ThisGadget` that returns `Cmd<Command>`.
@@ -112,6 +113,20 @@ export function parseCheckKind(meta: string, where: string): CheckKind | null {
 
 export interface Snippet extends Block {
   kind: CheckKind;
+  /**
+   * The type an `impl` or `arm` block belongs to, from `on=<Type>` in
+   * the fence. Two blocks that define the same method need two types,
+   * as inherent methods of one type may not repeat.
+   */
+  target: string;
+}
+
+export const DEFAULT_TARGET = "ThisGadget";
+
+/** The `on=` type of a fence, or the default. */
+export function parseTarget(meta: string): string {
+  const unquoted = meta.replace(/"[^"]*"|'[^']*'/g, "");
+  return /(?:^|\s)on=(\w+)/.exec(unquoted)?.[1] ?? DEFAULT_TARGET;
 }
 
 /**
@@ -128,8 +143,9 @@ export function rustSnippets(blocks: Block[]): Snippet[] {
     if (kind !== null && !isRust && !isManifest) {
       throw new FenceError(`${where}: check= applies to rust blocks and one toml manifest only`);
     }
-    if (isRust) snippets.push({ ...block, kind: kind ?? DEFAULT_KIND });
-    if (isManifest) snippets.push({ ...block, kind: "manifest" });
+    if (isRust)
+      snippets.push({ ...block, kind: kind ?? DEFAULT_KIND, target: parseTarget(block.meta) });
+    if (isManifest) snippets.push({ ...block, kind: "manifest", target: DEFAULT_TARGET });
   }
   return snippets;
 }
@@ -203,9 +219,9 @@ export function renderModule(snippet: Snippet, stubs: Stubs | null): string {
     case "items":
       return `${ALLOW} ${scope}\n${snippet.code}\n`;
     case "impl":
-      return `${ALLOW} ${scope} impl ThisGadget {\n${snippet.code}\n}\n`;
+      return `${ALLOW} ${scope} impl ${snippet.target} {\n${snippet.code}\n}\n`;
     case "arm":
-      return `${ALLOW} ${scope} impl ThisGadget { fn update_arms(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> { match event {\n${snippet.code}\n_ => Cmd::none() } } }\n`;
+      return `${ALLOW} ${scope} impl ${snippet.target} { fn update_arms(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> { match event {\n${snippet.code}\n_ => Cmd::none() } } }\n`;
     case "stmts":
       return `${ALLOW} ${scope} async fn snippet() -> Result<(), crate::support::Error> {${locals ? ` ${locals}` : ""}\n${snippet.code}\n;\n#[allow(unreachable_code)] Ok(())\n}\n`;
     default:

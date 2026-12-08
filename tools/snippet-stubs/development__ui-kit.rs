@@ -56,3 +56,19 @@ pub fn pill(_key: &str, _label: &str) -> ui::Primitive<Msg> {
 pub fn selectable_look() -> ui::tokens::Look {
     ui::tokens::Look::default()
 }
+
+pub struct Track {
+    pub title: String,
+}
+
+pub fn track_row(track: &Track) -> ui::Primitive<Msg> {
+    ui::spacer()
+}
+
+pub struct Photo {
+    pub thumbnail: Option<String>,
+}
+
+pub fn thumbnail_cell(_photo: &Photo, _key: &str) -> ui::Primitive<Msg> {
+    ui::spacer()
+}

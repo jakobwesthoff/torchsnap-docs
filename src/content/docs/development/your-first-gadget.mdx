@@ -380,7 +380,7 @@ A gadget that fetches something starts the request in a task, and the test
 answers it. The [Bangs](/start/gadgets/bangs/) gadget starts with the bangs of
 its package and downloads newer ones at the start:
 
-```rust
+```rust check=skip
 use torchsnap_gadget_sdk::testing::{self, Fakes, http_ok};
 
 const NETWORK_URL: &str = "https://duckduckgo.com/bang.js";
@@ -412,7 +412,7 @@ waited for it. `http_ok(body)` is a response with status 200. An
 `Full`, which a test cannot make SQLite give. The template's heartbeat timer
 writes a row and logs an error when the write fails:
 
-```rust
+```rust check=skip
 #[test]
 fn a_heartbeat_that_cannot_write_logs_an_error() {
     let mut gadget = testing::start::<TemplatePlugin>().expect("the template starts");

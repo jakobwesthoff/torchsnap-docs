@@ -401,6 +401,10 @@ lines that open every `stmts` example of the page, for the variables such an
 example reads. When a new example needs a name, add it to the stub file of its
 page instead of changing the example.
 
+An `impl` or `arm` block belongs to `ThisGadget`. Two blocks of a page that
+define a method of the same name need two types: name the second one in the
+fence, `check=impl on=SnippetsGadget`, and define it in the stub file.
+
 The check compiles the library for the target. It does not build `#[cfg(test)]`
 code, because the SDK's `testing` feature runs on the host target only, so
 mark test examples `skip`.

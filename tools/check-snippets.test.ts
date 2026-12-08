@@ -10,6 +10,7 @@ import {
   mapDiagnostics,
   moduleName,
   parseCheckKind,
+  parseTarget,
   renderLib,
   renderManifest,
   renderModule,
@@ -28,6 +29,7 @@ function snippet(overrides: Partial<Snippet> = {}): Snippet {
     meta: "",
     code: "fn a() {}",
     kind: "items",
+    target: "ThisGadget",
     ...overrides,
   };
 }
@@ -174,6 +176,32 @@ describe("rustSnippets", () => {
   });
 });
 
+describe("parseTarget", () => {
+  it("reads on=<Type> from the meta", () => {
+    expect(parseTarget("check=impl on=Snippets")).toBe("Snippets");
+  });
+
+  it("defaults to ThisGadget", () => {
+    expect(parseTarget("check=impl")).toBe("ThisGadget");
+    expect(parseTarget("")).toBe("ThisGadget");
+  });
+
+  it("does not read an on= inside a quoted title", () => {
+    expect(parseTarget('title="on=Other"')).toBe("ThisGadget");
+  });
+
+  it("is part of a rust snippet", () => {
+    const block = {
+      file: "p.mdx",
+      line: 1,
+      lang: "rust",
+      meta: "check=impl on=Snippets",
+      code: "x",
+    };
+    expect(rustSnippets([block])[0].target).toBe("Snippets");
+  });
+});
+
 describe("moduleName", () => {
   it("joins the page path and the fence line", () => {
     expect(moduleName(snippet())).toBe("development_ui_kit_layout_l40");
@@ -242,6 +270,22 @@ describe("renderModule", () => {
   it("wraps impl code in an impl of ThisGadget", () => {
     const source = renderModule(snippet({ kind: "impl", code: "fn q(&self) {}" }), stubs);
     expect(source).toContain("impl ThisGadget {\nfn q(&self) {}\n}");
+  });
+
+  it("wraps impl code in an impl of the type the fence names", () => {
+    const source = renderModule(
+      snippet({ kind: "impl", target: "Snippets", code: "fn q(&self) {}" }),
+      stubs,
+    );
+    expect(source).toContain("impl Snippets {\nfn q(&self) {}\n}");
+  });
+
+  it("wraps arm code in a method of the type the fence names", () => {
+    const source = renderModule(
+      snippet({ kind: "arm", target: "Snippets", code: "_ => x," }),
+      stubs,
+    );
+    expect(source).toContain("impl Snippets { fn update_arms");
   });
 
   it("wraps arm code in a match on the event with a catch-all arm", () => {

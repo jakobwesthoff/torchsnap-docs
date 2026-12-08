@@ -103,7 +103,7 @@ A gadget that searches its own items ranks and highlights them with
 catalog's results as the catalog's own do. A snippets gadget that answers with
 its best 20 snippets:
 
-```rust
+```rust check=impl on=SnippetsGadget
 fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
     let matcher = ui::Matcher::new(&request.query);
     if matcher.is_blank() {
