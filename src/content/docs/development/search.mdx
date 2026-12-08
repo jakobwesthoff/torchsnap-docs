@@ -331,6 +331,18 @@ seconds for its answer. An action that does not start in time fails with "the
 gadget did not answer in time", one that does not answer in time with "the
 gadget is still working on it".
 
+<Aside type="note" title="An answer that comes too late">
+  The action keeps running after the launcher stops waiting. If it answers
+  later:
+
+  - `Cmd::dismiss()` and `Cmd::show_message(text)` still work, as long as the
+    launcher is open and the user has done nothing in it since.
+  - `Cmd::open_view(..)` and `Cmd::open_settings()` are ignored.
+
+  An action that answers at once and leaves the work to a task never runs into
+  this.
+</Aside>
+
 ## Running the query again
 
 `Cmd::rerun_query()` runs the gadget's `query` again with the query of its
