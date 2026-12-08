@@ -299,23 +299,10 @@ Moving the pointer over a row selects it, and a click runs its primary action.
 
 ### Filtering a list
 
-A view filters its list itself with `ui::Matcher`, the launcher's matcher with
-the configuration of the host's catalog. Searching and showing are two steps:
-
-- `matcher.rank(items, |item| matcher.score(&texts))` keeps the items the
-  closure scores, best first, as `ui::Hit { index, score }`. Items of equal
-  score keep their order. The closure may add a bonus of its own, or return
-  `None` for an item that never shows.
-- `matcher.score(&texts)` matches each of an item's texts on its own and takes
-  the best. When no text holds every word of the query, it matches the texts
-  joined by spaces, so the words may fall into different texts. It reads the
-  texts as you hand them over, borrowed, so a search over thousands of items
-  builds nothing.
-- `matcher.highlights(shown)` returns the UTF-16 offsets of the matched
-  letters in `shown`, the exact string a row draws, such as a cleaned
-  `ui::Line`. It is empty when `shown` alone does not hold every word. Call it
-  for the rows you build, also inside a `RowSource`: the matcher is
-  `Send + Sync`.
+A view filters its list itself with `ui::Matcher`, the matcher a gadget's
+search uses. [Ranking with the matcher](/development/search/#ranking-with-the-matcher)
+describes its methods and the query operators it understands. A notes view
+that filters its notes by title and excerpt:
 
 ```rust
 fn filtered_rows(notes: &[Note], query: &str) -> Vec<ui::Primitive<Msg>> {
@@ -338,15 +325,11 @@ fn filtered_rows(notes: &[Note], query: &str) -> Vec<ui::Primitive<Msg>> {
 }
 ```
 
-A query of only spaces, or of a lone `^` or `!`, is blank
-(`matcher.is_blank()`): every text scores 0 and lights nothing, so the items
-keep the gadget's order. An empty result of a list that had items means the
-query left nothing, so the view can say "No matches". A list with sections
-ranks each section's range on its own. A gadget's search ranks its rows the
-same way, on the catalog's score scale, and answers with `.scored(hit.score)`.
-For a gadget that matches by itself, `ui::highlight::chars(text,
-char_indices)` and `ui::highlight::range(text, byte_range)` turn char indices
-or a byte range into the UTF-16 offsets that highlights take.
+For a blank query every note scores 0, so the notes keep the gadget's order.
+An empty result of a list that had items means the query left nothing, so the
+view can say "No matches". A list with sections ranks each section's range on
+its own. The matcher is `Send + Sync`, so a `RowSource` can call `highlights`
+for the rows it builds.
 
 ## Long lists
 

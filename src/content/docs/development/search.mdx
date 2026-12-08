@@ -89,11 +89,92 @@ does for its network list.
 
 ### Scores
 
-The gadget scores its rows and computes their highlights. Torchsnap sorts the
-rows of all gadgets by score, and adds a frecency bonus after `query` returns,
-so rows the user picks often rise over time. The bundled gadgets score a bang
-match 1 000 ([Bangs](/start/gadgets/bangs/)) and a recognized URL 500
+The gadget scores its rows and computes their highlights, usually with the
+[matcher](#ranking-with-the-matcher). Torchsnap sorts the rows of all gadgets
+by score, and adds a frecency bonus after `query` returns, so rows the user
+picks often rise over time. The bundled gadgets score a bang match 1 000
+([Bangs](/start/gadgets/bangs/)) and a recognized URL 500
 ([Open URL](/start/gadgets/open-url/)). There is no enforced range.
+
+### Ranking with the matcher
+
+A gadget that searches its own items ranks and highlights them with
+`ui::Matcher`, the matcher of Torchsnap's catalog. Its scores sort among the
+catalog's results as the catalog's own do. A snippets gadget that answers with
+its best 20 snippets:
+
+```rust
+fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
+    let matcher = ui::Matcher::new(&request.query);
+    if matcher.is_blank() {
+        return (QueryResponse::nothing(), Cmd::none());
+    }
+    let mut hits = matcher.rank(&self.snippets, |snippet| {
+        matcher.score(&[&snippet.name, &snippet.text])
+    });
+    hits.truncate(20);
+    let rows = hits
+        .into_iter()
+        .map(|hit| {
+            let snippet = &self.snippets[hit.index];
+            let title = ui::Line::sanitized(&snippet.name);
+            ui::item(snippet.id.as_str(), title.clone())
+                .title_highlights(matcher.highlights(title.as_str()))
+                .primary("Copy", Command::Copy(snippet.id.clone()))
+                .scored(hit.score)
+        })
+        .collect();
+    (QueryResponse::results(rows), Cmd::none())
+}
+```
+
+Searching and showing are two steps:
+
+- `matcher.rank(items, |item| matcher.score(&texts))` keeps the items the
+  closure scores, best first, as `ui::Hit { index, score }`. Items of equal
+  score keep their order. The closure may add a bonus of its own, or return
+  `None` for an item that never shows.
+- `matcher.score(&texts)` matches each of an item's texts on its own and takes
+  the best. When no text holds every word of the query, it matches the texts
+  joined by spaces, so the words may fall into different texts. It borrows the
+  texts, so a search over thousands of items builds nothing.
+- `matcher.highlights(shown)` returns the UTF-16 offsets of the matched
+  letters in `shown`, the exact string the row draws, such as the cleaned
+  `ui::Line` of the example. It is empty when `shown` alone does not hold
+  every word. Call it only for the rows you build.
+- `.scored(hit.score)` gives the row the matcher's score.
+
+A query of only spaces, or of a lone `^` or `!`, is blank
+(`matcher.is_blank()`). Every text then scores 0 and lights nothing. A gadget
+that matches by itself turns char indices or a byte range into highlights with
+`ui::highlight::chars(text, char_indices)` and
+`ui::highlight::range(text, byte_range)`.
+
+A view filters its lists with the same matcher, as
+[Filtering a list](/development/gadget-ui/views/#filtering-a-list) shows.
+
+### Query operators
+
+The matcher reads the query as the launcher's own search does. Spaces separate
+words, and an item matches when every word does. A word can carry an operator:
+
+| The user types | Matches a text that |
+|---|---|
+| `snip` | holds the letters in this order, with gaps allowed |
+| `^snip` | starts with `snip` |
+| `snip$` | ends with `snip` |
+| `^snip$` | is `snip` |
+| `'snip` | holds `snip` without gaps |
+| `!snip` | does not hold `snip` |
+
+Case counts only when the query holds an upper-case letter, so `rust` finds
+"Rust" and `Rust` does not find "rust". A plain letter matches its accented
+forms, so `cafe` finds "Café".
+
+<Aside type="note" title="A negative word is judged per text">
+  An item matches `app !pine` when one of its texts holds `app` and not
+  `pine`. A second text that holds `pine` does not drop it.
+</Aside>
 
 ### What Torchsnap checks in rows
 
