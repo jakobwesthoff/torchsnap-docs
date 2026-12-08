@@ -181,7 +181,7 @@ When one of the gadget's settings changes, `update` gets
 `GadgetEvent::SettingChanged { key, value }`. A gadget keeps the value in a
 field of its state:
 
-```rust check=skip
+```rust check=arm
 GadgetEvent::SettingChanged { key, value } => {
     if key == "history_enabled" && let Ok(enabled) = serde_json::from_value(value) {
         self.history_enabled = enabled;
