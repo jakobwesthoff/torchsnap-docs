@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightLlmsTxt from "starlight-llms-txt";
+import starlightLinksValidator from "starlight-links-validator";
 import icon from "astro-icon";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -108,6 +109,14 @@ export default defineConfig({
         Sidebar: "./src/components/Sidebar.astro",
       },
       plugins: [
+        // Fails the build on a broken internal link or anchor. External
+        // links are not fetched. The landing page is an Astro page the
+        // validator cannot see, and the Network row of the permissions
+        // table in installing.mdx quotes a localhost address as an
+        // example of what the host marks, not as a link to follow.
+        starlightLinksValidator({
+          exclude: ["/", "http://localhost:9993"],
+        }),
         starlightLlmsTxt({
           description:
             "Documentation for Torchsnap, a keyboard-driven launcher for macOS with sandboxed WebAssembly gadgets.",
