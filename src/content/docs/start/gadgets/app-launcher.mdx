@@ -17,13 +17,17 @@ part of its name.
 
 ## How it works
 
-All installed applications are indexed at startup and kept up to date with a
-background refresh every five minutes. Results appear instantly with no
-manual setup required.
+All installed applications are indexed at startup. When you search and the
+list is more than five minutes old, Torchsnap refreshes it in the
+background, and the search answers from the list it already has. Results
+appear instantly with no manual setup required.
 
-To find an app you installed a moment ago without waiting for the next
-refresh, open the App Launcher's page in Settings and press **Rescan now**.
-The page then says how many applications it found.
+<Aside type="tip" title="Installed an app a moment ago?">
+  Open the App Launcher's page in Settings and press **Rescan now** to find
+  it without waiting for the next refresh. The page then says how many
+  applications it found. If the rescan fails, the page says why, and the
+  list stays as it was.
+</Aside>
 
 Each result shows the application name, its file path, and the app's own icon.
 
@@ -37,14 +41,22 @@ Each result shows the application name, its file path, and the app's own icon.
 Torchsnap runs on macOS only, and this section describes macOS.
 
 Applications are discovered via Spotlight (`mdfind`) using the query
-`kMDItemContentType == 'com.apple.application-bundle'`. Only bundles under
-an `/Applications/` directory are included, covering `/Applications/`,
-`/System/Applications/`, and `~/Applications/`. Bundles in other
-locations are filtered out, and so are helper apps inside another app,
-such as login items or framework helpers. An app inside another app
-stays listed when it sits in a folder named `Applications`, as Xcode's
-Instruments or Finder's AirDrop do. Menu bar and background apps are
-listed like any other app.
+`kMDItemContentType == 'com.apple.application-bundle'`. An app appears only
+once Spotlight has indexed it, so apps on a disk that Spotlight does not
+index are not listed.
+
+Only bundles with a folder named `Applications` in their path are included,
+such as `/Applications/`, `/System/Applications/`, `~/Applications/` and
+`/System/Library/CoreServices/Applications/`, where Keychain Access lives.
+Bundles in other locations are filtered out, and so are helper apps inside
+another app, such as login items or framework helpers. An app inside another
+app stays listed when it sits in a folder named `Applications`, as Xcode's
+Instruments or Finder's AirDrop do. Menu bar and background apps are listed
+like any other app.
+
+A Spotlight search that takes longer than 30 seconds, or that finds no
+application at all, counts as failed. Torchsnap then keeps the list and the
+icons it has. It tries again with the first search after 30 seconds.
 
 The display name is resolved from the app's `Info.plist` in priority order:
 `CFBundleDisplayName`, then `CFBundleName`, then the `.app` filename as a
@@ -58,4 +70,4 @@ system-composited icon including any dynamic overlays.
 | Action | Shortcut | Description |
 |---|---|---|
 | **Open** | <kbd>Enter</kbd> | Launch the application. |
-| **Reveal in file manager** | <kbd>Cmd</kbd>+<kbd>Enter</kbd> | Show the application in the file manager without launching it. |
+| **Reveal in Finder** | <kbd>Cmd</kbd>+<kbd>Enter</kbd> | Show the application in Finder without launching it. |
