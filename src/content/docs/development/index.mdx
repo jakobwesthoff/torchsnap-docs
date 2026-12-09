@@ -14,8 +14,8 @@ a local SQLite database, make HTTP requests, and run system commands. All of
 this runs within a permission sandbox controlled by the gadget's
 [manifest](/development/manifest/).
 
-<Aside type="caution" title="Gadget API 0.14">
-  The gadget API is at 0.14, and the `api` key of the manifest's `[gadget]`
+<Aside type="caution" title="Gadget API 0.15">
+  The gadget API is at 0.15, and the `api` key of the manifest's `[gadget]`
   table names the version a gadget is built for. Before 1.0, each new minor
   version is a hard cut: Torchsnap refuses a gadget built for an older minor
   when it loads, and you rebuild the gadget against the current SDK. This
@@ -139,6 +139,7 @@ complete answers to common tasks:
 |---|---|
 | [Calculator](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/calculator) | Answer a query without a prefix with an inline view, open a view behind `=`, keep a history in SQLite and clean it up with a timer. |
 | [Emoji Picker](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/emoji-picker) | Build a view of its own: a grid filtered with the matcher, a line under the grid for the selected emoji, and frecency. |
+| [Calendar](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/calendar) | Build a small view behind `cal ` that reads the local date with `time::local_now()`, follows the query and has a setting with a choice. |
 | [Dictionary](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/dictionary) | Import a large file into SQLite with a job, ask the user for the file, search the imported tables behind `dict `, and show a view on the settings page. |
 | [Template](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/template) | Test a gadget: its [`src/tests.rs`](https://github.com/jakobwesthoff/torchsnap/blob/main/gadgets/template/src/tests.rs) covers statistics, timers, setting changes and failing SQL. |
 

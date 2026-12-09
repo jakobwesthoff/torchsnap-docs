@@ -115,7 +115,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.14"
+api = "0.15"
 
 [permissions]
 clipboard = true
@@ -359,6 +359,8 @@ These methods set what Torchsnap answers:
   read, and a file of its package.
 - `set_platform(os, arch)` and `set_path_variable(name, value)`: the platform
   and what a path variable resolves to.
+- `set_local_now(unix_seconds, utc_offset_seconds)`: what `time::local_now()`
+  reads. Until a test sets it, the Unix epoch in UTC.
 - `set_website(domain, metadata)` and `set_frecency(enabled, items)`: the
   website metadata and the frecency records Torchsnap holds.
 - `fail_next_sql(error)`, `fail_sql_after(passes, error)` and

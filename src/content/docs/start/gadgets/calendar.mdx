@@ -1,0 +1,48 @@
+---
+title: Calendar
+description: Show a month with its ISO week numbers.
+sidebar:
+  order: 10.7
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+import calendarDark from '../../../../assets/screenshots/gadget-calendar-dark.png';
+import calendarLight from '../../../../assets/screenshots/gadget-calendar-light.png';
+
+The Calendar shows a month in the launcher. Type `cal` and a space, and it
+opens this month with today marked and the ISO week number in front of each
+week.
+
+<Screenshot dark={calendarDark} light={calendarLight} alt="Typing 'cal ' showing today's date with its calendar week and day of the year in a band at the top, and below it the month's weeks from Monday to Sunday with week numbers, today ringed and its week highlighted" maxWidth="680px" />
+
+## How to use
+
+The band at the top writes today out, such as "Wednesday, 9 December 2026",
+with two badges: the calendar week (`CW 50`) and the day of the year
+(`Day 343`). Below it the month's weeks run from Monday to Sunday. Today has a
+ring and its week a highlighted row. Sundays are red, and the days of the
+neighbouring months that fill the first and last week are faint.
+
+Type after `cal ` to show another month. The band keeps showing today:
+
+| Query | Month |
+|---|---|
+| `cal ` | This month. |
+| `cal 3` | March of this year. |
+| `cal 2027-02` | February 2027. Years from 1 to 9999 work. |
+| `cal +1` | Next month. |
+| `cal -12` | The same month last year. |
+
+Anything else after the prefix shows this month.
+
+The week numbers follow ISO 8601: a week belongs to the year that holds its
+Thursday. 1 January 2027 is a Friday, so it falls in week 53 of 2026.
+
+The Calendar has no actions. It reads today's date from your computer's clock
+and time zone when the view opens.
+
+## Settings
+
+| Setting | Description |
+|---|---|
+| **Language** | The language of the month and weekday names: English or Deutsch (default: English). In German the week is `KW` and the day of the year `Tag`. |

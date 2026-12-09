@@ -220,7 +220,7 @@ let words: Vec<String> = String::from_utf8_lossy(&bytes)
 
 Detect the host operating system and CPU architecture at runtime, for
 gadgets that pick platform-specific programs for [command](#command) or
-different default paths.
+different default paths, and read the host's local time.
 
 <Aside type="tip">Always available. No manifest permission required.</Aside>
 
@@ -230,11 +230,21 @@ different default paths.
 interface platform {
   variant os { macos, linux, windows, other(string) }
   variant arch { x86-64, aarch64, other(string) }
+  record local-time { unix-seconds: s64, utc-offset-seconds: s32 }
 
   current-os: func() -> os;
   current-arch: func() -> arch;
+  local-now: func() -> local-time;
 }
 ```
+
+`local-now` returns the present on the host's clock and the offset of the
+host's time zone from UTC at that instant. A component has only the UTC
+clock and no time zone, so this is how a gadget tells the user's local date:
+the local wall time is `unix-seconds + utc-offset-seconds`. As the whole
+interface needs no permission, every gadget can learn the user's UTC offset,
+and a gadget with network access could send it out with whatever else it
+sends. In Rust it is `time::local_now()`.
 
 ### Example
 
@@ -682,6 +692,13 @@ lists the futures and the caps on running requests.
 
 `time::now_unix_ms()` and `time::now_unix_seconds()` return the current time as
 an `i64` count since the Unix epoch. A clock set before 1970 reads as 0.
+These count in UTC. `time::local_now()` returns a `LocalTime` with the same
+seconds and the host's UTC offset ([Platform](#platform)):
+
+```rust check=stmts
+let now = time::local_now();
+let local_seconds = now.unix_seconds + i64::from(now.utc_offset_seconds);
+```
 
 ### Example
 
