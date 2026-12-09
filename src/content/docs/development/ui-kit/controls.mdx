@@ -227,7 +227,7 @@ fn no_results(query: &str) -> ui::Primitive<Msg> {
 - `description`: an optional hint under the title.
 - `actions`: `Some((key, actions))` makes the empty state an actionable under `key`. A click or <kbd>Enter</kbd> runs the primary action.
 
-To stand it in the middle of the view, as the picture does, put it between two spacers in a column that fills the view. [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column) shows how a column fills.
+A view in the launcher is as tall as its content, so an empty state alone makes a short view. To stand it in the middle of the launcher's view area, as the picture does, put it between two spacers in a column at the view's root that asks for the whole area. [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column) shows how a column asks for it.
 
 Related: [List and list entry](/development/ui-kit/collections/#list-and-list-entry), [Placeholders](/development/ui-kit/collections/#placeholders).
 

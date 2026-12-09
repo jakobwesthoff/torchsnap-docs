@@ -119,9 +119,15 @@ fn clipboard_history(clips: &[Clip], selected: &Clip) -> ui::Primitive<Msg> {
         ..ui::Code::new("text", ui::Block::sanitized(&selected.text))
     });
     let detail = ui::scroll_area("detail", vec![text]).scrolled_by_search_field();
-    ui::list_with_detail(ui::ListWithDetail::new(list, Some(detail)))
+    let mut view = ui::list_with_detail(ui::ListWithDetail::new(list, Some(detail)));
+    if let ui::Primitive::Div(root) = &mut view {
+        root.sizing.min.height = ui::Size::Fraction(1.0);
+    }
+    view
 }
 ```
+
+The root's least height of 100 % gives the history the launcher's whole view area, however few clips it lists. Without it, the view is as tall as its content. [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column) has the rule.
 
 `ui::ListWithDetail::new(list, detail)` takes these fields:
 
@@ -129,7 +135,7 @@ fn clipboard_history(clips: &[Clip], selected: &Clip) -> ui::Primitive<Msg> {
 - `detail`: an `Option<ui::Primitive>`. With `None` the pane shows a [placeholder](#placeholders).
 - `share`: the list's share of the width, `ui::Share::Third`, `TwoFifths` (the default) or `Half`. The detail takes the rest.
 
-The pane adds no padding and clips. You lay the detail out yourself. `ui::DETAIL_PADDING` (16 points) is the room between the detail's content and the pane's edges in the clipboard history. A detail that fills the height of the pane sets `sizing.grow` to 1 and `sizing.min.height` to 0. A scroll area does both.
+The pane adds no padding and clips. You lay the detail out yourself. `ui::DETAIL_PADDING` (16 points) is the room between the detail's content and the pane's edges in the clipboard history. A detail that fills the height of the pane sets `sizing.grow` to 1 and `sizing.min.height` to 0. A scroll area does both. The pane is as tall as the view. In a view that does not ask for the whole area, facts at the detail's bottom end under the view's content, not at the bottom of the launcher's view area.
 
 The search field scrolls the detail only if you mark its scrolling `div` with `.scrolled_by_search_field()`, as the example does. The views page describes the pane under [A detail beside the list](/development/gadget-ui/views/#a-detail-beside-the-list).
 

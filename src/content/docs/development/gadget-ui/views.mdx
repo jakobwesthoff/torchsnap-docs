@@ -466,6 +466,12 @@ A detail that fills the pane's height sets `grow` to 1 on its root. It also
 sets `min.height` to 0, so a scroll area inside it scrolls instead of the pane
 cutting it.
 
+The pane is as tall as the view, and a view in the launcher is as tall as its
+content. With few notes the facts end under that content, not at the bottom of
+the launcher's view area. A view that keeps them there asks for the whole area
+with its root's least height of 100 %, as
+[Layout and look](/development/gadget-ui/#layout-and-look) describes.
+
 The scroll area is keyed by the note. It keeps its offset while the same note
 is shown, and another note's detail starts at its top.
 

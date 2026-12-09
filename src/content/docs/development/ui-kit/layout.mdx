@@ -68,7 +68,7 @@ The column takes these fields:
 
 The kit has no row. A `div` lays its children out side by side until its `layout.axis` says otherwise, so a row is a `div` with the layout you need. The [Dividers and spacer](#dividers-and-spacer) example builds one.
 
-A column is as high as its content. To make it fill the height of the view, see [A spacer in a column](#a-spacer-in-a-column).
+A column is as high as its content. To make it fill the launcher's view area, see [A spacer in a column](#a-spacer-in-a-column).
 
 Related: [Group](#group), [Scroll area](#scroll-area), [Other components](/development/gadget-ui/views/#other-components) in the views page.
 
@@ -261,19 +261,20 @@ fn pull_request_header() -> ui::Primitive<Msg> {
 
 ### A spacer in a column
 
-In a row, a spacer pushes what follows it to the end of the row. In a column it pushes down, but only when the column is taller than its content. A column is as high as its content, so it needs to grow into the height the view has left. The release summary under [Column](#column) pushes its buttons to the bottom this way:
+In a row, a spacer pushes what follows it to the end of the row. In a column it pushes down, but only when the column is taller than its content. A view in the launcher is as tall as its content, so a column that grows (`grow` 1) has no free height to grow into. The view asks for the launcher's whole view area instead, with a least height of 100 % on its root. The release summary under [Column](#column) pushes its buttons to the bottom this way:
 
 ```rust
 fn release_summary(title: ui::Primitive<Msg>, buttons: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
     let mut view = ui::column(ui::Column::new(vec![title, ui::spacer(), buttons]));
-    if let ui::Primitive::Div(div) = &mut view {
-        div.sizing.grow = 1.0;
-        div.sizing.min.height = ui::Size::Points(0.0);
+    if let ui::Primitive::Div(root) = &mut view {
+        root.sizing.min.height = ui::Size::Fraction(1.0);
     }
     view
 }
 ```
 
-Setting `sizing.grow` to 1 makes the column take the free height. The spacer takes what the title and the buttons leave, so the buttons end at the bottom. The least height of 0 lets the column get shorter than its content when the view has less room.
+The column is then at least as tall as the view area, a full page of result rows (448 points). The spacer takes what the title and the buttons leave, so the buttons end at the bottom. Torchsnap reads the least height on the view's root `div` only, so the column that asks for it is the root.
+
+Content taller than the area stops at it. Lists, grids and [scroll areas](#scroll-area) scroll the rest, and what lies outside them is clipped at the area's bottom.
 
 Related: [Column](#column), [Group](#group), [Empty state](/development/ui-kit/controls/#empty-state).

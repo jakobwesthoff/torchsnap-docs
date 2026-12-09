@@ -104,8 +104,17 @@ implements it, with no rules of Torchsnap's own. Every item starts at grow 0,
 shrink 1 and basis auto, and does not shrink below its content.
 [Layout with div](/development/ui-kit/div/) shows the fields.
 
-A view is as high as its content, at most as high as the area it is shown in,
-and the launcher's height follows.
+A view in the launcher is as tall as its content, at most the view area of a
+full page of result rows (448 points), and the launcher's card follows its
+height. A list, a grid or a scroll area that holds more stops at the area and
+scrolls the rest. Other content is clipped at the area's bottom. A column with
+`grow` 1 has no free height to grow into, so a spacer in it pushes nothing. A
+view that wants the whole area sets its root `div`'s `sizing.min.height` to
+`ui::Size::Fraction(1.0)`, as [A spacer in a
+column](/development/ui-kit/layout/#a-spacer-in-a-column) shows. Torchsnap
+reads it on the root `div` only. A view also gets the whole area while a dialog
+is open over it. Before the view's first tree, the launcher shows one
+placeholder row in its place.
 
 In a row, a wrapping text shrinks to the room its neighbours leave and wraps
 there. A short label does the same and then breaks mid-word. Put a label that
