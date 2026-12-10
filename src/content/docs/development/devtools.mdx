@@ -60,9 +60,15 @@ Each row is one record, in the order the records were written:
   the thread in the accent colour, such as `request:12`.
 
 A duration is dim under 1 ms, plain up to 10 ms, amber from 10 ms and red from
-100 ms. Rows do not expand: everything a record holds is on screen. A record
-with a chip such as `stack` carries more text than its row, and a copy of the
-record includes it.
+100 ms.
+
+A record can carry details, such as the stack of a warning or an error. Each
+detail is a chip at the end of the row's fields, such as `stack`. Click a chip,
+or press <kbd>Enter</kbd> on the selected row, to show every detail of the
+record under the row, each by its name over its text. Click or press
+<kbd>Enter</kbd> again to hide them. The row says "Loading details" until the
+text is there, which can take a moment the first time. An open row closes when
+its record drops out of the ring, a filter hides it or the list is cleared.
 
 Torchsnap holds up to 50,000 records, or 64 MiB of them, in one ring for every
 level. When the ring is full, the oldest record drops out first, whatever its
@@ -113,6 +119,7 @@ apply at the moment.
 | <kbd>O</kbd> | Show only the operation of the selected record. |
 | <kbd>T</kbd> | Show only a thread of the selected record: its first thread, and on each further press the next one, then the first again. |
 | <kbd>Escape</kbd> | Show every source, operation and thread again. The text and the levels stay. |
+| <kbd>Enter</kbd> | Show or hide the details of the selected record, when it has any. |
 | <kbd>C</kbd> | Copy the selected record. |
 | <kbd>W</kbd> | Fit the Source column to its content. |
 | <kbd>Cmd</kbd>+<kbd>K</kbd> | Clear. |
