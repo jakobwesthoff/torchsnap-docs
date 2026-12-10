@@ -65,10 +65,11 @@ The column takes these fields:
 - `children`: the primitives to stack.
 - `gap`: the points between two children. It starts at 0.
 - `padding`: the points between the children and the column's edges, as `ui::Edges<f32>`. It starts at 0. `ui::Edges::all(24.0)` sets the same value on every side.
+- `fill`: the column takes the free height of its parent and may get shorter than its content. A list, grid or scroll area in it, which takes its height from its parent, then gets the room the other children leave. It starts as `false`. As a view's root, the column takes the view's height, at most the view area.
 
 The kit has no row. A `div` lays its children out side by side until its `layout.axis` says otherwise, so a row is a `div` with the layout you need. The [Dividers and spacer](#dividers-and-spacer) example builds one.
 
-A column is as high as its content. To make it fill the launcher's view area, see [A spacer in a column](#a-spacer-in-a-column).
+A column without `fill` is as high as its content. To make it fill the launcher's view area, see [A spacer in a column](#a-spacer-in-a-column).
 
 Related: [Group](#group), [Scroll area](#scroll-area), [Other components](/development/gadget-ui/views/#other-components) in the views page.
 
