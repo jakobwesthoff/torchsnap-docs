@@ -25,7 +25,7 @@ description = "Does something useful"
 version = "0.1.0"
 wasm = "my_gadget.wasm"
 icon = "heroicons:sparkles"
-api = "0.15"
+api = "0.16"
 
 [settings]
 enabled_feature = true
@@ -87,7 +87,7 @@ settings namespace (`gadgets.<id>.*`), its storage directory, and how other
 parts of the system reference it. Choose it carefully, because changing it
 later means losing existing user settings and data.
 
-All fields are required. `cargo torchsnap build` writes `api` for you.
+All fields are required except `platforms`. `cargo torchsnap build` writes `api` for you.
 
 | Field | Type | Description |
 |---|---|---|
@@ -97,7 +97,8 @@ All fields are required. `cargo torchsnap build` writes `api` for you.
 | `version` | string | A [semantic version](https://semver.org/), such as `"1.2.0"` or `"1.0.0-beta.1"`. Shown after the gadget's name in settings. |
 | `wasm` | string | Path to the compiled WASM binary, relative to the gadget root. |
 | `icon` | string | `"heroicons:<name>"` for a Heroicons icon, `"emoji:<character>"`, a `data:image/<type>` URL, or a path to an image file in the gadget, relative to its root. See [Icons](#icons). |
-| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.15"`. `cargo torchsnap build` writes it. |
+| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.16"`. `cargo torchsnap build` writes it. |
+| `platforms` | list of strings | Optional. The systems the gadget runs on: `"macos"`, `"linux"` or both. Without the key the gadget runs on every system. See [Platforms](#platforms). |
 
 The `wasm` field must match the compiled binary filename. Cargo converts
 hyphens to underscores in crate names, so a crate named `my-gadget` produces
@@ -162,14 +163,32 @@ like `0.3` (major.minor), found `<value>`".
 
 The developer's wording of the refusal goes to the log as a warning:
 
-- "built for gadget API `<X>`, this Torchsnap needs 0.15, rebuild the gadget
+- "built for gadget API `<X>`, this Torchsnap needs 0.16, rebuild the gadget
   against the current SDK".
-- "built for gadget API `<X>`, this Torchsnap supports up to 0.15, update
+- "built for gadget API `<X>`, this Torchsnap supports up to 0.16, update
   Torchsnap".
 
 A gadget that you pack without `cargo torchsnap build` needs `api` written by
 hand. Give it the version of the SDK you built against, as
 [Packaging](/development/packaging/#creating-an-archive) describes.
+
+### Platforms
+
+`platforms` lists the systems the gadget runs on:
+
+```toml
+[gadget]
+# ...
+platforms = ["macos"]
+```
+
+Valid values are `"macos"` and `"linux"`. A manifest without the key runs on
+every system. An empty list or another value fails the manifest load.
+
+On a system the list leaves out, Torchsnap does not load the gadget. Settings
+do not list it, and its console holds one Info record saying that it was
+skipped. The install review refuses it with "This gadget runs on macOS only."
+The gadget's id and display name stay reserved all the same.
 
 ## Search without a prefix
 
