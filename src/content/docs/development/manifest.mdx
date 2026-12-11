@@ -532,7 +532,7 @@ with a `kind` field:
 | `enum` | `values` | Argument must equal one of the listed strings. |
 | `glob` | `pattern` | Argument must match the glob pattern. `*` and `?` stay within one path segment, `**` crosses segments. A pattern that does not compile fails the manifest. |
 | `regex` | `pattern` | Argument must match the regex (anchored to the full string automatically). |
-| `path-under` | `root` | Argument must be an absolute path without `..` that canonicalizes to a path under `root`. Symlinks are resolved before checking, and a path through a symlink whose target does not exist is rejected. The program receives the resolved path. The path must neither lie in nor contain Torchsnap's data folder (see [Files your gadget can write](#files-your-gadget-can-write)). `root` starts with `/` or a variable and supports [substitution variables](#substitution-variables). |
+| `path-under` | `root` | Argument must be an absolute path without `..` that canonicalizes to a path under `root`. Symlinks are resolved before checking, and a path through a symlink whose target does not exist is rejected. The program receives the resolved path. The path must neither lie in nor contain one of Torchsnap's own folders (see [Files your gadget can write](#files-your-gadget-can-write)). `root` starts with `/` or a variable and supports [substitution variables](#substitution-variables). |
 | `any-string` | (none) | Accepts any value unconditionally. |
 | `rest` | `constraint` | Applies the inner constraint to all remaining positions. Must be the last element in the list. |
 
@@ -628,9 +628,9 @@ The host resolves the folder your gadget passes, symlinks included, and
 starts the program in the resolved folder. A folder outside `cwd`, a
 relative path, or a path through a symlink whose target does not exist
 fails with `denied`. The folder must also neither lie in nor
-contain Torchsnap's data folder, so your home folder, `~/Library` and
-`~/Library/Application Support` cannot be a working directory, not even
-as the default of `cwd = "${home}"`. Declare a narrower `cwd` instead.
+contain one of Torchsnap's own folders, so your home folder, `~/Library` and
+`~/Library/Application Support` on macOS cannot be a working directory, not
+even as the default of `cwd = "${home}"`. Declare a narrower `cwd` instead.
 
 #### Environment variables
 
@@ -698,8 +698,10 @@ On Linux the empty folders lie in Torchsnap's run directory, not in
 #### Files your gadget can write
 
 Nothing your gadget can write may act as configuration for the program.
-Torchsnap's data folder holds every gadget's data, the installed gadgets
-and Torchsnap's own settings, so the host keeps it out of every command:
+Torchsnap's data folder holds every gadget's data and the installed
+gadgets, its cache folder the icons gadgets hand over, and its log folder
+the log file with the gadgets' records. The host keeps all three out of
+every command:
 
 - The manifest is rejected when a rule's `cwd`, a `path-under` root, or a
   `literal` or `enum` value uses {"${gadget-data}"}, or, for `cwd` and
@@ -708,10 +710,19 @@ and Torchsnap's own settings, so the host keeps it out of every command:
   and paths in fixed values may not contain `..`.
 - The install review refuses a gadget, and loading fails, when a rule's
   resolved `cwd`, `path-under` roots or fixed absolute paths lie in
-  Torchsnap's data folder.
+  Torchsnap's data, cache or log folder.
 - A call fails with `denied` when the folder it runs in, or a
   path it passes for a `path-under` argument or variable, lies in or
-  contains that folder.
+  contains one of those folders.
+
+| | macOS | Linux |
+| --- | --- | --- |
+| Data folder | `~/Library/Application Support/app.torchsnap` | `~/.local/share/app.torchsnap` |
+| Cache folder | `~/Library/Caches/app.torchsnap` | `~/.cache/app.torchsnap` |
+| Log folder | `~/Library/Logs/Torchsnap` | `~/.local/state/app.torchsnap` |
+
+On Linux the folders follow `XDG_DATA_HOME`, `XDG_CACHE_HOME` and
+`XDG_STATE_HOME` when they are set.
 
 #### Overlap detection
 
