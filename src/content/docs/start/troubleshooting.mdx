@@ -150,9 +150,13 @@ next change and when it quits.
 
 Only one Torchsnap runs for your user. When you start it again, for example
 from the command line, the second start hands over to the running one and
-exits with code 0. Without arguments, the running
-Torchsnap opens the launcher, or closes it when it is open. With the paths of gadget files, it installs them,
-as [Installing Gadgets](/start/gadgets/installing/) describes.
+exits with code 0. What the running Torchsnap does depends on the arguments:
+
+- **`torchsnap`**: opens the launcher, or closes it when it is open.
+- **`torchsnap --show-launcher`**: opens the launcher and leaves it open.
+- **`torchsnap zerotier.torchsnap`**: installs the gadget file, as
+  [Installing Gadgets](/start/gadgets/installing/) describes. It takes
+  several files at once.
 
 When the second start cannot reach the running Torchsnap, or cannot take over
 the endpoint, it prints a line that starts with "torchsnap:" to stderr and

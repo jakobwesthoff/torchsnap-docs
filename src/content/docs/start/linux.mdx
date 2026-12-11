@@ -1,0 +1,133 @@
+---
+title: Linux
+description: Open Torchsnap with a shortcut on Linux, reach Settings and Quit, start it at login, and what to know about your desktop.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Torchsnap runs on Linux desktops, too. This page shows how to set it up
+there: you give it a keyboard shortcut in your desktop, reach Settings and
+Quit from the launcher, and let it start when you log in. The last section
+lists what your desktop decides for Torchsnap.
+
+<Aside type="note" title="The first Linux version">
+The first Linux version of Torchsnap is tested mainly on GNOME with Wayland.
+Tests on other desktops follow, and this page grows with them.
+</Aside>
+
+[Installing on Linux](/start/installing-on-linux/) describes how to get
+Torchsnap onto your system.
+
+## The first start
+
+When you start Torchsnap for the first time, a welcome window walks you
+through the setup. It asks you to add a shortcut for the launcher in your
+desktop, which the next section shows step by step.
+
+On its last page, the welcome window asks you to press that shortcut.
+Pressing it, or clicking **Open the launcher**, finishes the welcome and opens
+the launcher.
+
+## Opening the launcher with a shortcut
+
+You open the launcher with a keyboard shortcut. On Linux you add it in your
+desktop's keyboard settings, as a custom shortcut that runs the command
+`torchsnap`. The shortcut opens the launcher, and pressing it again closes it.
+
+Choose any key combination that is still free, for example
+<kbd>Super</kbd>+<kbd>Space</kbd>. Check that your desktop does not use the
+combination already. GNOME, for example, uses <kbd>Super</kbd>+<kbd>Space</kbd>
+to switch the input source.
+
+### GNOME
+
+1. Open **Settings** and choose **Keyboard**.
+2. Under **Keyboard Shortcuts**, click **View and Customize Shortcuts**.
+3. Click **Custom Shortcuts**, then **Add Shortcut…**.
+4. Enter `Torchsnap` as **Name** and `torchsnap` as **Command**.
+5. Click **Shortcut** and press the key combination you want.
+6. Click **Add**.
+
+When GNOME already uses the combination, the dialog tells you which shortcut
+has it and that this shortcut will be disabled. Click **Add** to give the
+combination to Torchsnap, or press another one.
+
+<Aside type="note" title="Why the shortcut lives in your desktop">
+On Wayland, an app only sees the keys you press while one of its own windows
+has the focus. Your desktop sees every key, so it runs `torchsnap` for you.
+When Torchsnap is already running, the new start hands over to it and opens or
+closes the launcher.
+</Aside>
+
+### When Torchsnap is not running
+
+When Torchsnap is not running yet, the first press of the shortcut starts it
+without opening the launcher. Press the shortcut again to open it. If you
+[start Torchsnap at login](#starting-torchsnap-at-login), it is always running
+and the first press opens the launcher.
+
+## Settings and Quit
+
+Some Linux desktops show no tray icons. GNOME, for example, has no support for
+them out of the box. So Torchsnap has no tray icon on Linux, and you reach
+Settings and Quit through the launcher:
+
+- Type `settings` and choose "Settings" to open Torchsnap's
+  [Settings](/start/settings/). Its subtitle reads "Open Torchsnap
+  preferences", which tells it apart from your desktop's own settings app.
+- Type `quit` and choose "Quit Torchsnap" to quit Torchsnap.
+
+[Builtin Commands](/start/gadgets/builtin-commands/) lists these results and
+the words that find them.
+
+## Starting Torchsnap at login
+
+Torchsnap does not add itself to the apps that start when you log in. Your
+desktop can do that for you: add Torchsnap to its autostart apps. After the
+next login, Torchsnap runs in the background, and your shortcut opens the
+launcher at the first press.
+
+### GNOME
+
+GNOME's Settings app has no page for this. The GNOME Tweaks app has one, but
+GNOME does not install it by default. Install it with your package manager
+(the package is called `gnome-tweaks` on most systems), then:
+
+1. Open **Tweaks** and choose **Startup Applications**.
+2. Click **+**, select Torchsnap and click **Add**.
+
+Without Tweaks, create the file `~/.config/autostart/torchsnap.desktop` with
+this content:
+
+```ini title="~/.config/autostart/torchsnap.desktop"
+[Desktop Entry]
+Type=Application
+Name=Torchsnap
+Exec=torchsnap
+```
+
+### KDE Plasma
+
+1. Open **System Settings** and choose **Autostart** under **System**.
+2. Click **Add New**, then **Application…**.
+3. Select Torchsnap and click **OK**.
+
+### XFCE
+
+1. Open the **Settings Manager** and choose **Session and Startup**.
+2. On the **Application Autostart** tab, click **Add**.
+3. Enter `Torchsnap` as **Name** and `torchsnap` as **Command**, then click
+   **OK**.
+
+## Limits on GNOME
+
+On GNOME, Torchsnap cannot choose where the launcher opens. Wayland does not
+let an app position its own windows, so GNOME places the launcher in the
+middle of the screen.
+
+<Aside type="note" title="Several screens">
+With more than one screen, GNOME picks the screen the launcher opens on. It is
+most likely the screen you are working on, but Torchsnap cannot guarantee it.
+</Aside>

@@ -193,6 +193,8 @@ export default defineConfig({
             "start",
             "start/using-the-launcher",
             "start/installation",
+            "start/installing-on-linux",
+            "start/linux",
             "start/settings",
             "start/keyboard-shortcuts",
             "start/accessibility",
