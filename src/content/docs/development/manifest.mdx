@@ -700,8 +700,9 @@ On Linux the empty folders lie in Torchsnap's run directory, not in
 Nothing your gadget can write may act as configuration for the program.
 Torchsnap's data folder holds every gadget's data and the installed
 gadgets, its cache folder the icons gadgets hand over, and its log folder
-the log file with the gadgets' records. The host keeps all three out of
-every command:
+the log file with the gadgets' records. Its settings folder holds
+`settings.json`; on macOS that is the data folder. The host keeps all of
+them out of every command:
 
 - The manifest is rejected when a rule's `cwd`, a `path-under` root, or a
   `literal` or `enum` value uses {"${gadget-data}"}, or, for `cwd` and
@@ -710,7 +711,7 @@ every command:
   and paths in fixed values may not contain `..`.
 - The install review refuses a gadget, and loading fails, when a rule's
   resolved `cwd`, `path-under` roots or fixed absolute paths lie in
-  Torchsnap's data, cache or log folder.
+  Torchsnap's data, settings, cache or log folder.
 - A call fails with `denied` when the folder it runs in, or a
   path it passes for a `path-under` argument or variable, lies in or
   contains one of those folders.
@@ -718,11 +719,12 @@ every command:
 | | macOS | Linux |
 | --- | --- | --- |
 | Data folder | `~/Library/Application Support/app.torchsnap` | `~/.local/share/app.torchsnap` |
+| Settings folder | the data folder | `~/.config/app.torchsnap` |
 | Cache folder | `~/Library/Caches/app.torchsnap` | `~/.cache/app.torchsnap` |
 | Log folder | `~/Library/Logs/Torchsnap` | `~/.local/state/app.torchsnap` |
 
-On Linux the folders follow `XDG_DATA_HOME`, `XDG_CACHE_HOME` and
-`XDG_STATE_HOME` when they are set.
+On Linux the folders follow `XDG_DATA_HOME`, `XDG_CONFIG_HOME`,
+`XDG_CACHE_HOME` and `XDG_STATE_HOME` when they are set.
 
 #### Overlap detection
 
