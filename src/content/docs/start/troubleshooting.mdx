@@ -16,6 +16,7 @@ A release build of Torchsnap writes warnings and errors to a log file:
 | Platform | Path |
 |---|---|
 | macOS | `~/Library/Logs/Torchsnap/torchsnap.log` |
+| Linux | `~/.local/state/app.torchsnap/torchsnap.log` |
 
 To open the folder, go to **Settings → Developer** and click **Show in
 Finder**. The page also shows the path. Torchsnap creates the file when it
@@ -69,7 +70,7 @@ influence, Torchsnap escapes control characters so the record stays one line,
 and cuts a very long text in the middle. Read the file before you attach it to
 a report.
 
-The log file stays on your Mac. Torchsnap does not send it anywhere.
+The log file stays on your computer. Torchsnap does not send it anywhere.
 
 ## The crash report
 
@@ -78,6 +79,7 @@ When Torchsnap crashes, it writes a report to `crash.log`:
 | Platform | Path |
 |---|---|
 | macOS | `~/Library/Logs/Torchsnap/crash.log` |
+| Linux | `~/.local/state/app.torchsnap/crash.log` |
 
 The report holds the version, the time, the thread, the place in the code, the
 message of the panic and a backtrace. When panics came earlier in the same run, the
@@ -169,6 +171,7 @@ GitHub](https://github.com/jakobwesthoff/torchsnap/issues). Include:
 
 - The Torchsnap version. **Settings → General** shows it in the build line at
   the bottom.
-- The version of macOS.
+- Your system: the version of macOS, or on Linux the distribution, the desktop
+  and whether it runs on Wayland or X11.
 - What you did and what you expected.
 - `torchsnap.log` and, after a crash, `crash.log`.
