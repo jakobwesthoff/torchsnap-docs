@@ -194,6 +194,7 @@ export default defineConfig({
             "start/using-the-launcher",
             "start/installation",
             "start/installing-on-linux",
+            "start/building-from-source",
             "start/linux",
             "start/settings",
             "start/keyboard-shortcuts",

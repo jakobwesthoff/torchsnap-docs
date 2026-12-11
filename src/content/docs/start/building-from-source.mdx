@@ -1,0 +1,114 @@
+---
+title: Building from source
+description: Build Torchsnap yourself on Linux, as a development build from the checkout or as the AppImage and tarball of a release.
+sidebar:
+  order: 4
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+You can build Torchsnap yourself from its source code instead of downloading
+a release. This page shows how on Linux: what you need, how to build and start
+Torchsnap from the source, and how to build the same AppImage and tarball that
+a release has. On macOS, the
+[README of the repository](https://github.com/jakobwesthoff/torchsnap#setting-up-a-fresh-checkout)
+lists what a build needs.
+
+## What you need
+
+Torchsnap is written in Rust, and the task runner just drives its build.
+Install:
+
+- Rust through [rustup](https://rustup.rs). The repository pins its Rust
+  release in `rust-toolchain.toml`. rustup reads the pin and installs that
+  release the first time `cargo` runs in the checkout. A Rust from the packages
+  of your distribution ignores the pin.
+- [just](https://github.com/casey/just), which runs the build recipes.
+- git, curl, jq and Python 3.11 or newer, which the recipes call.
+- A C compiler, pkg-config and the development packages of the system
+  libraries that Torchsnap links against.
+
+On Debian and Ubuntu, this installs everything except Rust and just:
+
+```sh
+sudo apt install build-essential pkg-config git curl jq python3 \
+  libfontconfig-dev libwayland-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev
+```
+
+On Fedora:
+
+```sh
+sudo dnf install gcc git curl jq python3 \
+  libxcb-devel libxkbcommon-devel libxkbcommon-x11-devel fontconfig-devel
+```
+
+With these in place, you can get the source.
+
+## Getting the source
+
+Clone the repository and change into it:
+
+```sh
+git clone https://github.com/jakobwesthoff/torchsnap.git
+cd torchsnap
+```
+
+The checkout holds the newest state of development. To build a released
+version instead, check out its tag, for example `git checkout v0.18.0`.
+
+Then run `just install` once. It fetches the crates, downloads the data the
+build needs and installs two cargo tools that the recipes use.
+
+## Building and starting Torchsnap
+
+To build Torchsnap and start it from the checkout, run:
+
+```sh
+just start
+```
+
+This is a development build: unoptimised and meant for trying out and working
+on the code. The first build compiles every crate and takes a while.
+
+Quit an installed Torchsnap before you run `just start`. Only one Torchsnap runs
+for your user, and a second start
+[hands over to the running one](/start/troubleshooting/#a-second-start)
+instead of starting.
+
+For daily use, build the release files, as the next section shows.
+
+## Building the release files
+
+The release files are the AppImage and the tarball that
+[Installing on Linux](/start/installing-on-linux/) describes. You build them in
+a container, so you need podman or Docker. The recipe uses podman when it is
+installed, and Docker otherwise:
+
+```sh
+just linux-container appimage tarball
+```
+
+This puts `Torchsnap-x86_64.AppImage` and `Torchsnap-x86_64.tar.gz` into
+`target/bundle/`. The first run builds the container image and compiles every
+crate, which can take a quarter of an hour. Later runs reuse both. To build
+only one of the files, name only its recipe, for example
+`just linux-container tarball`.
+
+Install the file you built as [Installing on Linux](/start/installing-on-linux/)
+describes. Then [Linux](/start/linux/) shows how to set up the shortcut.
+
+<Aside type="note" title="Why the release builds in a container">
+A Linux program can need the glibc version of the system that built it, and
+then does not start on a system with an older one. The container builds on
+Debian 12, so the result runs on Debian 12 and every newer system. `just bundle`
+builds on your own system instead, but its check fails when your system is
+newer than Debian 12.
+</Aside>
+
+## Working on Torchsnap
+
+To change Torchsnap and run its checks and tests, start with
+[Setting up a fresh checkout](https://github.com/jakobwesthoff/torchsnap#setting-up-a-fresh-checkout)
+in the README. The
+[development guide](https://github.com/jakobwesthoff/torchsnap/blob/main/docs/development.md)
+covers the rules of the code.
