@@ -1,49 +1,86 @@
 ---
 title: Building from source
-description: Build Torchsnap yourself on Linux, as a development build from the checkout or as the AppImage and tarball of a release.
+description: Build Torchsnap yourself on Linux or macOS, for daily use or as a development build.
 sidebar:
   order: 4
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-You can build Torchsnap yourself from its source code instead of downloading
-a release. This page shows how on Linux: what you need, how to build and start
-Torchsnap from the source, and how to build the same AppImage and tarball that
-a release has. On macOS, the
-[README of the repository](https://github.com/jakobwesthoff/torchsnap#setting-up-a-fresh-checkout)
-lists what a build needs.
+If you want to build Torchsnap yourself from source, this page takes you
+through it on Linux and macOS: the tools you need, getting the source, a build
+for daily use and a development build. Where the two systems differ, choose
+yours in the tabs.
 
 ## What you need
 
-Torchsnap is written in Rust, and the task runner just drives its build.
-Install:
-
-- Rust through [rustup](https://rustup.rs). The repository pins its Rust
-  release in `rust-toolchain.toml`. rustup reads the pin and installs that
-  release the first time `cargo` runs in the checkout. A Rust from the packages
-  of your distribution ignores the pin.
-- [just](https://github.com/casey/just), which runs the build recipes.
-- git, curl, jq and Python 3.11 or newer, which the recipes call.
-- A C compiler, pkg-config and the development packages of the system
-  libraries that Torchsnap links against.
-- readelf and desktop-file-validate, which check what the build packs.
-
-On Debian and Ubuntu, this installs everything except Rust and just:
+Torchsnap is written in Rust. Install Rust through [rustup](https://rustup.rs):
 
 ```sh
-sudo apt install build-essential pkg-config git curl jq python3 desktop-file-utils \
-  libfontconfig-dev libwayland-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-On Fedora:
+You do not pick a Rust version yourself. The repository pins its release in
+`rust-toolchain.toml`, and rustup installs that release by itself the first
+time `cargo` runs in the checkout. A Rust from the packages of your system
+ignores the pin, so take rustup.
+
+The task runner [just](https://github.com/casey/just) drives the build, and
+wasm-tools checks the interfaces of the gadgets. Install both with cargo:
 
 ```sh
-sudo dnf install gcc git curl jq python3 desktop-file-utils \
-  libxcb-devel libxkbcommon-devel libxkbcommon-x11-devel fontconfig-devel
+cargo install --locked just wasm-tools
 ```
 
-With these in place, you can get the source.
+The other tools and libraries come from your system:
+
+<Tabs syncKey="os">
+  <TabItem label="Linux">
+    Torchsnap links against system libraries for fonts (fontconfig) and for its
+    windows on Wayland and X11 (libwayland, libxcb, libxkbcommon). The build
+    needs their development packages, a C compiler and pkg-config. `readelf` and
+    `desktop-file-validate` check what the build packs, and the recipes call
+    git, curl, jq and Python 3.11 or newer.
+
+    On Debian and Ubuntu:
+
+    ```sh
+    sudo apt install build-essential pkg-config git curl jq python3 \
+      shellcheck ripgrep desktop-file-utils \
+      libfontconfig-dev libwayland-dev libxcb1-dev \
+      libxkbcommon-dev libxkbcommon-x11-dev
+    ```
+
+    On Fedora:
+
+    ```sh
+    sudo dnf install gcc binutils git curl jq python3 \
+      ShellCheck ripgrep ImageMagick desktop-file-utils \
+      fontconfig-devel libxcb-devel \
+      libxkbcommon-devel libxkbcommon-x11-devel
+    ```
+  </TabItem>
+  <TabItem label="macOS">
+    Install Xcode from the App Store. GPUI, the UI toolkit of Torchsnap,
+    compiles its shaders with Xcode's Metal compiler, which is a separate
+    download:
+
+    ```sh
+    xcodebuild -downloadComponent MetalToolchain
+    ```
+
+    The other tools come from [Homebrew](https://brew.sh):
+
+    ```sh
+    brew install jq ripgrep shellcheck bash python uv imagemagick
+    ```
+
+    The recipes need bash 5 or newer, and the `/bin/bash` of macOS is 3.2. Put
+    the bash of Homebrew before `/bin/bash` on your `PATH`.
+  </TabItem>
+</Tabs>
+
+With these tools in place, you can get the source.
 
 ## Getting the source
 
@@ -57,58 +94,94 @@ cd torchsnap
 The checkout holds the newest state of development. To build a released
 version instead, check out its tag, for example `git checkout v0.18.0`.
 
-Then run `just install` once. It fetches the crates, downloads the data the
-build needs and installs two cargo tools that the recipes use.
+Run `just doctor` to see whether a tool is missing. It checks every tool the
+recipes use and names the missing ones. Then prepare the checkout:
 
-## Building and starting Torchsnap
+```sh
+just install
+```
 
-To build Torchsnap and start it from the checkout, run:
+<Aside type="note" title="What just install does">
+Despite its name, `just install` does not install Torchsnap. It prepares the
+checkout for the build: it fetches the crates, generates and downloads the
+assets the build reads, and installs the cargo tools cargo-about and
+cargo-nextest, which the recipes use.
+</Aside>
+
+## Building Torchsnap for daily use
+
+For daily use, you build an optimised release build and install it like a
+download.
+
+<Tabs syncKey="os">
+  <TabItem label="Linux">
+    `just tarball` builds Torchsnap on your system and packs it as the tarball:
+
+    ```sh
+    just tarball
+    ```
+
+    This puts `Torchsnap-x86_64.tar.gz` into `target/bundle/`. Install it as
+    [Installing the tarball](/start/installing-on-linux/#installing-the-tarball)
+    describes. Then [Linux](/start/linux/) shows how to set up the shortcut.
+
+    The tarball you build this way is made for your system. It may not start on
+    a system with an older glibc, as the note below explains. To build the
+    files of a release, which run on older systems too, and the AppImage, use
+    the container. You need podman or Docker for it. The recipe uses podman when
+    it is installed, and Docker otherwise:
+
+    ```sh
+    just linux-container appimage tarball
+    ```
+
+    This puts `Torchsnap-x86_64.AppImage` and `Torchsnap-x86_64.tar.gz` into
+    `target/bundle/`. The first run builds the container image and compiles
+    every crate, which can take a quarter of an hour. Later runs reuse both.
+
+    <Aside type="note" title="Why a release builds in a container">
+    A Linux program can need the glibc version of the system that built it. On
+    a system with an older glibc, it then does not start. The container builds
+    on Debian 12, so its files run on Debian 12 and newer systems.
+    </Aside>
+  </TabItem>
+  <TabItem label="macOS">
+    `just bundle` builds Torchsnap as an app:
+
+    ```sh
+    just bundle
+    ```
+
+    This puts `Torchsnap.app` into `target/bundle/`. Quit a running Torchsnap,
+    then drag the app into your Applications folder in Finder, as with the
+    [download](/start/installation/#macos). `just start-bundle` builds the app
+    and opens it right away instead.
+
+    The app is unsigned, which is fine on the Mac that built it. Sign it before
+    you hand it to others, as
+    [Signing macOS builds](https://github.com/jakobwesthoff/torchsnap#signing-macos-builds)
+    in the README describes. Without a signature, macOS reports a downloaded
+    copy as damaged.
+  </TabItem>
+</Tabs>
+
+## Building a development build
+
+To work on Torchsnap or try out a change, build it and start it from the
+checkout:
 
 ```sh
 just start
 ```
 
-This is a development build: unoptimised and meant for trying out and working
-on the code. The first build compiles every crate and takes a while.
-
-Quit an installed Torchsnap before you run `just start`. Only one Torchsnap runs
-for your user, and a second start
-[hands over to the running one](/start/troubleshooting/#a-second-start)
+Quit an installed Torchsnap first. Only one Torchsnap runs for your user, and a
+second start [hands over to the running one](/start/troubleshooting/#a-second-start)
 instead of starting.
 
-For daily use, build the release files, as the next section shows.
-
-## Building the release files
-
-A release installs an optimised build. `just tarball` builds one on your system
-and packs it as the tarball:
-
-```sh
-just tarball
-```
-
-This puts `Torchsnap-x86_64.tar.gz` into `target/bundle/`. Install it as
-[Installing the tarball](/start/installing-on-linux/#installing-the-tarball)
-describes. Then [Linux](/start/linux/) shows how to set up the shortcut.
-
-The tarball you build this way is made for your system. It may not start on a
-system with an older glibc, as the note below explains. To build the files of
-a release, which run on older systems too, and the AppImage, use the container.
-You need podman or Docker for it. The recipe uses podman when it is installed,
-and Docker otherwise:
-
-```sh
-just linux-container appimage tarball
-```
-
-This puts `Torchsnap-x86_64.AppImage` and `Torchsnap-x86_64.tar.gz` into
-`target/bundle/`. The first run builds the container image and compiles every
-crate, which can take a quarter of an hour. Later runs reuse both.
-
-<Aside type="note" title="Why a release builds in a container">
-A Linux program needs at least the glibc version of the system that built it.
-On a system with an older one, it does not start. The container builds on
-Debian 12, so its files run on Debian 12 and every newer system.
+<Aside type="note" title="A development build">
+`just start` makes a development build: unoptimised, and meant for trying out
+and working on the code. The first build compiles every crate and takes a
+while. For daily use, build Torchsnap as the previous section shows.
 </Aside>
 
 ## Working on Torchsnap
