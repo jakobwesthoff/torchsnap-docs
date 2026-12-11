@@ -156,8 +156,19 @@ Exec=torchsnap
 ## Limits on GNOME
 
 On GNOME, Torchsnap cannot choose where the launcher opens. Wayland does not
-let an app position its own windows, so GNOME places the launcher in the
-middle of the screen.
+let an app position its own windows, so GNOME places the launcher. GNOME 47 and
+newer place it in the middle of the screen. Older versions, such as the GNOME of
+Ubuntu 22.04, Ubuntu 24.04 and Debian 12, place it at the top left, below the
+top bar.
+
+To get the launcher in the middle on an older GNOME, switch on GNOME's setting
+for centring new windows:
+
+```sh
+gsettings set org.gnome.mutter center-new-windows true
+```
+
+The setting centres every new window, not only the launcher.
 
 <Aside type="note" title="Several screens">
 With more than one screen, GNOME picks the screen the launcher opens on. It is

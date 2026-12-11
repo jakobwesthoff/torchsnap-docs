@@ -71,13 +71,12 @@ When the AppImage does not start and names FUSE in its error, install the FUSE 3
 package of your distribution, usually called `fuse3`. Or take the tarball,
 which needs no FUSE.
 
-{/* TODO: Add the numbers from the VM measurement of the shortcut-to-launcher time. */}
-
 <Aside type="note" title="The reaction time of the AppImage">
 The AppImage mounts itself on every start, and every press of your shortcut
-starts it. So the launcher opens a moment later than with the tarball. Usually
-you do not notice it. If it bothers you, install the tarball, which opens the
-launcher faster.
+starts it. So the launcher opens a moment later than with the tarball: in our
+tests about 0.05 seconds per press, and up to 0.1 seconds while the system was
+busy. Usually you do not notice it. If it bothers you, install the tarball,
+which opens the launcher faster.
 </Aside>
 
 ## Installing the tarball
