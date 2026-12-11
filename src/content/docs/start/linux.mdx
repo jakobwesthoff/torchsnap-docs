@@ -9,8 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Torchsnap runs on Linux desktops, too. This page shows how to set it up
 there: you give it a keyboard shortcut in your desktop, reach Settings and
-Quit from the launcher, and let it start when you log in. The last section
-lists what your desktop decides for Torchsnap.
+Quit from the launcher, and let it start when you log in. The last sections
+list what your desktop decides for Torchsnap.
 
 <Aside type="note" title="The first Linux version">
 The first Linux version of Torchsnap is tested mainly on GNOME with Wayland.
@@ -41,6 +41,16 @@ Choose any key combination that is still free, for example
 combination already. GNOME, for example, uses <kbd>Super</kbd>+<kbd>Space</kbd>
 to switch the input source.
 
+<Aside type="note" title="Why the shortcut lives in your desktop">
+On Wayland, an app only sees the keys you press while one of its own windows
+has the focus. Your desktop sees every key, so it runs `torchsnap` for you.
+When Torchsnap is already running, the new start hands over to it and opens or
+closes the launcher.
+</Aside>
+
+Where you add the shortcut differs between desktops. Here are the steps for
+GNOME, KDE Plasma and XFCE.
+
 ### GNOME
 
 1. Open **Settings** and choose **Keyboard**.
@@ -54,12 +64,30 @@ When GNOME already uses the combination, the dialog tells you which shortcut
 has it and that this shortcut will be disabled. Click **Add** to give the
 combination to Torchsnap, or press another one.
 
-<Aside type="note" title="Why the shortcut lives in your desktop">
-On Wayland, an app only sees the keys you press while one of its own windows
-has the focus. Your desktop sees every key, so it runs `torchsnap` for you.
-When Torchsnap is already running, the new start hands over to it and opens or
-closes the launcher.
-</Aside>
+### KDE Plasma
+
+1. Open **System Settings**. Under **Input & Output**, choose **Keyboard**,
+   then **Shortcuts**.
+2. Click **Add New**, then **Command or Script…**.
+3. Enter `torchsnap` as **Command** and `Torchsnap` as **Name**, then click
+   **Add**.
+4. Torchsnap now appears in the list under **Commands**. Under **Custom
+   shortcuts**, click **Add…** and press the key combination you want.
+5. Click **Apply**.
+
+KDE calls the <kbd>Super</kbd> key <kbd>Meta</kbd>. When KDE already uses the
+combination, it asks whether to reassign it. Click **Reassign** to give it to
+Torchsnap, or **Cancel** and press another one.
+
+### XFCE
+
+1. Open the **Settings Manager** and choose **Keyboard**.
+2. On the **Application Shortcuts** tab, click **Add**.
+3. Enter `torchsnap` as **Command** and click **OK**.
+4. Press the key combination you want. XFCE saves the shortcut right away.
+
+When XFCE already uses the combination, it asks which action to keep. Click
+**Use 'torchsnap'** to give the combination to Torchsnap.
 
 ### When Torchsnap is not running
 
@@ -130,4 +158,16 @@ middle of the screen.
 <Aside type="note" title="Several screens">
 With more than one screen, GNOME picks the screen the launcher opens on. It is
 most likely the screen you are working on, but Torchsnap cannot guarantee it.
+</Aside>
+
+## Limits on KDE Plasma and XFCE
+
+On KDE Plasma and XFCE, the launcher shows up in the taskbar while it is open.
+Torchsnap opens it there as an ordinary window for now.
+
+<Aside type="note" title="Work in progress">
+Desktops like KDE Plasma offer launchers a special kind of window, on Wayland
+called the layer shell, that stays out of the taskbar. Torchsnap does not use it
+yet. The launcher works without it, but support for these desktops is still in
+progress.
 </Aside>
