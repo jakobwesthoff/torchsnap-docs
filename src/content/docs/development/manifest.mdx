@@ -532,7 +532,7 @@ with a `kind` field:
 | `enum` | `values` | Argument must equal one of the listed strings. |
 | `glob` | `pattern` | Argument must match the glob pattern. `*` and `?` stay within one path segment, `**` crosses segments. A pattern that does not compile fails the manifest. |
 | `regex` | `pattern` | Argument must match the regex (anchored to the full string automatically). |
-| `path-under` | `root` | Argument must be an absolute path without `..` that canonicalizes to a path under `root`. Symlinks are resolved before checking, and a path through a symlink whose target does not exist is rejected. The path must neither lie in nor contain Torchsnap's data folder (see [Files your gadget can write](#files-your-gadget-can-write)). `root` starts with `/` or a variable and supports [substitution variables](#substitution-variables). |
+| `path-under` | `root` | Argument must be an absolute path without `..` that canonicalizes to a path under `root`. Symlinks are resolved before checking, and a path through a symlink whose target does not exist is rejected. The program receives the resolved path. The path must neither lie in nor contain Torchsnap's data folder (see [Files your gadget can write](#files-your-gadget-can-write)). `root` starts with `/` or a variable and supports [substitution variables](#substitution-variables). |
 | `any-string` | (none) | Accepts any value unconditionally. |
 | `rest` | `constraint` | Applies the inner constraint to all remaining positions. Must be the last element in the list. |
 
@@ -582,9 +582,11 @@ rule gives.
 
 #### Openers
 
-`open`, `xdg-open` and `start` cannot be a rule's `binary`. The check uses the
-base name in any directory and in any letter case, so `/usr/bin/open` and
-`OPEN` are refused, while `openssl`, `startx` and `opener-tool` pass. A rule
+`open`, `xdg-open`, `start`, `kde-open`, `kde-open5`, `gnome-open`, `exo-open`,
+`gtk-launch`, `mimeopen` and `handlr` cannot be a rule's `binary`, on macOS and
+on Linux. The check uses the base name in any directory and in any letter case,
+so `/usr/bin/open` and `OPEN` are refused, while `openssl`, `startx` and
+`opener-tool` pass. A rule
 that names an opener fails to load with: Command rule `<N>`: the binary
 "`<binary>`" is an opener, which starts whatever application is registered for
 its argument; use `[permissions.opener] open-path = true` instead.
@@ -663,20 +665,35 @@ variables that make a program load or run other code, in any case:
 `LESSOPEN`, `EDITOR`, `VISUAL`, `BROWSER`, `SSH_ASKPASS`, `GIT_SSH`,
 `GIT_SSH_COMMAND`, `GIT_EXTERNAL_DIFF`, `GIT_PAGER`, `GIT_EDITOR`,
 `GIT_SEQUENCE_EDITOR`, `GIT_ASKPASS`, `GIT_PROXY_COMMAND`,
-`GIT_EXEC_PATH`, `GIT_CONFIG_COUNT` and `GIT_CONFIG_PARAMETERS`.
+`GIT_EXEC_PATH`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_PARAMETERS`,
+`GTK_MODULES`, `GTK3_MODULES`, `GTK_PATH`, `GIO_EXTRA_MODULES`,
+`GIO_MODULE_DIR`, `QT_PLUGIN_PATH`, `QT_QPA_PLATFORM_PLUGIN_PATH`,
+`GST_PLUGIN_PATH`, `GST_PLUGIN_SYSTEM_PATH`, `GCONV_PATH`, `OPENSSL_CONF`,
+`OPENSSL_ENGINES` and `OPENSSL_MODULES`. The variables that carry the
+desktop session on Linux, `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`,
+`DBUS_SESSION_BUS_ADDRESS` and `XDG_RUNTIME_DIR`, are rejected too, since
+Torchsnap passes them on itself.
 
 #### What the program sees
 
-The program does not inherit Torchsnap's environment. It gets `LANG`,
-`LANGUAGE`, `LC_*`, `TZ` and `__CF_USER_TEXT_ENCODING` from Torchsnap,
-`PATH` set to
-`/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin`, the
-variables your gadget declared and set, and `HOME` and `TMPDIR` pointing
-at empty folders that exist only for that call. A bare `binary` name is
-looked up on that `PATH`; a program installed elsewhere needs an
-absolute `binary`. Programs that find their configuration through
-`HOME`, such as git, do not see the user's files. Programs that look up
-the home folder in the system's user database, such as ssh, still do.
+The program does not inherit Torchsnap's environment. Which variables it
+takes from Torchsnap and which `PATH` it gets depend on the system. Your
+gadget's declared variables are added, and `HOME` and `TMPDIR` point at
+empty folders that exist only for that call.
+
+| | macOS | Linux |
+| --- | --- | --- |
+| Inherited variables | `LANG`, `LANGUAGE`, `LC_*`, `TZ`, `__CF_USER_TEXT_ENCODING` | `LANG`, `LANGUAGE`, `LC_*`, `TZ`, `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`, `DBUS_SESSION_BUS_ADDRESS`, `XDG_RUNTIME_DIR` |
+| `PATH` | `/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin` | `/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/var/lib/flatpak/exports/bin:/home/linuxbrew/.linuxbrew/bin`, then `.local/bin` and `.local/share/flatpak/exports/bin` in the user's home folder |
+
+A bare `binary` name is looked up on that `PATH`; a program installed
+elsewhere needs an absolute `binary`. Programs that find their
+configuration through `HOME`, such as git, do not see the user's files.
+Programs that look up the home folder in the system's user database, such
+as ssh, still do.
+
+On Linux the empty folders lie in Torchsnap's run directory, not in
+`/tmp`.
 
 #### Files your gadget can write
 
