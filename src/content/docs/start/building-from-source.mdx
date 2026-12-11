@@ -27,18 +27,19 @@ Install:
 - git, curl, jq and Python 3.11 or newer, which the recipes call.
 - A C compiler, pkg-config and the development packages of the system
   libraries that Torchsnap links against.
+- readelf and desktop-file-validate, which check what the build packs.
 
 On Debian and Ubuntu, this installs everything except Rust and just:
 
 ```sh
-sudo apt install build-essential pkg-config git curl jq python3 \
+sudo apt install build-essential pkg-config git curl jq python3 desktop-file-utils \
   libfontconfig-dev libwayland-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev
 ```
 
 On Fedora:
 
 ```sh
-sudo dnf install gcc git curl jq python3 \
+sudo dnf install gcc git curl jq python3 desktop-file-utils \
   libxcb-devel libxkbcommon-devel libxkbcommon-x11-devel fontconfig-devel
 ```
 
@@ -79,10 +80,22 @@ For daily use, build the release files, as the next section shows.
 
 ## Building the release files
 
-The release files are the AppImage and the tarball that
-[Installing on Linux](/start/installing-on-linux/) describes. You build them in
-a container, so you need podman or Docker. The recipe uses podman when it is
-installed, and Docker otherwise:
+A release installs an optimised build. `just tarball` builds one on your system
+and packs it as the tarball:
+
+```sh
+just tarball
+```
+
+This puts `Torchsnap-x86_64.tar.gz` into `target/bundle/`. Install it as
+[Installing the tarball](/start/installing-on-linux/#installing-the-tarball)
+describes. Then [Linux](/start/linux/) shows how to set up the shortcut.
+
+The tarball you build this way is made for your system. It may not start on a
+system with an older glibc, as the note below explains. To build the files of
+a release, which run on older systems too, and the AppImage, use the container.
+You need podman or Docker for it. The recipe uses podman when it is installed,
+and Docker otherwise:
 
 ```sh
 just linux-container appimage tarball
@@ -90,19 +103,12 @@ just linux-container appimage tarball
 
 This puts `Torchsnap-x86_64.AppImage` and `Torchsnap-x86_64.tar.gz` into
 `target/bundle/`. The first run builds the container image and compiles every
-crate, which can take a quarter of an hour. Later runs reuse both. To build
-only one of the files, name only its recipe, for example
-`just linux-container tarball`.
+crate, which can take a quarter of an hour. Later runs reuse both.
 
-Install the file you built as [Installing on Linux](/start/installing-on-linux/)
-describes. Then [Linux](/start/linux/) shows how to set up the shortcut.
-
-<Aside type="note" title="Why the release builds in a container">
-A Linux program can need the glibc version of the system that built it, and
-then does not start on a system with an older one. The container builds on
-Debian 12, so the result runs on Debian 12 and every newer system. `just bundle`
-builds on your own system instead, but its check fails when your system is
-newer than Debian 12.
+<Aside type="note" title="Why a release builds in a container">
+A Linux program needs at least the glibc version of the system that built it.
+On a system with an older one, it does not start. The container builds on
+Debian 12, so its files run on Debian 12 and every newer system.
 </Aside>
 
 ## Working on Torchsnap
