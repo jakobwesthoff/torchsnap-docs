@@ -17,37 +17,37 @@ how to remove it.
 Torchsnap runs on Linux on a 64-bit Intel or AMD processor (x86_64). Your
 system needs:
 
-- glibc 2.36 or newer. Debian 12 has it, for example. `ldd --version` shows the
-  version of your system.
+- glibc 2.35 or newer, as Ubuntu 22.04 and Debian 12 have, for example.
+  `ldd --version` shows the version of your system.
 - The libraries libxkbcommon, libxkbcommon-x11 and libxcb. Most desktop
   installations have them already. On Debian and Ubuntu their packages are
   called `libxkbcommon0`, `libxkbcommon-x11-0` and `libxcb1`.
 - A desktop session on Wayland or X11, with a working graphics driver.
-- For the AppImage, FUSE, which [Running the AppImage](#running-the-appimage)
-  explains.
+- For the AppImage, FUSE, which
+  [Installing the AppImage](#installing-the-appimage) explains.
 
 When your system has these, pick one of the two downloads.
 
 ## Choosing a download
 
-Both downloads hold the same Torchsnap. They differ in how it gets onto your
-system:
+Both downloads hold the same Torchsnap, and both work for daily use. They
+differ in how Torchsnap gets onto your system:
 
 - [Torchsnap-x86_64.AppImage](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-x86_64.AppImage)
-  is one file that you start directly. It installs nothing and adds no entry
-  to your app menu, which makes it a good way to try Torchsnap. Each press of
-  your shortcut starts the file, which first opens its packed contents, so the
-  launcher opens about a tenth of a second later than with the tarball.
+  is one file that you start directly. It needs FUSE. On its own it adds no
+  entry to your app menu and no file type for gadget files, but a tool like
+  Gear Lever adds both. Each press of your shortcut opens the launcher a little
+  later, because the AppImage mounts itself first.
 - [Torchsnap-x86_64.tar.gz](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-x86_64.tar.gz)
   holds an install script. It installs Torchsnap into `~/.local` without root,
   with an entry in your app menu and the file type of gadget files.
 
-For daily use, take the tarball. Both files are on the
+Both files are on the
 [latest release](https://github.com/jakobwesthoff/torchsnap/releases/latest)
 on GitHub. To build them yourself instead,
 [Building from source](/start/building-from-source/) shows how.
 
-## Running the AppImage
+## Installing the AppImage
 
 Put the AppImage into a folder where it can stay, for example
 `~/Applications`. Your shortcut will run the file by its path, so moving the
@@ -62,16 +62,22 @@ On the first start, Torchsnap opens its welcome window, which
 [The first start](/start/linux/#the-first-start) describes.
 
 The AppImage adds nothing to your system, so Torchsnap does not show up in your
-app menu. Tools like Gear Lever or AppImageLauncher add an AppImage to the app
-menu for you. Gear Lever, for example, copies the file to
-`~/AppImages/torchsnap.appimage` and starts that copy from the menu. Use the
-copy's path for your shortcut, too.
+app menu, and your file manager does not know gadget files. Tools like Gear
+Lever or AppImageLauncher add both for you. Gear Lever, for example, copies the
+file to `~/AppImages/torchsnap.appimage` and starts that copy from the menu. Use
+the copy's path for your shortcut, too.
 
-<Aside type="note" title="When the AppImage does not start">
-The AppImage needs FUSE to open its contents. Most desktop systems have it.
-When the AppImage stops with an error about FUSE, install the `fuse3` package of
-your distribution. Or start the AppImage with `--appimage-extract-and-run`: it
-then unpacks itself into a temporary folder and starts from there.
+When the AppImage does not start and names FUSE in its error, install the FUSE 3
+package of your distribution, usually called `fuse3`. Or take the tarball,
+which needs no FUSE.
+
+{/* TODO: Add the numbers from the VM measurement of the shortcut-to-launcher time. */}
+
+<Aside type="note" title="The reaction time of the AppImage">
+The AppImage mounts itself on every start, and every press of your shortcut
+starts it. So the launcher opens a moment later than with the tarball. Usually
+you do not notice it. If it bothers you, install the tarball, which opens the
+launcher faster.
 </Aside>
 
 ## Installing the tarball
@@ -110,10 +116,10 @@ shortcut runs a command, and the command depends on what you installed:
 - With the tarball, the command is `torchsnap` when `~/.local/bin` is on your
   `PATH`. Fedora, for example, puts it there. When `command -v torchsnap`
   prints nothing in a terminal, use the full path, such as
-  `/home/alex/.local/bin/torchsnap`. `install.sh` prints the full path when it
+  `/home/jakob/.local/bin/torchsnap`. `install.sh` prints the full path when it
   finishes.
 - With the AppImage, the command is the full path of the file, such as
-  `/home/alex/Applications/Torchsnap-x86_64.AppImage`.
+  `/home/jakob/Applications/Torchsnap-x86_64.AppImage`.
 
 The same command goes into the autostart entry that
 [Starting Torchsnap at login](/start/linux/#starting-torchsnap-at-login)
@@ -124,10 +130,12 @@ describes.
 Torchsnap does not update itself on Linux. It tells you when a new version is
 out, and you install the new version the way you installed the current one.
 
-To look for a new version, type `update` in the launcher and choose "Check for
-Updates". Settings → General has a **Check for Updates** button, too. With
-**Check for updates automatically** switched on, Torchsnap looks once a day by
-itself.
+Usually Torchsnap looks for a new version by itself, once a day. The switch
+for it is **Check for updates automatically**. The welcome window switches it
+on unless you turn it off, and Settings → General has the same switch.
+
+To check right away, type `update` in the launcher and choose "Check for
+Updates".
 
 When a new version is out, the update window names it and shows its release
 notes. **Download** opens the release page of that version in your browser.
