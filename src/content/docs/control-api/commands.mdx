@@ -10,7 +10,7 @@ request/response format described in the [Introduction](/control-api/). The
 examples below use `$SOCK` as a shorthand for the socket path:
 
 ```bash
-SOCK="$HOME/Library/Application Support/app.torchsnap/control.sock"
+SOCK="$HOME/Library/Application Support/app.torchsnap/run/control.sock"
 ```
 
 ## `show`
@@ -183,7 +183,7 @@ each with its own data folder, these values tell them apart.
 | `version` | string | The app version. |
 | `git_hash` | string | The short git hash the app was built from. |
 | `data_dir` | string | The app data folder. |
-| `socket_path` | string | The control socket's path. It is inside the data folder, unless that path is too long for a socket address or the instance is a [test instance](/control-api/#test-instances). The socket is then in a `ts-<hash>/` directory below your temporary directory. |
+| `socket_path` | string | The control socket's path, in the run directory (see [Socket path](/control-api/#socket-path)). |
 | `tray_id` | string or null | The tray icon's id, `<pid>-<n>` with a counter that is per process, or `null` until the tray shows. |
 | `display` | null | Always `null` in this build. |
 
@@ -195,7 +195,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"info"}' | socat - UNIX-CONNECT:"$SOCK"
 {"jsonrpc": "2.0", "id": 1, "result": {
   "pid": 4242, "version": "0.15.0", "git_hash": "1d9cc637",
   "data_dir": "/Users/pi/Library/Application Support/app.torchsnap",
-  "socket_path": "/Users/pi/Library/Application Support/app.torchsnap/control.sock",
+  "socket_path": "/Users/pi/Library/Application Support/app.torchsnap/run/control.sock",
   "tray_id": "4242-1",
   "display": null
 }}

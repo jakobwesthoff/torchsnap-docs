@@ -240,8 +240,8 @@ Users see every added permission before they confirm the update.
 Only user-installed gadgets can be uninstalled. The gadget keeps running until
 the next start and shows **Removed on restart** until then, and the user can
 undo the uninstall. When Torchsnap starts again, it deletes the archive, the
-gadget's entire state directory (database, compile cache), and all settings
-keys in the gadget's namespace, before any gadget loads. Gadgets bundled with
+gadget's entire data directory with its database, the gadget's compile cache
+and all settings keys in the gadget's namespace, before any gadget loads. Gadgets bundled with
 the app cannot be uninstalled.
 
 <Aside type="caution">
@@ -267,8 +267,11 @@ bundled files like word lists, icon sets, or configuration templates.
 
 Each gadget gets its own writable data directory at
 `<app-data>/gadget-home/<gadget-id>/`. This is where runtime state lives: the
-SQLite database (`sql/storage.sqlite3`), the compiled WASM cache, and reserved
-slots for future storage types like blob caches or temporary files. The host
+SQLite database (`sql/storage.sqlite3`) and reserved slots for future storage
+types like blob caches or temporary files. The compiled form of your gadget's
+WASM is not stored here. Torchsnap keeps it in its cache directory, under
+`compile-cache/<gadget-id>/`, and rebuilds it from the WASM when it is
+missing. The host
 creates this directory automatically when the gadget is first enabled. Your
 gadget interacts with it primarily through the
 [`sql-storage`](/development/interfaces/imports/#sql-storage) import, but the
