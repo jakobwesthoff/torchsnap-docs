@@ -447,10 +447,10 @@ later statement fails, such as one inside a transaction.
 
 ## Building
 
-Build the gadget in its directory:
+Build the gadget and pack it in its directory:
 
 ```sh
-cargo torchsnap build
+cargo torchsnap bundle
 ```
 
 The command:
@@ -462,8 +462,10 @@ The command:
    manifest's `wasm` field names;
 4. packs `quotes.torchsnap` next to the `quotes` directory.
 
-[Packaging](/development/packaging/#creating-an-archive) describes the command
-in full.
+`cargo torchsnap build` runs the first three steps only, to check that the
+gadget compiles without packing it.
+[Packaging](/development/packaging/#creating-an-archive) describes both
+commands in full.
 
 ## Running
 
@@ -476,7 +478,7 @@ A gadget Torchsnap has not seen before is switched on. Search for "einstein"
 or "lovelace", and press <kbd>Enter</kbd> to copy the quote to the clipboard.
 
 Torchsnap loads gadgets when it starts. After a change, run
-`cargo torchsnap build` again and open the new `quotes.torchsnap`. The review
+`cargo torchsnap bundle` again and open the new `quotes.torchsnap`. The review
 asks to replace the installed gadget, which keeps its data and settings.
 Restart Torchsnap to load the new build. The tests need neither the install
 nor the restart.

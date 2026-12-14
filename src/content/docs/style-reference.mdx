@@ -22,7 +22,7 @@ Gadgets run in a **sandboxed WebAssembly** environment. They cannot access the h
 :::
 
 :::tip
-`cargo torchsnap build` builds a gadget, stamps its manifest and packs it into a `.torchsnap` archive in one step.
+`cargo torchsnap bundle` builds a gadget, stamps its manifest and packs it into a `.torchsnap` archive in one step.
 :::
 
 :::caution
@@ -81,7 +81,7 @@ In the developer console, press <kbd>Cmd</kbd>+<kbd>F</kbd> to focus the filter,
 3. Implement the `Gadget` trait
 4. Call `define_gadget!` with your type
 5. Install the `wasm32-wasip2` target
-6. Build and pack with `cargo torchsnap build`
+6. Build and pack with `cargo torchsnap bundle`
 
 ### Badges
 
@@ -127,7 +127,7 @@ In the developer console, press <kbd>Cmd</kbd>+<kbd>F</kbd> to focus the filter,
 4. **Build and package**
 
    ```bash
-   cargo torchsnap build
+   cargo torchsnap bundle
    ```
 
 </Steps>
@@ -300,7 +300,7 @@ clipboard = true
 rustup target add wasm32-wasip2
 
 # Build, stamp the manifest and pack quotes.torchsnap next to the directory
-cargo torchsnap build
+cargo torchsnap bundle
 ```
 
 ### JSON

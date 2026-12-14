@@ -67,9 +67,11 @@ the same text for a file over its limit.
 
 ## Creating an archive
 
-`cargo torchsnap build [<dir>]` builds the gadget in `<dir>` (default: the
-current directory), stamps its manifest and packs it. It is a cargo subcommand
-from the `torchsnap-gadget-tool` crate of the
+`cargo torchsnap bundle [<dir>]` builds the gadget in `<dir>` (default: the
+current directory), stamps its manifest and packs it.
+`cargo torchsnap build [<dir>]` does the same without packing: it leaves the
+component and the stamped manifest in the directory. Both are cargo
+subcommands from the `torchsnap-gadget-tool` crate of the
 [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap). Install it
 from the tag of the Torchsnap release your gadget's SDK comes from:
 
@@ -77,8 +79,8 @@ from the tag of the Torchsnap release your gadget's SDK comes from:
 cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.17.0 torchsnap-gadget-tool
 ```
 
-The command works in this order, and writes nothing before the manifest check
-passes:
+`cargo torchsnap bundle` works in this order, and writes nothing before the
+manifest check passes. `cargo torchsnap build` stops after step 4:
 
 1. It reads the gadget API from the `torchsnap-gadget-sdk` the gadget
    resolves: `major.minor` of the SDK's WIT package.
@@ -96,8 +98,9 @@ passes:
 5. It writes `<dir>.torchsnap` next to the directory, for example
    `quotes.torchsnap` next to `quotes/`.
 
-`cargo torchsnap pack [<dir>]` runs the check and the packing for a gadget
-that is built already. It does not run cargo and does not change the manifest.
+`cargo torchsnap bundle --no-build [<dir>]` runs the check and the packing for
+a gadget that is built already. It does not run cargo and does not change the
+manifest.
 
 A plain `cargo build --release` compiles the component but copies nothing to
 the path the manifest names, so the app does not see it.
@@ -117,11 +120,10 @@ crate named `my-gadget` produces `my_gadget.wasm`.
 ### What goes into the archive
 
 The archive holds the files the gadget needs at runtime, not the source code
-or build tooling used to produce them. `cargo torchsnap build` and
-`cargo torchsnap pack` put every file under the gadget's directory into the
-archive except `target/`, `Cargo.toml`, `Cargo.lock`, `.cargo/`, `src/`,
-`.gitignore` and `.git/` at the top of the directory, and any `*.torchsnap`
-file.
+or build tooling used to produce them. `cargo torchsnap bundle` puts every
+file under the gadget's directory into the archive except `target/`,
+`Cargo.toml`, `Cargo.lock`, `.cargo/`, `src/`, `.gitignore` and `.git/` at the
+top of the directory, and any `*.torchsnap` file.
 
 A new file you add to the gadget directory (migrations, assets, data files) is
 included without any change to the command.
@@ -133,7 +135,7 @@ run without Torchsnap: `cargo test --target host-tuple` in the gadget's
 directory. To try the gadget in Torchsnap, install each new build:
 
 1. Edit your gadget's Rust source.
-2. Run `cargo torchsnap build`.
+2. Run `cargo torchsnap bundle`.
 3. Open the new archive in Torchsnap and confirm the review. It replaces the
    installed gadget of the same ID and keeps its data and settings.
 4. Restart Torchsnap to load the new build.
@@ -148,11 +150,14 @@ directory. To try the gadget in Torchsnap, install each new build:
 
 A debug build of Torchsnap treats the `gadgets/` directory of its checkout as
 a gadget root of its own and loads every gadget it finds there, without an
-install. A release build never reads that directory. `just build-gadget
-<gadget-id>` writes both the component in the gadget's directory and
-`gadgets/<gadget-id>.torchsnap`, and the archive wins over the directory of
-the same id. These development gadgets appear with a "Dev" badge in the
-Gadgets settings panel.
+install. A release build never reads that directory.
+`just build-gadget <gadget-id>` writes the component in the gadget's
+directory, and `just bundle-gadget <gadget-id>` writes
+`gadgets/<gadget-id>.torchsnap` as well. The archive wins over the directory
+of the same id, so once a gadget is bundled, the app shows a later
+`just build-gadget` of it only after the archive is bundled again or deleted.
+These development gadgets appear with a "Dev" badge in the Gadgets settings
+panel.
 
 A debug build rejects an install of an archive with the ID of a development
 gadget. To try the install flow with such a gadget, run `just start-bundle`,
