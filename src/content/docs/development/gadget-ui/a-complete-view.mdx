@@ -199,8 +199,8 @@ The view shows the selected quote in a pane beside the list. Torchsnap owns
 the selection, and a view that wants to hear about it subscribes:
 
 ```rust check=skip
-fn subscriptions(&self) -> Sub<QuotesMsg> {
-    Sub::selection()
+fn subscriptions(&self) -> Vec<Sub<QuotesMsg>> {
+    vec![Sub::selection()]
 }
 ```
 
@@ -460,8 +460,8 @@ impl View for QuotesView {
         ui::list_with_detail(ui::ListWithDetail::new(list, self.shown.map(detail)))
     }
 
-    fn subscriptions(&self) -> Sub<QuotesMsg> {
-        Sub::selection()
+    fn subscriptions(&self) -> Vec<Sub<QuotesMsg>> {
+        vec![Sub::selection()]
     }
 }
 

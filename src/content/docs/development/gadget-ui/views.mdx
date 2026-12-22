@@ -401,8 +401,8 @@ of the selected row beside a list. While `detail` is `None`, the pane shows a
 placeholder. A view loads its detail by subscribing to the selection:
 
 ```rust check=skip
-fn subscriptions(&self) -> Sub<Msg> {
-    Sub::selection()
+fn subscriptions(&self) -> Vec<Sub<Msg>> {
+    vec![Sub::selection()]
 }
 
 fn update(&mut self, _: &Notes, event: Event<Msg>) -> Cmd<Msg> {

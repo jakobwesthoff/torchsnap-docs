@@ -71,7 +71,7 @@ const PREFIXES: &'static [&'static str] = &[];
 fn start(ctx: StartContext) -> Result<(Self, Cmd<Self::Msg>), String>;
 fn stop(self);
 fn update(&mut self, event: GadgetEvent<Self::Msg>) -> Cmd<Self::Msg>;
-fn subscriptions(&self) -> Sub<Self::Msg>;
+fn subscriptions(&self) -> Vec<Sub<Self::Msg>>;
 fn query(&self, request: &QueryRequest) -> (QueryResponse<Self::Msg>, Cmd<Self::Msg>);
 fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String>;
 fn catalog(&self) -> Vec<ui::Item<Self::Msg>>;
@@ -454,32 +454,101 @@ between two chunks and starts it again, which calls your `resume`.
 
 ## Timers
 
-`subscriptions(&self) -> Sub<Msg>` says what the gadget listens to. The SDK
-asks for the whole list after every call, so a timer runs while it is in the
-list and stops when it leaves it:
+A timer sends the gadget a message at a regular interval, for work such as a
+cleanup, a sync or a poll. A gadget asks for its timers in
+`subscriptions(&self) -> Vec<Sub<Msg>>`, which says what the gadget listens to,
+one `Sub` per subscription. The SDK asks for the whole list after every call,
+so a timer runs while it is in the list and stops when it leaves it. An empty
+list listens to nothing:
 
 ```rust check=impl
-fn subscriptions(&self) -> Sub<Command> {
+fn subscriptions(&self) -> Vec<Sub<Command>> {
     if self.polling {
-        Sub::every("poll", Duration::from_secs(5), Command::Poll).exactly()
+        vec![Sub::every("poll", Duration::from_secs(15 * 60), Command::Poll)]
     } else {
-        Sub::none()
+        Vec::new()
     }
 }
 ```
 
-`Sub::every(key, interval, msg)` delivers a copy of `msg` (so `Msg` is `Clone`
-here) to `update` as `GadgetEvent::Msg` every `interval`, on fixed points of the
-wall clock that Torchsnap computes from the gadget id and the key (see
-[periodic work](/development/manifest/#periodic-work)). `.exactly()` counts the
-interval from the start of the timer instead, as the poll above does: a short
-poll in an open view wants evenly spaced ticks. A timer that stays in the list
-with the same interval and placement keeps its phase. An interval shorter than
-50 ms runs at 50 ms, a gadget keeps at most 16 timers, and of two timers with
-the same key the first counts. `Sub::batch` joins several lists. A tick
-carries no user action, so its `Cmd` honours `rerun_query`, `report_problem`
-and `clear_problem` only. `Sub::selection` and `Sub::setting` belong to views;
-at gadget scope they are dropped with a warning.
+The sections below describe each kind of `Sub`: the timer itself, its variant
+that counts from its start, several subscriptions in one list, and the two
+subscriptions that only views use.
+
+### Sub::every
+
+`Sub::every(key, interval, msg)` sends `msg` to `update` once per `interval`,
+shifted by an offset that looks random, stays the same and is shorter than one
+interval. A timer of one hour ticks, for example, at 10:17, 11:17 and 12:17.
+Torchsnap does not draw the offset by chance: it computes it from a hash of
+the gadget id and `key`. So a timer keeps its offset after every restart, and
+the recurring work of different gadgets does not all run at the same moment.
+
+The ticks sit on fixed points of the wall clock, one interval apart. A
+computer that slept runs the timer at the next such point after it wakes.
+Each tick reaches `update` as `GadgetEvent::Msg` with its own copy of `msg`,
+so `Msg` is `Clone` here. `.soon_after_start()` adds one early tick 1 to 10
+minutes after the timer started, for cleanups that should not wait a whole
+interval. [Periodic work](/development/manifest/#periodic-work) shows both in
+a gadget.
+
+These limits hold for every timer:
+
+- An interval shorter than 50 ms runs at 50 ms.
+- A gadget keeps at most 16 timers, and so does each open view. Timers after
+  the 16th in the list are dropped with a warning.
+- Of two timers with the same key, the first in the list counts.
+- A timer that stays in the list unchanged keeps running as it is. A new
+  interval, or adding or removing `.exactly()` or `.soon_after_start()`,
+  starts it anew.
+- A tick of a gadget's timer carries no user action, so the `Cmd` that
+  `update` returns for it honours `rerun_query`, `report_problem` and
+  `clear_problem` only. A view's timer follows the rules of
+  [What a view's calls may ask for](/development/gadget-ui/views/#what-a-views-calls-may-ask-for).
+
+### Sub::exactly
+
+`.exactly()` turns a timer into one without an offset. The first tick comes
+one interval after the timer started, and every further tick one interval
+after the one before. A timer of one hour that starts at 10:05 ticks at 11:05,
+12:05 and so on. Use it where ticks must be evenly spaced from now on, such as
+a clock in a view that ticks on the second, or the short poll of the example
+under [Several subscriptions](#several-subscriptions). The limits of
+`Sub::every` apply unchanged.
+
+### Several subscriptions
+
+A gadget that wants more than one timer returns each as its own entry of the
+list. A gadget that cleans up once a day and polls only while `polling` is on
+returns both timers this way:
+
+```rust check=skip
+fn subscriptions(&self) -> Vec<Sub<Command>> {
+    let mut subscriptions = vec![
+        Sub::every("cleanup", Duration::from_secs(24 * 60 * 60), Command::CleanUp)
+            .soon_after_start(),
+    ];
+    if self.polling {
+        subscriptions.push(Sub::every("poll", Duration::from_secs(5), Command::Poll).exactly());
+    }
+    subscriptions
+}
+```
+
+`.exactly()` and `.soon_after_start()` change only the timer they are called
+on, and change nothing on `Sub::selection()` or `Sub::setting(key)`. The order
+of the list counts for the limits: the 16-timer limit drops the timers at the
+end of the list, and of two timers with the same key the earlier one wins.
+
+### Sub::selection and Sub::setting
+
+These two subscriptions belong to [views](/development/gadget-ui/views/#events).
+`Sub::selection()` asks for an event each time the selection in the view comes
+to rest on an item. `Sub::setting(key)` asks for an event when the gadget
+setting `key` changes. A view lists them beside its timers in the same list.
+
+At gadget scope both are dropped with a warning. A gadget gets every change of
+its own settings as `GadgetEvent::SettingChanged` without a subscription.
 
 ## query
 

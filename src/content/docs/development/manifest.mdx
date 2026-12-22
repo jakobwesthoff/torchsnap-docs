@@ -895,12 +895,12 @@ database rows, refresh a cached dataset or sync with an external service asks
 for a [timer](/development/interfaces/exports/#timers) in its code:
 
 ```rust check=impl
-fn subscriptions(&self) -> Sub<Command> {
-    Sub::batch([
+fn subscriptions(&self) -> Vec<Sub<Command>> {
+    vec![
         Sub::every("retention-cleanup", Duration::from_secs(30 * 60), Command::CleanUp)
             .soon_after_start(),
         Sub::every("sync", Duration::from_secs(6 * 60 * 60), Command::Sync),
-    ])
+    ]
 }
 ```
 
