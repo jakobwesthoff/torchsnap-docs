@@ -25,30 +25,32 @@ import mascotSidekickLight from '../../../assets/screenshots/mascot-sidekick-lig
 The Settings window has a sidebar with these pages: General, Gadgets, the
 Customization pages Appearance, Frecency and Website Metadata, Developer, and
 one page for each gadget. Changes apply at once. The window follows the light
-or dark appearance of macOS. There is no theme setting.
+or dark appearance of your system. There is no theme setting.
 
 ## Opening Settings
 
 Use any of these:
 
-- Press <kbd>Cmd</kbd>+<kbd>,</kbd> in the launcher or in another Torchsnap
-  window. In the launcher, a selected result that offers
+- Press <kbd>Cmd</kbd>+<kbd>,</kbd> (<kbd>Ctrl</kbd>+<kbd>,</kbd> on Linux) in the
+  launcher or in another Torchsnap window. In the launcher, a selected result that offers
   settings opens its own settings page instead.
-- Right-click the Torchsnap icon in the menu bar and choose **Settings...**.
+- On macOS, right-click the Torchsnap icon in the menu bar and choose
+  **Settings...**.
   A left click on the icon opens or closes the launcher.
 - Search for "Settings" in the launcher.
 - With **Show in Dock** on, choose **Settings** from the Dock icon's menu.
 
 Settings opens on General. When it is already open, it stays on the page you
-are on. Press <kbd>Cmd</kbd>+<kbd>W</kbd> to close it.
+are on. Press <kbd>Cmd</kbd>+<kbd>W</kbd> (<kbd>Ctrl</kbd>+<kbd>W</kbd> on Linux) to close it.
 
 ## General
 
 <Screenshot dark={settingsGeneralDark} light={settingsGeneralLight} alt="Settings window on the General section, with the startup, global shortcut, launcher, updates and about settings" maxWidth="720px" />
 
-The page has five sections.
-
 ### Startup
+
+This section exists on macOS only. On Linux,
+[your desktop starts Torchsnap at login](/start/linux/#starting-torchsnap-at-login).
 
 | Setting | Description |
 |---|---|
@@ -74,6 +76,10 @@ With **Show in Dock** on, Torchsnap behaves like a regular app:
   launcher still opens while Torchsnap is hidden.
 
 ### Global shortcut
+
+On Linux, you add the shortcut in your desktop's keyboard settings, as
+[Opening the launcher with a shortcut](/start/linux/#opening-the-launcher-with-a-shortcut)
+describes. On macOS, you choose it here:
 
 | Setting | Description |
 |---|---|
@@ -245,7 +251,7 @@ weapons, seasonal ones included.
 ### Seasonal costumes
 
 On some days a share of the launches shows a costume for the occasion. The
-other launches draw as usual. The clock of your Mac decides the day.
+other launches draw as usual. Your computer's clock decides the day.
 
 | Occasion | When |
 |---|---|
@@ -298,7 +304,7 @@ three sections, Log file, Control API and Tools.
 | Setting | Description |
 |---|---|
 | **Log level** | The most verbose level that Torchsnap writes to the log file: `off`, `error`, `warn`, `info`, `debug` or `trace`. Default: `warn`. |
-| **Log file** | **Show in Finder** shows the log file in Finder. The file's path stands below the row. |
+| **Log file** | **Show in Finder** shows the log file in Finder, or in your file manager on Linux. The file's path stands below the row. |
 
 A more verbose log level fills the log file faster. Torchsnap keeps
 dependencies at warnings and errors at most. **off** writes nothing and keeps
@@ -327,6 +333,7 @@ Torchsnap stores all settings in one JSON file:
 | Platform | Path |
 |---|---|
 | macOS | `~/Library/Application Support/app.torchsnap/settings.json` |
+| Linux | `~/.config/app.torchsnap/settings.json` |
 
 The Settings window covers everything in this file. You can still use the
 file for backup, scripting or troubleshooting. Only your user account can read

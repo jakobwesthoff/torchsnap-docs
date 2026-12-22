@@ -1,6 +1,6 @@
 ---
 title: Awake
-description: Keep your computer from going to sleep.
+description: Keep your Mac from going to sleep.
 sidebar:
   order: 10
 ---
@@ -10,14 +10,18 @@ import Screenshot from '../../../../components/Screenshot.astro';
 import awakeDark from '../../../../assets/screenshots/gadget-awake-dark.png';
 import awakeLight from '../../../../assets/screenshots/gadget-awake-light.png';
 
-Awake keeps your computer from going to sleep for a set time or until you end
-the session. On macOS it controls
+Awake keeps your Mac from going to sleep for a set time or until you end the
+session. It controls the app
 [Amphetamine](https://apps.apple.com/app/amphetamine/id937984704), so you can
 start and stop sessions without opening Amphetamine's menu.
 
+<Aside type="note" title="On Linux">
+  Awake runs on macOS only, so Torchsnap does not list it on Linux.
+</Aside>
+
 <Screenshot dark={awakeDark} light={awakeLight} alt="Typing 'awake 4h' showing the result 'Keep Mac awake for 4 hours'" />
 
-<Aside type="caution" title="Requires Amphetamine on macOS">
+<Aside type="caution" title="Requires Amphetamine">
   Awake does not keep the system awake by itself. It controls the free
   [Amphetamine](https://apps.apple.com/app/amphetamine/id937984704) app, which
   must be installed in `/Applications`. Without Amphetamine the gadget shows no
@@ -91,7 +95,7 @@ If Amphetamine doesn't respond or returns an error, the gadget shows an
 **Amphetamine error** result with the reason in the subtitle. This result has
 no action.
 
-## First use on macOS
+## First use
 
 Awake talks to Amphetamine through AppleScript. The first time you start or end
 a session, macOS asks whether Torchsnap may control Amphetamine. Allow it, or

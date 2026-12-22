@@ -77,8 +77,9 @@ controller, for example in ZeroTier Central. Until then the result shows
 
 The gadget keeps its own list of networks, so a network you disconnect from
 stays available as **Stored** for a later reconnect. The list contains every
-network ZeroTier has reported while the gadget was running. When the gadget is
-enabled, it also imports the networks saved by the official ZeroTier app.
+network ZeroTier has reported while the gadget was running. On macOS, it also
+imports the networks saved by the official ZeroTier app when you enable the
+gadget.
 
 **Forget** removes a network from this list. If you are still connected, the
 gadget disconnects first.
@@ -88,8 +89,8 @@ gadget disconnects first.
 | Action | Shortcut | Description |
 |---|---|---|
 | **Connect** / **Join** / **Disconnect** | <kbd>Enter</kbd> | Join or leave the network, depending on its state. |
-| **Copy network id** | <kbd>Cmd</kbd>+<kbd>C</kbd> | Copy the 16-character network ID to the clipboard. |
-| **Forget** | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | Disconnect if needed and remove the network from the remembered list. Not available on **Join** results. |
+| **Copy network id** | <kbd>Cmd</kbd>+<kbd>C</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>C</kbd> on Linux | Copy the 16-character network ID to the clipboard. |
+| **Forget** | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> on Linux | Disconnect if needed and remove the network from the remembered list. Not available on **Join** results. |
 
 ## Settings
 
@@ -115,22 +116,28 @@ runs, your networks show up without restarting Torchsnap.
 
 ### The auth token
 
-ZeroTier protects its local service with an auth token. When the gadget is
-enabled, it looks for the token in two files:
+ZeroTier protects its local service with an auth token. When you enable the
+gadget, it looks for the token in the files of your system:
 
-1. `/Library/Application Support/ZeroTier/One/authtoken.secret`, the system
-   copy.
-2. `~/Library/Application Support/ZeroTier/One/authtoken.secret`, a copy the
-   official ZeroTier app creates for your user account.
+- **macOS**: `/Library/Application Support/ZeroTier/One/authtoken.secret`, then
+  the same path in your home folder, where the official ZeroTier app puts a
+  copy.
+- **Linux**: `/var/lib/zerotier-one/authtoken.secret`.
 
-If it can read neither file, set the token yourself.
+If it can read none of them, set the token yourself.
 
 ### Setting the token manually
 
-Read the token from the system copy:
+Read the token from the system's file. On macOS:
 
 ```sh
 sudo cat "/Library/Application Support/ZeroTier/One/authtoken.secret"
+```
+
+On Linux:
+
+```sh
+sudo cat /var/lib/zerotier-one/authtoken.secret
 ```
 
 Put it into the key `gadgets.app-torchsnap-zerotier.manual_token` in
@@ -143,4 +150,4 @@ token is set:
 
 Torchsnap reads `settings.json` when it starts and does not watch the file, so
 edit it while Torchsnap is not running. The gadget uses the manual token only
-when it can read neither token file.
+when it can read no token file.
