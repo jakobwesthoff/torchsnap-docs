@@ -1,11 +1,11 @@
 ---
 title: App Launcher
-description: Search and launch installed applications.
+description: Search and launch the applications installed on macOS or Linux.
 sidebar:
   order: 1
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Steps } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
 import appLauncherDark from '../../../../assets/screenshots/gadget-app-launcher-dark.png';
 import appLauncherLight from '../../../../assets/screenshots/gadget-app-launcher-light.png';
@@ -19,8 +19,7 @@ part of its name.
 
 All installed applications are indexed at startup. When you search and the
 list is more than five minutes old, Torchsnap refreshes it in the
-background, and the search answers from the list it already has. Results
-appear instantly with no manual setup required.
+background, and the search answers from the list it already has.
 
 <Aside type="tip" title="Installed an app a moment ago?">
   Open the App Launcher's page in Settings and press **Rescan now** to find
@@ -30,6 +29,47 @@ appear instantly with no manual setup required.
 </Aside>
 
 Each result shows the application name, its file path, and the app's own icon.
+On macOS the path is the `.app` bundle. On Linux it is the app's `.desktop`
+file, the small text file that tells your desktop the app's name, icon and
+command.
+
+On Linux, the App Launcher also finds an app by its English name and by the
+keywords in its `.desktop` file. A file manager that names `folder` as a
+keyword shows up when you type `folder`.
+
+## Adding an app on Linux
+
+The App Launcher finds the apps that your package manager, Flatpak or Snap
+installed with a `.desktop` file. A program without one, such as an AppImage
+you downloaded, does not show up by itself. Write the file for it:
+
+<Steps>
+
+1. Create a file whose name ends in `.desktop` in
+   `~/.local/share/applications/`.
+2. Enter the name to search for and the full path of the program. `~` does not
+   work in `Exec`.
+
+   ```ini title="~/.local/share/applications/photo-editor.desktop"
+   [Desktop Entry]
+   Type=Application
+   Name=Photo Editor
+   Exec=/home/ada/Applications/photo-editor.AppImage
+   ```
+
+3. Press **Rescan now** on the App Launcher's page in
+   [Settings](/start/settings/#gadget-pages).
+
+</Steps>
+
+Without an `Icon` line, the result shows a rocket. Add one with the full path
+of an SVG or PNG file to give the app its own icon.
+
+<Aside type="note" title="When the app is already running">
+On GNOME with Wayland, an app that is already running can stay behind the
+current window when you open it from Torchsnap. Switch to it with your
+desktop's own window switcher.
+</Aside>
 
 ### Technical details
 
@@ -38,7 +78,11 @@ Each result shows the application name, its file path, and the app's own icon.
   to use the App Launcher as it just works out of the box.
 </Aside>
 
-Torchsnap runs on macOS only, and this section describes macOS.
+When a scan fails, Torchsnap keeps the list and the icons it has. It tries
+again with the first search after 30 seconds. A scan that finds no application
+at all counts as failed.
+
+#### macOS
 
 Applications are discovered via Spotlight (`mdfind`) using the query
 `kMDItemContentType == 'com.apple.application-bundle'`. An app appears only
@@ -54,9 +98,7 @@ app stays listed when it sits in a folder named `Applications`, as Xcode's
 Instruments or Finder's AirDrop do. Menu bar and background apps are listed
 like any other app.
 
-A Spotlight search that takes longer than 30 seconds, or that finds no
-application at all, counts as failed. Torchsnap then keeps the list and the
-icons it has. It tries again with the first search after 30 seconds.
+A Spotlight search that takes longer than 30 seconds counts as failed.
 
 The display name is resolved from the app's `Info.plist` in priority order:
 `CFBundleDisplayName`, then `CFBundleName`, then the `.app` filename as a
@@ -65,9 +107,48 @@ fallback.
 Icons are extracted via `NSWorkspace.iconForFile()`, which returns the
 system-composited icon including any dynamic overlays.
 
+#### Linux
+
+Torchsnap reads the `.desktop` files in the `applications` folder of each of
+these places, in this order:
+
+1. `~/.local/share`, or the folder `XDG_DATA_HOME` names.
+2. `/usr/local/share` and `/usr/share`, or the folders `XDG_DATA_DIRS` names.
+3. The folders where Flatpak and Snap put the `.desktop` files of their apps,
+   if the variables above do not name them already.
+
+When two folders hold a file of the same name, the first one counts. Your own
+copy in `~/.local/share/applications/` therefore replaces the system's.
+
+An entry is listed when all of these are true:
+
+- Its `Type` is `Application`.
+- It sets neither `NoDisplay=true` nor `Hidden=true`.
+- `OnlyShowIn` and `NotShowIn` allow it on your desktop.
+- The program in `TryExec` is installed, if the entry names one.
+
+The name comes in the language of your session, which Torchsnap reads from
+`LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` when it starts. Without a
+translation, the entry's untranslated name shows.
+
+The icon comes from your desktop's icon theme, which Torchsnap asks the desktop
+portal for. When the portal does not name a theme, Torchsnap uses `hicolor`,
+the theme that all others fall back to. After you switch themes, the icons
+change with the next refresh of the list.
+
+Torchsnap starts an app with `gio launch`. The `gio` program belongs to GLib
+and has to be on your `PATH`. Without it, **Open** fails and the launcher's
+[footer](/start/using-the-launcher/#the-footer) shows an error. Where systemd
+manages your session, the app gets a systemd scope of its own, so it keeps
+running when Torchsnap stops.
+
 ## Actions
 
 | Action | Shortcut | Description |
 |---|---|---|
 | **Open** | <kbd>Enter</kbd> | Launch the application. |
-| **Reveal in Finder** | <kbd>Cmd</kbd>+<kbd>Enter</kbd> | Show the application in Finder without launching it. |
+| **Reveal in Finder** | <kbd>Cmd</kbd>+<kbd>Enter</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on Linux | Show the application in the file manager without launching it. |
+
+On Linux, the action has the same label. It opens your file manager with the
+app's `.desktop` file selected. If the file manager cannot select a file for
+another app, the folder of the `.desktop` file opens instead.
