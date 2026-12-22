@@ -291,7 +291,7 @@ network requests.
 ## Developer
 
 The page holds what you need to debug Torchsnap or to report a bug. It has
-two sections, Log file and Tools.
+three sections, Log file, Control API and Tools.
 
 ### Log file
 
@@ -307,12 +307,17 @@ so its **Show in Finder** button is off.
 [Troubleshooting](/start/troubleshooting/) describes the file and what to
 attach to a bug report.
 
-### Tools
+### Control API
 
 | Setting | Description |
 |---|---|
 | **Control API** | Open the JSON-RPC socket that external programs use to drive Torchsnap. Default: off. See [Control API](/control-api/). |
 | **View trace** | Record the steps of a gadget view's round trip, which the Control API's [`view.trace`](/control-api/commands/#viewtrace) reads. It is greyed out while **Control API** is off. Default: off. |
+
+### Tools
+
+| Setting | Description |
+|---|---|
 | **Developer console** | Collect log records in the developer console and add **Developer Tools...** to the menu bar icon's menu. Default: off. See [Developer Tools](/development/devtools/). |
 
 ## Settings file
