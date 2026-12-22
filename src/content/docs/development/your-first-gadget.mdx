@@ -332,8 +332,9 @@ Torchsnap does:
 | `stats` | Call `stats` for one item of the settings page. |
 | `tick` | Fire a timer by its key. |
 | `with_gadget` | Read or change the gadget's value. |
-| `pending`, `answer_http`, `answer_command`, `answer_metadata` | List the requests a task waits on and answer one. |
+| `pending`, `answer_http`, `answer_command`, `answer_metadata`, `answer_pick` | List the requests a task waits on and answer one. |
 | `elapse` | Move the test's clock from sleep to sleep. |
+| `published` | Count how often the gadget published its catalog. |
 
 `start_with` takes a closure that seeds the fakes before the gadget starts.
 `start_from` takes another directory that holds a `manifest.toml`.
@@ -346,6 +347,68 @@ The drivers fail the test where Torchsnap would refuse the call:
   an inline view the manifest does not grant with `inline-view = true`.
 - The gadget keeps waking itself. After 100 calls in a row, the driver fails
   with "the gadget keeps waking itself".
+
+### Requests, sleeps and timers
+
+A task that waits on Torchsnap, such as for an HTTP request, a command, a
+website lookup, a file panel or a sleep, waits in a test until the test
+answers. `testing::pending()` lists what the gadget's own tasks wait on, oldest
+first, each with its kind and its URL, binary, domain or sleep time. These
+drivers answer:
+
+- `answer_http`, `answer_command`, `answer_metadata` and `answer_pick` answer
+  one request. They take it by its position among the pending requests of its
+  kind, oldest first, or by its URL, binary or domain. The task wakes, its
+  message reaches `update`, and the driver returns the `Cmd` of that.
+- `elapse(duration)` moves the test's clock. Every sleep that runs out within
+  the duration ends, earliest first, and its task goes on.
+- `tick(key)` fires the gadget's timer `key`. A key the gadget has no timer
+  for fails the test and lists the timers it has.
+
+As an example, take a weather gadget whose `Msg::Refresh` starts a task that
+fetches the temperature. The task answers `Msg::Show(text)`, which `update`
+turns into `Cmd::show_message(text)`:
+
+```rust title="src/tests.rs" check=skip
+#[test]
+fn refreshing_shows_the_temperature() {
+    let mut gadget = testing::start::<WeatherGadget>().expect("the gadget starts");
+    let _ = testing::update(&mut gadget, GadgetEvent::Msg(Msg::Refresh));
+    assert_eq!(testing::pending()[0].target, "https://weather.example/now");
+
+    let cmd = testing::answer_http(&mut gadget, 0, testing::http_ok("21 °C"));
+
+    assert_eq!(cmd.effects(), [Effect::ShowMessage("21 °C".into())]);
+}
+```
+
+The drivers judge the task's message the way Torchsnap does. An answer from
+`answer_http` and its siblings counts as part of the user action that started
+the task, so the message may still show a line or dismiss the launcher. A sleep
+or a timer breaks that chain, as
+[Effects of a task's message](/development/interfaces/exports/#effects-of-a-tasks-message)
+describes. If the weather gadget's task slept before it answered `Msg::Show`,
+`elapse` would fail the test with "the gadget asked for the `show-message`
+effect at the task message without a stamp entry point".
+
+### What Torchsnap takes
+
+A few more functions show what reaches Torchsnap:
+
+- `gadget.start_effects()` returns the effects that `start` and the tasks it
+  began asked for. Torchsnap reads them with the first `update` after the
+  start and keeps only `rerun_query`, `report_problem` and `clear_problem`.
+- `testing::published(&gadget)` counts how often the gadget published its
+  catalog on these fakes, the start included. A test of a change to the
+  catalog can check that it published once more.
+- `testing::validate(&response)` returns what Torchsnap makes of a query
+  answer: its rows and its inline view as Torchsnap takes them, or the refusal
+  with the rule the answer broke. The `query` driver already fails on a
+  refusal. `validate` is for a test that looks at the inline view as Torchsnap
+  keeps it, with each action's message as the JSON text it carries.
+- `testing::texts(&tree)` lists every text and Markdown source of a tree in
+  tree order, such as `testing::texts(&inline.content)` for the content of an
+  inline view.
 
 ### The fakes
 

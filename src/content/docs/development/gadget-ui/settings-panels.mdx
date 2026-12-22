@@ -123,6 +123,9 @@ section and the item, for example `section 2 "History", item 1 (slider
   their values.
 - A slider's or number's default lies between `min` and `max`. With an integer
   default, `min`, `max` and `step` are whole numbers.
+- A slider's `min` lies below its `max`, and its `step` is above 0.
+- A label, a description, an option's value and label, and a button text are
+  not blank.
 - The `key` of `enabled-when` is declared in `[settings]`, and the value has
   the type of the key's default.
 - The `id` of a `stats` or `action` item uses lowercase letters, digits and
@@ -182,6 +185,13 @@ Of a call's effects, Torchsnap runs `show_message`, which the page shows under
 the item, and `rerun_query`, `report_problem` and `clear_problem`. It drops
 every other effect and names it in the console. The view is not told where its
 selection rests, so `Event::Selected` does not arrive.
+
+On the page, <kbd>Tab</kbd> moves through the view's
+[tab stops](/development/gadget-ui/keyboard/#tab-stops) among the page's own
+controls. The arrow keys, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> move the
+selection inside the stop that has the focus. <kbd>Return</kbd> or
+<kbd>Space</kbd> opens a focused Markdown link, and otherwise runs the primary
+action of what that stop has selected.
 
 <Aside type="caution" title="No confirmation on the settings page">
   The page asks no question before an action the view marks destructive, and a

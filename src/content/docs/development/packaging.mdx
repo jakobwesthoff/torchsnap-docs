@@ -100,7 +100,9 @@ manifest check passes. `cargo torchsnap build` stops after step 4:
 
 `cargo torchsnap bundle --no-build [<dir>]` runs the check and the packing for
 a gadget that is built already. It does not run cargo and does not change the
-manifest.
+manifest. It stops when the component is missing at the path the manifest
+names. It also stops when the manifest's `api` is not the gadget API of the
+release you installed the tool from, as it does not stamp `api` (step 2).
 
 A plain `cargo build --release` compiles the component but copies nothing to
 the path the manifest names, so the app does not see it.
@@ -153,9 +155,10 @@ a gadget root of its own and loads every gadget it finds there, without an
 install. A release build never reads that directory.
 `just build-gadget <gadget-id>` writes the component in the gadget's
 directory, and `just bundle-gadget <gadget-id>` writes
-`gadgets/<gadget-id>.torchsnap` as well. The archive wins over the directory
-of the same id, so once a gadget is bundled, the app shows a later
-`just build-gadget` of it only after the archive is bundled again or deleted.
+`gadgets/<gadget-id>.torchsnap` as well. In this directory the gadget's
+directory wins over an archive of the same id, so the app always loads the
+newest `just build-gadget`. In the user's gadgets directory it is the other
+way round, and an archive hides a directory of the same id.
 These development gadgets appear with a "Dev" badge in the Gadgets settings
 panel.
 

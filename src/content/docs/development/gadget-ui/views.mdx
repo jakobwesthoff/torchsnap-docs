@@ -14,11 +14,51 @@ history with its detail pane. A view builds its screen as a tree of primitives,
 mostly from the kit's components, as [Gadget UI](/development/gadget-ui/)
 describes.
 
-Each open view is a session. The gadget keeps one model per session, and
-Torchsnap calls that model with the session's events.
-
 [A complete view](/development/gadget-ui/a-complete-view/) builds one view step
-by step. This page explains each part on its own.
+by step. This page explains each part on its own, starting with what a session
+is.
+
+## Sessions
+
+A session is one showing of a view, from the moment Torchsnap opens it until it
+closes. The view's type describes a screen, and a session is that screen while
+it is on display. Each time a view opens, Torchsnap starts a new session, and
+the view's `open` builds a fresh model for it. The model is the value that
+holds what this one showing displays, such as its rows and the text the user
+typed. Torchsnap calls that model with the events of its session, and the
+model goes away when the session ends.
+
+In the launcher, a session lasts as long as its view shows there. It ends when
+the user leaves the view, for example by going back to the result list or by
+opening another view, and when the launcher closes. The launcher shows one
+view at a time, so a gadget has at most one session there. A view the user
+goes back to gets a new session, and its `open` runs again.
+
+A gadget's [settings page](/development/gadget-ui/settings-panels/#views) can
+show views too. Each `view` item of the page has a session of its own while
+the page is shown and the gadget is on, beside the session in the launcher. So
+one gadget can have several sessions at once, and each of them has its own
+model.
+
+The [Dictionary](/start/gadgets/dictionary/) is an example. Its settings page
+shows the state of the word list with its view `status`, and the view that
+opens on `dict` followed by a space looks words up in the launcher. While the settings page is open and the
+user looks up a word, the Dictionary has two sessions, one of each view. During
+an import, the gadget sends both views a
+[`notify`](#talking-to-the-gadget-and-to-other-sessions), and each session reads
+the import's progress into its own model.
+
+The same view can have several sessions as well, for example when the settings
+page shows it and the launcher opens it too. Each of these sessions has its own
+model, so what the user types in the launcher does not change the view on the
+page.
+
+A gadget has at most 8 sessions at a time, whichever views they show. A session
+counts from its open until the gadget has run its close call. A session the
+user just left still counts while that call waits for its turn. A view that
+would open beyond the limit does not open. The launcher's footer then says
+"`<Gadget>`: the view could not open", and a view item on the settings page
+says "The gadget has too many views open."
 
 ## The View trait
 
@@ -117,6 +157,9 @@ Cmd::open_view(ViewRequest::new::<NoteView>().argument(id))
 - `surface`: `Surface::Launcher`, or `Surface::Settings` for a view on the
   gadget's [settings page](/development/gadget-ui/settings-panels/#views).
 
+A view that is not listed in `define_gadget!` does not open, and the footer
+says "`<Gadget>`: this view is not available".
+
 Where <kbd>Escape</kbd> leads depends on how the view opened. A view an action
 opened goes back to the result list, with its query and the row the action ran
 on. A view opened by its prefix opens as if the user had typed the prefix and
@@ -137,10 +180,15 @@ Torchsnap does not filter a view's lists. The view keeps the text of
 `Event::Query` and filters itself, as [Filtering a list](#filtering-a-list)
 shows.
 
+When the user types faster than the view answers, `Query` brings only the
+newest text.
+
 `Event::Selected` arrives only while the view subscribes with
 `Sub::selection()`. It is also the first event after the open. `key` is the
 selected item's key, and `stop_key_path` the key path of the tab group, list or
-grid it is in. Both are `None` when nothing is selected.
+grid it is in. Both are `None` when nothing is selected. It comes once the
+selection has rested for 50 ms, and also when a new tree removed the selected
+item.
 
 ## What a view's calls may ask for
 
@@ -159,7 +207,13 @@ grid it is in. Both are `None` when nothing is selected.
 asks for them through [`to_gadget`](#talking-to-the-gadget-and-to-other-sessions).
 
 Torchsnap drops every other effect. The
-[developer console](/development/devtools/) names each one it dropped.
+[developer console](/development/devtools/) names each one it dropped. When
+Torchsnap refuses the tree of a call, it also drops the call's `set_query` and
+`select`, as they point into a tree the launcher never shows.
+
+The footer shows at most one line of a session every 2 seconds. A
+`show_message` within that time is dropped, and the developer console counts
+the lines it held back.
 
 A view runs tasks as the gadget does. `Cmd::task(key, future)` and
 `Cmd::run(key, future)` start tasks that belong to the session. Closing the
@@ -174,13 +228,17 @@ A view can hand a message to its gadget or to the other open sessions:
   gadget's `update` as `GadgetEvent::Msg`, in the same call. The view's `view`
   runs last, so the tree of the call shows what the gadget did.
 - `Self::to_gadget(Delete(key)).then(Reload)` also hands the view `Reload` once
-  the gadget's `update` ran for `Delete`.
+  the gadget's `update` ran for `Delete`, before the view's `view`. One event
+  leads to at most 16 such replies.
 - `notify::<V>(&message)` delivers `message` to every open session of the view
   `V` as `Event::Msg`, in each session's next call. It returns at once and does
   nothing while no session is open.
 
 The [Calculator](/start/gadgets/calculator/) uses `notify` from its retention
 timer, as an open calculator view may still list the rows that went.
+
+The gadget's `update` for a `to_gadget` runs inside the view's call and shares
+its time limit. Work that takes long belongs in a task that `update` starts.
 
 ## Lists
 
@@ -319,7 +377,7 @@ and the index of its first item as `offset`. The launcher asks for other
 excerpts as the user scrolls.
 
 A long list builds its rows from a `ui::RowSource` instead of a `Vec`. Then a
-call of `view` builds only the rows the SDK sends. The source holds its data
+call of `view` builds mainly the rows the SDK sends. The source holds its data
 through an `Arc`:
 
 ```rust check=skip
@@ -345,6 +403,25 @@ A view that filters ranks to indices and builds the rows of the range from
 them. The Emoji Picker keeps its matches in an `Arc<[_]>` and builds the cells
 of the range. A `ui::Grid` and the list of a `ui::ListWithDetail` take a source
 too.
+
+An excerpt holds up to 512 items and up to 1 000 nodes. When the first item
+of an excerpt alone has more than 1 000 nodes, the list sends no item, and the
+SDK writes a warning. Keep each row well under that.
+
+Where an excerpt starts follows the first of these rules that applies:
+
+1. A `select` effect of the call centres it on the selected item.
+2. A call in which the query changed starts it at the top.
+3. When the view opens, it centres on the item Torchsnap remembered as
+   selected for the view.
+4. Otherwise it starts where the launcher asked, as the user scrolled.
+
+A list the launcher has not asked about yet is sent from its first item.
+
+Besides the rows it sends, a source may build a few more to find where the
+node budget ends. To centre on a key, it builds the rows before that key, 256
+at a time, and keeps none of them. Keep `build` cheap, as a `select` deep in a
+long list builds every row before the selected one.
 
 ## Grids
 
@@ -544,7 +621,19 @@ fn picture(key: &str) -> ui::Primitive<Msg> {
 The SDK asks the view's `image` method for the bytes of each key the tree
 names and Torchsnap does not hold yet. It sends the bytes of a key once per
 session. Give each picture a key of its own, as a key whose bytes change is
-decoded again.
+decoded again. Other bytes under a key replace its picture, and the developer
+console warns once per key.
+
+The bytes are a PNG, WebP, ICO, JPEG, GIF or SVG picture of at most 8 MiB.
+Torchsnap tells the format from the bytes, not from the key. An SVG follows the
+rules of an [SVG icon](/development/search/#icons), and Torchsnap draws it at
+most 512 pixels on its longer side. A picture that is larger, has another
+format or breaks an SVG rule does not show, and its box keeps the placeholder.
+
+Torchsnap holds at most 32 MiB of image bytes per session. The SDK sends the
+pictures of the visible items first, then those below and those above. A
+picture that does not fit waits until pictures that no tree names any more
+make room.
 
 [Image](/development/ui-kit/icons-and-images/#image) in the UI Kit shows the
 `image` method, how to size an image and what it shows while its bytes are on
@@ -574,6 +663,12 @@ Torchsnap would refuse fails the test. These methods drive the session:
 Each call returns the `Cmd` the view answered. The `pick` of an answer is the
 request's position among the pending ones of its kind, oldest first, or its
 URL, binary or domain. `pending()` lists the requests nothing answered yet.
+
+The session judges each call the way Torchsnap does, as
+[Requests, sleeps and timers](/development/your-first-gadget/#requests-sleeps-and-timers)
+describes for the gadget. An answer counts as part of a user event only when
+that event started the request. `elapse`, `tick`, `notify` and `setting` make
+calls without one, so an effect such as `dismiss` from them fails the test.
 
 These methods read the last tree:
 

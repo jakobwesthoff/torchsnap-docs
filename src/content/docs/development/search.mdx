@@ -16,8 +16,8 @@ A gadget can answer in three ways, in any combination:
 
 | Mode | Implements | When to use |
 |---|---|---|
-| [Catalog](#catalog-mode) | `catalog()` | A finite, known set of entries, such as applications or system commands. Torchsnap matches them itself. |
-| [Query](#query-mode) | `query()` | Results the gadget computes or fetches, merged with the rows of all other gadgets. |
+| [Catalog](#catalog-mode) | `catalog()` | A known list of entries, such as applications or system commands. Torchsnap filters it against what the user types itself, without calling the gadget. |
+| [Query](#query-mode) | `query()` | Results that change with what the user types, or that need work for each query, such as a calculation or a lookup. |
 | [Prefix](#prefix-routing) | `query()` and `PREFIXES` | The launcher to itself while the query starts with the gadget's prefix. |
 
 Beside rows, a query can answer with an
@@ -96,6 +96,9 @@ picks often rise over time. The bundled gadgets score a bang match 1 000
 ([Bangs](/start/gadgets/bangs/)) and a recognized URL 500
 ([Open URL](/start/gadgets/open-url/)). There is no enforced range.
 
+Behind a search prefix, rows of equal score keep the order the gadget
+answered in, also after a refresh.
+
 ### Ranking with the matcher
 
 A gadget that searches its own items ranks and highlights them with
@@ -135,7 +138,9 @@ Searching and showing are two steps:
   score keep their order. The closure may add a bonus of its own, or return
   `None` for an item that never shows.
 - `matcher.score(&texts)` matches each of an item's texts on its own and takes
-  the best. When no text holds every word of the query, it matches the texts
+  the best. The first text is the item's name: a later text scores one point
+  below the same match on it, so of two items that match alike, the one whose
+  name holds the query ranks first. When no text holds every word of the query, it matches the texts
   joined by spaces, so the words may fall into different texts. It borrows the
   texts, so a search over thousands of items builds nothing.
 - `matcher.highlights(shown)` returns the UTF-16 offsets of the matched
@@ -203,12 +208,21 @@ would refuse the answer, so the rows a test sees are the rows the user sees.
 
 ## Catalog mode
 
-`catalog()` returns the gadget's whole list of always-on entries, each a
-`ui::Item` like a row. Torchsnap keeps the list and matches it against every
-query without a prefix itself, by fuzzy matching across `title` and
-`keywords`, without calling the gadget. The matches join the rest of the
-result list. The [App Launcher](/start/gadgets/app-launcher/) and
+`catalog()` returns the gadget's list of entries, each a `ui::Item` like a
+row. They are search results like the rows of `query`: Torchsnap filters them
+against every query without a prefix, and the matches join the rest of the
+result list. The difference is who does the filtering. Torchsnap keeps the
+list and matches it itself with
+[`ui::Matcher`](#ranking-with-the-matcher), the title as the first text and
+each keyword after it, so a keystroke never waits for the gadget's code. A
+keyword that matches better than the title counts; one that matches only as
+well ranks one point below it. A keyword match is not highlighted. The
+[App Launcher](/start/gadgets/app-launcher/) and
 [System Commands](/start/gadgets/system-commands/) work this way.
+
+Answer in `query` instead when the results themselves change with the text,
+such as the answer of a calculator, or when each query needs more work than
+matching a list, such as a lookup that depends on other state.
 
 ```rust check=impl
 fn catalog(&self) -> Vec<ui::Item<Command>> {
@@ -222,17 +236,26 @@ fn catalog(&self) -> Vec<ui::Item<Command>> {
 }
 ```
 
-The SDK asks for the list after `start` and at the end of every call that ran
-`update`, and publishes it to Torchsnap when it differs from the list it
-published last. The list is a function of the gadget's value as `update`
-leaves it, so keep the state it reads in the value and change it in `update`.
-A list that depends on the query belongs in `query`.
+### When Torchsnap gets a new catalog
+
+Torchsnap matches the list it holds, so a changed list has to reach it. The
+SDK sends it for you. After `start`, and at the end of every call that ran
+`update`, it calls `catalog()` again. When the list differs from the one it
+sent last, the SDK sends the new one. A call of `query` does not do this.
+
+So build the list from the fields of your gadget, and change those fields in
+`update`. Every change then reaches Torchsnap at the end of the call that made
+it. A list that reads anything else, such as the clock or a `RefCell` that
+`query` changes, stays as Torchsnap last got it until the next `update` runs.
+
+A new list counts from the next keystroke.
+
+### What Torchsnap checks in the catalog
 
 Torchsnap scores each entry itself, so a score and highlights on an entry are
 ignored. The SDK sends the first 512 entries and writes a warning for the rest.
 A list over 2 000 nodes or 512 KiB of text, or with an entry that breaks a rule
-of a row, is refused, and the entries Torchsnap had stay. A new list counts from
-the next keystroke.
+of a row, is refused, and the entries Torchsnap had stay.
 
 When Torchsnap refused the list, the SDK passes the outcome to
 `catalog_published(&mut self, outcome)`, which writes a warning by default.
@@ -240,10 +263,9 @@ When Torchsnap refused the list, the SDK passes the outcome to
 
 ## Prefix routing
 
-`const PREFIXES` lists the prefixes a gadget answers behind. When a query
-starts with one, Torchsnap strips the prefix and routes the query only to
-that gadget: no catalog runs and no other gadget is asked. `matched_prefix` is
-`Some(prefix)` then. The longest matching prefix wins.
+A prefix is a short text at the start of the query that sends the query to one
+gadget. The template gadget, for example, answers behind `tpl:`. A gadget lists
+its prefixes in `const PREFIXES`:
 
 ```rust check=skip
 impl Gadget for TemplatePlugin {
@@ -253,35 +275,70 @@ impl Gadget for TemplatePlugin {
 }
 ```
 
+When a query starts with one of them, Torchsnap strips the prefix and routes
+the query only to that gadget: no catalog runs and no other gadget is asked.
+`matched_prefix` is `Some(prefix)` then. When several prefixes match, the
+longest wins.
+
 The prefixes live only in the gadget's code. A manifest with a
-`[gadget] prefixes` key does not load. A gadget that answers only behind its
-prefix returns `QueryResponse::nothing()` when `matched_prefix` is `None`, as
-the example under [Query mode](#query-mode) does. A gadget that never answers
-without its prefix can write [`[query] root = false`](/development/manifest/#search-without-a-prefix)
+`[gadget] prefixes` key does not load.
+
+<Aside type="caution" title="Your prefixes may not stay as you declare them">
+  Today a gadget's prefixes are fixed in its code. A planned change makes them
+  proposals: Torchsnap registers them as defaults, and the user can change any
+  prefix of a gadget in Settings. So do not build on a prefix staying as you
+  declared it, for example by comparing `matched_prefix` with a fixed text.
+  The API around prefixes may change with this.
+</Aside>
+
+### Answering only behind a prefix
+
+A gadget that answers only behind its prefix returns
+`QueryResponse::nothing()` when `matched_prefix` is `None`, as the example
+under [Query mode](#query-mode) does. A gadget that never answers without its
+prefix can write [`[query] root = false`](/development/manifest/#search-without-a-prefix)
 in its manifest instead: Torchsnap then does not call it for those keystrokes
 at all.
 
-A prefix follows these rules, which Torchsnap checks when the gadget starts.
-A prefix that breaks one keeps the gadget from starting, and Settings show the
-reason under its switch.
-
-- 1 to 8 characters and at most 16 bytes, not blank, and without control or
-  invisible characters.
-- It does not start and end with a letter or digit, so plain typing never
-  reaches it: `=`, `!g`, `tpl:` and `gh ` pass, `gh` does not.
-- No prefix twice in one gadget.
-- A gadget that does not ship with Torchsnap may not claim a prefix that
-  starts with one a bundled gadget claims, such as `:s` under the Emoji
-  Picker's `:`.
-
-When two running gadgets claim the same prefix, a bundled gadget owns it, else
-the one that started first, and the other keeps its other prefixes. The
-gadget's Settings page lists its prefixes.
+### View prefixes
 
 A [view](/development/gadget-ui/views/) can claim a prefix of its own with
 `const PREFIX`: typing it opens the view. The [Emoji Picker](/start/gadgets/emoji-picker/)'s
 `:` is a view prefix, and so is the [Calculator](/start/gadgets/calculator/)'s
-`=`. The same rules apply to it.
+`=`. The rules of the next section apply to view prefixes as well.
+
+### Choosing a prefix
+
+Torchsnap compares a prefix with the start of the query, character by
+character. It does not wait for a word to end. A prefix `gh` would therefore
+catch every query that starts with these two letters, such as `ghost` or
+`github`. So a prefix has to start or end with a character that is neither a
+letter nor a digit, as `=`, `:` and `tpl:` do.
+
+That character may be a space at the end. The view prefix of the
+[Dictionary](/start/gadgets/dictionary/) is `dict` followed by a space, and
+the one of the [Calendar](/start/gadgets/calendar/) is `cal` followed by a
+space. As soon as the user types the word and the space, the view opens, and
+what follows is the view's query, as in `dict laufen`. In `dictionary` or
+`calendar` no space follows the short word, so these stay a normal search.
+
+Torchsnap checks these rules when the gadget starts. A prefix that breaks one
+keeps the gadget from starting, and Settings show the reason under its switch.
+
+- 1 to 8 characters and at most 16 bytes, not blank, and without control or
+  invisible characters.
+- It does not start and end with a letter or digit.
+- No prefix twice in one gadget, counting its search and its view prefixes.
+- A gadget that does not ship with Torchsnap may not claim a prefix that
+  starts with one a bundled gadget claims, such as `:s` under the Emoji
+  Picker's `:`. This holds also while the bundled gadget is switched off.
+
+### When two gadgets claim the same prefix
+
+When two running gadgets claim the same prefix, a bundled gadget owns it, else
+the one that started first. The other gadget keeps its other prefixes. The
+gadget's Settings page lists its prefixes. Next to a prefix it lost, it says
+"`<Gadget>` owns this prefix, so this gadget is not asked for it".
 
 ## Actions and messages
 
@@ -344,9 +401,8 @@ held down run nothing.
 | `delete` | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> | "Delete" |
 | `open_settings` | <kbd>Cmd</kbd>+<kbd>,</kbd> | "Open settings" |
 
-Torchsnap ships for macOS only, so the slots use <kbd>Cmd</kbd>. The manifest's
-`CmdOrCtrl` in a shortcut default also means <kbd>Cmd</kbd>. The default
-labels are English text. `primary` and `secondary`
+The table shows the keys on macOS. On Linux, <kbd>Ctrl</kbd> takes the place
+of <kbd>Cmd</kbd> with the same keys. The default labels are English text. `primary` and `secondary`
 mean something different in each gadget, so always give them a label.
 <kbd>Cmd</kbd>+<kbd>,</kbd> runs the `open_settings` slot while the selected
 row fills it, and opens Torchsnap's settings otherwise.
@@ -372,7 +428,8 @@ fn network_row(network_id: &str, name: &str, label: &str) -> ui::Item<Command> {
 
 A second builder call for the same slot replaces the first. The fields of
 `Actions` are public, so a gadget reads them and sets them on a value from
-`Actions::new()`. `Actions::iter()` yields the filled slots as
+`Actions::new()`. `Actions` and `Action` are `#[non_exhaustive]`, so a struct
+literal of them does not compile in a gadget. `Actions::iter()` yields the filled slots as
 `(Slot, &Action<Msg>)` in the order of the table above. The same message may
 fill several slots: the [Calculator](/start/gadgets/calculator/)'s rows put one
 copy message into both `primary` and `copy`, so <kbd>Enter</kbd> and
@@ -383,6 +440,7 @@ result row and on a view's stop, the launcher asks before it runs the action
 while the user has "Confirm destructive actions" on in Settings (off by
 default): a dialog over the launcher asks `<label>: <title>?`, with Cancel and
 a button that runs the action. With the setting off, the action runs at once.
+An inline view never asks: its actions run at once, `.destructive()` or not.
 
 ### What an action answers
 
@@ -393,16 +451,23 @@ does next:
 - `Cmd::none()` keeps it open.
 - `Cmd::open_settings()` closes the launcher and opens the Settings window on
   this gadget's section, or on the Gadgets page when the gadget has no section
-  of its own. ZeroTier's "token not configured" row has a `primary` action
-  labeled "Open settings" whose message `update` answers with
-  `Cmd::open_settings()`.
+  of its own.
 - `Cmd::show_message(text)` is the action's failure. The launcher stays open
   and shows `<entry title> failed: <text>` in its footer until the user's next
   key press, action, query or selection change. Return the message alone: the
-  test drivers fail an action that returns it beside another effect.
+  test drivers fail an action that returns it beside another effect. The
+  launcher shows only the first message, and none when the same answer closes
+  the launcher or opens a view.
 - `Cmd::open_view(..)` opens a [view](/development/gadget-ui/views/#opening-a-view)
   of the gadget in the result list's place. <kbd>Escape</kbd> on an empty field
   brings the result list back with its query and the row the action ran on.
+
+An example of `Cmd::open_settings()` is the [ZeroTier](/start/gadgets/zerotier/)
+gadget. While it finds no auth token for the ZeroTier service, it answers a
+search for ZeroTier with the row "ZeroTier token not configured". The row's
+`primary` action, labeled "Open settings", carries a message that `update`
+answers with `Cmd::open_settings()`. So <kbd>Enter</kbd> on the row closes the
+launcher and opens Settings.
 
 An action that has work to wait for answers at once, usually with
 `Cmd::dismiss()`, and starts that work as a
@@ -468,6 +533,13 @@ An SVG with any other element shows the default icon. That covers text, `use`,
 masks, clip paths, filters, patterns, `style` elements and embedded images. If
 your editor exports one of them, convert the text to outlines and flatten the
 rest to plain paths before you bundle the file.
+
+The attributes are limited the same way. A `fill` or `stroke` may point only to
+a gradient in the same file, written as `url(#id)`, and a `transform` may use
+only `translate`, `scale`, `rotate` and `matrix`. Torchsnap also bounds the
+size of an SVG, for example to 5 000 elements and 64 stops per gradient. An SVG
+that breaks one of these rules is not drawn at all and shows the default icon
+as well.
 
 <Aside type="note" title="Why so few elements">
   Icons come from gadgets that anyone can write. None of the allowed elements

@@ -291,11 +291,11 @@ The following variables are recognized:
 
 | Variable | Resolves to |
 |---|---|
-| `{"${gadget-data}"}` | The gadget's host-managed state directory. |
-| `{"${gadget-archive}"}` | The gadget's code root (archive or directory). |
-| `{"${home}"}` | The user's home directory. |
-| `{"${xdg-config}"}` | The XDG config directory (or platform equivalent). |
-| `{"${xdg-data}"}` | The XDG data directory (or platform equivalent). |
+| `${gadget-data}` | The gadget's host-managed state directory. |
+| `${gadget-archive}` | The gadget's code root (archive or directory). |
+| `${home}` | The user's home directory. |
+| `${xdg-config}` | The XDG config directory (or platform equivalent). |
+| `${xdg-data}` | The XDG data directory (or platform equivalent). |
 
 `ResolveError::UnknownVariable` names a variable the host does not know.
 `ResolveError::Unterminated` is returned when `${` is not closed before the
@@ -553,6 +553,10 @@ Outside a transaction, a failing row undoes the whole batch. Inside a
 transaction, the rows before the failing one stay in it, and you decide whether
 to commit or roll back.
 
+The SDK hands a batch to Torchsnap in calls of up to 8 MiB of row data each.
+A larger batch outside a transaction runs in a transaction the SDK opens for
+it, so it stays one batch that succeeds or fails as a whole.
+
 ### Transactions
 
 `db.begin(BeginMode::Immediate)`, or `Deferred`, returns a `Transaction` with
@@ -589,6 +593,10 @@ wait for a lock that another connection holds. When the call's time is used
 up, Torchsnap interrupts the statement and it fails. The connection keeps
 working.
 
+Torchsnap waits up to 5 seconds for such a lock, within the call's time. It
+does the waiting itself, so `PRAGMA busy_timeout` reads 0 on your gadget's
+connection.
+
 <Aside type="caution" title="A statement that runs on turns the gadget off">
   A statement that still runs 250 ms after the call's time limit is given up.
   Torchsnap ends the call and turns the gadget off. Until the statement ends,
@@ -602,6 +610,17 @@ working.
   fails, and Torchsnap turns the gadget off. The log file says the statement
   "needed more than the 128 MiB of memory its database may use".
 </Aside>
+
+SQLite's own limits keep each statement finite:
+
+| Limit | Value |
+|---|---|
+| SQL text of one statement | 1 MiB |
+| Instructions one statement compiles to | 16 384 |
+| Columns of one statement | 2 000 |
+| Arguments of one function call | 127 |
+| Triggers and foreign key actions firing each other | 16 deep |
+| What one query returns, and the longest value a statement builds | 16 MiB |
 
 An FTS5 `'rebuild'` and `db.vacuum()` run under the call's time limit too.
 Rebuild a large index in a [migration](/development/manifest/#how-migrations-work),
@@ -648,7 +667,15 @@ A gadget may set the pragmas `user_version`, `application_id`, `foreign_keys`,
 `defer_foreign_keys`, `query_only` and `recursive_triggers`, and set
 `journal_mode` to `wal`. It may read its schema with pragmas such as
 `table_info` and `index_list`, and check the database with `quick_check` and
-`integrity_check`. Every other pragma fails with `not authorized`.
+`integrity_check`. It may read, but not set, the pragmas Torchsnap controls,
+such as `synchronous`, `busy_timeout`, `page_size` and `page_count`. Every
+other pragma fails with `not authorized`.
+
+<Aside type="caution">
+  Torchsnap counts the migrations it ran in `user_version`. A gadget that sets
+  `user_version` itself makes Torchsnap run migrations again or refuse the
+  database at the next start.
+</Aside>
 
 The core, aggregate, window, date and time, JSON and full-text search
 functions work. `load_extension` fails with `not authorized to use function`.

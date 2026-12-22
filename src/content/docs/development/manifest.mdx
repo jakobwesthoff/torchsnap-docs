@@ -144,7 +144,8 @@ An icon that is an image file takes a path relative to the gadget root, such as
 `icon = "assets/icon.webp"`. The file is a PNG, WebP, ICO, JPEG, GIF or SVG
 image of at most 1 MiB, and at most 1024 pixels a side for the pixel formats.
 A file that breaks one of these rules, or a missing file, shows the default
-icon and writes a warning to the log.
+icon and writes a warning to the log. An SVG icon may hold only plain shapes
+and gradients, as [Icons](/development/search/#icons) in Search lists.
 
 ### The gadget API version
 
@@ -167,6 +168,14 @@ The developer's wording of the refusal goes to the log as a warning:
   against the current SDK".
 - "built for gadget API `<X>`, this Torchsnap supports up to 0.16, update
   Torchsnap".
+
+Before 1.0, every change of the gadget API, the manifest schema included,
+takes the next minor version, and Torchsnap loads only gadgets of its own
+minor. So each new minor needs every gadget built again against the current
+SDK. The Torchsnap repository checks each change of the API against the
+released one, as
+[Changing the gadget API](https://github.com/jakobwesthoff/torchsnap/blob/main/gadgets/released-api/README.md#changing-the-gadget-api)
+describes.
 
 A gadget that you build without `cargo torchsnap build` or
 `cargo torchsnap bundle` needs `api` written by hand. Give it the version of the SDK you built against, as
@@ -611,6 +620,10 @@ With `cwd`, a call without `.cwd()` runs in that folder, which is created
 if it does not exist, and a call with `.cwd()` must pass an absolute path
 without `..` to that folder or a folder inside it.
 
+The `cwd` of a rule starts with `/` or with a
+[substitution variable](#substitution-variables) such as `${home}`, and has no
+`..` segment. A manifest that breaks this does not load.
+
 A gadget that runs `git log` in repositories below the user's projects
 folder would declare:
 
@@ -1007,6 +1020,18 @@ binding:
 [shortcuts]
 open-clipboard = { label = "Open Clipboard History", default = "CmdOrCtrl+Shift+V" }
 ```
+
+A combination is modifiers and one key, joined by `+`, with the key last.
+Case does not count. The modifiers are `Shift`, `Ctrl` or `Control`, `Alt` or
+`Option`, `Cmd`, `Command` or `Super`, and `CmdOrCtrl`, which is
+<kbd>Cmd</kbd> on macOS and <kbd>Ctrl</kbd> on Linux. A key is a letter, a
+digit, a sign such as `,` or `=`, or a name such as `Space`, `Enter`,
+`Escape`, `Up` or `F1`.
+
+The combination is stored as the setting `shortcut.<id>`. Two shortcuts with
+the same combination, in any spelling, collide: the launcher's own shortcut
+comes first, then the gadgets in the order they registered, and only the first
+holder gets the combination.
 
 When the user presses the combination, the gadget's `update` gets
 `GadgetEvent::Shortcut(id)`. No launcher is open then: `Cmd::open_settings()`

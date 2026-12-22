@@ -178,8 +178,10 @@ so such a quit can take longer than 10 seconds.
 ### Setting changes
 
 When one of the gadget's settings changes, `update` gets
-`GadgetEvent::SettingChanged { key, value }`. A gadget keeps the value in a
-field of its state:
+`GadgetEvent::SettingChanged { key, value }`. Changes of one key that come
+faster than the gadget handles them arrive as one event with the newest value.
+Changes of different keys arrive in the order they happened. A gadget keeps
+the value in a field of its state:
 
 ```rust check=arm
 GadgetEvent::SettingChanged { key, value } => {
@@ -439,6 +441,12 @@ notifies every open session of that view after each chunk, so it reads the
 status again. Without `on_end`, a failed job is a warning that names the job's
 key.
 
+Once your gadget has shipped, keep `KEY` and the shape of the checkpoint as
+they are. `KEY` names the job's stored row, so a new key does not find a job
+that a stop of the gadget cut. A checkpoint whose shape no longer reads the
+stored value ends that job as failed when `jobs::resume` runs, without a
+clean-up.
+
 The job keeps its checkpoint and status in the table `_torchsnap_jobs` of
 your gadget's database, which the first chunk creates. The prefix
 `_torchsnap_` is Torchsnap's, so name none of your own tables that way. A
@@ -635,6 +643,8 @@ and the gadget is turned off like one that [crashed](#crashes):
   the gadget is turned off or it crashes. A 10-second call has no slow note.
 - **Memory.** All memories and tables of a gadget together are limited to
   256 MiB.
+- **Component.** A gadget's component may declare at most 128 instances,
+  16 memories and 16 tables. A Rust gadget built with the SDK stays far below.
 - **Data handed over.** What a gadget hands Torchsnap in one call, or returns
   as one result, is limited to 48 MiB.
 - **A busy gadget.** While one of the gadget's calls has run for more than
