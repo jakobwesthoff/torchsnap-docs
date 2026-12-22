@@ -1,21 +1,29 @@
 ---
 title: System Commands
-description: Lock screen, sleep, restart, toggle dark mode, and more.
+description: Lock the screen, sleep, restart or toggle dark mode on macOS, and add such commands yourself on Linux.
 sidebar:
   order: 3
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Steps } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
 import systemCmdsDark from '../../../../assets/screenshots/gadget-system-commands-dark.png';
 import systemCmdsLight from '../../../../assets/screenshots/gadget-system-commands-light.png';
 
-System Commands provides quick access to common system actions directly from
-the launcher.
+System Commands runs common system actions, such as locking the screen or
+restarting, directly from the launcher.
+
+<Aside type="note" title="On Linux">
+System Commands has no commands on Linux, so typing `sleep` or `restart` finds
+none of them there. [Adding commands on Linux](#adding-commands-on-linux) shows
+how to get them into the launcher yourself.
+</Aside>
 
 <Screenshot dark={systemCmdsDark} light={systemCmdsLight} alt="Searching for 'light' showing the Toggle Dark / Light Mode command" />
 
 ## Available commands
+
+These commands are available on macOS:
 
 | Command | Description |
 |---|---|
@@ -32,6 +40,40 @@ the launcher.
 With **Confirm destructive actions** on in [Settings](/start/settings/#launcher),
 the launcher asks before it runs Restart, Shut Down, Log Out and Empty Trash.
 
+## Adding commands on Linux
+
+The [App Launcher](/start/gadgets/app-launcher/) lists every app that has a
+`.desktop` file, and such a file can run any command. So you can give a system
+command a file of its own and run it from the launcher like an app. These steps
+add a command that suspends the computer, on a system with systemd:
+
+<Steps>
+
+1. Create the file `~/.local/share/applications/suspend.desktop` with this
+   content:
+
+   ```ini title="~/.local/share/applications/suspend.desktop"
+   [Desktop Entry]
+   Type=Application
+   Name=Suspend
+   Keywords=sleep;
+   Exec=systemctl suspend
+   ```
+
+2. Open the App Launcher's page in [Settings](/start/settings/#gadget-pages)
+   and press **Rescan now**.
+3. Type `suspend` or `sleep` in the launcher and press <kbd>Enter</kbd>.
+
+</Steps>
+
+Add more commands the same way, each in a file of its own. `systemctl reboot`
+restarts the computer, and `systemctl poweroff` shuts it down.
+
+<Aside type="caution" title="These commands do not ask first">
+Torchsnap treats your own commands as apps. It runs them at once, also with
+**Confirm destructive actions** on.
+</Aside>
+
 ### Technical details
 
 <Aside type="note">
@@ -39,7 +81,7 @@ the launcher asks before it runs Restart, Shut Down, Log Out and Empty Trash.
   to use System Commands as they just work out of the box.
 </Aside>
 
-Torchsnap runs on macOS only, and this section describes macOS.
+#### macOS
 
 Most commands are executed via AppleScript through `osascript`. Sleep,
 Restart, Shut Down, and Log Out use `System Events`; Empty Trash uses
@@ -50,8 +92,13 @@ A few commands use shell tools instead: Lock Screen runs
 `pmset displaysleepnow`, Start Screen Saver launches the
 `ScreenSaverEngine` app via `open -a`, and Eject Disc runs `drutil eject`.
 
+#### Linux
+
+Torchsnap has no Linux version of these commands. The gadget lists only the
+commands Torchsnap can run on your system, so on Linux its list is empty.
+
 ## Actions
 
 | Action | Shortcut | Description |
 |---|---|---|
-| **Execute** | <kbd>Enter</kbd> | Run the selected command immediately. |
+| **Lock**, **Sleep**, **Restart** and so on | <kbd>Enter</kbd> | Run the selected command. |
