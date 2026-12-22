@@ -100,6 +100,25 @@ without opening the launcher. Press the shortcut again to open it. If you
 [start Torchsnap at login](#starting-torchsnap-at-login), it is always running
 and the first press opens the launcher.
 
+### A shortcut for the clipboard history
+
+If you often need something you copied earlier, give the
+[clipboard history](/start/gadgets/clipboard-manager/) a shortcut of its own.
+It then opens without a search in the launcher first.
+
+1. Open Torchsnap's [Settings](/start/settings/) and choose **Clipboard**.
+2. Next to **Open Clipboard History**, click **Copy command**. This copies:
+
+   ```sh
+   torchsnap --trigger app-torchsnap-clipboard-manager/open-clipboard
+   ```
+
+3. Add a second shortcut in your desktop, with the steps above. Paste the
+   copied command as **Command** and press another key combination.
+
+If your first shortcut runs the full path of the program, put the same path in
+place of `torchsnap` here, too.
+
 ## Settings and Quit
 
 Some Linux desktops show no tray icons. GNOME, for example, has no support for

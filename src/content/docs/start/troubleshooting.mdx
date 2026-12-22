@@ -156,6 +156,10 @@ exits with code 0. What the running Torchsnap does depends on the arguments:
 
 - **`torchsnap`**: opens the launcher, or closes it when it is open.
 - **`torchsnap --show-launcher`**: opens the launcher and leaves it open.
+- **`torchsnap --trigger app-torchsnap-clipboard-manager/open-clipboard`**: does
+  what the shortcut `open-clipboard` of the Clipboard gadget does. When no
+  gadget that is switched on has the shortcut you name, nothing opens and the
+  developer console shows a line that starts with "Nothing to trigger".
 - **`torchsnap app-torchsnap-zerotier.torchsnap`**: installs the gadget file, as
   [Installing Gadgets](/start/gadgets/installing/) describes. It takes
   several files at once.

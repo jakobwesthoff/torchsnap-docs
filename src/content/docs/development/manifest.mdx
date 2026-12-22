@@ -1012,8 +1012,13 @@ launcher is closed. The [Clipboard](/start/gadgets/clipboard-manager/)
 uses this to let users open the clipboard history with
 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> from anywhere. This section
 declares those shortcuts. The host registers them as system-wide hotkeys when
-the gadget is enabled, and users can change the key combination in settings. On
-Linux, Torchsnap does not register them yet.
+the gadget is enabled, and users can change the key combination in settings.
+
+On Linux, Torchsnap does not register them. Users add a shortcut in their
+desktop instead, which runs `torchsnap --trigger <gadget id>/<shortcut id>`.
+Your gadget gets the same event as for a key press. So users find the command,
+give your gadget a [settings page](#settings-page) with a `shortcut` item for
+each shortcut: on Linux the item shows the command.
 
 | Field | Type | Description |
 |---|---|---|
