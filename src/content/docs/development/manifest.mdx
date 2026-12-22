@@ -254,15 +254,22 @@ gadget's own data. [Installing Gadgets](/start/gadgets/installing/#review-what-t
 shows the groups from the user's side.
 
 <Aside type="tip" title="What users see as broad access">
-  Three declarations earn a **Broad access** label in the review: any
-  [command rule](#command-execution), [`open-path`](#opener), and the HTTP
-  origin [`"*"`](#http). Declare them only when your gadget needs them, and
-  prefer narrow rules, so users can tell at a glance what your gadget reaches.
+  The review puts a **Broad access** label on a group that holds one of these
+  declarations:
+
+  - any [command rule](#command-execution),
+  - [`open-path`](#opener),
+  - the HTTP origin [`"*"`](#http),
+  - an HTTP origin that names `localhost` or a
+    [private address](#private-addresses), and every `local-network` entry.
+
+  Declare them only when your gadget needs them, and prefer narrow rules, so
+  users can tell at a glance what your gadget reaches.
 </Aside>
 
 ### How enforcement works
 
-A grant can be refused in four ways:
+Torchsnap refuses a gadget or one of its calls in four cases:
 
 1. The component imports an interface that needs a grant it lacks: the
    gadget does not start, with the error "gadget `<id>` imports interfaces
@@ -270,10 +277,10 @@ A grant can be refused in four ways:
 2. The manifest breaks a rule, such as an unknown permission key, a command
    rule that overlaps another or a path that leaves the gadget: the manifest
    does not load.
-3. A call asks for more than the grant allows, such as a scheme or a path the
-   opener's grant leaves out: the call fails with the service's
-   `Denied`, and a request the host refuses to start fails with
-   `RequestError::Rejected` holding `StartError::Denied`.
+3. A call asks for more than the grant allows, such as a URL whose scheme is
+   not in the opener's `schemes`, or a file that no `read` pattern matches. The
+   call fails with the service's `Denied`. A request the host refuses to start
+   fails with `RequestError::Rejected` holding `StartError::Denied`.
 4. The gadget is built for another gadget API: it does not start, with the
    message of [The gadget API version](#the-gadget-api-version).
 
@@ -1005,7 +1012,8 @@ launcher is closed. The [Clipboard](/start/gadgets/clipboard-manager/)
 uses this to let users open the clipboard history with
 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> from anywhere. This section
 declares those shortcuts. The host registers them as system-wide hotkeys when
-the gadget is enabled, and users can change the key combination in settings.
+the gadget is enabled, and users can change the key combination in settings. On
+Linux, Torchsnap does not register them yet.
 
 | Field | Type | Description |
 |---|---|---|

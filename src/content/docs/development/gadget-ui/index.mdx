@@ -12,13 +12,14 @@ returns. Torchsnap draws every tree with one renderer, the same one that draws
 the launcher's own screens. There is no separate frontend: no React, no
 TypeScript and no `frontend/` folder.
 
-Three parts of Torchsnap take such a tree:
+A gadget's UI shows in four places:
 
-| Root | What it is | Where it shows |
+| Place | What it is | Where it shows |
 |---|---|---|
 | [View](/development/gadget-ui/views/) | A screen of the gadget's own, with lists, grids, buttons and dialogs. | In the launcher, in place of the result list. |
 | [Inline view](/development/gadget-ui/inline-views/) | One framed answer, display only, such as the Calculator's value of `2+2`. | In the launcher, above the search results. |
-| [Settings statistics](/development/gadget-ui/settings-panels/#statistics) | A display-only tree, built with the kit's `facts`. | In a statistics block of the gadget's settings page. |
+| [View on the settings page](/development/gadget-ui/settings-panels/#views) | A small tool with text and buttons, without lists or dialogs. | On the gadget's settings page. |
+| [Settings statistics](/development/gadget-ui/settings-panels/#statistics) | Rows of a label and a value. The SDK builds the tree from them. | In a statistics block of the gadget's settings page. |
 
 Search results and catalog entries are not trees of primitives. They are rows
 of data (title, subtitle, icon, keywords and actions) that the launcher draws

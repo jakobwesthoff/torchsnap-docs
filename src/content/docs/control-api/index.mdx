@@ -51,11 +51,10 @@ The socket lies in Torchsnap's run directory:
   it is `~/.local/share/app.torchsnap/run/control.sock`.
 - A [test instance](#test-instances): `<profile>/run/control.sock`
 
-The socket file has mode `0600`, read and write for your user only, from
-the moment it appears at this path, whatever the umask. Torchsnap also checks
-the user of every connecting process and closes a connection from another
-user before it reads a request. A tool that runs under `sudo` or as another
-user cannot drive Torchsnap.
+Only your own user can drive Torchsnap. The socket file has mode `0600`, and
+Torchsnap checks the user of every connecting process before it reads a
+request. A tool that runs under `sudo` or as another user cannot drive
+Torchsnap.
 
 A socket path holds at most 103 bytes on macOS and 107 bytes on Linux. When
 the path in the run directory is longer, Torchsnap does not start and says so

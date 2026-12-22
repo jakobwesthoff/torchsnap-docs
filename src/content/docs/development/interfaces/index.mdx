@@ -94,10 +94,6 @@ record query-request {
 }
 ```
 
-No record carries a list of open-ended properties. Data a later version adds
-travels in a field of its own, and every `0.x` minor of the API is a hard cut
-that asks gadgets to rebuild.
-
 ## Variants
 
 A `variant` is a tagged union. Each case can optionally carry data:
@@ -216,15 +212,12 @@ directly when using the SDK.
 
 ### Other languages
 
-<Aside type="note">
-  The WIT contract is language-agnostic. If your language has a
-  [Component Model bindings generator](https://component-model.bytecodealliance.org/language-support.html)
-  (Go, C, C++, JavaScript, and others have varying levels of support), you can
-  generate bindings from the WIT files in the SDK repository and implement the
-  gadget world directly. The Rust SDK is a convenience layer, not a requirement.
-  Your code then writes the JSON trees itself, in the form the UI kit's types
-  define.
-</Aside>
+You can write a gadget in another language when it has a
+[Component Model bindings generator](https://component-model.bytecodealliance.org/language-support.html),
+such as Go, C, C++ or JavaScript. How complete the support is differs between
+them. Generate the bindings from [the WIT files](#the-wit-files) and implement
+the `gadget` world. Without the Rust SDK, your code writes the JSON
+[trees](#trees) itself, in the form the UI kit's types define.
 
 ## The WIT files
 

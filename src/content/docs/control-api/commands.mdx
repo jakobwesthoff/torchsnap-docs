@@ -207,8 +207,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"info"}' | socat - UNIX-CONNECT:"$SOCK"
 
 Report what the launcher shows: the query, the results, the selection, the
 gadget views, whether its content is visible and whether the search input is
-the active element. Unlike [`status`](#status), the launcher answers on
-Torchsnap's main thread, so the answer can take up to two seconds.
+the active element. When Torchsnap is busy, the answer can take up to two
+seconds.
 
 **Parameters:** none
 

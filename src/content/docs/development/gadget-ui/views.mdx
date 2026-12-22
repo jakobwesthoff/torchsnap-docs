@@ -203,8 +203,9 @@ item.
 - **The launcher went back to the view, or the view opened without a user
   event.** Only `show_message` works.
 
-`rerun_query`, `report_problem` and `clear_problem` work in every call. A view
-asks for them through [`to_gadget`](#talking-to-the-gadget-and-to-other-sessions).
+`rerun_query`, `report_problem` and `clear_problem` work in every call. The
+view's own `update` can return them, and so can the gadget's `update` after a
+[`to_gadget`](#talking-to-the-gadget-and-to-other-sessions).
 
 Torchsnap drops every other effect. The
 [developer console](/development/devtools/) names each one it dropped. When
@@ -432,29 +433,64 @@ its height. A cell is any tree, and an actionable at its root makes it an entry
 to pick:
 
 ```rust check=items
+use ui::primitives::{ActionableProps, DivProps, IconProps, Layout, Sizing};
+use ui::tokens::{Align, Color, IconSize, Justify, Look, Radius, Step, Style};
+
 fn emoji_grid(matches: &[Emoji]) -> ui::Primitive<Msg> {
     let cells: Vec<_> = matches.iter().map(cell).collect();
     ui::grid(ui::Grid::new("emoji", "Emoji", 64.0, 1.0, cells))
 }
 
 fn cell(emoji: &Emoji) -> ui::Primitive<Msg> {
-    let glyph = ui::Primitive::from(ui::primitives::IconProps {
+    let glyph = ui::Primitive::from(IconProps {
         icon: Icon::Emoji(emoji.glyph.clone()),
-        size: ui::tokens::IconSize::Lg,
-        color: ui::tokens::Color::Text,
+        size: IconSize::Lg,
+        color: Color::Text,
         color_in: Default::default(),
         label: None,
     });
-    ui::Primitive::from(ui::primitives::ActionableProps {
+    let frame = ui::Primitive::from(DivProps {
+        layout: Layout {
+            align: Align::Center,
+            justify: Justify::Center,
+            ..Layout::default()
+        },
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Fraction(1.0),
+                height: ui::Size::Fraction(1.0),
+            },
+            ..Sizing::default()
+        },
+        look: Look {
+            base: Style {
+                border: Some(Color::Clear),
+                border_width: Some(2.0),
+                radius: Some(Radius::Lg),
+                ..Style::default()
+            },
+            selected: Some(Style {
+                border: Some(Color::Accent(Step::of(9))),
+                ..Style::default()
+            }),
+            ..Look::default()
+        },
+        children: vec![glyph],
+        ..DivProps::default()
+    });
+    ui::Primitive::from(ActionableProps {
         key: emoji.glyph.clone(),
         label: emoji.name.as_str().into(),
         actions: Actions::new().primary("Copy to Clipboard", Msg::Copy(emoji.glyph.clone())),
         disabled: false,
         query_preview: None,
-        child: glyph,
+        child: frame,
     })
 }
 ```
+
+The `div` around the emoji fills the cell. Its `selected` look draws an accent
+frame while the cell is selected.
 
 <kbd>↑</kbd> and <kbd>↓</kbd> move by a line of cells, <kbd>←</kbd> and
 <kbd>→</kbd> by a cell. The actionable's `label` is what a screen reader says

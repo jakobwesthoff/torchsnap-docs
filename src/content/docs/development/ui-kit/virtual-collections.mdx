@@ -27,7 +27,7 @@ A `virtual_list` is a list in which every row is `row_height` points high and ev
   alt="An agenda in two sections, Today and Tomorrow. Each row shows a time, a coloured bar, a title and a place, and the first row is selected"
 />
 
-An agenda row is an actionable around a `div` with a time, a bar and two lines of text. The `div` is as high as the list's rows:
+An agenda row is an actionable around a `div` with a time, a bar and a title. The `div` is as high as the list's rows, and `selectable_look()` from [Actionable](/development/ui-kit/interaction/#actionable) shows the selection:
 
 ```rust
 use ui::primitives::{ActionableProps, DivProps, Layout, Sizing, TextProps};
@@ -81,6 +81,7 @@ fn event_row(index: usize, time: &str, title: &str, tone: Scale) -> ui::Primitiv
                 },
                 ..Sizing::default()
             },
+            look: selectable_look(),
             children: vec![clock, bar, name],
             ..DivProps::default()
         }),
@@ -158,7 +159,7 @@ A `virtual_grid` is a grid that draws only the rows of cells in view. Torchsnap 
   alt="A grid of twelve colour swatches in four columns, the steps of the accent scale, each with its name and its job under it. The ninth swatch is selected"
 />
 
-A cell of the picture is an actionable around a `div` with a swatch and two lines of text. The `div` fills the cell, and the swatch takes the room the text leaves:
+A cell is an actionable around a `div` with a swatch and two lines of text. The `div` fills the cell and shows the selection with `selectable_look()`, and the swatch takes the room the text leaves:
 
 ```rust
 use ui::primitives::{ActionableProps, DivProps, Layout, Sizing, TextProps};
@@ -210,6 +211,7 @@ fn step_cell(step: u8, job: &str) -> ui::Primitive<Msg> {
                 },
                 ..Sizing::default()
             },
+            look: selectable_look(),
             children: vec![swatch, name, job],
             ..DivProps::default()
         }),

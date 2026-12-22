@@ -154,33 +154,63 @@ Related: [List and list entry](#list-and-list-entry), [Facts](/development/ui-ki
 An emoji picker makes one actionable cell per emoji:
 
 ```rust
-use ui::primitives::{ActionableProps, IconProps};
-use ui::tokens::{Color, IconSize};
+use ui::primitives::{ActionableProps, DivProps, IconProps, Layout, Sizing};
+use ui::tokens::{Align, Color, IconSize, Justify, Look, Radius, Step, Style};
 
 fn emoji_grid(emoji: &[Emoji]) -> ui::Primitive<Msg> {
-    let cells: Vec<_> = emoji
-        .iter()
-        .map(|emoji| {
-            ui::Primitive::from(ActionableProps {
-                key: emoji.shortcode.clone(),
-                label: emoji.shortcode.as_str().into(),
-                actions: Actions::new()
-                    .primary("Copy to Clipboard", Msg::Copy(emoji.glyph.clone())),
-                disabled: false,
-                query_preview: None,
-                child: ui::Primitive::from(IconProps {
-                    icon: Icon::Emoji(emoji.glyph.clone()),
-                    size: IconSize::Lg,
-                    color: Color::Text,
-                    color_in: Default::default(),
-                    label: None,
-                }),
-            })
-        })
-        .collect();
+    let cells: Vec<_> = emoji.iter().map(cell).collect();
     ui::grid(ui::Grid::new("emoji", "Emoji", 64.0, 1.0, cells))
 }
+
+fn cell(emoji: &Emoji) -> ui::Primitive<Msg> {
+    let glyph = ui::Primitive::from(IconProps {
+        icon: Icon::Emoji(emoji.glyph.clone()),
+        size: IconSize::Lg,
+        color: Color::Text,
+        color_in: Default::default(),
+        label: None,
+    });
+    let frame = ui::Primitive::from(DivProps {
+        layout: Layout {
+            align: Align::Center,
+            justify: Justify::Center,
+            ..Layout::default()
+        },
+        sizing: Sizing {
+            size: ui::Dimensions {
+                width: ui::Size::Fraction(1.0),
+                height: ui::Size::Fraction(1.0),
+            },
+            ..Sizing::default()
+        },
+        look: Look {
+            base: Style {
+                border: Some(Color::Clear),
+                border_width: Some(2.0),
+                radius: Some(Radius::Lg),
+                ..Style::default()
+            },
+            selected: Some(Style {
+                border: Some(Color::Accent(Step::of(9))),
+                ..Style::default()
+            }),
+            ..Look::default()
+        },
+        children: vec![glyph],
+        ..DivProps::default()
+    });
+    ui::Primitive::from(ActionableProps {
+        key: emoji.shortcode.clone(),
+        label: emoji.shortcode.as_str().into(),
+        actions: Actions::new().primary("Copy to Clipboard", Msg::Copy(emoji.glyph.clone())),
+        disabled: false,
+        query_preview: None,
+        child: frame,
+    })
+}
 ```
+
+The `div` around the emoji fills the cell. Its `selected` look draws an accent frame while the cell is selected.
 
 `ui::Grid::new(key, label, min_cell_width, aspect, cells)` takes these fields:
 
@@ -253,7 +283,7 @@ The placeholders stand in for content that has not arrived. They pulse after a s
 - `ui::placeholder_rows(size, rows)`: `rows` placeholder entries of a `ui::EntrySize` under each other, for the content of a view that has not arrived.
 - `ui::placeholder_entry(size)`: one entry of that size. A list draws it for every row it has not been sent yet.
 - `ui::placeholder_cell()`: one grid cell. A grid draws it for every cell it has not been sent yet.
-- `ui::placeholder_detail()`: lines of text, and cells of facts at the bottom. A list with a detail shows it while the detail is `None`.
+- `ui::placeholder_detail()`: lines of text with cells of facts under them. A list with a detail shows it while the detail is `None`.
 - `ui::placeholder_block()`: a rounded box that fills its parent, for content of unknown shape such as a picture.
 
 <Screenshot

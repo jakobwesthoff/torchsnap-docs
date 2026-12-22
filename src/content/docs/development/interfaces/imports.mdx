@@ -12,12 +12,15 @@ the interfaces of the `torchsnap:host` package. Each section shows the WIT
 contract, the SDK module that wraps it and an example. For background on the
 WIT notation, see the [WIT Primer](/development/interfaces/).
 
-The SDK wraps each service in a module of the same name, and the prelude brings
-them all into scope: `assets`, `clipboard`, `command`, `filesystem`,
-`frecency`, `http`, `logging`, `opener`, `path_resolver`, `platform`,
-`settings`, `sql_storage`, `time` and `website_metadata`, plus `cache`, a
-`RateLimitCache` that keeps the value of an expensive fetch for a time to live,
-one second by default. No public item of the SDK names a generated WIT type.
+The SDK wraps the services in modules, and the prelude brings them all into
+scope: `assets`, `clipboard`, `command`, `filesystem`, `frecency`, `http`,
+`logging`, `opener`, `path_resolver`, `platform`, `settings`, `sql_storage`,
+`time` and `website_metadata`. [Requests](#requests) have no module of their
+own: you await them through `time`, `http`, `command` and the others.
+
+The prelude also has `cache`. Its `RateLimitCache::new(ttl)` keeps the value of
+an expensive fetch for the time you give it, and `cache::DEFAULT_TTL` is one
+second.
 
 The SDK's error types and the records of responses and results are
 `#[non_exhaustive]`: a later SDK can add a case or a field. A `match` on an
@@ -1050,19 +1053,20 @@ scheme or an operation the manifest does not grant fails with
 `OpenerError::InvalidUrl`, and a failure of the system's opener with
 `OpenerError::Other`. The text of an opener error never holds the path.
 
-### Waiting for macOS
+### Waiting for the system
 
-The three calls hand their URL or path to `/usr/bin/open` after a `--`, so a
-value that starts with a dash is not read as an option. Then they wait for
-`open` to exit. A slow start of the default browser or of the app that opens a
-file therefore uses up the call's time.
+The three calls hand the URL or path to the system and wait until it has taken
+it. A browser or an app that is slow to start can therefore use up the time of
+the call that opens it.
 
-The wait counts against the call's [time limit](/development/interfaces/exports/#limits)
-like a sleep or a SQL statement. There is no separate allowance for it. A call
-that still waits at the limit ends the whole call, and the gadget is turned off
-as at any time limit. What macOS has already started, such as an app that is
-launching, goes on. An opener call that failed on its own, such as a missing
-file, returns its error to the gadget.
+The wait counts against the call's
+[time limit](/development/interfaces/exports/#limits). A call that still waits
+at the limit is stopped, and the gadget is turned off. What the system has
+already started, such as an app that is launching, goes on. An opener call that
+failed on its own, such as for a missing file, returns its error to the gadget.
+
+On Linux, `reveal_path` asks the file manager to select the file. When no file
+manager can do that, it opens the folder that holds the file.
 
 ### Example
 
@@ -1160,11 +1164,11 @@ rule gives. A bare name is looked up on a fixed `PATH`. When no directory holds
 an executable file of that name, the call fails with `CommandError::SpawnFailed`
 and its text ends in "No such file or directory (os error 2)".
 
-A call is refused with `StartError::Denied` when the resolved file is `open`,
-`xdg-open` or `start`, whatever the rule's name for it. The text reads
-"`<binary>` resolves to the opener `<path>`; use the opener permission
-instead". A copy or a hard link of an opener under another name is not
-detected.
+A call is refused with `StartError::Denied` when the resolved file is one of
+the [openers](/development/manifest/#openers), such as `open` or `xdg-open`,
+whatever the rule's name for it. The text reads "`<binary>` resolves to the
+opener `<path>`; use the opener permission instead". Use the
+[opener](#opener) service for that.
 
 A call that sends more input than the rule's `max-stdin-bytes` is refused with
 `StartError::Denied`. Without that key the host sets no maximum for the input.

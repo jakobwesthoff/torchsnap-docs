@@ -36,7 +36,8 @@ by the host. The following are rejected:
 
 - Empty strings
 - Absolute paths (leading `/`)
-- Paths containing `..` segments (even if they would resolve inside the root)
+- Paths that leave the gadget's root through `..`, even if they come back into
+  it, such as `a/../../b`
 - Backslashes (on all platforms)
 - NUL bytes
 - Windows drive letters (`C:`, `z:`)
@@ -175,7 +176,7 @@ it keeps its data:
 | Variable | Effect |
 |---|---|
 | `TORCHSNAP_REPO_ROOT` | Debug builds only. The checkout a debug build reads the staged bundled gadgets (`target/bundled-gadgets`), the mascot files and the notices from. By default it is the checkout the build came from. It does not move the `gadgets/` directory that a debug build loads as development gadgets, which is always the one of the checkout the build came from. |
-| `TORCHSNAP_RESOURCE_DIR` | A directory laid out like `Contents/Resources` of the app bundle. Torchsnap reads it before the bundle's own. Use it for a binary that runs outside a bundle. |
+| `TORCHSNAP_RESOURCE_DIR` | A directory laid out like the resource directory of an install: `Contents/Resources` in the app bundle on macOS, `share/torchsnap` on Linux. Torchsnap reads it before the install's own. Use it for a binary that runs outside an install. |
 | `TORCHSNAP_PROFILE_DIR` | An absolute path. The settings, data, cache and logs of the instance live below it, so a test instance leaves your own data alone. |
 
 To run an instance with the [control API](/control-api/) on and no global
@@ -245,12 +246,13 @@ Users see every added permission before they confirm the update.
 
 ### Uninstalling
 
-Only user-installed gadgets can be uninstalled. The gadget keeps running until
-the next start and shows **Removed on restart** until then, and the user can
-undo the uninstall. When Torchsnap starts again, it deletes the archive, the
-gadget's entire data directory with its database, the gadget's compile cache
-and all settings keys in the gadget's namespace, before any gadget loads. Gadgets bundled with
-the app cannot be uninstalled.
+Only user-installed gadgets can be uninstalled. Gadgets bundled with the app
+cannot. Torchsnap deletes the archive at once. The gadget keeps running until
+the next start and shows **Removed on restart** until then, and the user cannot
+take the uninstall back. When Torchsnap starts again, it deletes the gadget's
+entire data directory with its database, the gadget's compile cache and all
+settings keys in the gadget's namespace, before any gadget loads. Installing the
+gadget again starts it with empty data and default settings.
 
 <Aside type="caution">
   The app must be restarted after uninstalling a gadget. Hot unloading is
@@ -281,11 +283,12 @@ WASM is not stored here. Torchsnap keeps it in its cache directory, under
 `compile-cache/<gadget-id>/`, and rebuilds it from the WASM when it is
 missing. The host
 creates this directory automatically when the gadget is first enabled. Your
-gadget interacts with it primarily through the
-[`sql-storage`](/development/interfaces/imports/#sql-storage) import, but the
-path is also available for use in
-[`filesystem`](/development/interfaces/imports/#filesystem) or
-[`command`](/development/interfaces/imports/#command) permission rules.
+gadget works with it through the
+[`sql-storage`](/development/interfaces/imports/#sql-storage) import. A `read`
+pattern of the [`filesystem`](/development/manifest/#filesystem) permission may
+name the path as `${gadget-data}`. A command rule may not, as
+[Files your gadget can write](/development/manifest/#files-your-gadget-can-write)
+explains.
 
 <Aside type="note">
   A dedicated runtime data storage interface (possibly as an extension to the

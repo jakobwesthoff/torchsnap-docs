@@ -352,8 +352,12 @@ Torchsnap caps the requests of one gadget:
   of its own at most 5 minutes, and a response is capped at 16 MiB.
 - Outcomes the gadget has not taken yet are capped at 32 MiB.
 
-Local services stay synchronous calls: a settings read, a SQL statement, a
-clipboard write, an asset read and a file read return at once.
+Reading a setting, an asset or a file, writing to the clipboard, running a SQL
+statement and opening a URL need no task. They are plain calls that return
+their result, and the time they take counts against the [time limit](#limits)
+of the call they run in. Asking the user for a file with
+[`filesystem::pick_file`](/development/interfaces/imports/#asking-the-user-for-a-file)
+does need a task.
 
 ### Effects of a task's message
 

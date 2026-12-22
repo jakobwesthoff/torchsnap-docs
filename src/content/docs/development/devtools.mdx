@@ -29,14 +29,10 @@ closes the console window and discards the records it held.
 To see what your gadget writes while Torchsnap starts, leave the switch on and
 restart Torchsnap. The list then holds the records of the start too.
 
-While the switch is on, there are two ways to open the window:
-
-- **Menu bar icon**: right-click the Torchsnap icon and select
-  "Developer Tools...".
-- **Launcher search**: type "developer tools" (or "debug", "console", "logs")
-  into the search bar and activate the "Developer Tools" entry.
-
-While the switch is off, neither the menu item nor the launcher entry is there.
+While the switch is on, type "developer tools" (or "debug", "console", "logs")
+into the launcher and activate the **Developer Tools** entry to open the window,
+or use the menu bar icon on macOS. While the switch is off, neither the launcher
+entry nor the menu item is there.
 
 A release build writes warnings and errors to `torchsnap.log` whether the
 console is on or not. [Troubleshooting](/start/troubleshooting/#the-log-file)
@@ -93,7 +89,8 @@ The toolbar narrows the list. The filters last until the window closes.
   sources to show; "All sources" shows every source again.
 - **Text**: the filter field matches the message, the target, the gadget's id,
   the fields and the threads (as `kind:id`), ignoring case.
-  <kbd>Cmd</kbd>+<kbd>F</kbd> focuses it.
+  <kbd>Cmd</kbd>+<kbd>F</kbd> on macOS and <kbd>Ctrl</kbd>+<kbd>F</kbd> on Linux
+  focus it.
 - **Operation**: shows only the records of one operation. Click a row's
   operation number to set it, and the chip "operation #42 ×" to clear it.
 - **Thread**: shows only the records in one thread. Click a row's thread to
@@ -101,8 +98,8 @@ The toolbar narrows the list. The filters last until the window closes.
   clear it. It combines with the other filters.
 
 Click a row's source to show only that source. **Clear** (or
-<kbd>Cmd</kbd>+<kbd>K</kbd>) empties the list and the records Torchsnap holds,
-and keeps the filters.
+<kbd>Cmd</kbd>+<kbd>K</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>L</kbd> on Linux)
+empties the list and the records Torchsnap holds, and keeps the filters.
 
 ## Keys
 
@@ -122,8 +119,8 @@ apply at the moment.
 | <kbd>Enter</kbd> | Show or hide the details of the selected record, when it has any. |
 | <kbd>C</kbd> | Copy the selected record. |
 | <kbd>W</kbd> | Fit the Source column to its content. |
-| <kbd>Cmd</kbd>+<kbd>K</kbd> | Clear. |
-| <kbd>Cmd</kbd>+<kbd>F</kbd> | Focus the text filter. |
+| <kbd>Cmd</kbd>+<kbd>K</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>L</kbd> on Linux | Clear. |
+| <kbd>Cmd</kbd>+<kbd>F</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>F</kbd> on Linux | Focus the text filter. |
 
 ## Copying records
 
@@ -172,11 +169,11 @@ when the work ends, with its duration.
 An operation is one call. A thread is the records of one thing across several
 calls, such as one request or one view session. A record is in any number of
 threads, and its row lists them as `kind:id`. The kind is one of `request`,
-`session`, `install`, `update`, `timer` and `migration`, and the id is
-text. Click a thread, or press <kbd>T</kbd> on the row, to see every record of
-that thread. Your gadget's own records are in no thread: they cannot set one.
+`session`, `install`, `update` and `timer`, and the id is text. Click a thread,
+or press <kbd>T</kbd> on the row, to see every record of that thread. Your
+gadget's own records are in no thread: they cannot set one.
 
-Torchsnap puts six things into threads. Every record about a request
+Torchsnap puts five things into threads. Every record about a request
 your gadget started is in `request:<n>`. Every record about one open view is
 in `session:<n>`: the open, each `update` of the view, the close, and the
 warnings about the view's tree and images. Two sessions of the same view have
