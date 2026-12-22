@@ -68,6 +68,11 @@ build takes the levels of its log file: warn and error, unless the user chose
 a more verbose level in Settings, Developer, or chose Off, which takes none. Ask for every record and do not
 keep the answer.
 
+A debug build of Torchsnap also writes a gadget's records from info up to
+stderr, as `torchsnap INFO gadget:<id>: <message>` without fields or duration.
+So in a debug build `enabled` answers yes for info and up even while the
+console is off.
+
 Torchsnap adds the gadget's id to each record and links it to the call that is
 running the gadget, so the console can show everything one call wrote. A
 gadget passes no ids, and there are no spans or handles.
@@ -100,7 +105,7 @@ on `Ok` or fails on `Err`.
 with the duration in microseconds.
 
 A record's message is cut to 4 KiB, a field key to 64 bytes and a text value to
-512 bytes.
+512 bytes. In the log file and on stderr, a gadget's message is cut to 1 KiB.
 
 <Aside type="caution" title="Records reach the log file">
   Users attach the log file to bug reports, and it holds a record's message
