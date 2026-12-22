@@ -68,8 +68,15 @@ mark what they copy as secret, and Torchsnap does not record a copy with that
 mark.
 
 Not every app sets the mark. A password copied from an app without it lands in
-the history like any other text. To delete it, select the entry and use
-**Remove**, which the next section lists.
+the history like any other text.
+
+On Linux, a marked password can also come back without its mark. Clipman, a
+clipboard manager for XFCE, puts it back after your password manager has
+cleared the clipboard. GNOME does so when the password manager crashes while
+the password is still copied. Torchsnap then records it.
+
+To delete a password from the history, select the entry and use **Remove**,
+which the next section lists.
 
 ## Actions
 
