@@ -115,7 +115,7 @@ folder. The [Gadget UI](/development/gadget-ui/) section covers all of it.
 
 ## The template gadget
 
-The `gadgets/template/` directory in the
+The `gadgets/com-example-template/` directory in the
 [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap) is a working
 starting point for new gadgets. It has a
 [catalog entry](/development/search/#catalog-mode), results behind the `tpl:`
@@ -137,11 +137,11 @@ complete answers to common tasks:
 
 | Gadget | Shows how to |
 |---|---|
-| [Calculator](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/calculator) | Answer a query without a prefix with an inline view, open a view behind `=`, keep a history in SQLite and clean it up with a timer. |
-| [Emoji Picker](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/emoji-picker) | Build a view of its own: a grid filtered with the matcher, a line under the grid for the selected emoji, and frecency. |
-| [Calendar](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/calendar) | Build a small view behind `cal ` that reads the local date with `time::local_now()`, follows the query and has a setting with a choice. |
-| [Dictionary](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/dictionary) | Import a large file into SQLite with a job, ask the user for the file, search the imported tables behind `dict `, and show a view on the settings page. |
-| [Template](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/template) | Test a gadget: its [`src/tests.rs`](https://github.com/jakobwesthoff/torchsnap/blob/main/gadgets/template/src/tests.rs) covers statistics, timers, setting changes and failing SQL. |
+| [Calculator](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/app-torchsnap-calculator) | Answer a query without a prefix with an inline view, open a view behind `=`, keep a history in SQLite and clean it up with a timer. |
+| [Emoji Picker](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/app-torchsnap-emoji-picker) | Build a view of its own: a grid filtered with the matcher, a line under the grid for the selected emoji, and frecency. |
+| [Calendar](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/app-torchsnap-calendar) | Build a small view behind `cal ` that reads the local date with `time::local_now()`, follows the query and has a setting with a choice. |
+| [Dictionary](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/app-torchsnap-dictionary) | Import a large file into SQLite with a job, ask the user for the file, search the imported tables behind `dict `, and show a view on the settings page. |
+| [Template](https://github.com/jakobwesthoff/torchsnap/tree/main/gadgets/com-example-template) | Test a gadget: its [`src/tests.rs`](https://github.com/jakobwesthoff/torchsnap/blob/main/gadgets/com-example-template/src/tests.rs) covers statistics, timers, setting changes and failing SQL. |
 
 ## Next steps
 

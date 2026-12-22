@@ -30,12 +30,20 @@ You build the gadget from the
 checkout of the repository, run:
 
 ```sh
-just bundle-gadget zerotier
+just bundle-gadget app-torchsnap-zerotier
 ```
 
-This produces `gadgets/zerotier.torchsnap`. Install it as
+This produces `gadgets/app-torchsnap-zerotier.torchsnap`. Install it as
 [Installing Gadgets](/start/gadgets/installing/) describes, and restart
 Torchsnap.
+
+<Aside type="caution" title="If you installed ZeroTier before">
+  Earlier builds of the gadget had the id `zerotier`. The new one may not
+  take the name ZeroTier while the old one is installed, and it does not
+  take over its settings. So first
+  [uninstall](/start/gadgets/installing/#uninstall-a-gadget) the old ZeroTier
+  gadget in Settings, then install the new file and set it up again.
+</Aside>
 
 The gadget talks to the ZeroTier service running on your computer, so you also
 need [ZeroTier One](https://www.zerotier.com/download/) installed and running.
@@ -125,12 +133,12 @@ Read the token from the system copy:
 sudo cat "/Library/Application Support/ZeroTier/One/authtoken.secret"
 ```
 
-Put it into the key `gadgets.zerotier.manual_token` in
+Put it into the key `gadgets.app-torchsnap-zerotier.manual_token` in
 [`settings.json`](/start/settings/#settings-file). An empty value means that no
 token is set:
 
 ```json title="settings.json"
-{"gadgets.zerotier.manual_token": "a1b2c3d4e5f6a7b8c9d0e1f2"}
+{"gadgets.app-torchsnap-zerotier.manual_token": "a1b2c3d4e5f6a7b8c9d0e1f2"}
 ```
 
 Torchsnap reads `settings.json` when it starts and does not watch the file, so
