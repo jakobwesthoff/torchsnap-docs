@@ -25,7 +25,7 @@ description = "Does something useful"
 version = "0.1.0"
 wasm = "my_gadget.wasm"
 icon = "heroicons:sparkles"
-api = "0.16"
+api = "0.17"
 
 [settings]
 enabled_feature = true
@@ -97,7 +97,7 @@ All fields are required except `platforms`. `cargo torchsnap build` writes `api`
 | `version` | string | A [semantic version](https://semver.org/), such as `"1.2.0"` or `"1.0.0-beta.1"`. Shown after the gadget's name in settings. |
 | `wasm` | string | Path to the compiled WASM binary, relative to the gadget root. |
 | `icon` | string | `"heroicons:<name>"` for a Heroicons icon, `"emoji:<character>"`, a `data:image/<type>` URL, or a path to an image file in the gadget, relative to its root. See [Icons](#icons). |
-| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.16"`. `cargo torchsnap build` writes it. |
+| `api` | string | The gadget API the component was built for, as `major.minor`, such as `"0.17"`. `cargo torchsnap build` writes it. |
 | `platforms` | list of strings | Optional. The systems the gadget runs on: `"macos"`, `"linux"` or both. Without the key the gadget runs on every system. See [Platforms](#platforms). |
 
 The `wasm` field must match the compiled binary filename. Cargo converts
@@ -164,9 +164,9 @@ like `0.3` (major.minor), found `<value>`".
 
 The developer's wording of the refusal goes to the log as a warning:
 
-- "built for gadget API `<X>`, this Torchsnap needs 0.16, rebuild the gadget
+- "built for gadget API `<X>`, this Torchsnap needs 0.17, rebuild the gadget
   against the current SDK".
-- "built for gadget API `<X>`, this Torchsnap supports up to 0.16, update
+- "built for gadget API `<X>`, this Torchsnap supports up to 0.17, update
   Torchsnap".
 
 Before 1.0, every change of the gadget API, the manifest schema included,
@@ -301,7 +301,7 @@ doesn't, with no further scoping. All default to `false`.
 
 | Key | Capability |
 |---|---|
-| `clipboard` | Write text to the system clipboard via [`clipboard`](/development/interfaces/imports/#clipboard). Read access is intentionally not exposed. |
+| `clipboard` | Write text, files and images to the system clipboard via [`clipboard`](/development/interfaces/imports/#clipboard). Read access is intentionally not exposed. |
 | `website-metadata` | Look up website titles and favicons via [`website-metadata`](/development/interfaces/imports/#website-metadata). The cache is shared across all gadgets. |
 | `path-resolver` | Resolve substitution variables via [`path-resolver`](/development/interfaces/imports/#path-resolver). |
 | `app-icons` | Show the real icon of an installed application with the `AppIcon` [icon](/development/search/#icons). Without this flag, an entry with `AppIcon` is shown without an icon. |

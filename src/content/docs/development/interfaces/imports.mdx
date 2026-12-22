@@ -328,11 +328,25 @@ interface clipboard {
     other(string),
   }
 
-  write-text: func(text: string) -> result<_, clipboard-error>;
+  variant clip-content {
+    text(string),
+    html(string),
+    rtf(string),
+    files(list<string>),
+    image(list<u8>),
+  }
+
+  record write-marks {
+    own-write: bool,
+    concealed: bool,
+  }
+
+  write: func(contents: list<clip-content>, marks: write-marks) -> result<_, clipboard-error>;
 }
 ```
 
-`ClipboardError::Other` is a failure of the system clipboard.
+`ClipboardError::Other` is a failure of the system clipboard, or content that
+Torchsnap refuses.
 `ClipboardError::Denied` is reserved for a rule that forbids a write
 outside the window after a key press, which Torchsnap does not apply yet.
 
@@ -344,6 +358,57 @@ GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
     Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
 },
 ```
+
+`write_text` covers most copy actions: it puts one plain text on the clipboard.
+
+### Several formats
+
+A link can paste as a clickable title into a text document and as its address
+into a terminal. For that, one copy holds the same content in several formats,
+and the app the user pastes into takes the one it understands.
+`clipboard::write` takes these formats as a list:
+
+```rust check=stmts
+use torchsnap_gadget_sdk::clipboard::{ClipContent, WriteMarks};
+
+clipboard::write(
+    vec![
+        ClipContent::Html(r#"<a href="https://example.com">Example</a>"#.to_owned()),
+        ClipContent::Text("https://example.com".to_owned()),
+    ],
+    WriteMarks::default(),
+)
+.map_err(|e| format!("copy the link: {e}"))?;
+```
+
+The formats are `Text`, `Html`, `Rtf`, `Files` and `Image`. Three rules apply:
+
+- Give each format at most once.
+- `Files` takes absolute paths. Torchsnap refuses a relative one.
+- `Image` takes the bytes of a PNG. Torchsnap refuses any other image.
+
+### Marks
+
+A copy may hold something that should not stay in a clipboard history, such as
+a password. The second argument of `clipboard::write` marks it:
+
+```rust check=stmts
+use torchsnap_gadget_sdk::clipboard::{ClipContent, WriteMarks};
+
+clipboard::write(
+    vec![ClipContent::Text("correct horse battery staple".to_owned())],
+    WriteMarks { concealed: true, ..WriteMarks::default() },
+)
+.map_err(|e| format!("copy the password: {e}"))?;
+```
+
+- `concealed` marks the content as secret. Torchsnap's
+  [clipboard history](/start/gadgets/clipboard-manager/) leaves it out, and so
+  do other clipboard managers that respect the mark.
+- `own_write` keeps the copy out of Torchsnap's clipboard history only. Use it
+  for content that is not secret but would clutter the history.
+
+`WriteMarks::default()` sets no mark.
 
 ## Frecency
 

@@ -14,8 +14,8 @@ a local SQLite database, make HTTP requests, and run system commands. All of
 this runs within a permission sandbox controlled by the gadget's
 [manifest](/development/manifest/).
 
-<Aside type="caution" title="Gadget API 0.16">
-  The gadget API is at 0.16, and the `api` key of the manifest's `[gadget]`
+<Aside type="caution" title="Gadget API 0.17">
+  The gadget API is at 0.17, and the `api` key of the manifest's `[gadget]`
   table names the version a gadget is built for. Before 1.0, each new minor
   version is a hard cut: Torchsnap refuses a gadget built for an older minor
   when it loads, and you rebuild the gadget against the current SDK. This
@@ -62,7 +62,7 @@ Imports are capabilities the host provides to the gadget:
 | [`assets`](/development/interfaces/imports/#assets) | Read files bundled inside the gadget archive. |
 | [`platform`](/development/interfaces/imports/#platform) | Detect the host OS and CPU architecture. |
 | [`path-resolver`](/development/interfaces/imports/#path-resolver) | Resolve substitution variables to host paths. |
-| [`clipboard`](/development/interfaces/imports/#clipboard) | Write text to the system clipboard. |
+| [`clipboard`](/development/interfaces/imports/#clipboard) | Write text, files and images to the system clipboard. |
 | [`frecency`](/development/interfaces/imports/#frecency) | Read the gadget's own frecency ranking data. |
 | [`sql-storage`](/development/interfaces/imports/#sql-storage) | Use the gadget's own SQLite database. Torchsnap runs its migrations. |
 | [`http`](/development/interfaces/imports/#http) | Send HTTP requests from a task. |

@@ -5,6 +5,7 @@ sidebar:
   order: 4
 ---
 
+import { Aside } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
 import clipboardDark from '../../../../assets/screenshots/gadget-clipboard-manager-dark.png';
 import clipboardLight from '../../../../assets/screenshots/gadget-clipboard-manager-light.png';
@@ -48,6 +49,23 @@ down and up without leaving the search field.
 
 Press <kbd>Enter</kbd> to copy the entry to the clipboard again, formatting
 included. The launcher closes, and you paste the entry where you need it.
+
+<Aside type="note" title="On Linux">
+The history is available on Wayland and on X11. Some Wayland desktops, such as
+GNOME, do not let an app watch the clipboard in the background. There,
+Torchsnap reads it through Xwayland, the part of the desktop that runs X11
+apps. Without Xwayland, the Clipboard gadget cannot start on such a desktop.
+</Aside>
+
+## Passwords and other secrets
+
+A password you copy should not end up in the history. Password managers can
+mark what they copy as secret, and Torchsnap does not record a copy with that
+mark.
+
+Not every app sets the mark. A password copied from an app without it lands in
+the history like any other text. To delete it, select the entry and use
+**Remove**, which the next section lists.
 
 ## Actions
 

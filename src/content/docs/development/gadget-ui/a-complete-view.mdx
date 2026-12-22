@@ -366,8 +366,8 @@ fn enter_copies_the_quote_and_dismisses() {
     let cmd = session.run_slot("quote-0", Slot::Primary);
     assert_eq!(cmd.effects(), [Effect::Dismiss]);
     assert_eq!(
-        Fakes::current().clipboard_writes(),
-        ["Imagination is more important than knowledge."]
+        Fakes::current().clipboard_text().as_deref(),
+        Some("Imagination is more important than knowledge.")
     );
 }
 

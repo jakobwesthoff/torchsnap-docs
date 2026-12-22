@@ -115,7 +115,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.16"
+api = "0.17"
 
 [permissions]
 clipboard = true
@@ -291,8 +291,8 @@ fn copying_a_quote_writes_it_and_dismisses() {
     );
     assert_eq!(cmd.effects(), [Effect::Dismiss]);
     assert_eq!(
-        Fakes::current().clipboard_writes(),
-        ["Imagination is more important than knowledge."]
+        Fakes::current().clipboard_text().as_deref(),
+        Some("Imagination is more important than knowledge.")
     );
 }
 
@@ -413,7 +413,8 @@ A few more functions show what reaches Torchsnap:
 ### The fakes
 
 `Fakes::current()` reads what the gadget did and sets what Torchsnap answers.
-A test reads `Fakes::current().clipboard_writes()` as the one above does.
+A test reads `Fakes::current().clipboard_text()` as the one above does. It is
+the text of the gadget's last write to the clipboard.
 
 These methods set what Torchsnap answers:
 
@@ -435,9 +436,10 @@ These methods set what Torchsnap answers:
 - `advance_clock(duration)` and `set_log_level(level)`: the monotonic clock
   and the lowest log level Torchsnap takes.
 
-These read what the gadget did: `clipboard_writes()`, `opened()`,
-`http_requests()`, `http_urls()`, `take_logs()`, `published_catalogs()` and
-`notified()`. What the gadget reads in `start`, such as a setting or a file,
+These read what the gadget did: `clipboard_text()`, `clipboard_writes()`,
+`opened()`, `http_requests()`, `http_urls()`, `take_logs()`,
+`published_catalogs()` and `notified()`. `clipboard_writes()` lists every write
+with its formats and marks. What the gadget reads in `start`, such as a setting or a file,
 goes into the fakes before the start: `testing::start_with` hands its closure
 the fakes.
 
