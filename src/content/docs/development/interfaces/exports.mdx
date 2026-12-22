@@ -651,6 +651,10 @@ and the gadget is turned off like one that [crashed](#crashes):
   500 ms, and while the gadget starts, queries skip it. When the call ends,
   Torchsnap searches the gadget again for the query on screen. Its catalog
   still matches meanwhile.
+- **Queries typed meanwhile.** A gadget answers one call at a time, so a
+  query the user types while a shorter call runs waits for it. When the call
+  ends, only the newest waiting query runs, and Torchsnap skips the older
+  ones. Your `query` therefore doesn't run once for every key press.
 
 The limits of trees and images are listed under
 [Gadget UI](/development/gadget-ui/#limits).
