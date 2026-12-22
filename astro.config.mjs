@@ -35,6 +35,9 @@ export default defineConfig({
   // the rendered HTML into text, so link titles and image pairs in the
   // llms*.txt files would run into the following word.
   compressHTML: true,
+  // Scoped styles keep the specificity of the selector as written.
+  // Starlight's default, "attribute", raises it.
+  scopedStyleStrategy: "where",
   vite: {
     plugins: [tailwindcss()],
     server: {

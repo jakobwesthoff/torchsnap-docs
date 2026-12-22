@@ -11,7 +11,7 @@ with [Starlight](https://starlight.astro.build) on Astro.
   `package.json`, and `just --list` shows them all.
 - [Bun](https://bun.sh) as the package manager and script runner.
   `bun.lock` is the committed lockfile.
-- Node.js 22.12 or newer. `bun run` starts the Astro CLI, and the CLI
+- Node.js 22.23.4 or newer. `bun run` starts the Astro CLI, and the CLI
   runs on Node. Astro 7 requires at least that version.
 - A checkout of [torchsnap](https://github.com/jakobwesthoff/torchsnap) in
   `../torchsnap`, next to the main working tree also when you work in a
@@ -78,21 +78,6 @@ whitespace handling, starlight-llms-txt glues link titles and adjacent
 images to the following word in the generated text files. Check the
 `llms*.txt` output if you change that setting.
 
-### Expected build warnings
-
-The build prints warnings that need no action:
-
-- `[astro-icon] Failed to load icons from "src/icons"`. The site uses
-  only Iconify icon sets and has no local icon directory.
-- `[content] The collection "i18n" does not exist or is empty`. The site
-  has no translations, so Starlight uses its built-in UI strings.
-- `Could not render /404 from route /[...slug]`. The dedicated 404 page
-  from `src/content/docs/404.mdx` takes precedence and is the one written
-  to `dist/404.html`.
-- `[vite] [MODULE_LEVEL_DIRECTIVE]` for `"use astro:head-inject"`, once
-  per MDX page. Styles of components used in MDX pages still reach the
-  built pages.
-
 ## Generated assets
 
 `just build-favicon` generates `favicon.ico`, `favicon-32.png`,
@@ -141,8 +126,8 @@ If the fast-forward fails, a correction on `main` is missing from
 
 Before pushing a change to `main` or `next`:
 
-1. Run `just fullcycle` and confirm it passes and the build prints only
-   the expected warnings listed above.
+1. Run `just fullcycle` and confirm it passes and the build prints no
+   warning.
 2. Run `just preview` and check the pages you changed, the search
    dialog, and the light and dark themes in a browser.
 
