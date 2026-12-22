@@ -150,6 +150,10 @@ export async function renderCard({ semibold, bold, mascotPng }: CardAssets): Pro
           fontWeight: 700,
           lineHeight: 1,
           letterSpacing: EYEBROW_FONT * 0.2,
+          // Satori adds the tracking after the last letter too, which
+          // pulls the visible text to the left of the centre. The same
+          // space in front balances it.
+          marginLeft: EYEBROW_FONT * 0.2,
           textTransform: "uppercase",
           marginBottom: Math.round(EYEBROW_FONT * 0.6),
           ...gradientText,
