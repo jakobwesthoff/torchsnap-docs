@@ -76,8 +76,8 @@ File paths mirror the sidebar hierarchy. Each section's landing page is an
 
 This documentation is written for developers building gadgets. Explain what
 they need to know and do, not how the host implements things internally.
-Internal mechanics belong in `../torchsnap/docs/Gadget-Architecture/`, not
-here.
+Internal mechanics belong in `../torchsnap/docs/gadget-host.md` or the
+crate READMEs, not here.
 
 - Bad: "The host stores a version counter via `PRAGMA user_version` and increments it after each migration."
 - Good: "The host remembers how many migrations it has applied. Always add new files at the end."
