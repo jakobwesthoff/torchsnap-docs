@@ -6,9 +6,12 @@ type OS = "mac" | "win" | "linux";
 interface Props {
   os: OS;
   available?: boolean;
+  /** Available, and marked as a beta. */
+  beta?: boolean;
 }
 
-const { os, available = false } = Astro.props;
+const { os, available = false, beta = false } = Astro.props;
+const shown = available || beta;
 
 const META: Record<OS, { icon: string; label: string }> = {
   mac: { icon: "simple-icons:apple", label: "macOS" },
@@ -22,12 +25,13 @@ const { icon, label } = META[os];
 <span
   class:list={[
     "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-    available
+    shown
       ? "border-[color:var(--sl-color-gray-5)] bg-[color:var(--sl-color-gray-6)] text-[color:var(--sl-color-gray-2)]"
       : "border-[color:var(--sl-color-gray-5)] bg-transparent text-[color:var(--sl-color-gray-4)]",
   ]}
 >
   <Icon name={icon} class="h-3.5 w-3.5" />
   <span>{label}</span>
-  {!available && <span class="opacity-70">· coming soon</span>}
+  {beta && <span class="opacity-70">· beta</span>}
+  {!shown && <span class="opacity-70">· coming soon</span>}
 </span>
