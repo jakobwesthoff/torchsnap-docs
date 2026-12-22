@@ -1,117 +1,173 @@
 # Torchsnap Docs
 
-Documentation for the [Torchsnap](https://github.com/jakobwesthoff/torchsnap)
-launcher, published at <https://docs.torchsnap.app>. The site is built
-with [Starlight](https://starlight.astro.build) on Astro.
+This repository holds the documentation of
+[Torchsnap](https://github.com/jakobwesthoff/torchsnap), the launcher you
+drive with the keyboard. It is published at <https://docs.torchsnap.app>.
+You'll work here when you fix or extend a page, or when you document a
+change to Torchsnap.
 
-## Requirements
+The site is built with [Starlight](https://starlight.astro.build), the
+documentation theme of [Astro](https://astro.build). The app itself lives
+in the torchsnap repository, and the website at torchsnap.app in
+[torchsnap-web](https://github.com/jakobwesthoff/torchsnap-web).
 
-- [just](https://github.com/casey/just). The `justfile` is the
-  entrypoint for every task below. Its recipes call the Bun scripts from
-  `package.json`, and `just --list` shows them all.
-- [Bun](https://bun.sh) as the package manager and script runner.
-  `bun.lock` is the committed lockfile.
-- Node.js 22.23.4 or newer. `bun run` starts the Astro CLI, and the CLI
-  runs on Node. Astro 7 requires at least that version.
-- A checkout of [torchsnap](https://github.com/jakobwesthoff/torchsnap) in
-  `../torchsnap`, next to the main working tree also when you work in a
-  worktree (or wherever `TORCHSNAP_DIR` points) and Rust with the
-  `wasm32-wasip2` target. `just check-snippets` compiles the Rust examples
-  of the pages against its gadget SDK. torchsnap's `rust-toolchain.toml`
-  selects the compiler. `SKIP_SNIPPET_CHECK=1` skips the check, as the deploy
-  workflow does on `main`.
-- [oxipng](https://github.com/shssoichiro/oxipng) on your `PATH` if you
-  regenerate the favicons or the social card. `build-favicon` and
-  `build-og` fail without it.
+## How the site is built
 
-## Development
+Every page is an MDX file in `src/content/docs/`, Markdown that can also
+use Starlight's components. `astro.config.mjs` defines the sidebar and
+the site's settings. The landing page and the Impressum are plain Astro
+pages in `src/pages/`.
+
+[docs/documentation-writing-howto.md](docs/documentation-writing-howto.md)
+says how we write and structure a page. It also covers the screenshots
+and the components the pages use. Read it before your first
+page.
+
+Many pages show Rust code from the gadget SDK, the library a gadget
+author writes against. A check compiles every one of these examples
+against the SDK of a torchsnap checkout. That's why the repository needs
+the torchsnap repository next to it, as the next section shows.
+
+We record decisions as ADRs in `docs/adr/`, and open work as notes in
+`todos/`, an [ntropy](https://github.com/jakobwesthoff/ntropy) vault.
+
+## Which branch to work on
+
+docs.torchsnap.app shows the documentation of the latest Torchsnap
+release. The branch `main` holds that version, and every push to it
+publishes the site. The branch `next` holds the documentation of
+torchsnap's `main`, the version that isn't released yet. It is checked
+on every push but never published.
+
+> [!IMPORTANT]
+> Document a change to Torchsnap on `next`. Pushed to `main`, the page
+> would go live before the version it describes is released. Only a
+> correction to the released documentation goes to `main`, and we merge
+> `main` into `next` right after.
+
+## Getting started
+
+Every task in this repository runs through
+[`just`](https://github.com/casey/just), and `just --list` shows the
+recipes. Besides `just`, you need these tools:
+
+- [Bun](https://bun.sh) installs the packages and runs the scripts.
+- Node.js 22.23.4 or newer runs the Astro command line tool, which Bun
+  starts.
+- A checkout of torchsnap in `../torchsnap` provides the gadget SDK for
+  the check of the Rust examples. From a worktree of this repository,
+  the check still looks next to the main working tree.
+  `TORCHSNAP_DIR` points it elsewhere.
+- Rust with the `wasm32-wasip2` target compiles the examples. The check
+  uses the compiler that torchsnap's `rust-toolchain.toml` pins.
+  `rustup toolchain install` in the torchsnap checkout installs it.
+
+With these in place, two recipes start the site:
 
 ```sh
 just install
 just dev
 ```
 
-The dev server listens on <http://localhost:4321>. It also accepts
-requests through
-`*.trycloudflare.com` hosts, so
-`cloudflared tunnel --url http://localhost:4321` exposes it publicly.
+`just install` installs exactly the package versions in `bun.lock`.
+`just dev` starts a dev server on <http://localhost:4321> that reloads a
+page when you save it.
 
-The pages are MDX files in `src/content/docs/`. The sidebar is defined in
-`astro.config.mjs`. The landing page and the Impressum are Astro pages in
-`src/pages/`. `docs/documentation-writing-howto.md` explains how to write
-and structure pages.
+> [!TIP]
+> If you want to open the dev server from another device, you can put a tunnel in front of the
+> dev server. One tool for that is
+> [cloudflared](https://github.com/cloudflare/cloudflared):
+> `cloudflared tunnel --url http://localhost:4321`. The dev server only
+> answers to hosts in `allowedHosts` in `astro.config.mjs`, which has
+> `.trycloudflare.com` already. For another tool, add its host there.
 
-## Building
+## Making a change
 
-```sh
-just install
-just build
-just preview
-```
+To change a page, edit its MDX file in `src/content/docs/`. Its path is
+its address: `start/settings.mdx` is the page at `/start/settings/`.
 
-`just install` installs exactly the versions in `bun.lock`. `just build`
-writes the static site to `dist/`, and `just preview` serves that folder
-on <http://localhost:4321>.
+To add a page, create the MDX file and add it to the sidebar in
+`astro.config.mjs`. A few folders fill their sidebar group on their own,
+such as `start/gadgets/`, and there the file alone is enough.
 
-`just fullcycle` is the quality gate: it installs, runs every check,
-including the compile check of the Rust examples, and builds the site.
-The build fails on an internal link or anchor that points nowhere. It
-must pass before every push, and the deploy workflow runs it as well.
+To add a Rust example, write it as a fenced `rust` block. The check
+compiles it as code from a gadget's source file, with the SDK's prelude
+in scope. A `check=<kind>` in the fence changes that, such as
+`check=stmts` for statements from inside a function or `check=skip` for
+a block that can't compile on its own. The writing guide lists all
+kinds.
 
-The build output contains:
+The scripts in `tools/` and the browser code in `src/` are TypeScript.
+We recommend writing the test first, especially for a bug. `just test`
+runs all tests, and `just test-coverage` shows what is still untested.
 
-- One `index.html` per page, plus `404.html`.
-- `pagefind/`, the index behind the search dialog.
-- `sitemap-index.xml` and `sitemap-0.xml`.
-- The LLM-oriented text files from starlight-llms-txt: `llms.txt`,
-  `llms-small.txt`, `llms-full.txt`, and one file per custom set in
-  `_llms-txt/` (`user-guide.txt`, `gadget-api.txt`,
-  `gadget-ui.txt`, `packaging.txt`, `devtools.txt`,
-  `control-api.txt`). The sets are configured in `astro.config.mjs`.
-- Everything in `public/`, including the favicons and `manifest.json`.
+## Checking a change
 
-Absolute URLs in the output come from `site` in `astro.config.mjs`, which
-is `https://docs.torchsnap.app`.
+`just fullcycle` runs every check we have. It installs the packages,
+checks the formatting, runs the linter and the type checks, compiles the
+Rust examples, runs the tests and builds the site. The build fails on an
+internal link or anchor that points nowhere. External links aren't
+fetched. The build prints no warning, so fix any new one.
 
-`astro.config.mjs` sets `compressHTML: true`. With Astro's default
-whitespace handling, starlight-llms-txt glues link titles and adjacent
-images to the following word in the generated text files. Check the
-`llms*.txt` output if you change that setting.
+Each step also has its own recipe, such as `just check-snippets` for the
+Rust examples or `just lint`. Without a torchsnap checkout,
+`SKIP_SNIPPET_CHECK=1` skips the examples.
 
-## Generated assets
+After the checks, `just build` and `just preview` serve the built site on
+<http://localhost:4321>. Look at the pages you changed, the search
+dialog, and both the light and the dark theme in a browser.
 
-`just build-favicon` generates `favicon.ico`, `favicon-32.png`,
-`apple-touch-icon.png`, `icon-192.png`, and `icon-192-maskable.png` in
-`public/` from `src/assets/mascot-reading-1024.png`. The files are committed.
-Regenerate them only when the mascot changes, and commit the results.
+## What the build writes
 
-`just build-og` generates `public/og.png`, the social card that link
-previews show for every page. It is committed as well. The card is the
-docs variant of the torchsnap.app card from `web/tools/build-og.tsx` in
-the torchsnap-web repository. A design change to one card usually
-needs the same change in the other.
+`just build` writes the static site to `dist/`, one `index.html` per
+page. Next to the pages it writes the index behind the search dialog in
+`pagefind/`, the sitemap, and everything in `public/`, such as the
+favicons.
 
-## Releasing
+It also writes text versions of the documentation for language models:
+`llms.txt`, `llms-full.txt` and a few sets for one topic each, such as
+`_llms-txt/user-guide.txt`. `astro.config.mjs` defines the sets.
 
-The site is published with GitHub Pages under the custom domain
-`docs.torchsnap.app` (ADR 0002 in `docs/adr/`). The workflow
-`.github/workflows/deploy.yml` runs `just fullcycle` on every push to
-`main` or `next`, on pull requests, and on manual runs. It deploys
-`dist/` only from `main`, and only while the repository is public. A
-private repository gets the checks and the build as CI and no
-deployment.
+Absolute URLs in the output come from `site` in `astro.config.mjs`,
+which is `https://docs.torchsnap.app`.
 
-Two branches keep the published site at the released version
-(ADR 0003):
+> [!IMPORTANT]
+> If you change `compressHTML` in `astro.config.mjs`, check the
+> `llms*.txt` files afterwards. With Astro's default whitespace handling,
+> link titles and images in those files run into the following word.
 
-- `next` holds the documentation of torchsnap's `main`. Documentation
-  for a torchsnap change goes here and may be pushed at any time; it is
-  checked but not published.
-- `main` holds the documentation of the latest release. Corrections to
-  it go to `main`, are pushed, and are then merged into `next`.
+## Favicons and the social card
+
+The favicons and `public/og.png`, the card that link previews show for
+every page, are generated and committed. Both come from
+`src/assets/mascot-reading-1024.png`, the reading mascot. Regenerate
+them only when their source changes, and commit the results:
+
+- `just build-favicon` writes the favicons into `public/`.
+- `just build-og` writes the social card.
+
+Both recipes compress the images with
+[oxipng](https://github.com/shssoichiro/oxipng) and fail without it on
+your `PATH`.
+
+The card is the docs version of the torchsnap.app card, which
+`web/tools/build-og.tsx` in torchsnap-web builds. A design change to one
+card usually needs the same change in the other.
+
+## Publishing
+
+The site runs on GitHub Pages under the custom domain
+`docs.torchsnap.app`, set in the repository's Pages settings. The
+workflow `.github/workflows/deploy.yml` runs `just fullcycle` on every
+push to `main` or `next`, on pull requests and on manual runs. It
+publishes `dist/` only from `main`.
+
+On `main` the workflow skips the check of the Rust examples. `main` only
+ever moves to a `next` that passed it, and after a release torchsnap's
+`main` moves on to newer APIs that the released pages don't describe.
 
 At a release, once torchsnap's `just release-publish` has finished,
-fast-forward `main` to `next` and push it; that push publishes the
+fast-forward `main` to `next` and push it. That push publishes the
 site:
 
 ```sh
@@ -122,22 +178,4 @@ git checkout next
 ```
 
 If the fast-forward fails, a correction on `main` is missing from
-`next`: merge `main` into `next`, push `next`, and fast-forward again.
-
-Before pushing a change to `main` or `next`:
-
-1. Run `just fullcycle` and confirm it passes and the build prints no
-   warning.
-2. Run `just preview` and check the pages you changed, the search
-   dialog, and the light and dark themes in a browser.
-
-The first deployment needs these repository settings:
-
-1. The repository is public.
-2. Under Settings, Pages, the source is "GitHub Actions" and the custom
-   domain is `docs.torchsnap.app`. The workflow does not write a `CNAME`
-   file, and GitHub ignores one for workflow deployments.
-3. `docs.torchsnap.app` has a CNAME record pointing to
-   `jakobwesthoff.github.io`.
-4. Once GitHub offers it, "Enforce HTTPS" is on. GitHub says this can
-   take up to 24 hours after the domain is set.
+`next`. Merge `main` into `next`, push `next`, and fast-forward again.
