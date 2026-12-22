@@ -1,488 +1,232 @@
-# Documentation Writing Guide
-
-How to create and maintain pages for the Torchsnap documentation site.
-
-## Project layout
-
-```
-src/
-  assets/screenshots/     Screenshots (always light + dark pairs)
-  components/             Custom Astro components
-  content/docs/           All documentation pages (.mdx)
-    start/                "Getting Started" section
-      gadgets/            Gadget sub-pages
-    development/          "Development" section
-      interfaces/         Interface sub-pages
-      gadget-ui/          Gadget UI sub-pages
-      ui-kit/             UI Kit sub-pages
-    control-api/          "Control API" section
-  pages/                  Non-docs pages (landing, impressum)
-todos/                    Outstanding work items
-```
-
-File paths mirror the sidebar hierarchy. Each section's landing page is an
-`index.mdx` with title "Introduction".
-
-## Workflow for creating a page
-
-1. **Read the todo** — understand what the page should cover.
-2. **Research the source** — gather facts from the Torchsnap project at
-   `../torchsnap`. Use explore agents to find user-facing behavior, defaults,
-   settings keys, and keyboard shortcuts. Never invent or assume details.
-3. **Propose a plan** — before writing, present a brief content outline and
-   list which screenshots are needed. Discuss with the user before proceeding.
-4. **Collect screenshots** — the user provides macOS screenshots from their
-   Desktop. Always get both light and dark variants.
-5. **Trim screenshots** — use the trim tool from `../torchsnap-web`:
-   ```sh
-   cd ../torchsnap-web/web
-   bun run tools/trim-image.ts <input> <output>
-   ```
-   No padding. The tool removes fully-transparent margins.
-6. **Flatten light screenshots if needed** — macOS dialogs and windows have
-   semi-transparent backgrounds that render as grey on the page. Flatten
-   light-mode screenshots onto a white background:
-   ```sh
-   cd ../torchsnap-web/web
-   bun -e "
-   import sharp from 'sharp';
-   const buf = await sharp('<path>').flatten({ background: { r: 255, g: 255, b: 255 } }).png().toBuffer();
-   await Bun.write('<path>', buf);
-   "
-   ```
-   Dark screenshots do not need flattening.
-7. **Write the page** — follow the writing conventions below.
-8. **Validate against source** — every behavioral claim (when a function is
-   called, what the host checks, what errors are returned) must be verified
-   against the Torchsnap source code. Do not rely on architecture docs or
-   prior knowledge alone; the code may have changed. Grep for the function,
-   read the implementation, confirm the claim.
-9. **Build continuously** — run `just build` after every meaningful
-   change, not just once at the end. MDX parsing issues (`${...}` as JSX,
-   `<...>` as elements) and broken links surface only at build time.
-10. **Create cross-repo todos when docs reveal debt** — if documenting current
-   behavior reveals a design flaw, missing feature, or inconsistency, create
-   a todo in `../torchsnap/todos/` describing what should change, in the
-   format of `../torchsnap/todos/README.md`. Don't block the docs on the fix;
-   document current behavior accurately and add a visible TODO aside linking
-   to the planned change.
-11. **Close the todo** — delete its file and every reference to it, as
-   `todos/README.md`, "Closing a todo", describes. Do it in the same commit
-   as the page content or in a follow-up commit.
-
-## Writing conventions
-
-### Audience: gadget author, not host implementer
-
-This documentation is written for developers building gadgets. Explain what
-they need to know and do, not how the host implements things internally.
-Internal mechanics belong in `../torchsnap/docs/gadget-host.md` or the
-crate READMEs, not here.
-
-- Bad: "The host stores a version counter via `PRAGMA user_version` and increments it after each migration."
-- Good: "The host remembers how many migrations it has applied. Always add new files at the end."
-
-- Bad: "The `CoalescingDispatcher` deduplicates rapid same-key writes before the change reaches the gadget."
-- Good: "Rapid successive writes to the same setting are coalesced, so your `on_setting_changed` callback is not called for every intermediate value."
-
-If internal knowledge is required for the developer to make correct decisions
-(e.g., that filesystem permission checks canonicalize symlinks), include just
-enough to explain the consequence without exposing the implementation.
-
-### Merge overlapping content
-
-If two pages substantially overlap, merge them. One page is the source of
-truth; the other becomes a redirect or is deleted. Update all cross-references
-across the entire site. Prefer a single comprehensive page over two thin pages
-that repeat each other.
-
-Example: the Permissions page was folded into the Manifest page because every
-permission is a manifest declaration and the two pages covered the same fields.
-
-### Voice and perspective
-
-Write from the user's perspective. The reader wants to accomplish something —
-guide them through it. Use "you" and imperative mood.
-
-- Good: "Press Cmd+Shift+Space to open the search bar."
-- Bad: "Torchsnap provides a search bar that can be opened with a shortcut."
-
-### Emdash restraint
-
-Emdashes are fine, but overuse makes prose choppy. When reaching for an
-emdash, consider whether a colon, a period, commas, or a rephrased sentence
-reads better. Watch for three or more emdashes in a single paragraph.
-
-- Bad: "The host owns the state — each gadget is wrapped — plus a dispatcher — which deduplicates."
-- Bad (mechanical semicolons): "The host owns the state; each gadget is wrapped; it holds a flag."
-- Good: "The host owns the state. Each gadget is wrapped in a slot that holds a flag and a dispatcher that deduplicates writes."
-- Good (emdash is the right tool): "The bridge silently drops the channel rather than forwarding it — gadgets that need streaming must stay native."
-
-### Platform neutrality
-
-Torchsnap is planned to be cross-platform. Do not describe it as "for macOS"
-or assume macOS is the only platform.
-
-- Keyboard shortcuts: show both variants —
-  `<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on macOS or
-  <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on other platforms`.
-- When mentioning defaults that are configurable, say so:
-  "This is the default shortcut — you can change it in Settings."
-- Platform-specific content (like the macOS quarantine flag) goes under a
-  platform heading, not in the general flow.
-
-### Tone
-
-- Concise and direct. No filler words or marketing language.
-- Explain the "why" when something might surprise the user (e.g., why the
-  Gatekeeper dialog appears and why the workaround is safe).
-- Don't over-document obvious UI — a screenshot often says enough.
-
-### Page structure
-
-- **Frontmatter**: title, description, sidebar order. Section index pages use
-  `order: 0`.
-- **Imports**: Starlight components first, then custom components, then assets.
-- **Opening paragraph**: one or two sentences establishing what the page covers.
-  Link to prerequisites if any (e.g., "If you haven't installed it yet, head
-  over to the Installation guide first.").
-- **H2 sections** for major topics. H3 for subtopics within.
-- **LinkCard grids** at the end for "Next steps" when linking to related pages.
-  Give the section its own `## Next steps` heading.
-
-### Section flow: intro → fields → example → details
-
-Every reference section should follow this pattern:
-
-1. **Introductory paragraph** — explain what this section is for, why it
-   exists, and when a developer would use it. Lead with the purpose, not the
-   syntax.
-2. **Field table** — the reference data (fields, types, defaults).
-3. **Lead-in sentence** — a brief sentence describing what the example shows.
-4. **Code example** — a realistic, self-consistent TOML/Rust/JSON block.
-5. **Enforcement/detail paragraph** — how the host checks or uses the
-   declaration at runtime.
-
-Never drop a code example immediately after a table with no explanation.
-
-**Bad:**
-
-```markdown
-| Field | Type | Description |
-|---|---|---|
-| `origins` | list | Allowed origins. |
-
-\`\`\`toml title="manifest.toml"
-[permissions.http]
-origins = ["https://api.example.com"]
-\`\`\`
-```
-
-**Good:**
-
-```markdown
-| Field | Type | Description |
-|---|---|---|
-| `origins` | list | Allowed origins. |
-
-A gadget that fetches data from two endpoints would declare:
-
-\`\`\`toml title="manifest.toml"
-[permissions.http]
-origins = ["https://api.example.com", "https://cdn.example.com"]
-\`\`\`
-
-At call time, the host parses the request URL and extracts its origin...
-```
-
-### Section headings: readable names, not syntax
-
-Use descriptive headings. Mention the TOML section name in the opening text,
-not in the heading itself.
-
-- Bad: `## \`[storage.sql]\``
-- Good: `## SQL storage`
-  Then in the text: "The `[storage.sql]` section declares..."
-
-- Bad: `## \`[[permissions.command]]\``
-- Good: `## Command execution`
-  Then in the text: "The `[[permissions.command]]` section controls..."
-
-### Introduce concepts before referencing them
-
-Don't use a field name, mode name, or technical term before the reader has
-seen it defined. If a section needs to reference something explained later,
-link forward to it.
-
-**Bad:**
-
-> Each operation is gated separately, so a gadget that only opens web links
-> does not need `open-path` or `reveal-path`.
-
-(Reader hasn't seen the field table yet.)
-
-**Good:**
-
-> Each of these three operations has its own permission field, described below.
-
-### Examples must be realistic and self-consistent
-
-Use realistic domain data, not generic placeholders. A quotes gadget with
-attributed authors is better than `"Hello World"` entries. `EmojiGrid` and
-`EmojiDetail` are better view names than `"MyView"`. The reader should be able
-to imagine the gadget working.
-
-If the prose says "a gadget that opens web links and reveals files but does
-not launch arbitrary paths," the example must not include `open-path = true`.
-Every example should match its lead-in sentence exactly.
-
-**Bad:**
-
-> A gadget that opens web links and reveals files, but does not launch paths:
-> ```toml
-> open-path = true   # ← contradicts the description
-> reveal-path = true
-> ```
-
-**Good:**
-
-> A gadget that opens web links and reveals files in the file manager:
-> ```toml
-> schemes = ["https", "http"]
-> reveal-path = true
-> ```
-
-### Cross-linking
-
-Link every interface name, mode name, and concept to its documentation page
-on first mention in a section. Link inline mentions in prose, not just in
-tables. Link to specific anchors where possible.
-
-- Bad: "The gadget reads settings at runtime."
-- Good: "The gadget reads settings at runtime through the [`settings`](/development/interfaces/imports/#settings) host import."
-
-Also link:
-- External projects: [Heroicons](https://heroicons.com/), [TOML](https://toml.io/), [wasmtime](https://wasmtime.dev/)
-- The Torchsnap repository: [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap)
-- Internal cross-references between sections on the same page using `#anchor` links
-
-### Asides for callouts
-
-Use Starlight `<Aside>` components for information that deserves visual
-separation. Available types: `note`, `tip`, `caution`, `danger`.
-
-**When to use which type:**
-
-- `note` — supplementary information, things that are always true
-  (e.g., "Always available: logging, assets, platform")
-- `tip` — helpful advice, best practices, congratulations
-  (e.g., score ranges, configuration prompts)
-- `caution` — things that will change, technical debt, current limitations
-  (e.g., "TODO: WASM shortcut support", "TODO: Settings are read-only")
-- `danger` — security warnings
-  (e.g., "Trust-all mode disables origin checking entirely")
-
-**Standalone facts that interrupt the flow belong in asides:**
-
-- Bad: "Most sections are optional. A minimal manifest only needs `[gadget]`."
-  (As a sentence in the middle of a paragraph, it gets lost.)
-- Good:
-  ```mdx
-  <Aside type="tip">
-    Most sections are optional. A minimal manifest only needs `[gadget]`.
-  </Aside>
-  ```
-
-**TODO items must be visible in rendered output:**
-
-Include `TODO` in the aside title so it's findable by both readers and grep.
-Add an MDX comment above with more detail for future editors.
+# Writing a documentation page
+
+This guide shows you how to write a page for docs.torchsnap.app, from the
+first fact you check to the push. It covers who reads the pages, how a page is
+built and how its sentences read, and then the site's mechanics: callouts,
+adding a page, links, code examples and screenshots.
+
+## Who reads the pages
+
+The site has three parts, and each part has its own reader:
+
+- **Getting Started** (`src/content/docs/start/`) is for people who use
+  Torchsnap. They want to install it, open the launcher, change a setting or
+  use a gadget.
+- **Development** (`src/content/docs/development/`) is for developers who
+  write a gadget in Rust. They know what Torchsnap does, but not how it works
+  inside.
+- **Control API** (`src/content/docs/control-api/`) is for people who drive
+  Torchsnap from a script or another program.
+
+All of them come with something they want to get done. A reader may follow a
+page from the top like a how-to, or jump into any section and work through it,
+so every section has to make sense on its own.
+
+Write about what the reader does and sees. How Torchsnap works inside belongs
+in the `docs/` folder of the torchsnap repository. When a gadget
+author needs an internal detail to decide correctly, give its consequence and
+leave out the mechanism: "Torchsnap remembers how many migrations it has
+applied, so add new files at the end", not "the host stores a counter in
+`PRAGMA user_version`".
+
+## Before you write
+
+A page is only useful if the reader can rely on it. So before you describe
+something, take a look at how Torchsnap really does it. The
+[torchsnap repository](https://github.com/jakobwesthoff/torchsnap) has the
+answers: the default of a setting, its key, the label in the UI, the text of
+an error. Trying it out in the running app works just as well.
+
+It is worth checking even the things you are sure about, as the code may have
+changed since you last saw it, and architecture notes can be out of date. If
+there is something you can't check, please leave it off the page for now.
+
+Work on the branch that matches the version you describe. `next` holds the
+documentation of torchsnap's `main`, unreleased changes included. `main` is the
+published site of the latest release and takes only corrections to it, which
+you then merge into `next`.
+
+If you plan a new page, share an outline with the maintainer first: the
+sections with one line each, and the screenshots the page needs. That way you
+don't write a page that has to be rearranged afterwards.
+
+## How a page is built
+
+The first sentences say what the page is about and what the reader gets from
+it. Nothing comes before them: no status, no caveat, no history. Status and
+coverage follow in a note (see [Callouts](#callouts)), phrased as what is
+covered and what comes next. The Linux page opens like this:
 
 ```mdx
-{/* TODO: Update once gadgets reload without a restart. */}
+Torchsnap runs on Linux desktops, too. This page shows how to set it up
+there: you give it a keyboard shortcut in your desktop, reach Settings and
+Quit from the launcher, and let it start when you log in. The last sections
+list what your desktop decides for Torchsnap.
 
-<Aside type="caution" title="TODO: Hot reload">
-  Torchsnap loads gadgets when it starts. Reloading a gadget without a
-  restart is planned but not yet available.
+<Aside type="note" title="The first Linux version">
+The first Linux version of Torchsnap is tested mainly on GNOME with Wayland.
+Tests on other desktops follow, and this page grows with them.
 </Aside>
 ```
 
-### TOML syntax explanation
+Each `##` section covers one topic. It says why the reader is here and leads to
+the next one. A list dropped under a heading is not a section: give it a
+sentence that says what the list is for.
 
-When using TOML features the reader might not know (like `[[array of
-tables]]`), explain the syntax and link to the TOML spec.
+Write each section from what the reader wants to do, then how to do it. Why
+Torchsnap works that way comes after, in a note for the curious. On the Linux
+page, "Opening the launcher with a shortcut" gives the steps, and the note
+"Why the shortcut lives in your desktop" explains why Wayland needs it there.
+A procedure is a numbered list, one action per step.
 
-- Bad: "Each `[[permissions.command]]` block declares one rule."
-  (Reader may not know what `[[...]]` means.)
-- Good: "The double-bracket `[[...]]` syntax is [TOML's array of tables](https://toml.io/en/v1.0.0#array-of-tables): each block declares one rule, and you can repeat it as many times as needed."
+A section that documents settings, fields or commands opens with what they are
+for and when the reader needs them. Then comes the table, then a sentence that
+says what the example shows, then the example. Its heading names the thing in
+words, `## SQL storage`, and the first sentence names the syntax,
+`[storage.sql]`.
 
-### MDX gotchas
+When something differs between environments, such as desktops or shells,
+explain the general case first. Each environment then gets its own `###`
+subsection, so another one can join later. Name an environment as an example,
+never as the only one, and explain the reader's platform on its own terms, not
+by comparison with a platform the reader may not use.
 
-MDX parses `{...}` as JSX expressions and `<...>` as JSX elements. This
-breaks inline code that contains braces, dollar signs, or angle brackets.
+Name a limit where it applies, as a limit of the environment, with its reason.
+Never promise what Torchsnap cannot control: "It is most likely the screen you
+are working on, but Torchsnap cannot guarantee it."
 
-**Substitution variables** like `${home}` in inline text:
-- Bad: `` `${home}` `` (MDX tries to parse `{home}` as JSX)
-- Good: `{"${home}"}` (JSX string expression, renders literally)
+When Torchsnap cannot do something the reader will look for, the page still
+has a section for it that shows another way to get it done, such as starting
+Torchsnap at login through the desktop's autostart settings.
 
-**Struct literals** in inline text:
-- Bad: `` `ViewResponse { view: "grid", ... }` ``
-- Good: Rephrase to avoid braces: "a `CustomUi` response with `view` set to `\"grid\"`"
+On `next`, a page that others must link to before it has content may exist with
+an "Under construction" note. Fill it in before `next` goes to `main`, so the
+published site never shows one.
 
-**In code blocks** (fenced with triple backticks), these characters are safe.
-The problem only affects inline code and prose text.
+A page that leads on to several others ends with `## Next steps` and a grid of
+link cards.
 
-### Keyboard shortcuts
+## Sentences and words
 
-Use `<kbd>` tags for individual keys, joined with `+`:
+- Write in the second person, present tense and active voice. Name every
+  actor: "Torchsnap checks the manifest", not "the manifest is checked".
+- One idea per paragraph, two to five lines. Sentences of about 10 to 25
+  words with one main clause, without nests of "which", "such as" and
+  parentheses.
+- Several rules in one paragraph become a list, one rule per item.
+- Say what a thing is before what limits it.
+- Explain a term the first time it appears, in plain words, or use the plain
+  words instead. A field or mode is introduced before a sentence relies on it.
+  If it is introduced further down, link to it.
+- Let each sentence build on the one before, so the reader sees why it
+  follows.
+- Use Torchsnap's own terms, the same word for the same thing every time.
+- Write UI labels in bold with their exact text, such as **Add Shortcut…**,
+  and check them in the UI or its source first.
+- Titles and headings use sentence case.
+- No em dashes or en dashes, no marketing words, no filler. Restructure the
+  sentence instead of swapping the dash for another mark.
 
-```mdx
-<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>
-```
+## What stays off the page
 
-### Links
+Completeness is not the goal. Flow and the how-to matter more than having
+every fact on the page, so leave out:
 
-- Internal links use absolute paths: `/start/installation/`
-- Link text should describe what the user will find, not "click here".
-- When mentioning a gadget, link to its page:
-  `[App Launcher](/start/gadgets/app-launcher/)`.
-- When mentioning a configurable setting, link to the Configuration page.
-- The build fails on an internal link or anchor that points nowhere
-  (starlight-links-validator). External links are not checked. A link to the
-  landing page or to another Astro page in `src/pages/` is listed under
-  `exclude` in `astro.config.mjs`, because the validator only knows the docs
-  pages.
+- How the operating system or the window manager behaves in general.
+- History: how a feature came to be or what it did before. A fact from the
+  past that still binds the reader, such as old versions that must keep
+  working, goes into one callout that says what to keep working. A stopgap is
+  described as the current state.
+- Rare edge facts. Keep the one worth keeping in a note.
+- Complete lists and counts of things that grow, such as gadgets, commands or
+  platforms. Name a few as examples and link the page that lists them all.
+- Facts another page owns. Each fact lives on one page, and the others link to
+  it. When two pages cover the same ground, merge them and fix every link to
+  the one that goes.
 
-### Checked code examples
+What you leave out on purpose goes into a todo, not onto the page. So does
+debt you find in Torchsnap while you document it: the page describes the
+current behaviour, and a todo in the torchsnap repository describes what should
+change. File todos as `AGENTS.md` describes.
 
-`just check-snippets` compiles every ```` ```rust ```` block of the pages for
-`wasm32-wasip2` against the SDK of the torchsnap checkout in `../torchsnap`.
-Set `TORCHSNAP_DIR` to use another checkout. The first run builds the SDK and
-its dependencies, which took 25 seconds with the crates already downloaded.
-A later run takes under a second when nothing changed, because the scratch
-crate in `.snippet-check/` is kept. `just fullcycle` runs the check.
+## Callouts
 
-A compile error is reported with the page and the line of the page, not of the
-generated file. Fix the example against the SDK source. Do not mark an example
-`skip` to get past an error that points at a real mistake.
+A callout is Starlight's `Aside` component. Pick its type by what it means for
+the reader:
 
-The fence meta says how a block is compiled. Starlight's code blocks ignore
-`check=...`, so it does not show on the page:
+| Type | Use it for |
+|---|---|
+| `note` | Status and coverage after the opening, the technical why, an edge fact worth keeping |
+| `tip` | A workaround or a recommendation |
+| `caution` | A limit or a step that costs the reader when missed, and advice that should steer a decision, placed where the reader decides |
+| `danger` | A security risk |
 
-````md
-```rust check=stmts
-let theme: String = settings::get_or("theme", "dark".to_owned());
-```
-````
-
-| Meta | The block is | Names in scope |
-|---|---|---|
-| none, or `check=items` | Functions, types and impls as they stand in a gadget's source. This is the default. | The SDK prelude and the page's stubs. |
-| `check=file` | A whole file such as `lib.rs`, compiled as written. | None. A missing `use` is an error, as it is for a reader who copies the file. |
-| `check=impl` | Methods from inside an `impl` block. | As for items. The code sits in `impl ThisGadget { ... }`. |
-| `check=arm` | Match arms of `update`. | As for items. The code sits in a `match` on an event, with a catch-all arm after it. |
-| `check=stmts` | Statements from inside a function. | As for items. `?` and `.await` work. A value the example reads from its surroundings comes from the page's locals. |
-| `check=manifest` | The `Cargo.toml` of the examples. Exactly one block, on the `toml` fence of the tutorial. | Its `[dependencies]` are the crates the examples may use. |
-| `check=skip` | Shown, not compiled. | |
-
-An unmarked block is checked, because a new example that was never compiled is
-the likely way for a wrong API call to reach the page. Mark a block `skip` only
-when it cannot compile on its own: a signature list, an `impl` with `// ...`
-in it, a fragment whose type cannot be inferred without its context. A
-`toml` or shell block needs no mark. `check=` on any other language is an
-error.
-
-The names an example takes from the gadget's own code (`Msg`, `Note`,
-`ThisGadget` and so on) are defined in `tools/snippet-stubs/`. A stub file
-`<page path>.rs`, with `/` written as `__`, serves the page and every page
-below it. `development__ui-kit.rs` serves the UI kit pages. The longest
-matching file wins. A file `<page path>.locals` of the same name holds `let`
-lines that open every `stmts` example of the page, for the variables such an
-example reads. When a new example needs a name, add it to the stub file of its
-page instead of changing the example.
-
-The `check=manifest` block takes the SDK by git from the Torchsnap repository,
-as a reader's gadget does. The check replaces that source, with its tag, by
-the path of `gadgets/gadget-sdk` in the checkout, so it fetches nothing and the
-tag the block names need not exist yet. Any other way of naming the SDK fails
-the check.
-
-An `impl` or `arm` block belongs to `ThisGadget`. Two blocks of a page that
-define a method of the same name need two types: name the second one in the
-fence, `check=impl on=SnippetsGadget`, and define it in the stub file.
-
-The check compiles the library for the target. It does not build `#[cfg(test)]`
-code, because the SDK's `testing` feature runs on the host target only, so
-mark test examples `skip`.
-
-## Screenshots
-
-### Naming convention
-
-Screenshots live in `src/assets/screenshots/` and are always provided as
-light + dark pairs with a `-light` / `-dark` suffix:
-
-```
-launcher-light.png
-launcher-dark.png
-search-light.png
-search-dark.png
-```
-
-### Using the Screenshot component
-
-The `Screenshot` component renders both variants and crossfades between them
-based on the site's theme. Import it and the image assets:
+The title says when the callout matters to the reader, not what it is about
+technically: "When the launcher does not open in the middle", not "Window
+placement on GNOME 46".
 
 ```mdx
-import Screenshot from '../../../components/Screenshot.astro';
-import exampleDark from '../../../assets/screenshots/example-dark.png';
-import exampleLight from '../../../assets/screenshots/example-light.png';
+import { Aside } from '@astrojs/starlight/components';
 
-<Screenshot dark={exampleDark} light={exampleLight} alt="Description of what the screenshot shows" />
+<Aside type="tip" title="When the launcher does not open in the middle">
+GNOME before version 47 places the launcher at the top left, below the top
+bar. Switch on GNOME's setting for centring new windows to get it in the
+middle.
+</Aside>
 ```
 
-Use the `maxWidth` prop to constrain display size. Retina screenshots are 2x,
-so set maxWidth to roughly half the pixel width:
+## Adding a page to the site
+
+A page is an MDX file under `src/content/docs/`, and its path is its URL:
+`start/linux.mdx` is served at `/start/linux/`. A section's first page is its
+`index.mdx`. Each page starts with its frontmatter:
 
 ```mdx
-<Screenshot ... maxWidth="400px" />
+---
+title: Installing on Linux
+description: Download Torchsnap for Linux as an AppImage or a tarball, install it, update it and remove it.
+sidebar:
+  order: 3
+---
 ```
 
-Full-width screenshots (like the launcher bar) do not need `maxWidth`.
+`title` is the page's heading and its label in the sidebar. `description` is
+one sentence on what the reader finds on the page, and link previews show it
+with the title.
 
-### Alt text
+`sidebar` in `astro.config.mjs` lists the pages of most sections one by one,
+so a new page there needs an entry at the place it should appear. Two folders
+fill their sidebar group themselves: `start/gadgets/` and
+`development/interfaces/`. There `sidebar.order` sorts the pages, lowest
+first. In the other sections it has no effect. `sidebar.label` sets a sidebar
+label that differs from the title.
 
-Describe what the screenshot shows, not what it is:
+The build also writes the pages as text files for language models:
+`llms.txt`, `llms-small.txt`, `llms-full.txt`, and one file per set in
+`_llms-txt/`. `customSets` in `astro.config.mjs` puts pages into sets by
+path. Some sets take a whole folder, such as `start/**`. Others list their
+pages one by one, as the Gadget API set does, so a new page directly under
+`development/` is in no set until you add it to one.
 
-- Good: `alt="Searching for 'ghost' showing the Ghostty application as a result"`
-- Bad: `alt="search screenshot"`
+Imports follow the frontmatter: Starlight's components first, then the site's
+own components, then images. Their paths are relative to the page, with one
+`../` per folder up to `src/`.
 
-## Available Starlight components
+Starlight's components come from `@astrojs/starlight/components`:
 
-Import from `@astrojs/starlight/components`:
+- `Aside` for callouts.
+- `Steps` around a numbered list for a procedure.
+- `Tabs` and `TabItem` for one variant per platform. Tab groups with the same
+  `syncKey`, such as `syncKey="os"`, switch together.
+- `CardGrid` with `LinkCard`s for `## Next steps`.
+- `Card`, `Badge` and `FileTree`.
 
-- `CardGrid`, `LinkCard` — grid of linked cards for navigation
-- `Card` — standalone card
-- `Tabs`, `TabItem` — tabbed content (e.g., platform-specific instructions)
-- `Steps` — numbered step-by-step instructions
-- `Aside` — callout boxes (note, tip, caution, danger)
-- `Badge` — inline status badges
-- `FileTree` — directory tree visualization
-
-## Available custom components
-
-### Screenshot
-
-Theme-aware image pair with crossfade. See the screenshots section above.
-
-### PlatformBadge
-
-Shows an OS icon with availability status:
+Pages also use two of the site's own components from `src/components/`.
+`Screenshot` is described under [Screenshots](#screenshots). `PlatformBadge`
+shows a platform with its availability, and without `available` it reads
+"coming soon":
 
 ```mdx
-import PlatformBadge from '../../../components/PlatformBadge.astro';
-
 <div class="not-content flex flex-wrap gap-2 mb-4">
   <PlatformBadge os="mac" available />
   <PlatformBadge os="linux" />
@@ -490,11 +234,159 @@ import PlatformBadge from '../../../components/PlatformBadge.astro';
 </div>
 ```
 
-Without `available`, the badge shows "coming soon" in muted text.
+The hidden page `src/content/docs/style-reference.mdx`, served at
+`/style-reference/`, shows every component as the site renders it.
 
-## Sidebar configuration
+## Links
 
-The sidebar is defined in `astro.config.mjs`. Each section lists its pages
-explicitly, including the Gadget UI and UI Kit subsections, so a new page there
-needs an entry. The Gadgets and Interfaces subsections use `autogenerate`, and
-the `sidebar.order` frontmatter field controls the page order within them.
+Internal links are absolute paths with a trailing slash, such as
+`[Installing on Linux](/start/installing-on-linux/)`. A link to a section adds
+the anchor that Starlight makes from the heading:
+`/start/linux/#starting-torchsnap-at-login`.
+
+`just build` fails on an internal link or anchor that points nowhere, so a
+renamed heading means fixing the links to it. External links are not checked.
+The check knows only the docs pages. A link to an Astro page in `src/pages/`,
+such as the landing page `/`, needs an entry in the `exclude` list of
+`starlightLinksValidator` in `astro.config.mjs`.
+
+Link where the reader needs to go on. A term links to the page that explains
+it at its first mention in a section, a gadget to its page under
+`/start/gadgets/`, and a third-party project such as
+[TOML](https://toml.io/) at its first mention. The link text names what the
+reader finds there, never "click here".
+
+## Code, keys and MDX
+
+A code block names its language on the fence. `title="manifest.toml"` puts a
+file name above it. Names from the code, file names, commands and setting keys
+go in inline code.
+
+An example is short, shows one concept and uses realistic data: a quotes
+gadget with real authors, a view called `EmojiGrid` rather than `MyView`. It
+does exactly what the sentence before it says, so the manifest of a gadget
+that only opens web links does not set `open-path = true`.
+
+A key is a `<kbd>` element, and keys pressed together are joined with `+`:
+`<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>`. When a shortcut differs
+between platforms, say which platform each one belongs to.
+
+In prose, MDX reads `{` as the start of a JavaScript expression and `<` as the
+start of a tag. Inside inline code and code blocks both are plain text, so a
+placeholder such as `${home}` or `<uid>` goes in backticks. Outside of code,
+`{"${home}"}` prints the text as it stands. Inside backticks that form shows
+its braces and quotes on the page.
+
+## Checked code examples
+
+`just check-snippets` compiles every Rust block of the pages for
+`wasm32-wasip2` against the gadget SDK of the torchsnap checkout. It finds the
+checkout next to this repository's main working tree, also from a worktree,
+and `TORCHSNAP_DIR` names another one. `just fullcycle` runs the check. An
+error names the page and the line on the page. Fix the example against the SDK
+source, and never mark a block `skip` to silence an error that points at a real
+mistake.
+
+`check=` on the fence says how the block is compiled. The page does not show
+it:
+
+````md
+```rust check=stmts
+let theme: String = settings::get_or("theme", "dark".to_owned());
+```
+````
+
+| Fence | The block holds | The check compiles it |
+|---|---|---|
+| `rust` or `rust check=items` | Functions, types and impls as in a gadget's source | As written, with the SDK prelude and the page's stubs in scope |
+| `check=file` | A whole file such as `lib.rs` | As written, with nothing in scope, so a missing `use` is an error |
+| `check=impl` | Methods from inside an `impl` block | Inside `impl ThisGadget { ... }` |
+| `check=arm` | Match arms of `update` | Inside a `match` on `event: GadgetEvent<Command>`, with a catch-all arm after them |
+| `check=stmts` | Statements from inside a function | Inside an `async fn`, so `?` and `.await` work |
+| `check=manifest` | The `Cargo.toml` of the examples, on a `toml` fence | As the manifest of the checked crate. The site has exactly one. |
+| `check=skip` | Code that cannot compile on its own | Not at all |
+
+Mark a block `skip` only when it cannot compile on its own: a list of
+signatures, an `impl` with `// ...` in it, a fragment whose types come from its
+surroundings, or test code, which the check does not build. A `toml` or shell
+block needs no mark, and `check=` on any language other than Rust fails the
+check, the one manifest block aside.
+
+The names an example takes from the gadget's own code, such as `ThisGadget`,
+`Command` or `Note`, come from stub files in `tools/snippet-stubs/`. A stub
+file is named after a page path with `/` written as `__`, and it serves every
+page whose path starts with that name: `development__ui-kit.rs` serves all UI
+kit pages. The longest match wins. A `.locals` file of the same name holds
+`let` lines that open every `stmts` block of its pages, for the variables those
+examples read. When an example needs a name, add it to the stub file rather
+than bending the example.
+
+Two `impl` or `arm` blocks on one page that define a method of the same name
+need two types. Name the second in the fence, `check=impl on=SnippetsGadget`,
+and define it in the stub file.
+
+The `manifest` block takes the SDK by git from the Torchsnap repository, as a
+reader's gadget does. The check swaps that source for the SDK in the checkout,
+so the tag the block names need not exist yet. Any other way of naming the SDK
+fails the check.
+
+## Screenshots
+
+Every screenshot is a pair, one in the light theme and one in the dark theme:
+`<name>-light.png` and `<name>-dark.png` in `src/assets/screenshots/`, and UI
+kit pictures in its `kit/` folder. The `Screenshot` component shows the one
+that matches the site's theme:
+
+```mdx
+import Screenshot from '../../../components/Screenshot.astro';
+import dmgDark from '../../../assets/screenshots/dmg-dark.png';
+import dmgLight from '../../../assets/screenshots/dmg-light.png';
+
+<Screenshot dark={dmgDark} light={dmgLight} alt="Torchsnap DMG installer window" maxWidth="400px" />
+```
+
+The component treats a screenshot as taken at twice its display size. Without
+`maxWidth` it fills the width of the text column. Give a small window a
+`maxWidth` so it shows smaller, as the DMG window above does. A screenshot
+that spans the column, such as the launcher bar, needs none.
+
+The alt text describes what the screenshot shows, not what it is:
+`"Searching for 'ghost' showing the Ghostty application as a result"`, not
+`"search screenshot"`.
+
+The [torchsnap-web repository](https://github.com/jakobwesthoff/torchsnap-web)
+has the tools that prepare a screenshot before it goes into this repository.
+Run both steps in a checkout of it and give them absolute paths. First, the
+trim recipe cuts the fully transparent margins:
+
+```sh
+just trim-image <input> <output>
+```
+
+Then a light screenshot of a macOS window with a translucent background is
+flattened onto white. Dark screenshots stay as they are. This one runs in the
+`web/` folder of the checkout:
+
+```sh
+cd web
+bun -e "
+import sharp from 'sharp';
+const flat = await sharp('<path>').flatten({ background: { r: 255, g: 255, b: 255 } }).png().toBuffer();
+await Bun.write('<path>', flat);
+"
+```
+
+## Before you push
+
+While you write, `just dev` serves the site on <http://localhost:4321>. Run
+`just build` after every larger change, as it stops on MDX errors and broken
+links.
+
+A long page goes to review section by section. A section that passed is not
+shown again.
+
+`just fullcycle` is the quality gate: it installs, checks formatting, lints,
+type-checks, compiles the code examples, runs the tests and builds the site. It
+must pass, and the build prints no warning. Then `just preview` serves the
+built site. Check the pages you changed, the search dialog, and both themes in
+a browser.
