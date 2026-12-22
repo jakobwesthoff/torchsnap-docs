@@ -1,6 +1,6 @@
 ---
 title: System Settings
-description: Jump directly to a specific settings pane.
+description: Jump directly to a pane of your system's settings on macOS and GNOME.
 sidebar:
   order: 2
 ---
@@ -10,8 +10,17 @@ import Screenshot from '../../../../components/Screenshot.astro';
 import systemPrefsDark from '../../../../assets/screenshots/gadget-system-preferences-dark.png';
 import systemPrefsLight from '../../../../assets/screenshots/gadget-system-preferences-light.png';
 
-System Settings lets you jump directly to a specific settings pane by
-searching for its name.
+System Settings lets you jump directly to a pane of your system's settings,
+such as Sound, by searching for its name. It works on macOS and, on Linux, on
+GNOME.
+
+<Aside type="tip" title="On KDE Plasma, XFCE and other Linux desktops">
+The gadget finds no panes there, so it adds nothing to the results. Search for
+your desktop's settings app instead, for example **System Settings** on KDE
+Plasma or **Settings Manager** on XFCE. The
+[App Launcher](/start/gadgets/app-launcher/) opens it, and you choose the page
+there.
+</Aside>
 
 <Screenshot dark={systemPrefsDark} light={systemPrefsLight} alt="Searching for 'sound' showing the Sound settings pane" />
 
@@ -20,15 +29,18 @@ searching for its name.
 All available settings panes are indexed at startup. You can also search using
 the keywords "settings", "preferences" or "system" to browse the full list.
 
-After a macOS update, open the gadget's page in
+After an update of macOS or GNOME, open the gadget's page in
 [Settings](/start/settings/#gadget-pages) and press **Rescan now** to index
 the panes again without restarting Torchsnap. The page then says how many
 panes it found. If the rescan fails, the page says why, and the list stays
 as it was.
 
-Each result shows the pane name, "System Settings" as the subtitle, and the
-pane's icon. The names are in the first language of your macOS language list.
-A pane that has no name in that language shows its English name.
+Each result shows the pane name, "Settings" as the subtitle, and the pane's
+icon. The names are in your system's language. A pane that has no name in that
+language shows its English name.
+
+On GNOME, you also find a pane by its English name and by the keywords GNOME
+gives it. The Displays pane, for example, can show up when you type `monitor`.
 
 ### Technical details
 
@@ -37,7 +49,7 @@ A pane that has no name in that language shows its English name.
   to use the System Settings gadget as it just works out of the box.
 </Aside>
 
-Torchsnap runs on macOS only, and this section describes macOS.
+#### macOS
 
 Settings panes are discovered dynamically by scanning
 `/System/Library/ExtensionKit/Extensions` for `.appex` bundles. Each
@@ -47,8 +59,8 @@ the `x-apple.systempreferences:` URL scheme are included. A bundle that
 cannot be read is skipped, and the other panes stay listed.
 
 Torchsnap reads the display name from the bundle's `InfoPlist.loctable`,
-by the language part of your first macOS language (`de` for `de-DE`), else
-in English. A pane without such a name shows the
+by the language part of the first language in your macOS language list (`de`
+for `de-DE`), else in English. A pane without such a name shows the
 `CFBundleDisplayName` or `CFBundleName` of its `Info.plist`, or else its
 file name. Icons are extracted from the `.appex` bundle via
 `NSWorkspace.iconForFile()`.
@@ -56,6 +68,26 @@ file name. Icons are extracted from the `.appex` bundle via
 When you select a pane, Torchsnap opens a deep-link URL in the format
 `x-apple.systempreferences:<BundleIdentifier>`, which launches System
 Settings directly at the chosen pane.
+
+#### Linux
+
+GNOME installs a `.desktop` file for each settings pane. Torchsnap reads the
+same folders [as for apps](/start/gadgets/app-launcher/#linux) and takes the
+entries with the category `X-GNOME-Settings-Panel` that belong to your desktop.
+Ubuntu's desktop is a GNOME session too, so it has them as well.
+
+The files do not say whether your computer has the hardware for a pane. The
+list can therefore hold a pane you have no use for, such as Wi-Fi on a computer
+without it.
+
+The name, the keywords and the icon come from the pane's `.desktop` file, in
+the language of your session. Many of these icons have only one colour.
+Torchsnap draws them in its text colour.
+
+When you select a pane, Torchsnap starts its `.desktop` file with `gio launch`.
+The file of the Displays pane, for example, runs `gnome-control-center
+display`. Without the `gio` program on your `PATH`, **Open** fails and the
+launcher's [footer](/start/using-the-launcher/#the-footer) shows an error.
 
 ## Actions
 
