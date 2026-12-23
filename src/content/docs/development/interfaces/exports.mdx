@@ -369,6 +369,34 @@ it is shown and the user has done nothing in it since. A sleep, a timer or a
 setting change breaks that chain: a task after one of them can no longer
 dismiss or show a line.
 
+### Opening and copying from a task
+
+Your gadget can open a link or write to the clipboard only within 30 seconds of
+a user action. This keeps a gadget from opening browser tabs or replacing the
+clipboard while nobody uses it. The rule covers `opener::open_url`,
+`opener::open_path`, `opener::reveal_path` and every clipboard write.
+
+An action on a row, in a view or on the settings page and a shortcut are user
+actions. So are typing and moving the selection in a view of your gadget. A
+plain `query` is none, although the user types there.
+
+An action that opens or copies directly in `update` needs nothing more. In a
+task, three things matter:
+
+- The 30 seconds count from the key press or click, not from the start of the
+  task. A download that takes a minute can no longer copy its result. Show the
+  result in a row or a view instead, with an action that copies it.
+- A sleep, a timer or the panel of `pick_file` ends the user action for what
+  follows it. A gadget that copied a password therefore cannot clear the
+  clipboard after a wait. Mark the password as
+  [`concealed`](/development/interfaces/imports/#marks), so that at least
+  clipboard histories leave it out.
+- A task that the gadget starts for a view's `to_gadget` message has no user
+  action. Run such work in the view's own task.
+
+Without a recent user action the call fails with `Denied` and the text
+`needs a user action`, and the developer console shows a warning.
+
 ### Long work in chunks
 
 Work that takes longer than a call may, such as filling a table from a large

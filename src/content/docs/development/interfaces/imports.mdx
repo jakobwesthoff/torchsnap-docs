@@ -347,8 +347,10 @@ interface clipboard {
 
 `ClipboardError::Other` is a failure of the system clipboard, or content that
 Torchsnap refuses.
-`ClipboardError::Denied` is reserved for a rule that forbids a write
-outside the window after a key press, which Torchsnap does not apply yet.
+`ClipboardError::Denied` means that the write did not follow a user action
+within 30 seconds.
+[Opening and copying from a task](/development/interfaces/exports/#opening-and-copying-from-a-task)
+shows what counts as one.
 
 ### Example
 
@@ -1117,6 +1119,11 @@ scheme or an operation the manifest does not grant fails with
 `OpenerError::Denied`, a URL that does not parse with
 `OpenerError::InvalidUrl`, and a failure of the system's opener with
 `OpenerError::Other`. The text of an opener error never holds the path.
+
+The three calls also need a user action within the last 30 seconds, or they
+fail with `OpenerError::Denied`.
+[Opening and copying from a task](/development/interfaces/exports/#opening-and-copying-from-a-task)
+shows what counts as one.
 
 ### Waiting for the system
 

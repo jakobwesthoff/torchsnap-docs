@@ -222,6 +222,10 @@ item until the action runs again. The page has no place for a success text.
 A settings action may also answer with `rerun_query`, `report_problem` and
 `clear_problem`.
 
+The click counts as a user action, so a button can
+[open a link or copy a text](/development/interfaces/exports/#opening-and-copying-from-a-task),
+such as the page where the user gets an API key.
+
 An action whose work waits returns at once and runs the work in a
 [task](/development/interfaces/exports/#work-that-takes-time). The
 [Bangs](/start/gadgets/bangs/) gadget's "Refresh bang database" does: its task

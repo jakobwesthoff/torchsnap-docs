@@ -448,6 +448,10 @@ not grant is refused, as Torchsnap refuses it. SQL runs on an in-memory SQLite
 database with the migrations of `[storage.sql]` applied. The state of the
 fakes belongs to the test's thread, and `testing::start` begins a fresh one.
 
+The fakes do not check that an open or a copy
+[follows a user action](/development/interfaces/exports/#opening-and-copying-from-a-task),
+so a test passes where Torchsnap refuses the call.
+
 <Aside type="caution" title="The fakes set no time limit">
   Torchsnap cuts a call that runs past its time limit. In a test the call runs
   to its end, so a passing test does not show that a long call stays within the
