@@ -28,7 +28,7 @@ machine.
    build for:
 
    ```sh
-   cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.17.0 torchsnap-gadget-tool
+   cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.18.0-beta.3 torchsnap-gadget-tool
    ```
 
    It adds the `cargo torchsnap` command.
@@ -69,12 +69,12 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0" }
+torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.18.0-beta.3" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [dev-dependencies]
-torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.17.0", features = ["testing"] }
+torchsnap-gadget-sdk = { git = "https://github.com/jakobwesthoff/torchsnap", tag = "v0.18.0-beta.3", features = ["testing"] }
 ```
 
 `crate-type = ["cdylib"]` makes cargo build the WebAssembly component that
