@@ -15,7 +15,7 @@
     "@astrojs/starlight": "^0.43.4",
     "@iconify-json/heroicons": "^1.2.3",
     "@iconify-json/simple-icons": "^1.2.107",
-    "@shikijs/themes": "4.6.1",
+    "@shikijs/themes": "4.8.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "astro-icon": "^1.2.0",
