@@ -426,9 +426,9 @@ Two ways open a private address:
 - An origin that names `localhost` or an IP literal, such as
   `http://localhost:9993`, reaches exactly that address, scheme and port.
   `localhost` means `127.0.0.1` and `::1` without asking DNS, and it does not
-  grant `127.0.0.1`. The install review marks such an origin, "on this Mac" for
-  `localhost` and loopback addresses and "on your local network" for the
-  others. These origins need no `local-network` entry.
+  grant `127.0.0.1`. The install review marks such an origin, "on this Mac" (on
+  Linux "on this computer") for `localhost` and loopback addresses and "on
+  your local network" for the others. These origins need no `local-network` entry.
 - `local-network` lists origins whose names may resolve to private addresses.
   The install review shows each as "on your local network". The name's DNS
   decides where the request goes, so whoever controls that DNS can point it at
