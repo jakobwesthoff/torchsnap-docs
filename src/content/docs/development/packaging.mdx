@@ -72,12 +72,12 @@ the same text for a file over its limit.
 current directory), stamps its manifest and packs it.
 `cargo torchsnap build [<dir>]` does the same without packing: it leaves the
 component and the stamped manifest in the directory. Both are cargo
-subcommands from the `torchsnap-gadget-tool` crate of the
+subcommands from the `cargo-torchsnap` crate of the
 [Torchsnap repository](https://github.com/jakobwesthoff/torchsnap). Install it
 from the tag of the Torchsnap release your gadget's SDK comes from:
 
 ```sh
-cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.18.0-beta.3 torchsnap-gadget-tool
+cargo install --git https://github.com/jakobwesthoff/torchsnap --tag v0.18.0-beta.3 cargo-torchsnap
 ```
 
 `cargo torchsnap bundle` works in this order, and writes nothing before the
