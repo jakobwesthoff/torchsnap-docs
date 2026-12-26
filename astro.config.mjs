@@ -122,7 +122,7 @@ export default defineConfig({
         }),
         starlightLlmsTxt({
           description:
-            "Documentation for Torchsnap, a keyboard-driven launcher for macOS and Linux with sandboxed WebAssembly gadgets.",
+            "Documentation for Torchsnap, a keyboard-driven launcher for macOS and, in beta, Linux with sandboxed WebAssembly gadgets.",
           details: [
             "Torchsnap is a keyboard-driven application launcher for macOS, and in beta for Linux. Everything the launcher can do is provided by gadgets: sandboxed WebAssembly components that plug into the search pipeline. A set of built-in gadgets ships with Torchsnap (app launcher, clipboard manager, calculator, emoji picker, system commands, and others). Users can also install third-party gadgets or build their own.",
             "## Documentation structure",
