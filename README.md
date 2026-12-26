@@ -52,8 +52,7 @@ Every task in this repository runs through
 recipes. Besides `just`, you need these tools:
 
 - [Bun](https://bun.sh) installs the packages and runs the scripts.
-- Node.js 22.23.4 or newer runs the Astro command line tool, which Bun
-  starts.
+- Node.js 26 runs the Astro command line tool, which Bun starts.
 - A checkout of torchsnap in `../torchsnap` provides the gadget SDK for
   the check of the Rust examples. From a worktree of this repository,
   the check still looks next to the main working tree.
