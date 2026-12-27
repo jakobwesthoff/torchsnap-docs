@@ -14,8 +14,9 @@ Torchsnap and how to remove it.
 
 ## What your system needs
 
-Torchsnap runs on Linux on a 64-bit Intel or AMD processor (x86_64). Your
-system needs:
+Torchsnap runs on Linux on two kinds of processors: 64-bit Intel and AMD
+(x86_64) and 64-bit ARM (aarch64), such as a Raspberry Pi 4 or 5. `uname -m`
+shows which one you have. Your system needs:
 
 - glibc 2.35 or newer, as Ubuntu 22.04 and Debian 12 have, for example.
   `ldd --version` shows the version of your system.
@@ -28,24 +29,39 @@ system needs:
 
 When your system has these, pick one of the two downloads.
 
+<Aside type="note" title="Torchsnap on a Raspberry Pi">
+You need a Raspberry Pi 4 or 5 with a 64-bit system. We tested Torchsnap on a
+Raspberry Pi 5 with Debian 13 and GNOME. The desktop that Raspberry Pi OS
+starts with, labwc, we have only tried in an emulator so far.
+</Aside>
+
 ## Choosing a download
 
 Both downloads hold the same Torchsnap, and both work for daily use. They
 differ in how Torchsnap gets onto your system:
 
-- [Torchsnap-x86_64.AppImage](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-x86_64.AppImage)
+- The AppImage, for
+  [x86_64](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-x86_64.AppImage)
+  or
+  [aarch64](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-aarch64.AppImage),
   is one file that you start directly. It needs FUSE. On its own it adds no
   entry to your app menu and no file type for gadget files, but a tool like
   Gear Lever adds both. Each press of your shortcut opens the launcher a little
   later, because the AppImage mounts itself first.
-- [Torchsnap-x86_64.tar.gz](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-x86_64.tar.gz)
+- The tarball, for
+  [x86_64](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-x86_64.tar.gz)
+  or
+  [aarch64](https://github.com/jakobwesthoff/torchsnap/releases/latest/download/Torchsnap-aarch64.tar.gz),
   holds an install script. It installs Torchsnap into `~/.local` without root,
   with an entry in your app menu and the file type of gadget files.
 
-Both files are on the
+All four files are on the
 [latest release](https://github.com/jakobwesthoff/torchsnap/releases/latest)
 on GitHub. To build them yourself instead,
 [Building from source](/start/building-from-source/) shows how.
+
+The commands on this page name the files for x86_64. On aarch64, write
+`aarch64` where they say `x86_64`.
 
 ## Installing the AppImage
 

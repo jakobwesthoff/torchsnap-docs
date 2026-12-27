@@ -121,7 +121,8 @@ download.
     just tarball
     ```
 
-    This puts `Torchsnap-x86_64.tar.gz` into `target/bundle/`. Install it as
+    This puts `Torchsnap-x86_64.tar.gz` into `target/bundle/`, or
+    `Torchsnap-aarch64.tar.gz` on a 64-bit ARM system. Install it as
     [Installing the tarball](/start/installing-on-linux/#installing-the-tarball)
     describes. Then [Linux](/start/linux/) shows how to set up the shortcut.
 
@@ -138,6 +139,16 @@ download.
     This puts `Torchsnap-x86_64.AppImage` and `Torchsnap-x86_64.tar.gz` into
     `target/bundle/`. The first run builds the container image and compiles
     every crate, which can take a quarter of an hour. Later runs reuse both.
+
+    The container builds for x86_64 on every host. On a 64-bit ARM system,
+    such as a Raspberry Pi 4 or 5, add the architecture:
+
+    ```sh
+    just linux-container --arch aarch64 appimage tarball
+    ```
+
+    An x86_64 system can build the tarball for ARM this way, slowly and through
+    qemu, but not the AppImage.
 
     <Aside type="note" title="Why a release builds in a container">
     A Linux program can need the glibc version of the system that built it. On
