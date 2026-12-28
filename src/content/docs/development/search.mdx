@@ -354,7 +354,7 @@ enum Command {
     CopyUrl(String),
 }
 
-impl Gadget for BangsPlugin {
+impl Gadget for BangsGadget {
     type Msg = Command;
 
     // query() builds each row's actions from these messages.

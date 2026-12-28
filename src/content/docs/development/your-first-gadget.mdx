@@ -472,7 +472,7 @@ const NETWORK_URL: &str = "https://duckduckgo.com/bang.js";
 
 #[test]
 fn the_network_answer_replaces_the_bundled_bangs() {
-    let mut gadget = testing::start_with::<BangsPlugin>(|fakes| {
+    let mut gadget = testing::start_with::<BangsGadget>(|fakes| {
         fakes.put_asset(BUNDLED_BANG_PATH, BANGS.as_bytes())
     })
     .expect("bangs starts");

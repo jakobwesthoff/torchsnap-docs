@@ -15,7 +15,7 @@ pub struct Snippet {
     pub text: String,
 }
 
-pub struct BangsPlugin;
+pub struct BangsGadget;
 
 #[derive(Clone)]
 pub enum Command {
