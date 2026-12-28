@@ -122,7 +122,6 @@ Report the current launcher state.
 | `focused` | boolean | Whether the launcher window is visible and the active window. |
 | `ready` | boolean | Whether the launcher window is registered. Until then `show` is queued, and `hide`, `toggle`, `dismiss`, `query` and `snapshot` return error code `-1`. |
 | `shown_count` | number | How often the launcher was shown since Torchsnap started. A script that waits for a show reads it before the command and waits for a higher value. |
-| `target_monitor` | null | Always `null` in this build. |
 
 A script that starts Torchsnap can wait until `ready` is `true` before it
 sends `show` or `query`:
@@ -132,7 +131,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"status"}' | socat - UNIX-CONNECT:"$SOCK"
 ```
 
 ```json title="Response"
-{"jsonrpc": "2.0", "id": 1, "result": {"visible": false, "focused": false, "ready": true, "shown_count": 3, "target_monitor": null}}
+{"jsonrpc": "2.0", "id": 1, "result": {"visible": false, "focused": false, "ready": true, "shown_count": 3}}
 ```
 
 `ready` is `false` from the moment the control socket opens until the launcher

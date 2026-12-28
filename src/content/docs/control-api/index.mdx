@@ -81,7 +81,7 @@ disconnect.
 ```bash
 SOCK="$HOME/Library/Application Support/app.torchsnap/run/control.sock"
 echo '{"jsonrpc":"2.0","id":1,"method":"status"}' | socat - UNIX-CONNECT:"$SOCK"
-# → {"jsonrpc":"2.0","id":1,"result":{"visible":false,"focused":false,"ready":true,"shown_count":3,"target_monitor":null}}
+# → {"jsonrpc":"2.0","id":1,"result":{"visible":false,"focused":false,"ready":true,"shown_count":3}}
 ```
 
 ## Protocol
