@@ -454,6 +454,73 @@ if let Err(error) = app_commands::open_settings() {
 }
 ```
 
+## System actions
+
+Ask the computer to do something, such as going to sleep or emptying the trash.
+The [System Commands](/start/gadgets/system-commands/) gadget builds its entries
+from this interface.
+
+Your manifest names each action the gadget may start, under
+[`[permissions] system-actions`](/development/manifest/#system-actions). A start
+also needs a user action within the last 30 seconds.
+[Opening and copying from a task](/development/interfaces/exports/#opening-and-copying-from-a-task)
+shows what counts as one.
+
+### WIT contract
+
+```wit
+interface system-actions {
+  enum system-action {
+    lock-screen,
+    sleep,
+    restart,
+    shut-down,
+    log-out,
+    toggle-dark-mode,
+    empty-trash,
+    start-screen-saver,
+    eject-disc,
+  }
+
+  variant system-action-error {
+    failed(string),
+    other(string),
+  }
+
+  available: func() -> list<system-action>;
+  start: func(action: system-action) -> result<request-id, start-error>;
+  take: func(request: request-id) -> option<result<_, system-action-error>>;
+}
+```
+
+The SDK wraps `start` and `take` into one async function, so your gadget uses
+these two:
+
+| Function | Description |
+|---|---|
+| `system_actions::available()` | The actions this computer offers, whether your manifest names them or not. The list is empty where the system offers none. |
+| `system_actions::run(action).await` | Start the action and wait until the system has accepted it. |
+
+Call `run` in a [task](/development/interfaces/exports/#work-that-takes-time), as
+it can take a while. The system may ask the user for consent first, and `run`
+waits for the answer.
+
+Turning your gadget off ends the wait, but not the action. The system may still
+carry it out.
+
+### Example
+
+This locks the screen inside a task and keeps the reason when that fails:
+
+```rust check=stmts
+let lock = async {
+    match system_actions::run(SystemAction::LockScreen).await {
+        Ok(()) => None,
+        Err(error) => Some(error.to_string()),
+    }
+};
+```
+
 ## Frecency
 
 Read-only access to the gadget's own frecency ranking. Torchsnap records which

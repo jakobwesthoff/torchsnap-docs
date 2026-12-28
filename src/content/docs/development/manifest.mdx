@@ -341,6 +341,32 @@ window declares:
 app-commands = ["open-settings"]
 ```
 
+### System actions
+
+A gadget can ask the computer to do something, for example to lock the screen,
+through [`system-actions`](/development/interfaces/imports/#system-actions). The
+`system-actions` key lists the actions it may start:
+
+| Value | What the gadget may do |
+|---|---|
+| `lock-screen` | Lock the screen. |
+| `sleep` | Put the computer to sleep. |
+| `restart` | Restart the computer. |
+| `shut-down` | Shut the computer down. |
+| `log-out` | Log the user out. |
+| `toggle-dark-mode` | Switch between dark and light mode. |
+| `empty-trash` | Empty the trash. |
+| `start-screen-saver` | Start the screen saver. |
+| `eject-disc` | Eject a disc. |
+
+The install review shows a line for each action. Torchsnap refuses a manifest
+with a name it does not know. A gadget that locks the screen declares:
+
+```toml title="manifest.toml"
+[permissions]
+system-actions = ["lock-screen"]
+```
+
 ### Opener
 
 The `[permissions.opener]` section controls the

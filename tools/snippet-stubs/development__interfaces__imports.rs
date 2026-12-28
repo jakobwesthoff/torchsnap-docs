@@ -3,6 +3,7 @@
 
 pub use std::time::Duration;
 pub use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlError, SqlHandle, SqlValue};
+pub use torchsnap_gadget_sdk::system_actions::SystemAction;
 
 pub struct ThisGadget;
 
