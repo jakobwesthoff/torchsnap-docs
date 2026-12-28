@@ -6,7 +6,6 @@ pub use serde::{Deserialize, Serialize};
 
 pub struct ThisGadget {
     pub polling: bool,
-    pub history_enabled: bool,
 }
 
 #[derive(Clone)]

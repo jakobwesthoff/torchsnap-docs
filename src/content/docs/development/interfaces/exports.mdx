@@ -60,7 +60,6 @@ needed.
 | `query` | no | Answers a keystroke. |
 | `stats` | no | Answers a `stats` item of the settings page. |
 | `catalog` | no | Lists the gadget's always-on entries. |
-| `catalog_published` | no | Reports what Torchsnap did with the published catalog. |
 
 The signatures are:
 
@@ -72,10 +71,9 @@ fn start(ctx: StartContext) -> Result<(Self, Cmd<Self::Msg>), String>;
 fn stop(self);
 fn update(&mut self, event: GadgetEvent<Self::Msg>) -> Cmd<Self::Msg>;
 fn subscriptions(&self) -> Vec<Sub<Self::Msg>>;
-fn query(&self, request: &QueryRequest) -> (QueryResponse<Self::Msg>, Cmd<Self::Msg>);
+fn query(&mut self, request: &QueryRequest) -> (QueryResponse<Self::Msg>, Cmd<Self::Msg>);
 fn stats(&self, request: &StatsRequest) -> Result<StatsReply, String>;
 fn catalog(&self) -> Vec<ui::Item<Self::Msg>>;
-fn catalog_published(&mut self, outcome: &CatalogOutcome);
 ```
 
 Four of the items have their own sections:
@@ -85,9 +83,8 @@ Four of the items have their own sections:
 - `stats` is in the [settings page](/development/gadget-ui/settings-panels/#statistics).
 - `catalog` is in [Catalog mode](/development/search/#catalog-mode).
 
-`QueryRequest` holds `query` and `matched_prefix`, `StatsRequest` holds
-`item`, and `CatalogOutcome` holds `accepted` and `reason`. All three
-are `#[non_exhaustive]`. `StartContext` has no fields.
+`QueryRequest` holds `query` and `matched_prefix`, and `StatsRequest` holds
+`item`. Both are `#[non_exhaustive]`. `StartContext` has no fields.
 
 `GadgetEvent<Msg>` is what reaches `update`:
 
@@ -103,9 +100,6 @@ are `#[non_exhaustive]`. `StartContext` has no fields.
 `start`, `update` and `query` return a `Cmd`. It holds the [effects](#effects)
 the gadget asks Torchsnap for and the [tasks](#work-that-takes-time) it starts.
 A `Cmd` is a value, so a test asserts on it.
-
-`query` takes `&self`. A gadget that changes state while it answers keeps that
-state behind a `RefCell`.
 
 ## Lifecycle
 
@@ -130,8 +124,6 @@ overlap.
 created the gadget's SQLite database and applied its migrations, so
 `sql_storage::connection()` is usable at once. Typical work:
 
-- Read settings with `settings::get_or` or `get_or_else` into fields of the
-  value.
 - Seed in-memory caches from SQL or bundled assets.
 - Start a task for work that waits, such as a download.
 
@@ -180,14 +172,14 @@ so such a quit can take longer than 10 seconds.
 When one of the gadget's settings changes, `update` gets
 `GadgetEvent::SettingChanged { key, value }`. Changes of one key that come
 faster than the gadget handles them arrive as one event with the newest value.
-Changes of different keys arrive in the order they happened. A gadget keeps
-the value in a field of its state:
+Changes of different keys arrive in the order they happened. A gadget
+reads a setting with `settings::get_or` where it uses it, so it needs nothing
+here for that. A gadget that has to act on a change does it in this arm, as
+the [ZeroTier](/start/gadgets/zerotier/) gadget does when its token changes:
 
 ```rust check=arm
-GadgetEvent::SettingChanged { key, value } => {
-    if key == "history_enabled" && let Ok(enabled) = serde_json::from_value(value) {
-        self.history_enabled = enabled;
-    }
+GadgetEvent::SettingChanged { key, .. } if key == "token" => {
+    self.polling = false;
     Cmd::none()
 }
 ```
@@ -408,7 +400,8 @@ A job is a type with two plain functions. They are not `async`, so a chunk
 cannot hold a transaction while it waits:
 
 ```rust check=items
-use torchsnap_gadget_sdk::jobs::{self, Budget, Job, JobError, JobOptions, Progress, Step, Tx};
+use torchsnap_gadget_sdk::jobs::{self, Budget, Job, JobError, JobOptions, Progress, Step};
+use torchsnap_gadget_sdk::sql_storage::Transaction;
 
 #[derive(Serialize, Deserialize)]
 struct Cursor {
@@ -422,7 +415,7 @@ impl Job for Numbering {
     const KEY: &'static str = "numbering";
     type Checkpoint = Cursor;
 
-    fn step(cursor: &mut Cursor, tx: &Tx<'_>, budget: &Budget) -> Result<Step, JobError> {
+    fn step(cursor: &mut Cursor, tx: &Transaction<'_>, budget: &Budget) -> Result<Step, JobError> {
         while !budget.spent() && cursor.next <= cursor.last {
             tx.execute("INSERT INTO numbers (n) VALUES (?1)", &[cursor.next.into()])?;
             cursor.next += 1;
@@ -437,7 +430,7 @@ impl Job for Numbering {
         }))
     }
 
-    fn clean_up(cursor: &mut Cursor, tx: &Tx<'_>, _: &Budget, _why: &jobs::EndReason)
+    fn clean_up(cursor: &mut Cursor, tx: &Transaction<'_>, _: &Budget, _why: &jobs::EndReason)
         -> Result<Step, JobError>
     {
         tx.execute("DELETE FROM numbers WHERE n < ?1", &[cursor.next.into()])?;

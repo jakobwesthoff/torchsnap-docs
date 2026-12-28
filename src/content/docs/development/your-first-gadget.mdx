@@ -501,7 +501,7 @@ error when the write fails:
 ```rust check=skip
 #[test]
 fn a_heartbeat_that_cannot_write_logs_an_error() {
-    let mut gadget = testing::start::<TemplatePlugin>().expect("the template starts");
+    let mut gadget = testing::start::<TemplateGadget>().expect("the template starts");
     Fakes::current().fail_next_sql(sql_storage::SqlError::Full("database or disk is full".to_owned()));
 
     let _ = testing::tick(&mut gadget, "heartbeat");

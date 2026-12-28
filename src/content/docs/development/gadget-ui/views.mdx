@@ -69,17 +69,17 @@ impl View for ToolsView {
     const NAME: &'static str = "tools";
     const TITLE: Option<&'static str> = Some("Tools");
 
-    type Context = TemplatePlugin;
+    type Context = TemplateGadget;
     type Msg = ToolsMsg;
 
     fn open(
-        _plugin: &TemplatePlugin,
+        _gadget: &TemplateGadget,
         _request: OpenRequest,
     ) -> Result<(Self, Cmd<ToolsMsg>), String> {
         Ok((ToolsView { greeted: false }, Cmd::none()))
     }
 
-    fn update(&mut self, _plugin: &TemplatePlugin, event: Event<ToolsMsg>) -> Cmd<ToolsMsg> {
+    fn update(&mut self, _gadget: &TemplateGadget, event: Event<ToolsMsg>) -> Cmd<ToolsMsg> {
         // ...
     }
 

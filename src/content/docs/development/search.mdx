@@ -27,7 +27,7 @@ place of the result list.
 
 ## Query mode
 
-`query(&self, request)` runs on every keystroke without a matching prefix, and
+`query(&mut self, request)` runs on every keystroke without a matching prefix, and
 behind one of the gadget's `PREFIXES`. `request.query` is the text, without
 the prefix, and `request.matched_prefix` is the prefix or `None`. `query`
 answers from the gadget's state at once. Work that waits, such as a
@@ -53,7 +53,7 @@ Use `nothing()` when the query does not concern your gadget, and an empty
 A row is built with `ui::item(key, title)` and ranked with `.scored(score)`:
 
 ```rust check=impl
-fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
+fn query(&mut self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
     let query = request.query.as_str();
     if request.matched_prefix.is_none() || query.is_empty() {
         return (QueryResponse::nothing(), Cmd::none());
@@ -83,9 +83,9 @@ graphemes without control characters. A `&str` or a `String` is cleaned and cut
 on its way in. A row's fields are private, so a row can grow without a change to
 gadget code.
 
-`query` takes `&self`. A gadget that changes state while it answers keeps that
-state behind a `RefCell`, as the [ZeroTier](/start/gadgets/zerotier/) gadget
-does for its network list.
+`query` takes `&mut self`, so a gadget can change its state while it answers,
+as the [ZeroTier](/start/gadgets/zerotier/) gadget does when it starts a poll
+of its networks.
 
 ### Scores
 
@@ -107,7 +107,7 @@ catalog's results as the catalog's own do. A snippets gadget that answers with
 its best 20 snippets:
 
 ```rust check=impl on=SnippetsGadget
-fn query(&self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
+fn query(&mut self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Command>) {
     let matcher = ui::Matcher::new(&request.query);
     if matcher.is_blank() {
         return (QueryResponse::nothing(), Cmd::none());
@@ -245,7 +245,7 @@ sent last, the SDK sends the new one. A call of `query` does not do this.
 
 So build the list from the fields of your gadget, and change those fields in
 `update`. Every change then reaches Torchsnap at the end of the call that made
-it. A list that reads anything else, such as the clock or a `RefCell` that
+it. A list that reads anything else, such as the clock or a field that
 `query` changes, stays as Torchsnap last got it until the next `update` runs.
 
 A new list counts from the next keystroke.
@@ -257,9 +257,7 @@ ignored. The SDK sends the first 512 entries and writes a warning for the rest.
 A list over 2 000 nodes or 512 KiB of text, or with an entry that breaks a rule
 of a row, is refused, and the entries Torchsnap had stay.
 
-When Torchsnap refused the list, the SDK passes the outcome to
-`catalog_published(&mut self, outcome)`, which writes a warning by default.
-`outcome` holds `accepted` and `reason`.
+When Torchsnap refuses the list, the SDK writes a warning with the reason.
 
 ## Prefix routing
 
@@ -268,7 +266,7 @@ gadget. The template gadget, for example, answers behind `tpl:`. A gadget lists
 its prefixes in `const PREFIXES`:
 
 ```rust check=skip
-impl Gadget for TemplatePlugin {
+impl Gadget for TemplateGadget {
     type Msg = Command;
     const PREFIXES: &'static [&'static str] = &["tpl:"];
     // ...
