@@ -319,6 +319,28 @@ inline-view = true
 website-metadata = true
 ```
 
+### App commands
+
+A gadget can run commands of Torchsnap itself, such as opening the settings
+window, through [`app-commands`](/development/interfaces/imports/#app-commands).
+The `app-commands` key lists the ones it may run:
+
+| Value | What the gadget may do |
+|---|---|
+| `quit` | Quit Torchsnap. |
+| `open-settings` | Open Torchsnap's settings window. |
+| `check-for-updates` | Look for a new version and show the result. |
+| `open-developer-tools` | Open the [developer console](/development/devtools/) while it is turned on in Settings. |
+
+The install review shows a line for each command. Torchsnap refuses a manifest
+with a name it does not know. A gadget with an entry that opens the settings
+window declares:
+
+```toml title="manifest.toml"
+[permissions]
+app-commands = ["open-settings"]
+```
+
 ### Opener
 
 The `[permissions.opener]` section controls the

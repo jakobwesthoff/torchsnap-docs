@@ -370,7 +370,8 @@ A task can finish what the user started: look up a page and open it, or fetch a
 text and copy it. Torchsnap allows this within 30 seconds of a user action, so
 that no gadget opens browser tabs or replaces the clipboard while nobody uses
 it. The rule covers `opener::open_url`, `opener::open_path`,
-`opener::reveal_path` and every clipboard write.
+`opener::reveal_path`, every clipboard write and every
+[app command](/development/interfaces/imports/#app-commands).
 
 These count as user actions:
 

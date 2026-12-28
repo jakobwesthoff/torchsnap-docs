@@ -412,6 +412,48 @@ clipboard::write(
 
 `WriteMarks::default()` sets no mark.
 
+## App commands
+
+Ask Torchsnap to do something of its own, such as opening its settings window
+or quitting. The [Commands](/start/gadgets/builtin-commands/) gadget builds its
+entries from this interface.
+
+Requires each command by name under
+[`[permissions] app-commands`](/development/manifest/#app-commands) in the
+manifest. A call also needs a user action within the last 30 seconds.
+[Opening and copying from a task](/development/interfaces/exports/#opening-and-copying-from-a-task)
+shows what counts as one.
+
+### WIT contract
+
+```wit
+interface app-commands {
+  variant app-command-error {
+    denied(string),
+    other(string),
+  }
+
+  quit: func() -> result<_, app-command-error>;
+  open-settings: func() -> result<_, app-command-error>;
+  check-for-updates: func() -> result<_, app-command-error>;
+  open-developer-tools: func() -> result<_, app-command-error>;
+}
+```
+
+`denied` means that the manifest does not name the command or that the call did
+not follow a user action. The text says which.
+
+### Example
+
+This opens the settings window and writes the reason to the console when
+Torchsnap refuses:
+
+```rust check=stmts
+if let Err(error) = app_commands::open_settings() {
+    warn!("open the settings: {error}");
+}
+```
+
 ## Frecency
 
 Read-only access to the gadget's own frecency ranking. Torchsnap records which

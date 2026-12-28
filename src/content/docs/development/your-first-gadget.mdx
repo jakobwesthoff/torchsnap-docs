@@ -438,7 +438,7 @@ These methods set what Torchsnap answers:
 
 These read what the gadget did: `clipboard_text()`, `clipboard_writes()`,
 `opened()`, `http_requests()`, `http_urls()`, `take_logs()`,
-`published_catalogs()` and `notified()`. `clipboard_writes()` lists every write
+`published_catalogs()`, `app_commands()` and `notified()`. `clipboard_writes()` lists every write
 with its formats and marks. What the gadget reads in `start`, such as a setting or a file,
 goes into the fakes before the start: `testing::start_with` hands its closure
 the fakes.
@@ -448,7 +448,7 @@ not grant is refused, as Torchsnap refuses it. SQL runs on an in-memory SQLite
 database with the migrations of `[storage.sql]` applied. The state of the
 fakes belongs to the test's thread, and `testing::start` begins a fresh one.
 
-The fakes do not check that an open or a copy
+The fakes do not check that an open, a copy or an app command
 [follows a user action](/development/interfaces/exports/#opening-and-copying-from-a-task),
 so a test passes where Torchsnap refuses the call.
 
