@@ -41,7 +41,7 @@ fn file_search(files: &[File]) -> ui::Primitive<Msg> {
         .iter()
         .map(|file| {
             ui::list_entry(ui::ListEntry {
-                icon: Some(Icon::HeroIcon("document-text".into())),
+                icon: Some(Icon::Hero("document-text".into())),
                 subtitle: Some(ui::Subtitle::Text(file.folder.as_str().into())),
                 accessories: vec![
                     ui::Accessory::Text(file.size.as_str().into()),
@@ -244,7 +244,7 @@ fn tasks(tasks: &[Task]) -> ui::Primitive<Msg> {
         .iter()
         .map(|task| {
             ui::list_entry(ui::ListEntry {
-                icon: Some(Icon::HeroIcon("check-circle".into())),
+                icon: Some(Icon::Hero("check-circle".into())),
                 subtitle: Some(ui::Subtitle::Text(task.due.as_str().into())),
                 accessories: vec![ui::Accessory::Badge {
                     label: task.priority.as_str().into(),

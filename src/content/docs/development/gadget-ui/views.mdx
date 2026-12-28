@@ -258,7 +258,7 @@ no notes:
 fn view(&self) -> ui::Primitive<Msg> {
     if self.notes.is_empty() {
         return ui::empty_state(ui::EmptyState {
-            icon: Some(Icon::HeroIcon("document-text".into())),
+            icon: Some(Icon::Hero("document-text".into())),
             description: Some("Notes you write show up here".into()),
             actions: Some(("empty".into(), Actions::new().primary("New Note", Msg::New))),
             ..ui::EmptyState::new("No notes")
@@ -288,7 +288,7 @@ fn view(&self) -> ui::Primitive<Msg> {
 
 fn row(note: &Note) -> ui::Primitive<Msg> {
     ui::list_entry(ui::ListEntry {
-        icon: Some(Icon::HeroIcon("document-text".into())),
+        icon: Some(Icon::Hero("document-text".into())),
         subtitle: Some(ui::Subtitle::Text(note.excerpt.as_str().into())),
         size: ui::EntrySize::Double,
         accessories: vec![ui::Accessory::Time {
@@ -619,7 +619,7 @@ fn ask(view: &NotesView, list: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
         message: Msg::Keep,
     };
     let dialog = ui::dialog(ui::Dialog {
-        icon: Some(Icon::HeroIcon("exclamation-triangle".into())),
+        icon: Some(Icon::Hero("exclamation-triangle".into())),
         message: Some(ui::Block::sanitized("The note has changes that are not saved.")),
         cancel: Some(ui::DialogAction {
             label: "Discard".into(),

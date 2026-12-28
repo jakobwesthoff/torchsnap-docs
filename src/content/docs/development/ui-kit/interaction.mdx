@@ -76,7 +76,7 @@ fn output_row(key: &str, icon_name: &str, name: &str) -> ui::Primitive<Msg> {
         ..States::default()
     };
     let icon = ui::Primitive::from(IconProps {
-        icon: Icon::HeroIcon(icon_name.into()),
+        icon: Icon::Hero(icon_name.into()),
         size: IconSize::Lg,
         color: Color::TextSecondary,
         color_in: accent_when_selected,
@@ -376,7 +376,7 @@ fn syncing_icon() -> ui::Primitive<Msg> {
     ui::Primitive::from(AnimateProps {
         animation: Animation::Spin,
         child: ui::Primitive::from(IconProps {
-            icon: Icon::HeroIcon("arrow-path".into()),
+            icon: Icon::Hero("arrow-path".into()),
             size: IconSize::Lg,
             color: Color::Accent(Step::of(9)),
             color_in: Default::default(),

@@ -60,7 +60,7 @@ fn query(&mut self, request: &QueryRequest) -> (QueryResponse<Command>, Cmd<Comm
     }
     let row = ui::item("template-echo", query)
         .subtitle("Typed after the tpl: prefix")
-        .icon(Icon::HeroIcon("puzzle-piece".into()))
+        .icon(Icon::Hero("puzzle-piece".into()))
         .primary("Run demo", Command::Demo)
         .scored(1000);
     (QueryResponse::results(vec![row]), Cmd::none())
@@ -229,7 +229,7 @@ fn catalog(&self) -> Vec<ui::Item<Command>> {
     vec![
         ui::item("template-demo", "Template Demo")
             .subtitle("Template WASM gadget demo")
-            .icon(Icon::HeroIcon("puzzle-piece".into()))
+            .icon(Icon::Hero("puzzle-piece".into()))
             .keywords(["template", "demo"])
             .primary("Open", Command::Demo),
     ]
@@ -508,17 +508,18 @@ Rows, catalog entries and the `icon` primitive take an `Icon`:
 
 | Case | Value | Example |
 |---|---|---|
-| `HeroIcon(name)` | An icon of the [Heroicons](https://heroicons.com/) v2.2.0 outline set, by name. | `"calculator"`, `"globe-alt"` |
+| `Hero(name)` | An icon of the [Heroicons](https://heroicons.com/) v2.2.0 outline set, by name. | `"calculator"`, `"globe-alt"` |
 | `Emoji(text)` | A single emoji. | `"👋"` |
-| `DataUrl(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
-| `AssetIcon(path)` | A file bundled in the gadget archive, relative to the gadget root. | `"assets/icon.svg"` |
-| `AppIcon(id)` | An installed application's own icon, by its platform identifier, such as a bundle identifier on macOS. | `"com.if.Amphetamine"` |
+| `Asset(path)` | A file bundled in the gadget archive, relative to the gadget root. | `"assets/icon.svg"` |
+| `Favicon(favicon)` | A website's favicon, as [`website-metadata`](/development/interfaces/imports/#website-metadata) hands it out. | the `favicon` of a cache entry |
+| `App(id)` | An installed application's own icon, by its platform identifier, such as a bundle identifier on macOS. | `"com.if.Amphetamine"` |
+| `Data(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
 
-`DataUrl` and `AssetIcon` take a PNG, WebP, ICO, JPEG, GIF or SVG image of at
-most 1 MiB, and at most 1024 pixels a side for the pixel formats. Anything
-else, a missing file, and an `AssetIcon` path that is absolute or leaves the
-gadget archive show the default icon, and the app logs why. A `HeroIcon` name
-that is not in the set shows the `command-line` icon.
+`Data` and `Asset` take a PNG, WebP, ICO, JPEG, GIF or SVG image of at most
+1 MiB, and at most 1024 pixels a side for the pixel formats. With anything
+else, a missing file, or an `Asset` path that is absolute or leaves the gadget
+archive, a row shows the default icon, and the app logs why. A `Hero` name that
+is not in the set shows the `command-line` icon.
 
 An SVG icon may use these elements:
 
@@ -545,7 +546,8 @@ as well.
   them costs.
 </Aside>
 
-`AppIcon` needs `app-icons = true` under
-[`[permissions]`](/development/manifest/#boolean-flags). If the application
-cannot be found, the entry is shown without an icon.
-[Awake](/start/gadgets/awake/) uses it to show Amphetamine's own icon.
+`Favicon` needs `website-metadata = true` under
+[`[permissions]`](/development/manifest/#boolean-flags), and `App` needs
+`app-icons = true`. Without the permission, or when the application cannot be
+found, a row shows the default icon.
+[Awake](/start/gadgets/awake/) uses `App` to show Amphetamine's own icon.

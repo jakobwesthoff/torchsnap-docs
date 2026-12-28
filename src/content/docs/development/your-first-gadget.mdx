@@ -115,7 +115,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.17"
+api = "0.18"
 
 [permissions]
 clipboard = true
@@ -215,7 +215,7 @@ fn catalog(&self) -> Vec<ui::Item<Command>> {
         .map(|(index, (author, text))| {
             ui::item(format!("quote-{index}"), *text)
                 .subtitle(*author)
-                .icon(Icon::HeroIcon("chat-bubble-left-right".into()))
+                .icon(Icon::Hero("chat-bubble-left-right".into()))
                 .keywords([*author])
                 .primary("Copy Quote", Command::Copy((*text).to_owned()))
                 .copy(Action::new(Command::Copy((*text).to_owned())))

@@ -1279,10 +1279,14 @@ Requires permission [`website-metadata = true`](/development/manifest/#boolean-f
 
 ```wit
 interface website-metadata {
+  record favicon {
+    reference: string,
+  }
+
   record cache-entry {
     title: option<string>,
     description: option<string>,
-    favicon: option<string>,
+    favicon: option<favicon>,
   }
 
   variant lookup-result {
@@ -1304,7 +1308,7 @@ interface website-metadata {
 ```
 
 A domain is a bare host name, without scheme, port, path or query. `favicon` is
-a reference to use as an `Icon::AssetIcon`, or `None` for a site without one.
+a `Favicon` to use as an `Icon::Favicon`, or `None` for a site without one.
 
 ### SDK helpers
 
@@ -1325,7 +1329,7 @@ again, a minute later at the earliest.
 
 ```rust check=stmts
 // In `query`, which runs on every keystroke:
-let icon = website_metadata::favicon_or(&domain, Icon::HeroIcon("globe-alt".into()));
+let icon = website_metadata::favicon_or(&domain, Icon::Hero("globe-alt".into()));
 
 // In a task, when the row should wait for the site's title:
 let title = match website_metadata::lookup(&domain).await {

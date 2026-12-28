@@ -33,7 +33,7 @@ use ui::tokens::{Color, IconSize, Step};
 
 fn icons() -> Vec<ui::Primitive<Msg>> {
     let bolt = ui::Primitive::from(IconProps {
-        icon: Icon::HeroIcon("bolt".into()),
+        icon: Icon::Hero("bolt".into()),
         size: IconSize::Lg,
         color: Color::Warning(Step::of(9)),
         color_in: Default::default(),
@@ -58,15 +58,16 @@ fn icons() -> Vec<ui::Primitive<Msg>> {
 - `color_in`: a colour for each state of the nearest [actionable](/development/ui-kit/interaction/#actionable) above, as a `ui::tokens::States<Color>`.
 - `label`: what a screen reader says for the icon. Without one the icon is decorative and a screen reader skips it.
 
-An `Icon` is one of five cases:
+An `Icon` is one of six cases:
 
-- `HeroIcon(name)`: an icon of the Heroicons set, by name.
+- `Hero(name)`: an icon of the Heroicons set, by name.
 - `Emoji(text)`: one emoji.
-- `DataUrl(url)`: an image inline in a data URL.
-- `AssetIcon(path)`: an image file in the gadget.
-- `AppIcon(id)`: the icon of an installed application.
+- `Asset(path)`: an image file in the gadget.
+- `Favicon(favicon)`: a website's favicon from `website-metadata`.
+- `App(id)`: the icon of an installed application.
+- `Data(url)`: an image inline in a data URL.
 
-[Icons](/development/search/#icons) in Search describes the cases, the image formats and the permission `AppIcon` needs.
+[Icons](/development/search/#icons) in Search describes the cases, the image formats and the permissions `App` and `Favicon` need.
 
 An emoji takes 80 % of the box at `Sm` and `Md`, 24 px at `Lg` and the whole box at `Xl`. The box clips it.
 

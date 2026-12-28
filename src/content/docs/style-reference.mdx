@@ -186,13 +186,14 @@ In the developer console, press <kbd>Cmd</kbd>+<kbd>F</kbd> to focus the filter,
 <details>
 <summary>Advanced: Icon kinds</summary>
 
-A row's icon is one of five kinds:
+A row's icon is one of six kinds:
 
-1. `HeroIcon`, a Heroicons outline icon by name
+1. `Hero`, a Heroicons outline icon by name
 2. `Emoji`, a single emoji
-3. `DataUrl`, an inline base64 data URL of an image
-4. `AssetIcon`, a file bundled in the gadget archive
-5. `AppIcon`, an installed application's own icon, with `app-icons = true`
+3. `Asset`, a file bundled in the gadget archive
+4. `Favicon`, a website's favicon, with `website-metadata = true`
+5. `App`, an installed application's own icon, with `app-icons = true`
+6. `Data`, an inline base64 data URL of an image
 
 </details>
 
@@ -235,7 +236,7 @@ impl Gadget for QuotesGadget {
             .map(|(index, (author, text))| {
                 ui::item(format!("quote-{index}"), *text)
                     .subtitle(*author)
-                    .icon(Icon::HeroIcon("chat-bubble-left-right".into()))
+                    .icon(Icon::Hero("chat-bubble-left-right".into()))
                     .primary("Copy Quote", Command::Copy((*text).to_owned()))
             })
             .collect()
@@ -287,7 +288,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.17"
+api = "0.18"
 
 [permissions]
 clipboard = true

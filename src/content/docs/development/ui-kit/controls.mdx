@@ -44,7 +44,7 @@ use ui::tokens::{Align, Scale};
 fn export_buttons() -> ui::Primitive<Msg> {
     let export = ui::button(ui::Button {
         kind: ui::ButtonKind::Filled(Scale::Accent),
-        icon: Some(Icon::HeroIcon("arrow-down-tray".into())),
+        icon: Some(Icon::Hero("arrow-down-tray".into())),
         ..ui::Button::new(
             "export",
             "Export as PDF",
@@ -103,7 +103,7 @@ use ui::tokens::Scale;
 
 fn service(name: &str, state: &str, scale: Scale) -> ui::Primitive<Msg> {
     ui::list_entry(ui::ListEntry {
-        icon: Some(Icon::HeroIcon("server".into())),
+        icon: Some(Icon::Hero("server".into())),
         accessories: vec![ui::Accessory::Badge {
             label: state.into(),
             scale,
@@ -213,7 +213,7 @@ A search that matches nothing says so and tells the user what to try:
 ```rust
 fn no_results(query: &str) -> ui::Primitive<Msg> {
     ui::empty_state(ui::EmptyState {
-        icon: Some(Icon::HeroIcon("magnifying-glass".into())),
+        icon: Some(Icon::Hero("magnifying-glass".into())),
         description: Some("Check the spelling or search for a shorter word.".into()),
         ..ui::EmptyState::new(format!("No emoji match \"{query}\""))
     })
@@ -248,7 +248,7 @@ use ui::tokens::Scale;
 
 fn ask_to_delete(notes: ui::Primitive<Msg>) -> ui::Primitive<Msg> {
     let dialog = ui::dialog(ui::Dialog {
-        icon: Some(Icon::HeroIcon("exclamation-triangle".into())),
+        icon: Some(Icon::Hero("exclamation-triangle".into())),
         message: Some(ui::Block::sanitized(
             "The note and its history are removed. This cannot be undone.",
         )),

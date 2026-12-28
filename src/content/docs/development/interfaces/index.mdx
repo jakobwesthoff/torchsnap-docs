@@ -46,9 +46,9 @@ contract defines a single world called `gadget`:
 ```wit
 world gadget {
   // Services of the host the gadget can call
-  import torchsnap:host/logging@0.17.0;
-  import torchsnap:host/clipboard@0.17.0;
-  import torchsnap:host/sql-storage@0.17.0;
+  import torchsnap:host/logging@0.18.0;
+  import torchsnap:host/clipboard@0.18.0;
+  import torchsnap:host/sql-storage@0.18.0;
   // ... (14 interfaces of torchsnap:host in all)
 
   // Interfaces of the gadget's own package it uses
@@ -180,7 +180,7 @@ type tree = string;
 The SDK writes the JSON with the types of the UI kit, and the host reads it
 with the same types. A tree the host cannot read is refused, with the path and
 the reason in the gadget's console. Every name in the JSON is snake_case, such
-as `open_settings` or `hero_icon`, while the WIT keeps its kebab-case names.
+as `open_settings` or `max_lines`, while the WIT keeps its kebab-case names.
 
 ## Generating bindings
 
@@ -228,9 +228,9 @@ The two packages live in the
 `gadgets/gadget-sdk/wit/deps/host/host.wit` holds `torchsnap:host`. They are
 the source of truth for what gadgets implement and what the host provides.
 
-<Aside type="note" title="Documentation version: gadget API 0.17">
-  This documentation reflects gadget API 0.17: the WIT packages
-  `torchsnap:gadget@0.17.0` and `torchsnap:host@0.17.0`, and the Rust SDK
-  `torchsnap-gadget-sdk` 0.17.0. A manifest declares `api = "0.17"`. When
+<Aside type="note" title="Documentation version: gadget API 0.18">
+  This documentation reflects gadget API 0.18: the WIT packages
+  `torchsnap:gadget@0.18.0` and `torchsnap:host@0.18.0`, and the Rust SDK
+  `torchsnap-gadget-sdk` 0.18.0. A manifest declares `api = "0.18"`. When
   these pages and the WIT files disagree, the WIT files win.
 </Aside>
