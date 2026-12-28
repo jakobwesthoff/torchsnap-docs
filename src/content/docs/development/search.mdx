@@ -515,11 +515,15 @@ Rows, catalog entries and the `icon` primitive take an `Icon`:
 | `App(id)` | An installed application's own icon, by its platform identifier, such as a bundle identifier on macOS. | `"com.if.Amphetamine"` |
 | `Data(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
 
-`Data` and `Asset` take a PNG, WebP, ICO, JPEG, GIF or SVG image of at most
-1 MiB, and at most 1024 pixels a side for the pixel formats. With anything
-else, a missing file, or an `Asset` path that is absolute or leaves the gadget
-archive, a row shows the default icon, and the app logs why. A `Hero` name that
-is not in the set shows the `command-line` icon.
+An image for `Data` or `Asset` follows these rules:
+
+- It is a PNG, WebP, ICO, JPEG, GIF or SVG image of at most 1 MiB.
+- A pixel image is at most 1024 pixels wide and high.
+- The path of an `Asset` is relative and stays inside the gadget archive.
+
+When an image breaks a rule or the file is missing, the row shows the default
+icon and the log says why. A `Hero` name that is not in the set shows the
+`command-line` icon.
 
 An SVG icon may use these elements:
 
@@ -546,8 +550,8 @@ as well.
   them costs.
 </Aside>
 
-`Favicon` needs `website-metadata = true` under
-[`[permissions]`](/development/manifest/#boolean-flags), and `App` needs
-`app-icons = true`. Without the permission, or when the application cannot be
-found, a row shows the default icon.
+Two cases need a permission under
+[`[permissions]`](/development/manifest/#boolean-flags): `Favicon` needs
+`website-metadata = true`, and `App` needs `app-icons = true`. Without it, or
+when the application is not installed, the row shows the default icon.
 [Awake](/start/gadgets/awake/) uses `App` to show Amphetamine's own icon.

@@ -7,10 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Torchsnap for Linux is in beta. It comes as two downloads: an AppImage that you
-start as it is, and a tarball that installs Torchsnap for your user. This page
-helps you choose one and install it. The last sections show how to update
-Torchsnap and how to remove it.
+Torchsnap for Linux comes as two downloads: an AppImage that you start as it
+is, and a tarball that installs Torchsnap for your user. This page helps you
+choose one and install it. The last sections show how to update Torchsnap and
+how to remove it.
+
+<Aside type="note" title="Torchsnap for Linux is in beta">
+[Linux](/start/linux/) says on which desktops we test it. When something does
+not work on yours, [report it](/start/troubleshooting/#reporting-a-problem).
+</Aside>
 
 ## What your system needs
 
@@ -27,13 +32,13 @@ shows which one you have. Your system needs:
 - For the AppImage, FUSE, which
   [Installing the AppImage](#installing-the-appimage) explains.
 
-When your system has these, pick one of the two downloads.
-
-<Aside type="note" title="Torchsnap on a Raspberry Pi">
+<Aside type="note" title="If you use a Raspberry Pi">
 You need a Raspberry Pi 4 or 5 with a 64-bit system. We tested Torchsnap on a
-Raspberry Pi 5 with Debian 13 and GNOME. The desktop that Raspberry Pi OS
-starts with, labwc, we have only tried in an emulator so far.
+Raspberry Pi 5 with Debian 13 and GNOME. Raspberry Pi OS starts with another
+desktop, labwc, where we tried Torchsnap in an emulator.
 </Aside>
+
+When your system has these, pick one of the two downloads.
 
 ## Choosing a download
 
@@ -55,7 +60,7 @@ differ in how Torchsnap gets onto your system:
   holds an install script. It installs Torchsnap into `~/.local` without root,
   with an entry in your app menu and the file type of gadget files.
 
-All four files are on the
+You find the files on the
 [latest release](https://github.com/jakobwesthoff/torchsnap/releases/latest)
 on GitHub. To build them yourself instead,
 [Building from source](/start/building-from-source/) shows how.

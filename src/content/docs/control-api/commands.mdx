@@ -223,15 +223,16 @@ seconds.
 | `content_visible` | boolean | The launcher is visible and has drawn a frame since it was last shown. |
 | `input_focused` | boolean | The launcher is visible, its window is the active window and the search input has focus. `false` while the confirmation of a destructive action waits, as its buttons hold focus. |
 
-An `icon` is one of these:
+The text of an `icon` says where the picture comes from:
 
-- `heroicon:<name>` or `emoji:<text>`.
+- `heroicon:<name>` for an icon of the [Heroicons](https://heroicons.com/) set.
+- `emoji:<text>` for an emoji.
 - `asset:<gadget>/<path>` for a file of a gadget's package.
 - `asset:<absolute path>` for an icon Torchsnap cached, such as an
   application's.
 - `favicon:<file>` for a website's favicon.
 - `template:<path>` for a one-colour system icon.
-- A `data:` URL.
+- A `data:` URL for an image that a gadget sends along.
 
 After searching for "fire" with Firefox installed:
 

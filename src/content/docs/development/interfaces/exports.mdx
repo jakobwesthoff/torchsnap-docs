@@ -169,13 +169,12 @@ so such a quit can take longer than 10 seconds.
 
 ### Setting changes
 
-When one of the gadget's settings changes, `update` gets
-`GadgetEvent::SettingChanged { key, value }`. Changes of one key that come
-faster than the gadget handles them arrive as one event with the newest value.
-Changes of different keys arrive in the order they happened. A gadget
-reads a setting with `settings::get_or` where it uses it, so it needs nothing
-here for that. A gadget that has to act on a change does it in this arm, as
-the [ZeroTier](/start/gadgets/zerotier/) gadget does when its token changes:
+Most gadgets need no code for a changed setting. Read the setting with
+`settings::get_or` where you use it, and you always get the current value.
+
+Some gadgets have to act at once when a setting changes. For them, `update` gets
+`GadgetEvent::SettingChanged { key, value }`. This gadget stops its polling when
+the token changes:
 
 ```rust check=arm
 GadgetEvent::SettingChanged { key, .. } if key == "token" => {
@@ -183,6 +182,10 @@ GadgetEvent::SettingChanged { key, .. } if key == "token" => {
     Cmd::none()
 }
 ```
+
+When one key changes faster than the gadget handles it, the changes arrive as
+one event with the newest value. Changes of different keys arrive in the order
+they happened.
 
 ### Crashes
 
@@ -363,17 +366,22 @@ dismiss or show a line.
 
 ### Opening and copying from a task
 
-Your gadget can open a link or write to the clipboard only within 30 seconds of
-a user action. This keeps a gadget from opening browser tabs or replacing the
-clipboard while nobody uses it. The rule covers `opener::open_url`,
-`opener::open_path`, `opener::reveal_path` and every clipboard write.
+A task can finish what the user started: look up a page and open it, or fetch a
+text and copy it. Torchsnap allows this within 30 seconds of a user action, so
+that no gadget opens browser tabs or replaces the clipboard while nobody uses
+it. The rule covers `opener::open_url`, `opener::open_path`,
+`opener::reveal_path` and every clipboard write.
 
-An action on a row, in a view or on the settings page and a shortcut are user
-actions. So are typing and moving the selection in a view of your gadget. A
-plain `query` is none, although the user types there.
+These count as user actions:
+
+- An action on a row, in a view or on the settings page.
+- A shortcut of your gadget.
+- Typing and moving the selection in a view of your gadget.
+
+A plain `query` does not count, although the user types there.
 
 An action that opens or copies directly in `update` needs nothing more. In a
-task, three things matter:
+task, keep these points in mind:
 
 - The 30 seconds count from the key press or click, not from the start of the
   task. A download that takes a minute can no longer copy its result. Show the

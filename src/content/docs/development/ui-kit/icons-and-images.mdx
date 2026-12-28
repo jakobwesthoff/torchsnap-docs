@@ -58,7 +58,7 @@ fn icons() -> Vec<ui::Primitive<Msg>> {
 - `color_in`: a colour for each state of the nearest [actionable](/development/ui-kit/interaction/#actionable) above, as a `ui::tokens::States<Color>`.
 - `label`: what a screen reader says for the icon. Without one the icon is decorative and a screen reader skips it.
 
-An `Icon` is one of six cases:
+An `Icon` says where the picture comes from:
 
 - `Hero(name)`: an icon of the Heroicons set, by name.
 - `Emoji(text)`: one emoji.
