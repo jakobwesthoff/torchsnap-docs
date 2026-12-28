@@ -82,15 +82,21 @@ Hiding the launcher removes it too.
 
 ## Notices
 
-A notice is a line above the results with buttons. The launcher shows one
-notice at a time, in this order:
+A notice is a line above the results with buttons. Each notice has
+a line of its own, in this order:
 
 | Notice | Buttons | What it means |
 |---|---|---|
+| "*Gadget* crashed and was turned off" | **Gadget settings**, **Dismiss** | A gadget crashed. |
 | "Settings were damaged and reset" | **Show file**, **Dismiss** | Torchsnap could not read `settings.json` and started with the defaults. |
 | "Settings could not be saved" | **Retry**, **Dismiss** | A change did not reach the disk. |
-| "*Gadget* failed to start", "*Gadget* crashed and was turned off", "*Gadget* could not be loaded" | **Gadget settings**, **Dismiss** | A gadget does not run. With several gadgets it says how many. |
+| "*Gadget* failed to start", "*Gadget* could not be loaded" | **Gadget settings**, **Dismiss** | A gadget does not run. |
+
+The launcher shows up to three lines. With more notices it shows the first two
+and a line such as "and 2 more". **Gadget settings** on that line opens the
+Gadgets page, which lists every gadget with a problem. **Dismiss** hides only
+its own line, and the next notice moves up.
 
 <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move the focus between the
-search field and the buttons of the notice. [Troubleshooting](/start/troubleshooting/)
+search field and the buttons of the notices. [Troubleshooting](/start/troubleshooting/)
 says what to do about each notice.
