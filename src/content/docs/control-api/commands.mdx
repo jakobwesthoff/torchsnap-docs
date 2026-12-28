@@ -215,13 +215,23 @@ seconds.
 |---|---|---|
 | `query` | string | Text in the search input. A gadget can change it without a new search, so it can differ from the text the results belong to. |
 | `searching` | boolean | The last search started has not finished. |
-| `results` | array | The result list on screen, in display order, each with `source`, `id`, `title`, `subtitle` (string or null), `icon` (`asset:<path>`, `heroicon:<name>`, `emoji:<text>`, `app-icon:<identifier>` or a `data:` URL, or null) and `actions`, the names of the filled action slots (`primary`, `secondary`, `copy`, `reveal`, `delete`, `open_settings`) in the order the row lists them. Empty while a gadget view replaces the list. |
+| `results` | array | The result list on screen, in display order, each with `source`, `id`, `title`, `subtitle` (string or null), `icon` (string or null, see below) and `actions`, the names of the filled action slots (`primary`, `secondary`, `copy`, `reveal`, `delete`, `open_settings`) in the order the row lists them. Empty while a gadget view replaces the list. |
 | `selected_index` | number or null | Index into `results`; `null` when no list is shown, the inline view holds the selection, or nothing is selected. |
 | `inline_view` | object or null | The gadget's inline view above the list, with `gadget_id`, `view` (the inline view's key) and `title`; `null` when no gadget shows one for this query. |
 | `inline_view_selected` | boolean | The inline view holds the selection. |
 | `gadget_view` | object or null | The gadget view that replaces the list, with `gadget_id`, `view` (the view's name) and `title`, which is always `null`. |
 | `content_visible` | boolean | The launcher is visible and has drawn a frame since it was last shown. |
 | `input_focused` | boolean | The launcher is visible, its window is the active window and the search input has focus. `false` while the confirmation of a destructive action waits, as its buttons hold focus. |
+
+An `icon` is one of these:
+
+- `heroicon:<name>` or `emoji:<text>`.
+- `asset:<gadget>/<path>` for a file of a gadget's package.
+- `asset:<absolute path>` for an icon Torchsnap cached, such as an
+  application's.
+- `favicon:<file>` for a website's favicon.
+- `template:<path>` for a one-colour system icon.
+- A `data:` URL.
 
 After searching for "fire" with Firefox installed:
 
