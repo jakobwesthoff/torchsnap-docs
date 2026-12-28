@@ -175,8 +175,8 @@ it keeps its data:
 
 | Variable | Effect |
 |---|---|
-| `TORCHSNAP_REPO_ROOT` | Debug builds only. The checkout a debug build reads the staged bundled gadgets (`target/bundled-gadgets`), the mascot files and the notices from. By default it is the checkout the build came from. It does not move the `gadgets/` directory that a debug build loads as development gadgets, which is always the one of the checkout the build came from. |
-| `TORCHSNAP_RESOURCE_DIR` | A directory laid out like the resource directory of an install: `Contents/Resources` in the app bundle on macOS, `share/torchsnap` on Linux. Torchsnap reads it before the install's own. Use it for a binary that runs outside an install. |
+| `TORCHSNAP_REPO_ROOT` | Debug builds only. The checkout a debug build reads the mascot files and the notices from. By default it is the checkout the build came from. It does not move the `gadgets/` directory that a debug build loads as development gadgets, which is always the one of the checkout the build came from. |
+| `TORCHSNAP_RESOURCE_DIR` | A directory laid out like the resource directory of an install: `Contents/Resources` in the app bundle on macOS, `share/torchsnap` on Linux. Torchsnap reads it before the install's own. Use it for a binary that runs outside an install. Such a binary has no bundled gadgets unless this directory holds them in `gadgets/`. |
 | `TORCHSNAP_PROFILE_DIR` | An absolute path. The settings, data, cache and logs of the instance live below it, so a test instance leaves your own data alone. |
 
 To run an instance with the [control API](/control-api/) on and no global

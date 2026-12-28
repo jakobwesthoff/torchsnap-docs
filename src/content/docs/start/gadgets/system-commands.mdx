@@ -1,11 +1,11 @@
 ---
 title: System Commands
-description: Lock the screen, sleep, restart or toggle dark mode on macOS, and add such commands yourself on Linux.
+description: Lock the screen, sleep, restart, empty the trash and more from the launcher.
 sidebar:
   order: 3
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 import Screenshot from '../../../../components/Screenshot.astro';
 import systemCmdsDark from '../../../../assets/screenshots/gadget-system-commands-dark.png';
 import systemCmdsLight from '../../../../assets/screenshots/gadget-system-commands-light.png';
@@ -13,21 +13,16 @@ import systemCmdsLight from '../../../../assets/screenshots/gadget-system-comman
 System Commands runs common system actions, such as locking the screen or
 restarting, directly from the launcher.
 
-<Aside type="note" title="On Linux">
-System Commands has no commands on Linux, so typing `sleep` or `restart` finds
-none of them there. [Adding commands on Linux](#adding-commands-on-linux) shows
-how to get them into the launcher yourself.
-</Aside>
-
 <Screenshot dark={systemCmdsDark} light={systemCmdsLight} alt="Searching for 'light' showing the Toggle Dark / Light Mode command" />
 
 ## Available commands
 
-These commands are available on macOS:
+Type the name of a command and press <kbd>Enter</kbd>. On macOS you have all of
+these:
 
 | Command | Description |
 |---|---|
-| **Lock Screen** | Lock the display immediately. |
+| **Lock Screen** | Lock the screen. |
 | **Sleep** | Put the system to sleep. |
 | **Restart** | Restart the system. |
 | **Shut Down** | Shut down the system. |
@@ -35,70 +30,99 @@ These commands are available on macOS:
 | **Toggle Dark / Light Mode** | Switch the system appearance between dark and light. |
 | **Empty Trash** | Empty the trash. |
 | **Start Screen Saver** | Activate the screen saver. |
-| **Eject Disc** | Eject the optical disc drive. |
+| **Eject Disc** | Eject the disc in the optical drive. |
 
 With **Confirm destructive actions** on in [Settings](/start/settings/#launcher),
 the launcher asks before it runs Restart, Shut Down, Log Out and Empty Trash.
 
-## Adding commands on Linux
+## Commands on Linux
 
-The [App Launcher](/start/gadgets/app-launcher/) lists every app that has a
-`.desktop` file, and such a file can run any command. So you can give a system
-command a file of its own and run it from the launcher like an app. These steps
-add a command that suspends the computer, on a system with systemd:
+On Linux, the commands depend on your desktop. The launcher lists the ones your
+desktop can carry out:
 
-<Steps>
+- **GNOME and KDE Plasma** have all commands of the table.
+- **XFCE** has all but **Toggle Dark / Light Mode** and **Start Screen Saver**.
+- **Other desktops** have at least **Lock Screen**, **Sleep**, **Restart** and
+  **Shut Down** when the system runs systemd.
 
-1. Create the file `~/.local/share/applications/suspend.desktop` with this
-   content:
+**Eject Disc** needs an optical drive. When you plug one in while Torchsnap runs,
+restart Torchsnap to get the command.
 
-   ```ini title="~/.local/share/applications/suspend.desktop"
-   [Desktop Entry]
-   Type=Application
-   Name=Suspend
-   Keywords=sleep;
-   Exec=systemctl suspend
-   ```
+### Restarting with unsaved work
 
-2. Open the App Launcher's page in [Settings](/start/settings/#gadget-pages)
-   and press **Rescan now**.
-3. Type `suspend` or `sleep` in the launcher and press <kbd>Enter</kbd>.
+What happens to unsaved work when you restart, shut down or log out is up to
+your desktop. GNOME shows its own dialog first. KDE Plasma lets each app ask
+whether to save.
 
-</Steps>
-
-Add more commands the same way, each in a file of its own. `systemctl reboot`
-restarts the computer, and `systemctl poweroff` shuts it down.
-
-<Aside type="caution" title="These commands do not ask first">
-Torchsnap treats your own commands as apps. It runs them at once, also with
-**Confirm destructive actions** on.
+<Aside type="caution" title="XFCE and other desktops do not ask">
+XFCE restarts and shuts down at once, and unsaved work is lost. Other desktops
+can do the same. Turn on **Confirm destructive actions** in
+[Settings](/start/settings/#launcher), so that the launcher asks you first.
 </Aside>
 
-### Technical details
+### Dark mode on KDE Plasma
 
-<Aside type="note">
-  This section is for the technically curious. You don't need any of this
-  to use System Commands as they just work out of the box.
+KDE Plasma has one global theme for light and one for dark, which you choose in
+System Settings. **Toggle Dark / Light Mode** switches between these two, as
+KDE's own switch does.
+
+<Aside type="note" title="If you changed icons or the automatic switch">
+The global theme brings its own icons, so it replaces an icon theme you picked
+by hand. Switching also turns off KDE's automatic change by the time of day.
 </Aside>
 
-#### macOS
+### Locking the screen on XFCE
 
-Most commands are executed via AppleScript through `osascript`. Sleep,
-Restart, Shut Down, and Log Out use `System Events`; Empty Trash uses
-`Finder`; Toggle Dark / Light Mode flips the `dark mode` property on
-`appearance preferences`.
+XFCE locks the screen with a separate program, such as `xfce4-screensaver`. If
+the launcher says that **Lock Screen** failed, install one.
 
-A few commands use shell tools instead: Lock Screen runs
-`pmset displaysleepnow`, Start Screen Saver launches the
-`ScreenSaverEngine` app via `open -a`, and Eject Disc runs `drutil eject`.
+## Locking the screen on macOS
 
-#### Linux
+**Lock Screen** turns the display off, and macOS locks the Mac as you set it up.
+To have it lock at once, open **System Settings → Lock Screen** and set **Require
+password after screen saver begins or display is turned off** to
+**Immediately**.
 
-Torchsnap has no Linux version of these commands. The gadget lists only the
-commands Torchsnap can run on your system, so on Linux its list is empty.
+## Permission on macOS
+
+Some commands ask another app to act for Torchsnap. **Restart**, **Shut Down**,
+**Log Out** and **Toggle Dark / Light Mode** go through System Events, and
+**Empty Trash** goes through the Finder. The first time, macOS asks whether
+Torchsnap may control that app. Click **Allow**, and the command runs.
+
+If you clicked **Don't Allow**, the command fails. To allow it later, open
+**System Settings → Privacy & Security → Automation** and turn on the app below
+Torchsnap.
 
 ## Actions
 
 | Action | Shortcut | Description |
 |---|---|---|
 | **Lock**, **Sleep**, **Restart** and so on | <kbd>Enter</kbd> | Run the selected command. |
+
+## Technical details
+
+<Aside type="note">
+  This section is for the technically curious. You don't need any of this
+  to use System Commands as they just work out of the box.
+</Aside>
+
+### macOS
+
+Most commands send an AppleScript through `osascript`. Restart, Shut Down, Log
+Out and Toggle Dark / Light Mode go to `System Events`, and Empty Trash goes to
+`Finder`.
+
+The others run a tool of macOS. Sleep runs `pmset sleepnow`, and Lock Screen
+runs `pmset displaysleepnow`. Start Screen Saver opens the `ScreenSaverEngine`
+app with `open -a`, and Eject Disc runs `drutil eject`.
+
+### Linux
+
+Lock Screen and Sleep go through systemd's `logind`. On XFCE, Lock Screen runs
+`xflock4` instead. Restart, Shut Down and Log Out ask your desktop's session
+manager, or `logind` where Torchsnap knows none.
+
+Toggle Dark / Light Mode sets GNOME's `color-scheme` or applies KDE Plasma's
+other global theme. Empty Trash runs `gio` or, on KDE Plasma, `ktrash6`. Eject
+Disc runs `eject`.
