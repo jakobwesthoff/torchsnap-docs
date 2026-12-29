@@ -208,7 +208,6 @@ declares. Nothing is installed until they confirm it.
 The gadget ID decides what an install does:
 
 - An ID that belongs to a built-in, bundled or development gadget is rejected.
-  So is the old ID of a bundled gadget that was renamed.
   The ID of a bundled gadget stays reserved when that gadget fails to load: a
   gadget in the user's gadgets directory with that ID does not load and shows
   as failed.
@@ -283,9 +282,10 @@ SQLite database (`sql/storage.sqlite3`) and reserved slots for future storage
 types like blob caches or temporary files. The compiled form of your gadget's
 WASM is not stored here. Torchsnap keeps it in its cache directory, under
 `compile-cache/<gadget-id>/`, and rebuilds it from the WASM when it is
-missing. The host creates this
-directory when it first opens the gadget's database. Your
-gadget works with it through the
+missing.
+
+The host creates the data directory when it first opens the gadget's database.
+Your gadget works with it through the
 [`sql-storage`](/development/interfaces/imports/#sql-storage) import. A `read`
 pattern of the [`filesystem`](/development/manifest/#filesystem) permission may
 name the path as `${gadget-data}`. A command rule may not, as

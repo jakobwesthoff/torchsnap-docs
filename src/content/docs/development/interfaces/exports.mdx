@@ -197,8 +197,7 @@ The switch goes off and stays off after a restart.
 Users see the crash in two places:
 
 - The launcher shows "`<gadget>` crashed and was turned off" above the
-  results. Each crashed gadget has a line of its own. When there are more than
-  three notices, the launcher shows the first two and "and `<N>` more".
+  results. Each crashed gadget has a line of its own.
 - Settings show "`<gadget>` crashed and was turned off. Details in the log
   file." under the gadget's switch and on its own page. The cause is in the
   [developer console](/development/devtools/) and in the log file.
@@ -374,8 +373,7 @@ that no gadget opens browser tabs or replaces the clipboard while nobody uses
 it. The rule covers `opener::open_url`, `opener::open_path`,
 `opener::reveal_path`,
 [`launchables::open`](/development/interfaces/imports/#launchables), every
-clipboard write, every
-[app command](/development/interfaces/imports/#app-commands) and every
+clipboard write, every [app command](/development/interfaces/imports/#app-commands) and every
 [system action](/development/interfaces/imports/#system-actions).
 [Dark mode](/development/interfaces/imports/#dark-mode) is the exception: a
 gadget with that permission may change it at any time.

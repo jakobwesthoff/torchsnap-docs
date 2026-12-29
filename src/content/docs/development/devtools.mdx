@@ -156,9 +156,9 @@ everything one call wrote.
 
 Torchsnap's records of the calls into a gadget (`gadget.enable`,
 `gadget.disable`, `gadget.describe`, `gadget.update` and `gadget.stats`)
-carry their duration. A search writes such a record only when it fails. When a call waited more than 1 ms for an
-earlier call of the gadget to end, its record has a `wait` field, so a slow call
-can be told from one that was blocked.
+carry their duration. A search writes such a record only when it fails. When a
+call waited more than 1 ms for an earlier call of the gadget to end, its record
+has a `wait` field, so a slow call can be told from one that was blocked.
 
 For the time of your own work, log an operation with
 [`logging::op`](/development/interfaces/imports/#logging): it writes one record

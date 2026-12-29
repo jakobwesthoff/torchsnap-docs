@@ -221,10 +221,11 @@ A view runs tasks as the gadget does. `Cmd::task(key, future)` and
 session cancels every request they started. The message of a finished
 `Cmd::task` reaches `update` as `Event::Msg`.
 
+<Aside type="note" title="When the footer says &quot;Changed, press again&quot;">
 A tree the view sends without a user event, such as after a timer, can change
-the selected entry just before the user presses a key. For 400 ms after such a
-change, Torchsnap runs no action of the view, and the footer says "Changed,
-press again". Input from the user after the change ends the wait.
+the selected entry just before the user presses a key. Torchsnap then runs no
+action for a moment, so the key press does not hit the wrong entry.
+</Aside>
 
 ## Talking to the gadget and to other sessions
 
@@ -703,9 +704,9 @@ Torchsnap would refuse fails the test. These methods drive the session:
 
 Each call returns the `Cmd` the view answered. The `pick` of an answer is the
 request's position among the pending ones of its kind, oldest first, or what
-it asks for: a URL, a binary, a domain, the name of a system action, `on` or `off`
-for dark mode, `application` or `settings-pane` for a list of launchables, or
-the extensions of a file panel, such as `json, txt`. `pending()` lists the requests nothing answered yet.
+it asks for, such as the URL of an HTTP request, `on` for dark mode or
+`application` for a list of launchables. `pending()` lists the requests nothing
+answered yet, each with what it asks for.
 
 The session judges each call the way Torchsnap does, as
 [Requests, sleeps and timers](/development/your-first-gadget/#requests-sleeps-and-timers)

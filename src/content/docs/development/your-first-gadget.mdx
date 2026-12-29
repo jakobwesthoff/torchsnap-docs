@@ -387,17 +387,19 @@ fn refreshing_shows_the_temperature() {
 ```
 
 A task's message may show a line or dismiss the launcher only while it belongs
-to a user action. The answer to an HTTP request,
-for example, counts as part of the user action that started the task. A sleep, a
-timer, a file panel or a list of launchables breaks that chain, as
+to a user action. The answer to an HTTP request, for example, counts as part of
+the user action that started the task. A sleep, a timer, a file panel or a list
+of launchables breaks that chain, as
 [Effects of a task's message](/development/interfaces/exports/#effects-of-a-tasks-message)
 describes. If the weather gadget's task slept before it answered `Msg::Show`,
 `elapse` would fail the test with "the gadget asked for the `show-message`
 effect at the task message without a stamp entry point".
 
-The `answer_` drivers that keep the chain, such as `answer_http`, always take the
-request as started by a user action. So a test of a request that `start` or a
-timer began can pass although Torchsnap drops the message's effect.
+<Aside type="caution" title="When `start` or a timer began the request">
+A driver such as `answer_http` always takes the request as started by a user
+action. So the test of a request that `start` or a timer began can pass although
+Torchsnap drops the message's effect.
+</Aside>
 
 ### What Torchsnap takes
 

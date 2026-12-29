@@ -439,8 +439,7 @@ copy message into both `primary` and `copy`, so <kbd>Enter</kbd> and
 `.destructive()` marks an action that cannot be undone, such as a delete. On a
 result row and on a view's stop, the launcher asks before it runs the action
 while the user has "Confirm destructive actions" on in Settings (off by
-default): a dialog over the launcher asks `<label>: <title>?`, or only `<title>?`
-when the title already starts with the label, with Cancel and
+default): a dialog over the launcher asks `<label>: <title>?`, with Cancel and
 a button that runs the action. With the setting off, the action runs at once.
 An inline view never asks: its actions run at once, `.destructive()` or not.
 
@@ -621,7 +620,8 @@ First ask for the permission in your manifest:
 app-icons = true
 ```
 
-Then give the row its icon. This row shows the icon of the file manager:
+Then give the row its icon. This row opens a file manager, so it shows the icon
+of Finder on macOS and, as an example for Linux, that of GNOME's Files:
 
 ```rust
 use torchsnap_gadget_sdk::platform::Os;
@@ -632,7 +632,7 @@ fn files_row() -> ui::Item<Command> {
         Os::Macos => "com.apple.finder",
         _ => "org.gnome.Nautilus.desktop",
     };
-    ui::item("files", "Open files").icon(Icon::App(identifier.into()))
+    ui::item("files", "Open file manager").icon(Icon::App(identifier.into()))
 }
 ```
 

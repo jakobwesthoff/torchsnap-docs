@@ -489,11 +489,10 @@ names cannot reach a private address, even when they are in `origins`, unless
 
 Where the refusal shows:
 
-- For the URL the gadget names, the request fails when it starts. Under `"*"` the
-  text is "`<origin>` is a private address". Without `"*"` the origin is not in
-  the list, and the text is the origin alone.
-- For a redirect hop, the request fails with `HttpError::Denied` and the same
-  texts.
+- For the URL the gadget names, the request fails when it starts, with a text
+  that names the origin.
+- For a redirect hop, the request fails with `HttpError::Denied`, and the text
+  names the origin as well.
 - For a DNS answer, it fails with `HttpError::Denied` and "`<host>` resolves
   to the private address `<address>`".
 
@@ -857,10 +856,10 @@ argv = [{ kind = "literal", value = "log" }, { kind = "rest", constraint = { kin
 ### Substitution variables
 
 Several permission fields support {"${...}"} substitution variables. Torchsnap
-replaces them with the paths of the user's system when it loads the gadget. An
-unknown name makes the manifest invalid. This lets manifests reference
-directories like the user's home or the gadget's own data directory without
-hardcoding platform-specific paths.
+replaces them with the paths of the user's system when it loads the gadget. So
+your manifest can name directories like the user's home or the gadget's own data
+directory without hardcoding platform-specific paths. An unknown name makes the
+manifest invalid.
 
 | Variable | Resolves to |
 |---|---|

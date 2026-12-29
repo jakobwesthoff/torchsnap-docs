@@ -12,12 +12,10 @@ the interfaces of the `torchsnap:host` package. Each section shows the WIT
 contract, the SDK module that wraps it and an example. For background on the
 WIT notation, see the [WIT Primer](/development/interfaces/).
 
-The SDK wraps the services in modules, and the prelude brings them all into
-scope: `app_commands`, `assets`, `clipboard`, `command`, `dark_mode`, `filesystem`, `frecency`,
-`http`, `launchables`, `logging`, `opener`, `path_resolver`, `platform`,
-`settings`, `sql_storage`, `system_actions`, `time` and `website_metadata`.
-[Requests](#requests) have no module of their own: you await them through
-`time`, `http`, `command` and the others.
+The SDK wraps each service in a module, and the prelude brings them all into
+scope. A module has the name of its service, so `sql-storage` is `sql_storage`.
+Only [requests](#requests) have no module of their own: you await them through
+the module that starts them, such as `http`, or `time` for a sleep.
 
 The prelude also has `cache`. Its `RateLimitCache::new(ttl)` keeps the value of
 an expensive fetch for the time you give it, and `cache::DEFAULT_TTL` is one
@@ -1153,8 +1151,7 @@ A request that Torchsnap refuses fails in one of three ways:
 - A URL with another scheme than `http` or `https`, such as `ftp:` or `file:`,
   fails when the request starts with `StartError::Denied`, under `"*"` too.
 - A URL that names a private address the list does not grant fails when the
-  request starts with `StartError::Denied`. The text is the origin, and under
-  `"*"` it is "`<origin>` is a private address".
+  request starts with `StartError::Denied`. The text names the origin.
 - A redirect to an origin outside the list fails with `HttpError::Denied`. The
   text is the origin of the refused hop, such as `http://127.0.0.1:8080`. A
   host name whose DNS answer is a private address fails with `HttpError::Denied`
