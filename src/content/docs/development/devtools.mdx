@@ -155,8 +155,8 @@ everything one call wrote.
 </Aside>
 
 Torchsnap's records of the calls into a gadget (`gadget.enable`,
-`gadget.disable`, `gadget.describe`, `gadget.update`, `gadget.stats` and
-`gadget.search`) carry their duration. When a call waited more than 1 ms for an
+`gadget.disable`, `gadget.describe`, `gadget.update` and `gadget.stats`)
+carry their duration. A search writes such a record only when it fails. When a call waited more than 1 ms for an
 earlier call of the gadget to end, its record has a `wait` field, so a slow call
 can be told from one that was blocked.
 
@@ -222,8 +222,8 @@ Type the target into the text filter to find them:
 
 | Target | Level | When |
 |---|---|---|
-| `gadget.load` | Info or Error | The gadget was loaded, with `version`, `source` and `path`, or could not be loaded. |
-| `gadget.enable`, `gadget.disable` | Info or Error | `enable` or `disable` returned or failed. |
+| `gadget.load` | Info, Warn or Error | The gadget was loaded, with `version`, `source` and `path`, or could not be loaded. A Warn record names a manifest key Torchsnap does not read, a `max-size` above the limit or a second gadget with the same ID. |
+| `gadget.enable`, `gadget.disable` | Info, Warn or Error | `enable` or `disable` returned or failed. A Warn record says that the gadget was built for another gadget API, or that it did not stop in time. |
 | `gadget.update` | Debug or Error | The gadget took its events in an `update` call, or answered with an error or trapped. The message names how many events it took and the `events` field lists them, for example `action open:42, setting manual_token=abc, tick refresh, completed`: an event is its kind (`action`, `settings-action`, `setting`, `shortcut`, `completed`, `tick`) and its identifying part, written as it arrived. Commands and setting values are not redacted. Every record about a request the gadget started is in the thread `request:<n>`: the call that started it, the update that took its completion (a `completed` event does not repeat the number) and the audit record of a command. Click the thread, press <kbd>T</kbd> or type `request:12` into the filter to see them together. |
 | `gadget.crash` | Error | The gadget crashed and was turned off, with `cause` and `trap`. |
 | `gadget.compile` | Info, Warn or Error | Torchsnap compiled the gadget's component or took it from its compile cache, or could not compile it. A Warn record names a broken cache entry that Torchsnap compiled again, or an old entry it could not delete. |
@@ -233,7 +233,7 @@ Type the target into the text filter to find them:
 | `gadget.effect` | Warn | An effect was dropped because its entry point does not honour it, with `effect`. |
 | `gadget.catalog` | Debug or Warn | The gadget published its catalog, or Torchsnap refused it. |
 | `gadget.search` | Error or Warn | A search failed, or Torchsnap dropped an icon of a search answer. |
-| `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), or that note went. |
+| `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), a picture hangs while it decodes, or a SQL statement still runs past its time limit. An Info record says that it ended. |
 | `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
 | `gadget.cap.<name>` | Warn | A call of a service the gadget imports failed, for example `read_file failed: not found` under `gadget.cap.filesystem`. |
 | `gadget.cap.sql` | Info or Warn | The gadget's database is still opening while its migrations run, then opened or failed. |

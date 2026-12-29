@@ -110,9 +110,9 @@ interface lifecycle {
 }
 ```
 
-Torchsnap compiles every gadget's component once when it starts and
-instantiates it on the first enable, and again on every enable after a
-disable. Each enable gets a fresh instance.
+Torchsnap compiles a gadget's component the first time the gadget is turned on
+and keeps the result on disk, so later starts only load it. Each enable gets a
+fresh instance.
 
 Torchsnap runs the calls into one gadget instance one at a time, and it runs
 the `enable` and the `disable` of one gadget one after the other, so they never
@@ -164,8 +164,9 @@ one thread each, under one shared deadline of 10 seconds.
 
 At the deadline, Torchsnap cuts the calls of every gadget that is still busy.
 An idle gadget is not cut, so its `stop` still runs. A gadget whose running
-call was cut at the deadline still runs its own `stop` with its own 10 seconds,
-so such a quit can take longer than 10 seconds.
+call is cut gets no `stop`. A gadget whose call ends just before the deadline
+still gets its `stop` with 10 seconds of its own, so a quit can take longer than
+10 seconds.
 
 ### Setting changes
 
@@ -196,8 +197,8 @@ The switch goes off and stays off after a restart.
 Users see the crash in two places:
 
 - The launcher shows "`<gadget>` crashed and was turned off" above the
-  results. When several gadgets crashed, it shows "`<N>` gadgets crashed and
-  were turned off".
+  results. Each crashed gadget has a line of its own. When there are more than
+  three notices, the launcher shows the first two and "and `<N>` more".
 - Settings show "`<gadget>` crashed and was turned off. Details in the log
   file." under the gadget's switch and on its own page. The cause is in the
   [developer console](/development/devtools/) and in the log file.

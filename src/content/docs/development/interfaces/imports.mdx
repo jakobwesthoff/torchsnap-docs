@@ -13,7 +13,7 @@ contract, the SDK module that wraps it and an example. For background on the
 WIT notation, see the [WIT Primer](/development/interfaces/).
 
 The SDK wraps the services in modules, and the prelude brings them all into
-scope: `assets`, `clipboard`, `command`, `dark_mode`, `filesystem`, `frecency`,
+scope: `app_commands`, `assets`, `clipboard`, `command`, `dark_mode`, `filesystem`, `frecency`,
 `http`, `launchables`, `logging`, `opener`, `path_resolver`, `platform`,
 `settings`, `sql_storage`, `system_actions`, `time` and `website_metadata`.
 [Requests](#requests) have no module of their own: you await them through
@@ -513,6 +513,8 @@ carry it out.
 This locks the screen inside a task and keeps the reason when that fails:
 
 ```rust check=stmts
+use system_actions::SystemAction;
+
 let lock = async {
     match system_actions::run(SystemAction::LockScreen).await {
         Ok(()) => None,
@@ -859,6 +861,8 @@ runs it for every row in one call, which is far faster than one `execute` per
 row:
 
 ```rust check=stmts
+use torchsnap_gadget_sdk::sql_storage::SqlValue;
+
 let rows: Vec<Vec<SqlValue>> = entries
     .iter()
     .map(|entry| vec![SqlValue::from(entry.term.as_str()), SqlValue::from(entry.translation.as_str())])
@@ -889,6 +893,8 @@ it, so it stays one batch that succeeds or fails as a whole.
 `&SqlHandle` works inside a transaction as well:
 
 ```rust check=items
+use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlError, SqlHandle, SqlValue};
+
 fn store(db: &SqlHandle, rows: &[Vec<SqlValue>]) -> Result<(), SqlError> {
     let tx = db.begin(BeginMode::Immediate)?;
     tx.execute_batch("INSERT INTO words (term, translation) VALUES (?, ?)", rows)
@@ -1061,6 +1067,8 @@ let local_seconds = now.unix_seconds + i64::from(now.utc_offset_seconds);
 ### Example
 
 ```rust check=items
+use std::time::Duration;
+
 fn settle(query: &str) -> Cmd<Command> {
     let query = query.to_owned();
     Cmd::task("settle", async move {
@@ -1144,8 +1152,9 @@ A request that Torchsnap refuses fails in one of three ways:
 
 - A URL with another scheme than `http` or `https`, such as `ftp:` or `file:`,
   fails when the request starts with `StartError::Denied`, under `"*"` too.
-- A URL that names a private address fails when the request starts with
-  `StartError::Denied` and the text "`<origin>` is a private address".
+- A URL that names a private address the list does not grant fails when the
+  request starts with `StartError::Denied`. The text is the origin, and under
+  `"*"` it is "`<origin>` is a private address".
 - A redirect to an origin outside the list fails with `HttpError::Denied`. The
   text is the origin of the refused hop, such as `http://127.0.0.1:8080`. A
   host name whose DNS answer is a private address fails with `HttpError::Denied`

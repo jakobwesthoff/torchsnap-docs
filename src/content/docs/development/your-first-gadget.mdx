@@ -386,14 +386,18 @@ fn refreshing_shows_the_temperature() {
 }
 ```
 
-The drivers judge the task's message the way Torchsnap does. The answer to
-an HTTP request, for example, counts as part of the user action that started
-the task, so the message may still show a line or dismiss the launcher. A
-sleep, a timer, a file panel or a list of launchables breaks that chain, as
+A task's message may show a line or dismiss the launcher only while it belongs
+to a user action. The drivers check this for you. The answer to an HTTP request,
+for example, counts as part of the user action that started the task. A sleep, a
+timer, a file panel or a list of launchables breaks that chain, as
 [Effects of a task's message](/development/interfaces/exports/#effects-of-a-tasks-message)
 describes. If the weather gadget's task slept before it answered `Msg::Show`,
 `elapse` would fail the test with "the gadget asked for the `show-message`
 effect at the task message without a stamp entry point".
+
+The `answer_` drivers that keep the chain, such as `answer_http`, always take the
+request as started by a user action. So a test of a request that `start` or a
+timer began can pass although Torchsnap drops the message's effect.
 
 ### What Torchsnap takes
 
@@ -433,6 +437,10 @@ These methods set what Torchsnap answers:
   website metadata and the frecency records Torchsnap holds.
 - `fail_next_sql(error)`, `fail_sql_after(passes, error)` and
   `fail_connection(error)`: SQL that fails, such as a full disk.
+- `set_dark_mode(enabled)` and `set_system_actions(actions)`: what
+  `dark_mode::get` answers and which actions the computer offers. Until a test
+  sets them, dark mode is off and every action is there.
+- `fail_app_commands(true)`: app commands that fail.
 - `fail_clipboard(true)` and `fail_opener(true)`: a clipboard or opener that
   fails. `launchables::open` fails with the opener.
 - `refuse_next_start(kind, error)`: Torchsnap refuses the next request of a

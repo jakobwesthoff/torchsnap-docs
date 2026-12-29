@@ -172,9 +172,9 @@ words, and an item matches when every word does. A word can carry an operator:
 | `'snip` | holds `snip` without gaps |
 | `!snip` | does not hold `snip` |
 
-Case counts only when the query holds an upper-case letter, so `rust` finds
-"Rust" and `Rust` does not find "rust". A plain letter matches its accented
-forms, so `cafe` finds "Café".
+Case counts only for a word of the query that holds an upper-case letter, so
+`rust` finds "Rust" and `Rust` does not find "rust". A plain letter matches its
+accented forms, so `cafe` finds "Café".
 
 <Aside type="note" title="A negative word is judged per text">
   An item matches `app !pine` when one of its texts holds `app` and not
@@ -439,7 +439,8 @@ copy message into both `primary` and `copy`, so <kbd>Enter</kbd> and
 `.destructive()` marks an action that cannot be undone, such as a delete. On a
 result row and on a view's stop, the launcher asks before it runs the action
 while the user has "Confirm destructive actions" on in Settings (off by
-default): a dialog over the launcher asks `<label>: <title>?`, with Cancel and
+default): a dialog over the launcher asks `<label>: <title>?`, or only `<title>?`
+when the title already starts with the label, with Cancel and
 a button that runs the action. With the setting off, the action runs at once.
 An inline view never asks: its actions run at once, `.destructive()` or not.
 
@@ -537,7 +538,8 @@ An SVG icon may use these elements:
   shapes.
 - `linearGradient`, `radialGradient` and `stop` for gradients.
 
-An SVG with any other element shows the default icon. That covers text, `use`,
+Torchsnap skips `title`, `desc`, `metadata` and an editor's own elements. An SVG
+with any other element shows the default icon. That covers text, `use`,
 masks, clip paths, filters, patterns, `style` elements and embedded images. If
 your editor exports one of them, convert the text to outlines and flatten the
 rest to plain paths before you bundle the file.

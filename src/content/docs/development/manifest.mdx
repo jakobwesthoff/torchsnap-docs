@@ -11,8 +11,9 @@ Every gadget must contain a `manifest.toml` at its root. The file uses the
 [TOML](https://toml.io/) format. This is the main entry point the host reads
 when discovering a gadget. Before any WASM code runs, the host parses this file
 to learn what the gadget is, what capabilities it needs, where its WASM binary
-is located, which settings it has and how to configure its sandbox. A gadget
-without a valid `manifest.toml` is ignored during discovery.
+is located, which settings it has and how to configure its sandbox. Torchsnap
+does not load a gadget whose `manifest.toml` is not valid. The launcher and
+Settings then say that the gadget could not be loaded, and why.
 
 The following example shows the available sections. Each section and its
 fields are explained in detail below.
@@ -247,10 +248,10 @@ A gadget cannot write its settings: the user changes them on the gadget's
 Gadgets run in a sandbox. By default, no host capability is accessible. The
 `[permissions]` section is where you declare what your gadget needs.
 
-Users see these declarations before they install your gadget, and later on
-your gadget's entry in Settings → Gadgets. Both list every permission, grouped
-by what it touches: programs, network, files, links, the clipboard, and the
-gadget's own data. [Installing Gadgets](/start/gadgets/installing/#review-what-the-gadget-can-do)
+Users see these declarations before they install your gadget, and later on your
+gadget's entry in Settings → Gadgets. Both list every permission, grouped by
+what it touches, such as programs, the network, files or the clipboard.
+[Installing Gadgets](/start/gadgets/installing/#review-what-the-gadget-can-do)
 shows the groups from the user's side.
 
 <Aside type="tip" title="What users see as broad access">
@@ -488,10 +489,11 @@ names cannot reach a private address, even when they are in `origins`, unless
 
 Where the refusal shows:
 
-- For the URL the gadget names, the request fails when it starts with
-  "`<origin>` is a private address".
+- For the URL the gadget names, the request fails when it starts. Under `"*"` the
+  text is "`<origin>` is a private address". Without `"*"` the origin is not in
+  the list, and the text is the origin alone.
 - For a redirect hop, the request fails with `HttpError::Denied` and the same
-  text.
+  texts.
 - For a DNS answer, it fails with `HttpError::Denied` and "`<host>` resolves
   to the private address `<address>`".
 
@@ -854,8 +856,9 @@ argv = [{ kind = "literal", value = "log" }, { kind = "rest", constraint = { kin
 
 ### Substitution variables
 
-Several permission fields support {"${...}"} substitution variables that
-resolve to host-specific paths at parse time. This lets manifests reference
+Several permission fields support {"${...}"} substitution variables. Torchsnap
+replaces them with the paths of the user's system when it loads the gadget. An
+unknown name makes the manifest invalid. This lets manifests reference
 directories like the user's home or the gadget's own data directory without
 hardcoding platform-specific paths.
 
