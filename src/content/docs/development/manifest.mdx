@@ -398,19 +398,19 @@ The install review shows one line for each kind.
 
 The `[permissions.opener]` section controls the
 [`opener`](/development/interfaces/imports/#opener) host import,
-which lets gadgets open URLs in the browser, launch files with their default
-application, or reveal paths in the file manager. Each of these three
+which lets gadgets open URLs in the browser, open files and start applications,
+or reveal paths in the file manager. Each of these three
 operations has its own permission field, described below. At least one must be
 enabled.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `schemes` | list of strings | `[]` | URL schemes allowed for `open_url` (e.g. `"https"`, `"http"`, `"mailto"`), as bare names without `:` or `//`, or `"*"` for any scheme. A scheme starts with a letter and holds only letters, digits, `+`, `-` and `.`; anything else fails the manifest. |
-| `open-path` | bool | `false` | Allow opening filesystem paths with the OS default handler. |
+| `schemes` | list of strings | `[]` | URL schemes allowed for `open_url` (e.g. `"https"`, `"http"`, `"mailto"`), as bare names without `:` or `//`. A scheme starts with a letter and holds only letters, digits, `+`, `-` and `.`. Anything else fails the manifest, and so do `"*"` and `"file"`. |
+| `open-path` | bool | `false` | Allow opening every file and starting every application, without arguments. |
 | `reveal-path` | bool | `false` | Allow revealing filesystem paths in the file manager. |
 
-A gadget that opens web links and reveals files in the file manager, but does
-not launch arbitrary paths, would declare:
+A gadget that opens web links and reveals files in the file manager, but opens
+no files and starts no applications, would declare:
 
 ```toml title="manifest.toml"
 [permissions.opener]
@@ -420,12 +420,19 @@ reveal-path = true
 
 At call time, the host enforces each field independently:
 - **`open_url`**: the host parses the URL and compares its scheme
-  (case-insensitive) against the `schemes` list. A scheme not in the list fails
-  with `Denied`. With `"*"` in the list, every URL passes.
+  (case-insensitive) against the `schemes` list. A string that is no URL, such
+  as an absolute path, fails with `InvalidUrl`, and a scheme that is not in the
+  list fails with `Denied`.
 - **`open_path` / `reveal_path`**: boolean gates. If `false`, the call fails
   with `Denied` whatever path it names. If `true`, the call still
   needs an absolute path: any other string, a URL included, fails with
   `InvalidPath`.
+
+<Aside type="caution" title="If your gadget only opens web pages or emails">
+  List their `schemes` and leave `open-path` out. With `open-path = true`, a
+  gadget can open every file and start every application, and the install review
+  warns the user about it.
+</Aside>
 
 ### HTTP
 

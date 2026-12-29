@@ -1347,8 +1347,8 @@ let bytes = filesystem::read(path).map_err(|e| format!("read {path}: {e}"))?;
 
 ## Opener
 
-Open URLs in the default browser, launch files with their default application,
-or reveal files in the system file manager.
+Open URLs in the default browser, open files with their default application,
+start applications, or reveal files in the system file manager.
 
 Requires permission [`[permissions.opener]`](/development/manifest/#opener) in the manifest.
 
@@ -1372,7 +1372,7 @@ interface opener {
 | Function | Permission required | Description |
 |---|---|---|
 | `opener::open_url(url)` | URL scheme in `schemes` | Open the URL with the system's handler for its scheme. |
-| `opener::open_path(path)` | `open-path = true` | Open the file at `path` with its default application. |
+| `opener::open_path(path)` | `open-path = true` | Open the file at `path` with its default application, or start the application at `path`. |
 | `opener::reveal_path(path)` | `reveal-path = true` | Show the file in the system file manager. |
 
 `open_path` and `reveal_path` take an absolute path. Any other string,
