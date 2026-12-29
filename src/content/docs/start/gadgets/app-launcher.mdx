@@ -17,15 +17,16 @@ part of its name.
 
 ## How it works
 
-All installed applications are indexed at startup. When you search and the
-list is more than five minutes old, Torchsnap refreshes it in the
-background, and the search answers from the list it already has.
+Torchsnap looks for your installed applications when it starts, so they appear
+in the results a moment later. When you search and the list is more than five
+minutes old, Torchsnap looks again in the background. Until the new list is
+there, the search answers from the one it has.
 
 <Aside type="tip" title="Installed an app a moment ago?">
   Open the App Launcher's page in Settings and press **Rescan now** to find
-  it without waiting for the next refresh. The page then says how many
-  applications it found. If the rescan fails, the page says why, and the
-  list stays as it was.
+  it without waiting for the next refresh. The page shows a spinner while
+  Torchsnap looks, and then how many applications it found. If that fails, the
+  gadget's card in Settings says why, and the list stays as it was.
 </Aside>
 
 Each result shows the application name, its file path, and the app's own icon.
