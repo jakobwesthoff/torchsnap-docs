@@ -221,6 +221,11 @@ A view runs tasks as the gadget does. `Cmd::task(key, future)` and
 session cancels every request they started. The message of a finished
 `Cmd::task` reaches `update` as `Event::Msg`.
 
+A tree the view sends without a user event, such as after a timer, can change
+the selected entry just before the user presses a key. For 400 ms after such a
+change, Torchsnap runs no action of the view, and the footer says "Changed,
+press again". Input from the user after the change ends the wait.
+
 ## Talking to the gadget and to other sessions
 
 A view can hand a message to its gadget or to the other open sessions:
@@ -655,10 +660,10 @@ fn picture(key: &str) -> ui::Primitive<Msg> {
 ```
 
 The SDK asks the view's `image` method for the bytes of each key the tree
-names and Torchsnap does not hold yet. It sends the bytes of a key once per
-session. Give each picture a key of its own, as a key whose bytes change is
-decoded again. Other bytes under a key replace its picture, and the developer
-console warns once per key.
+names and Torchsnap does not hold yet. While the tree keeps naming the key, the
+SDK does not ask again, so new bytes under that key do not show. Give each
+picture a key of its own. A key that leaves the tree and comes back is asked
+for and sent again.
 
 The bytes are a PNG, WebP, ICO, JPEG, GIF or SVG picture of at most 8 MiB.
 Torchsnap tells the format from the bytes, not from the key. An SVG follows the
@@ -698,8 +703,9 @@ Torchsnap would refuse fails the test. These methods drive the session:
 
 Each call returns the `Cmd` the view answered. The `pick` of an answer is the
 request's position among the pending ones of its kind, oldest first, or what
-it asks for: a URL, a binary, a domain, the name of a system action, or `on` or
-`off` for dark mode. `pending()` lists the requests nothing answered yet.
+it asks for: a URL, a binary, a domain, the name of a system action, `on` or `off`
+for dark mode, `application` or `settings-pane` for a list of launchables, or
+the extensions of a file panel, such as `json, txt`. `pending()` lists the requests nothing answered yet.
 
 The session judges each call the way Torchsnap does, as
 [Requests, sleeps and timers](/development/your-first-gadget/#requests-sleeps-and-timers)
@@ -707,7 +713,7 @@ describes for the gadget. An answer counts as part of a user event only when
 that event started the request. `elapse`, `tick`, `notify` and `setting` make
 calls without one, so an effect such as `dismiss` from them fails the test.
 
-These methods read the last tree:
+These methods read what the view answered:
 
 | Method | What it returns |
 |---|---|
@@ -719,6 +725,7 @@ These methods read the last tree:
 | `outline()` | The actionables as a screen reader meets them, one line each. |
 | `images()` | The keys and byte counts of the images the last call sent. |
 | `subscriptions()` | What the view listens to. |
+| `open_effects()` | The effects the view's `open` answered with. |
 
 A `ui::RowSource` builds rows only for an excerpt. `rows.build_all()` builds
 every row, for a test that looks at all of a view's rows.

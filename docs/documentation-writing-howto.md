@@ -235,7 +235,7 @@ shows a platform with its availability, and without `available` it reads
 ```
 
 The hidden page `src/content/docs/style-reference.mdx`, served at
-`/style-reference/`, shows every component as the site renders it.
+`/style-reference/`, shows the Starlight components as the site renders them.
 
 ## Links
 
