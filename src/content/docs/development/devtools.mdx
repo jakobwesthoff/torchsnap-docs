@@ -168,14 +168,12 @@ when the work ends, with its duration.
 
 An operation is one call. A thread is the records of one thing across several
 calls, such as one request or one view session. A record is in any number of
-threads, and its row lists them as `kind:id`. The kind is one of `request`,
-`session`, `install`, `update` and `timer`, and the id is text. Click a thread,
-or press <kbd>T</kbd> on the row, to see every record of that thread. Your
-gadget's own records are in no thread: they cannot set one.
+threads, and its row lists them as `kind:id`, such as `request:12`. Click a
+thread, or press <kbd>T</kbd> on the row, to see every record of that thread.
+Your gadget's own records are in no thread: they cannot set one.
 
-Torchsnap puts five things into threads. Every record about a request
-your gadget started is in `request:<n>`. Every record about one open view is
-in `session:<n>`: the open, each `update` of the view, the close, and the
+Every record about a request your gadget started is in `request:<n>`. Every
+record about one open view is in `session:<n>`: the open, each `update` of the view, the close, and the
 warnings about the view's tree and images. Two sessions of the same view have
 different numbers, so their threads tell them apart. A record of a view's
 update that takes a completion is in the thread of its session and of each
@@ -183,8 +181,8 @@ request it took.
 
 Installing a gadget file is `install:<id>`, with the id of that install
 request. Its records say that the file was queued, staged and reviewed and
-that the gadget was installed or why staging or the install failed, so you can follow your own `.torchsnap` file
-through the install review. An update of Torchsnap itself is
+that the gadget was installed or why staging or the install failed, so you can
+follow your own `.torchsnap` file through the install review. An update of Torchsnap itself is
 `update:<version>`, with the version on offer: the check that found it, the
 download, the install and the restart, and any failure on the way. A check
 that finds nothing has no version and no thread.
@@ -192,6 +190,11 @@ that finds nothing has no version and no thread.
 A timer is `timer:<key>`, with the key your gadget gave it: every `update`
 call that takes a tick of it is in the thread. Setting or stopping a timer
 writes no record. The timers of a view are no thread.
+
+A migration of your gadget's database is `migration:<gadget id>`. When opening
+the database ran migrations, a record names the version before and after. The
+version is the number of migration files that have run. The notes about a slow
+migration are in the same thread.
 
 The records Torchsnap writes after a call about what it caused share that
 call's operation: the warning about an event your
@@ -236,7 +239,7 @@ Type the target into the text filter to find them:
 | `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), a picture hangs while it decodes, or a SQL statement still runs past its time limit. An Info record says that it ended. |
 | `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
 | `gadget.cap.<name>` | Warn | A call of a service the gadget imports failed, for example `read_file failed: not found` under `gadget.cap.filesystem`. |
-| `gadget.cap.sql` | Info or Warn | The gadget's database is still opening while its migrations run, then opened or failed. |
+| `gadget.cap.sql` | Info or Warn | Opening the gadget's database ran migrations, or still runs them and then opened or failed. |
 | `gadget.database` | Debug | The open of the gadget's database ended, with its duration. |
 
 [Gadget UI](/development/gadget-ui/#the-host-checks-every-tree) describes the

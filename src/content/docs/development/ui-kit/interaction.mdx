@@ -315,7 +315,7 @@ The picture shows the still state. Under the system's Reduce Motion setting no `
 
 - `Animation::Pulse`: the opacity of the child rises and falls. A pulse shows only after the loading wait of 150 ms.
 - `Animation::Slide`: the child moves across its parent. In the picture the bar moves along the track.
-- `Animation::Spin`: the child turns. The child is an `icon` with a Heroicons name. Any other kind of icon stands still.
+- `Animation::Spin`: the child turns. The child is an `icon` with a Heroicons name, as no other kind of icon can turn.
 
 A bar that slides along a track is an `animate` around the bar. The track clips what moves past its ends:
 
@@ -390,6 +390,6 @@ fn syncing_icon() -> ui::Primitive<Msg> {
 
 Size the child, not the `animate`. A pulse takes over its child's sizing in the parent, as an actionable does. A slide fills its parent, and its child keeps its sizes against the parent as it moves across it.
 
-Torchsnap refuses a spin around anything but an icon.
+Torchsnap refuses a spin around anything but an icon with a Heroicons name.
 
 Related: [Spinner](/development/ui-kit/controls/#spinner), [Progress](/development/ui-kit/controls/#progress), [Placeholders](/development/ui-kit/collections/#placeholders), [Icon](/development/ui-kit/icons-and-images/#icon).
