@@ -710,7 +710,8 @@ the extensions of a file panel, such as `json, txt`. `pending()` lists the reque
 The session judges each call the way Torchsnap does, as
 [Requests, sleeps and timers](/development/your-first-gadget/#requests-sleeps-and-timers)
 describes for the gadget. An answer counts as part of a user event only when
-that event started the request. `elapse`, `tick`, `notify` and `setting` make
+that event started the request. The answer of a file panel and a list of
+launchables never count. `elapse`, `tick`, `notify` and `setting` make
 calls without one, so an effect such as `dismiss` from them fails the test.
 
 These methods read what the view answered:

@@ -518,7 +518,7 @@ Rows, catalog entries and the `icon` primitive take an `Icon`:
 | `Asset(path)` | A file bundled in the gadget archive, relative to the gadget root. | `"assets/icon.svg"` |
 | `Favicon(favicon)` | A website's favicon, as [`website-metadata`](/development/interfaces/imports/#website-metadata) hands it out. | the `favicon` of a cache entry |
 | `App(id)` | An installed application's own icon, by the identifier the system knows it under. See [below](#the-icon-of-an-installed-application). | `"com.if.Amphetamine"` |
-| `Launchable(icon)` | The icon of an application or a settings page, as [`launchables`](/development/interfaces/imports/#launchables) hands it out. It shows in rows only, not in a view. | the `icon` of a list entry |
+| `Launchable(icon)` | The icon of an application or a settings page, as [`launchables`](/development/interfaces/imports/#launchables) hands it out. It shows in rows only, not in a view or an inline view. | the `icon` of a list entry |
 | `Data(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
 
 An image for `Data` or `Asset` follows these rules:
