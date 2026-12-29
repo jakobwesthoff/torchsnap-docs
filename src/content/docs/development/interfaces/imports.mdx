@@ -547,11 +547,11 @@ interface dark-mode {
 
   get: func() -> option<bool>;
   start-set: func(enabled: bool) -> result<request-id, start-error>;
-  take: func(request: request-id) -> option<result<_, dark-mode-error>>;
+  take-set: func(request: request-id) -> option<result<_, dark-mode-error>>;
 }
 ```
 
-The SDK wraps `start-set` and `take` into async functions, so your gadget uses
+The SDK wraps `start-set` and `take-set` into async functions, so your gadget uses
 these three:
 
 | Function | Description |
