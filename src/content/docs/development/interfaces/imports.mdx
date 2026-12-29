@@ -639,7 +639,9 @@ gadget uses these two:
 
 Call `list` in a [task](/development/interfaces/exports/#work-that-takes-time).
 It reads the whole system and can take seconds, so keep the entries and list
-again only when they may be out of date.
+again only when they may be out of date. Only one list of a kind runs at a
+time. Torchsnap rejects a second one with `StartError::Busy`, and a kind your
+manifest does not name with `StartError::Denied`.
 
 Use the `id` as the key of a row and hand it to `open` unchanged. It stays the
 same after a restart, but `open` only knows the entries of a list made since
@@ -647,6 +649,9 @@ Torchsnap started.
 
 A gadget may call `open`
 [up to 30 seconds after a user action](/development/interfaces/exports/#opening-and-copying-from-a-task).
+A later call fails with `LaunchablesError::Denied`. An `id` the last list does
+not hold and a failure of the system are a `LaunchablesError::Other` with the
+reason as text.
 
 To show the icon, give the row `Icon::Launchable(entry.icon.clone())`. The row
 shows a simple glyph until Torchsnap has drawn the icon. Don't store the icon,

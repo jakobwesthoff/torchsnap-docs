@@ -326,6 +326,7 @@ move the values in and return a message. A panic in a task is a
 | `http::fetch(request)` | An HTTP response | [`[permissions.http]`](/development/manifest/#http) |
 | `command::run(binary)...output()` | A command's result | [`[[permissions.command]]`](/development/manifest/#command-execution) |
 | `website_metadata::lookup(domain)` | A site's title, description and favicon | `website-metadata = true` |
+| `launchables::list(kind)` | The applications or the pages of the system settings | [`[permissions] launchables`](/development/manifest/#launchables) |
 | `time::sleep(duration)` | A timer | nothing |
 
 Each returns `Result<T, RequestError<E>>`. `RequestError::Rejected(why)` means
@@ -360,9 +361,9 @@ A task that descends from a user action, such as a row action or a shortcut,
 inherits that key press. Until 30 minutes after the key press, its message may
 also `dismiss` the launcher or `show_message` a line, which the launcher shows
 in its footer headed by the gadget's name. The launcher acts on them only while
-it is shown and the user has done nothing in it since. A sleep, a timer or a
-setting change breaks that chain: a task after one of them can no longer
-dismiss or show a line.
+it is shown and the user has done nothing in it since. A sleep, a timer, a file
+panel, a list of launchables or a setting change breaks that chain: a task
+after one of them can no longer dismiss or show a line.
 
 ### Opening and copying from a task
 
@@ -370,7 +371,9 @@ A task can finish what the user started: look up a page and open it, or fetch a
 text and copy it. Torchsnap allows this within 30 seconds of a user action, so
 that no gadget opens browser tabs or replaces the clipboard while nobody uses
 it. The rule covers `opener::open_url`, `opener::open_path`,
-`opener::reveal_path`, every clipboard write, every
+`opener::reveal_path`,
+[`launchables::open`](/development/interfaces/imports/#launchables), every
+clipboard write, every
 [app command](/development/interfaces/imports/#app-commands) and every
 [system action](/development/interfaces/imports/#system-actions).
 [Dark mode](/development/interfaces/imports/#dark-mode) is the exception: a
