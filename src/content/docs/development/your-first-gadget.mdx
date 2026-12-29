@@ -353,15 +353,17 @@ The drivers fail the test where Torchsnap would refuse the call:
 
 A task that waits on Torchsnap, such as for an HTTP request, a command, a
 website lookup, a file panel, a system action, a change of dark mode, a list of
-launchables or a sleep, waits in a test until the test answers. `testing::pending()` lists what
-the gadget's own tasks wait on, oldest first, each with its kind and what it
-asks for, such as the URL or the binary. These drivers answer:
+launchables or a sleep, waits in a test until the test answers.
+`testing::pending()` lists what the gadget's own tasks wait on, oldest first,
+each with its kind and what it asks for, such as the URL or the binary. These
+drivers answer:
 
 - The drivers named `answer_` and a kind of request, such as `answer_http`,
   answer one request. They take it by its position among the pending requests
   of its kind, oldest first, or by what it asks for, such as its URL, `"on"` or
-  `"off"` for dark mode, or `"application"` for a list of applications. The task wakes, its message reaches `update`, and
-  the driver returns the `Cmd` of that.
+  `"off"` for dark mode, or `"application"` for a list of applications. The
+  task wakes, its message reaches `update`, and the driver returns the `Cmd`
+  of that.
 - `elapse(duration)` moves the test's clock. Every sleep that runs out within
   the duration ends, earliest first, and its task goes on.
 - `tick(key)` fires the gadget's timer `key`. A key the gadget has no timer
@@ -384,10 +386,10 @@ fn refreshing_shows_the_temperature() {
 }
 ```
 
-The drivers judge the task's message the way Torchsnap does. An answer to a
-request such as `answer_http` gives counts as part of the user action that
-started the task, so the message may still show a line or dismiss the launcher.
-A sleep, a timer, a file panel or a list of launchables breaks that chain, as
+The drivers judge the task's message the way Torchsnap does. The answer to
+an HTTP request, for example, counts as part of the user action that started
+the task, so the message may still show a line or dismiss the launcher. A
+sleep, a timer, a file panel or a list of launchables breaks that chain, as
 [Effects of a task's message](/development/interfaces/exports/#effects-of-a-tasks-message)
 describes. If the weather gadget's task slept before it answered `Msg::Show`,
 `elapse` would fail the test with "the gadget asked for the `show-message`
