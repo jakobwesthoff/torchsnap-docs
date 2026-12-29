@@ -41,22 +41,21 @@ On Linux, the commands depend on your desktop. The launcher lists the ones your
 desktop can carry out:
 
 - **GNOME and KDE Plasma** have all commands of the table.
+- **MATE and Cinnamon** have all but **Toggle Dark / Light Mode**.
 - **XFCE** has all but **Toggle Dark / Light Mode** and **Start Screen Saver**.
-- **Other desktops** have at least **Lock Screen**, **Sleep**, **Restart** and
-  **Shut Down** when the system runs systemd.
-
-**Eject Disc** needs an optical drive. When you plug one in while Torchsnap runs,
-restart Torchsnap to get the command.
+- **Other desktops** have at least **Lock Screen**, **Sleep**, **Restart**,
+  **Shut Down** and **Log Out** when the system runs systemd.
 
 ### Restarting with unsaved work
 
 What happens to unsaved work when you restart, shut down or log out is up to
-your desktop. GNOME shows its own dialog first. KDE Plasma lets each app ask
-whether to save.
+your desktop. GNOME and Cinnamon show their own dialog first. KDE Plasma and
+MATE let each app ask whether to save.
 
 <Aside type="caution" title="XFCE and other desktops do not ask">
-XFCE restarts and shuts down at once, and unsaved work is lost. Other desktops
-can do the same. Turn on **Confirm destructive actions** in
+XFCE restarts and shuts down at once, and unsaved work is lost. On a desktop
+this page doesn't name, that can happen too, and **Log Out** always ends the
+session at once. Turn on **Confirm destructive actions** in
 [Settings](/start/settings/#launcher), so that the launcher asks you first.
 </Aside>
 
@@ -121,7 +120,9 @@ app with `open -a`, and Eject Disc runs `drutil eject`.
 
 Lock Screen and Sleep go through systemd's `logind`. On XFCE, Lock Screen runs
 `xflock4` instead. Restart, Shut Down and Log Out ask your desktop's session
-manager, or `logind` where Torchsnap knows none.
+manager, or `logind` where Torchsnap knows none. `logind` ends the session
+without asking. A program that doesn't quit by itself delays that until systemd
+stops it.
 
 Toggle Dark / Light Mode sets GNOME's `color-scheme` or applies KDE Plasma's
 other global theme. Empty Trash runs `gio` or, on KDE Plasma, `ktrash6`. Eject
