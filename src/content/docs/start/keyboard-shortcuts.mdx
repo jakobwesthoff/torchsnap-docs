@@ -124,7 +124,7 @@ stays in the search field, and the keys above reach the view:
 | <kbd>Page Down</kbd> / <kbd>Page Up</kbd> | Move the selection by the rows in view. |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move the focus between the parts of the view: its lists, grids, groups of buttons, scrolling areas and links. The arrows then work in the part that has the focus. |
 | <kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd> | Scroll the view's detail or text down or up by half its height, while it holds more than it shows. The footer names the keys then. |
-| <kbd>Escape</kbd> | Close the view's dialog when one shows. With the focus on a part of the view, bring the focus back to the search field. Otherwise it works as in the result list. A view that a result opened goes back to the result list. |
+| <kbd>Escape</kbd> | Close the view's dialog when one shows. With the focus on a part of the view, bring the focus back to the search field. When the selected row shows its text in the search field, bring back what you typed. Otherwise it works as in the result list. A view that a result opened goes back to the result list. |
 
 Typing a character while a part of the view has the focus types it into the
 search field.
@@ -148,8 +148,9 @@ fields in Settings share one set of editing keys. They edit one line.
 | <kbd>Cmd</kbd>+<kbd>V</kbd> | <kbd>Ctrl</kbd>+<kbd>V</kbd> | Paste in place of the selection. |
 | <kbd>Cmd</kbd>+<kbd>Z</kbd> / <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>Z</kbd> | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Undo or redo. |
 
-On macOS, <kbd>Cmd</kbd>+<kbd>Backspace</kbd> deletes to the start of the line. In the
-launcher, it deletes the selected result first when that result offers a
+On macOS, <kbd>Cmd</kbd>+<kbd>Backspace</kbd> deletes to the start of the line, and
+on Linux <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> deletes the word before the cursor.
+In the launcher, both delete the selected result first when that result offers a
 delete action.
 
 On macOS, the field also takes these Emacs-style keys:

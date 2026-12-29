@@ -493,7 +493,21 @@ Report the phase of the update window without starting anything.
 
 The result is `{"state": "<phase>", ...}`. The phases are `idle`, `checking`,
 `up_to_date`, `available`, `unsupported`, `downloading`, `installing` and
-`failed`. A `failed` answer has these fields:
+`failed`. `idle` and `checking` come without further fields. These phases say
+more about the update:
+
+| Phase | Fields |
+|---|---|
+| `up_to_date` | `installed`: the version that runs. |
+| `available` | `installed` and `version`: the version that runs and the new one. `pending_gadget_changes`: the number of gadget changes that wait for a restart. `can_install`: whether Torchsnap can install the update itself. `location_problem`: why it can't, or `null`. |
+| `unsupported` | `version`: the new version. `needs_macos`: the macOS version it needs. |
+| `downloading` | `version`, and `downloaded` and `total` in bytes. `total` is `null` while the size is not known. |
+| `installing` | `version` |
+
+`location_problem` is `not_in_bundle`, `disk_image`, `read_only_volume`,
+`translocated`, `not_writable`, `no_atomic_swap` or `no_installer`.
+
+A `failed` answer has these fields:
 
 | Field | Type | Description |
 |---|---|---|

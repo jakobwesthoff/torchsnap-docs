@@ -53,10 +53,10 @@ what it touches:
 | **Files** | Read the listed files, open files and folders, or show files in the file manager. |
 | **Opens links** | Open links of the listed kinds, such as `https:` links in your browser. |
 | **Clipboard** | Put text, files or images on the clipboard. |
-| **Own data** | Keep its own settings and database, remember which of its results you pick most often, use the app icon cache, and look up standard folder locations. |
+| **Own data** | Keep its own database, use the app icon cache, and look up standard folder locations. |
 | **Shows content in the launcher** | Show an answer above the results, without you asking for the gadget. |
 | **Controls Torchsnap** | Run commands of Torchsnap itself, such as quitting it or opening its settings. |
-| **Controls your computer** | Lock, restart or shut down the computer, change dark mode, or see your applications and the pages of the system settings and open them. |
+| **Controls your computer** | Lock, restart or shut down the computer, put it to sleep, log you out, empty the trash, start the screen saver, eject a disc, change dark mode, or see your applications and the pages of the system settings and open them. |
 
 Torchsnap enforces this list while the gadget runs. If a gadget tries
 something in these groups that it didn't ask for, the attempt is blocked.
@@ -86,6 +86,9 @@ The review also refuses a gadget made for another gadget API. A gadget for an
 older API reads "`<Gadget>` was made for an older version of Torchsnap. Install
 an updated version of the gadget." One for a newer API reads "`<Gadget>` needs
 a newer version of Torchsnap. Update Torchsnap."
+
+Two more things stop an installation: a gadget made for another operating
+system, and a name that could be mistaken for Torchsnap or for another gadget.
 
 After you click **Install**, the gadget appears in the list with **Installs on
 restart**. See [Apply changes with a restart](#apply-changes-with-a-restart).
@@ -160,7 +163,7 @@ settings, before any gadget loads.
 
 Gadgets that ship with Torchsnap (marked **Built-in** or **Bundled**) can't be
 uninstalled. They are updated together with Torchsnap. You can turn them off
-with their switch.
+with their switch, except the ones marked **Always on**.
 
 ## Only install gadgets you trust
 

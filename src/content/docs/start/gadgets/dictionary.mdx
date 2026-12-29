@@ -28,8 +28,9 @@ open the Dictionary's settings page, and press **Download** to fetch the
 current word list from TU Chemnitz.
 
 The import runs in the background and takes under a minute. You can close
-Settings and keep using the launcher meanwhile. If you import a newer
-word list later, the old one stays usable until the new one is ready.
+Settings and keep using the launcher meanwhile. While you replace a
+word list with a newer one, `dict` shows the progress instead of results. If
+the import fails, the old word list stays.
 
 Without a connection, download `de-en.txt` or its `.gz` archive from the
 [TU Chemnitz page](https://ftp.tu-chemnitz.de/pub/Local/urz/ding/de-en-devel/)
@@ -44,7 +45,7 @@ both work. For example:
 
 - `dict laufen`: the English for the German verb
 - `dict run`: German entries for the English word
-- `dict sich freuen`: a phrase, matched as typed
+- `dict sich freuen`: a phrase. Entries spelled the way you typed it come first
 - `dict mueller`: umlauts typed as `ae`, `oe` and `ue` find `ä`, `ö` and `ü`
 
 Each row shows the entry in the language you searched and its translation
@@ -53,7 +54,7 @@ matched. The letters you typed are highlighted. Select a row to see the
 whole entry on the right: its forms, phrases and example sentences.
 
 Exact matches come first, then entries that start with what you typed, then
-entries that contain it as a word. The list stops at 1,000 entries. Type
+entries with a later word that starts with it. The list stops at 1,000 entries. Type
 more letters to narrow it down.
 
 ## Actions
@@ -64,7 +65,7 @@ more letters to narrow it down.
 | **Copy Pair** | <kbd>Cmd</kbd>+<kbd>Enter</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> on Linux | Copy both sides as "German = English". |
 | **Open Settings** | <kbd>Cmd</kbd>+<kbd>,</kbd> on macOS, <kbd>Ctrl</kbd>+<kbd>,</kbd> on Linux | Open the Dictionary's settings page. |
 
-An entry that has no translation on the other side offers only
+For an entry without a translation on the other side, <kbd>Enter</kbd> runs
 **Copy Pair**.
 
 ## Settings
