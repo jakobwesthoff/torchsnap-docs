@@ -332,7 +332,8 @@ Torchsnap does:
 | `stats` | Call `stats` for one item of the settings page. |
 | `tick` | Fire a timer by its key. |
 | `with_gadget` | Read or change the gadget's value. |
-| `pending`, `answer_http`, `answer_command`, `answer_metadata`, `answer_pick` | List the requests a task waits on and answer one. |
+| `pending` | List the requests a task waits on. |
+| `answer_http`, `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode` | Answer one of them. |
 | `elapse` | Move the test's clock from sleep to sleep. |
 | `published` | Count how often the gadget published its catalog. |
 
@@ -351,15 +352,16 @@ The drivers fail the test where Torchsnap would refuse the call:
 ### Requests, sleeps and timers
 
 A task that waits on Torchsnap, such as for an HTTP request, a command, a
-website lookup, a file panel or a sleep, waits in a test until the test
-answers. `testing::pending()` lists what the gadget's own tasks wait on, oldest
-first, each with its kind and its URL, binary, domain or sleep time. These
-drivers answer:
+website lookup, a file panel, a system action, a change of dark mode or a
+sleep, waits in a test until the test answers. `testing::pending()` lists what
+the gadget's own tasks wait on, oldest first, each with its kind and what it
+asks for, such as the URL or the binary. These drivers answer:
 
-- `answer_http`, `answer_command`, `answer_metadata` and `answer_pick` answer
-  one request. They take it by its position among the pending requests of its
-  kind, oldest first, or by its URL, binary or domain. The task wakes, its
-  message reaches `update`, and the driver returns the `Cmd` of that.
+- The drivers named `answer_` and a kind of request, such as `answer_http`,
+  answer one request. They take it by its position among the pending requests
+  of its kind, oldest first, or by what it asks for, such as its URL, or `"on"`
+  or `"off"` for dark mode. The task wakes, its message reaches `update`, and
+  the driver returns the `Cmd` of that.
 - `elapse(duration)` moves the test's clock. Every sleep that runs out within
   the duration ends, earliest first, and its task goes on.
 - `tick(key)` fires the gadget's timer `key`. A key the gadget has no timer
