@@ -14,10 +14,10 @@ WIT notation, see the [WIT Primer](/development/interfaces/).
 
 The SDK wraps the services in modules, and the prelude brings them all into
 scope: `assets`, `clipboard`, `command`, `dark_mode`, `filesystem`, `frecency`,
-`http`, `logging`, `opener`, `path_resolver`, `platform`, `settings`,
-`sql_storage`, `time` and `website_metadata`. [Requests](#requests) have no
-module of their own: you await them through `time`, `http`, `command` and the
-others.
+`http`, `launchables`, `logging`, `opener`, `path_resolver`, `platform`,
+`settings`, `sql_storage`, `system_actions`, `time` and `website_metadata`.
+[Requests](#requests) have no module of their own: you await them through
+`time`, `http`, `command` and the others.
 
 The prelude also has `cache`. Its `RateLimitCache::new(ttl)` keeps the value of
 an expensive fetch for the time you give it, and `cache::DEFAULT_TTL` is one
@@ -584,6 +584,85 @@ let darken = async {
         Ok(()) => None,
         Err(error) => Some(error.to_string()),
     }
+};
+```
+
+## Launchables
+
+List the applications and the pages of the system settings, show their icons
+and open them. With it a gadget can offer, for example, a launcher for a chosen
+set of applications. "Launchable" is the word for everything here that a user
+can open by its name, and applications and settings pages are its kinds.
+
+Your manifest names the kinds your gadget uses under
+[`[permissions] launchables`](/development/manifest/#launchables).
+
+### WIT contract
+
+```wit
+interface launchables {
+  enum launchable-kind {
+    application,
+    settings-pane,
+  }
+
+  record launchable-icon {
+    reference: string,
+  }
+
+  record launchable {
+    id: string,
+    name: string,
+    keywords: list<string>,
+    path: option<string>,
+    icon: launchable-icon,
+  }
+
+  variant launchables-error {
+    denied(string),
+    other(string),
+  }
+
+  start-list: func(kind: launchable-kind) -> result<request-id, start-error>;
+  take-list: func(request: request-id) -> option<result<list<launchable>, launchables-error>>;
+  open: func(kind: launchable-kind, id: string) -> result<_, launchables-error>;
+}
+```
+
+The SDK wraps `start-list` and `take-list` into one async function, so your
+gadget uses these two:
+
+| Function | Description |
+|---|---|
+| `launchables::list(kind).await` | Everything of one kind. Each entry has an `id`, a `name`, `keywords` for a search, an `icon` and, for an application, its `path`. |
+| `launchables::open(kind, &id)` | Open the entry with this `id` from the last list. |
+
+Call `list` in a [task](/development/interfaces/exports/#work-that-takes-time).
+It reads the whole system and can take seconds, so keep the entries and list
+again only when they may be out of date.
+
+Use the `id` as the key of a row and hand it to `open` unchanged. It stays the
+same after a restart, but `open` only knows the entries of a list made since
+Torchsnap started.
+
+A gadget may call `open`
+[up to 30 seconds after a user action](/development/interfaces/exports/#opening-and-copying-from-a-task).
+
+To show the icon, give the row `Icon::Launchable(entry.icon.clone())`. The row
+shows a simple glyph until Torchsnap has drawn the icon. Don't store the icon,
+as it belongs to the list it came with.
+
+### Example
+
+This lists the applications inside a task and keeps the reason when that fails:
+
+```rust check=stmts
+use launchables::LaunchableKind;
+
+let applications = async {
+    launchables::list(LaunchableKind::Application)
+        .await
+        .map_err(|error| error.to_string())
 };
 ```
 

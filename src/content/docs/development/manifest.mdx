@@ -304,7 +304,7 @@ doesn't, with no further scoping. All default to `false`.
 | `clipboard` | Write text, files and images to the system clipboard via [`clipboard`](/development/interfaces/imports/#clipboard). Read access is intentionally not exposed. |
 | `website-metadata` | Look up website titles and favicons via [`website-metadata`](/development/interfaces/imports/#website-metadata). The cache is shared across all gadgets. Without this flag, a row with a `Favicon` [icon](/development/search/#icons) shows the default icon. |
 | `path-resolver` | Resolve substitution variables via [`path-resolver`](/development/interfaces/imports/#path-resolver). |
-| `app-icons` | Show the real icon of an installed application with the `App` [icon](/development/search/#icons). Without this flag, a row with it shows the default icon. |
+| `app-icons` | Show the icon of an installed application with the [`App` icon](/development/search/#the-icon-of-an-installed-application). Without this flag, a row with it shows the default icon. |
 | `inline-view` | Answer a query with an [inline view](/development/gadget-ui/inline-views/) above the results. Without this flag, the host drops the view with a warning. The install review lists it as "an answer above the results, without you asking for the gadget". |
 
 A gadget's SQLite database is granted by its [`[storage.sql]`](#sql-storage)
@@ -379,6 +379,19 @@ dark-mode = true
 
 The install review shows one line for it. With this permission your gadget may
 change dark mode at any time, also while nobody uses it.
+
+### Launchables
+
+A gadget can list the applications and the pages of the system settings, and
+open them, through [`launchables`](/development/interfaces/imports/#launchables).
+The `launchables` key names the kinds it may use:
+
+```toml title="manifest.toml"
+[permissions]
+launchables = ["application", "settings-pane"]
+```
+
+The install review shows one line for each kind.
 
 ### Opener
 

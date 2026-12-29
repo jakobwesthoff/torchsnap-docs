@@ -64,10 +64,11 @@ An `Icon` says where the picture comes from:
 - `Emoji(text)`: one emoji.
 - `Asset(path)`: an image file in the gadget.
 - `Favicon(favicon)`: a website's favicon from `website-metadata`.
-- `App(id)`: the icon of an installed application.
+- `App(id)`: the icon of an installed application, by its bundle identifier on macOS or its desktop file ID on Linux.
+- `Launchable(icon)`: the icon of an application or a settings page from `launchables`, in rows only.
 - `Data(url)`: an image inline in a data URL.
 
-[Icons](/development/search/#icons) in Search describes the cases, the image formats and the permissions `App` and `Favicon` need.
+[Icons](/development/search/#icons) in Search describes the cases, the image formats and the permissions some of them need.
 
 An emoji takes 80 % of the box at `Sm` and `Md`, 24 px at `Lg` and the whole box at `Xl`. The box clips it.
 

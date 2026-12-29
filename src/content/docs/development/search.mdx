@@ -183,9 +183,8 @@ forms, so `cafe` finds "Café".
 
 ### What Torchsnap checks in rows
 
-Torchsnap checks every answer against its limits: at most 512 rows, and within
-2 000 nodes and 512 KiB of text. A row breaks the answer when it breaks one of
-these rules:
+Torchsnap checks every answer against its limits: at most 1 024 rows, with 1 MiB
+of text in all of them together. It also checks each row against these rules:
 
 - Its key has 1 to 128 bytes, has no control characters and no earlier row of
   the answer uses it.
@@ -193,12 +192,12 @@ these rules:
 - Each action command is at most 4 096 bytes, and each label is a line.
 - Its highlights lie inside their text.
 
-A rule that a row breaks refuses the whole answer, as for a view's tree. The
-gadget's rows for that query then show as if it had answered `nothing()`. The
-developer console names the row and the rule. Rows that do not decode as the
-types declare are refused too.
+When one row breaks a rule, Torchsnap refuses the whole answer, as for a view's
+tree. The gadget's rows for that query then show as if it had answered
+`nothing()`. The developer console names the row and the rule. Rows that do not
+decode as the types declare are refused too.
 
-The SDK sends the first 512 rows and writes a warning for the rest. It also
+The SDK sends the first 1 024 rows and writes a warning for the rest. It also
 leaves out highlights that lie outside their text. A title that shows nothing
 and a key used twice stay in your hands: keep them out of rows you build from
 data.
@@ -248,14 +247,18 @@ So build the list from the fields of your gadget, and change those fields in
 it. A list that reads anything else, such as the clock or a field that
 `query` changes, stays as Torchsnap last got it until the next `update` runs.
 
-A new list counts from the next keystroke.
+A new list also shows in the search that is on screen, so you don't need to ask
+for it.
 
 ### What Torchsnap checks in the catalog
 
 Torchsnap scores each entry itself, so a score and highlights on an entry are
-ignored. The SDK sends the first 512 entries and writes a warning for the rest.
-A list over 2 000 nodes or 512 KiB of text, or with an entry that breaks a rule
-of a row, is refused, and the entries Torchsnap had stay.
+ignored. The SDK sends the first 20 000 entries and writes a warning for the
+rest.
+
+Torchsnap refuses a list with more than 8 MiB of text or more than 200 000
+keywords, or with an entry that breaks a rule of a row. The entries it had
+before then stay.
 
 When Torchsnap refuses the list, the SDK writes a warning with the reason.
 
@@ -492,10 +495,11 @@ gadget is still working on it".
 `Cmd::rerun_query()` runs the gadget's `query` again with the query of its
 last keystroke. Its rows replace the ones the gadget sent before, and its
 inline view replaces the gadget's earlier one or, when the answer has none,
-takes it back. The catalog is not matched again. A gadget reruns at most once
-per 250 ms; an ask inside that window runs at its end. When a rerun changes the
-selected row or the selected inline view, an <kbd>Enter</kbd> or slot key
-within 400 ms is dropped and the footer says "Changed, press again".
+takes it back. You don't need it for the catalog, as Torchsnap matches a new
+list by itself. A gadget reruns at most once per 250 ms; an ask inside that
+window runs at its end. When a rerun changes the selected row or the selected
+inline view, an <kbd>Enter</kbd> or slot key within 400 ms is dropped and the
+footer says "Changed, press again".
 
 The pattern for work that takes time is a task, a message and a rerun: the
 task does the work and returns a message, `update` stores what the message
@@ -512,7 +516,8 @@ Rows, catalog entries and the `icon` primitive take an `Icon`:
 | `Emoji(text)` | A single emoji. | `"👋"` |
 | `Asset(path)` | A file bundled in the gadget archive, relative to the gadget root. | `"assets/icon.svg"` |
 | `Favicon(favicon)` | A website's favicon, as [`website-metadata`](/development/interfaces/imports/#website-metadata) hands it out. | the `favicon` of a cache entry |
-| `App(id)` | An installed application's own icon, by its platform identifier, such as a bundle identifier on macOS. | `"com.if.Amphetamine"` |
+| `App(id)` | An installed application's own icon, by the identifier the system knows it under. See [below](#the-icon-of-an-installed-application). | `"com.if.Amphetamine"` |
+| `Launchable(icon)` | The icon of an application or a settings page, as [`launchables`](/development/interfaces/imports/#launchables) hands it out. It shows in rows only, not in a view. | the `icon` of a list entry |
 | `Data(url)` | An inline base64 data URL of a PNG, WebP, ICO, JPEG, GIF or SVG image. | `"data:image/png;base64,..."` |
 
 An image for `Data` or `Asset` follows these rules:
@@ -550,8 +555,85 @@ as well.
   them costs.
 </Aside>
 
-Two cases need a permission under
+Some cases need a permission under
 [`[permissions]`](/development/manifest/#boolean-flags): `Favicon` needs
-`website-metadata = true`, and `App` needs `app-icons = true`. Without it, or
+`website-metadata = true`, `App` needs `app-icons = true`, and `Launchable`
+needs [`launchables`](/development/manifest/#launchables). Without it, or
 when the application is not installed, the row shows the default icon.
 [Awake](/start/gadgets/awake/) uses `App` to show Amphetamine's own icon.
+
+### The icon of an installed application
+
+`Icon::App` shows the icon that an installed application has. It is for a
+gadget that already knows which application a row stands for, such as a row
+that controls one particular player or editor. You write the application's
+identifier into the icon, and Torchsnap finds the application and draws its
+icon.
+
+<Aside type="tip" title="A list of applications brings its own icons">
+  If your gadget lists applications with
+  [`launchables`](/development/interfaces/imports/#launchables), give each row
+  the `Icon::Launchable` of its entry. You then need neither an identifier nor
+  the `app-icons` permission.
+</Aside>
+
+#### Find the identifier
+
+The identifier depends on the system, so a gadget that runs on macOS and Linux
+names one for each.
+
+On macOS it is the bundle identifier of the application, such as
+`com.apple.Safari`. You can ask for it by the application's name:
+
+```sh
+osascript -e 'id of app "Safari"'
+```
+
+On Linux it is the desktop file ID. That is the name of the application's
+`.desktop` file, such as `org.gnome.Nautilus.desktop`. To find it, search for
+the name your application menu shows:
+
+```sh
+grep '^Name=Chromium' /usr/share/applications/*.desktop
+```
+
+The output starts with the file, here
+`/usr/share/applications/chromium-browser.desktop`, so the identifier is
+`chromium-browser.desktop`.
+
+Other applications keep their files in other folders, for example:
+
+- `~/.local/share/applications` for applications of your own user.
+- `/var/lib/flatpak/exports/share/applications` for Flatpak applications.
+- `/var/lib/snapd/desktop/applications` for Snap applications.
+
+Torchsnap looks through the folders of your desktop session in their order and
+takes the first file with this name. It does not look into subfolders.
+
+#### Use it in a gadget
+
+First ask for the permission in your manifest:
+
+```toml
+[permissions]
+app-icons = true
+```
+
+Then give the row its icon. This row shows the icon of the file manager:
+
+```rust
+use torchsnap_gadget_sdk::platform::Os;
+use torchsnap_gadget_sdk::prelude::*;
+
+fn files_row() -> ui::Item<Command> {
+    let identifier = match platform::current_os() {
+        Os::Macos => "com.apple.finder",
+        _ => "org.gnome.Nautilus.desktop",
+    };
+    ui::item("files", "Open files").icon(Icon::App(identifier.into()))
+}
+```
+
+When the application is not installed, the row shows the default icon. The
+same happens without the permission, and the gadget's log says which of the
+two it is.

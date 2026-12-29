@@ -691,7 +691,7 @@ Torchsnap would refuse fails the test. These methods drive the session:
 | `send(message)` | Delivers `message` as an action the user ran. |
 | `scroll_to(key_path, start, count)` | Asks the list or grid at `key_path` for `count` items from `start`, as a scroll does. |
 | `tick(key)`, `notify(&message)`, `setting(key, value)` | Fire a timer, deliver a `notify`, change a setting. |
-| `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action` and `answer_dark_mode` answer the other kinds. |
+| `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode` and `answer_launchables` answer the other kinds. |
 | `elapse(duration)` | Lets time pass on the test's clock. |
 | `run_woken()` | Makes the call Torchsnap makes when another owner woke a task of the session. |
 | `close()` | Ends the session. |
