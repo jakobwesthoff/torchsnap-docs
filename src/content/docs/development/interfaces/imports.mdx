@@ -13,10 +13,11 @@ contract, the SDK module that wraps it and an example. For background on the
 WIT notation, see the [WIT Primer](/development/interfaces/).
 
 The SDK wraps the services in modules, and the prelude brings them all into
-scope: `assets`, `clipboard`, `command`, `filesystem`, `frecency`, `http`,
-`logging`, `opener`, `path_resolver`, `platform`, `settings`, `sql_storage`,
-`time` and `website_metadata`. [Requests](#requests) have no module of their
-own: you await them through `time`, `http`, `command` and the others.
+scope: `assets`, `clipboard`, `command`, `dark_mode`, `filesystem`, `frecency`,
+`http`, `logging`, `opener`, `path_resolver`, `platform`, `settings`,
+`sql_storage`, `time` and `website_metadata`. [Requests](#requests) have no
+module of their own: you await them through `time`, `http`, `command` and the
+others.
 
 The prelude also has `cache`. Its `RateLimitCache::new(ttl)` keeps the value of
 an expensive fetch for the time you give it, and `cache::DEFAULT_TTL` is one
@@ -476,7 +477,6 @@ interface system-actions {
     restart,
     shut-down,
     log-out,
-    toggle-dark-mode,
     empty-trash,
     start-screen-saver,
     eject-disc,
@@ -515,6 +515,72 @@ This locks the screen inside a task and keeps the reason when that fails:
 ```rust check=stmts
 let lock = async {
     match system_actions::run(SystemAction::LockScreen).await {
+        Ok(()) => None,
+        Err(error) => Some(error.to_string()),
+    }
+};
+```
+
+## Dark mode
+
+Read whether the computer is in dark mode, and turn it on or off. A gadget can
+offer a switch for it or follow the time of day.
+
+Your manifest asks for both with
+[`[permissions] dark-mode = true`](/development/manifest/#dark-mode).
+
+<Aside type="note" title="When your gadget changes dark mode from a timer">
+Dark mode is an exception to the
+[30 seconds after a user action](/development/interfaces/exports/#opening-and-copying-from-a-task)
+that hold for system actions. With the permission your gadget may change it at
+any time, also from a timer. That way it can turn dark mode on in the evening.
+</Aside>
+
+### WIT contract
+
+```wit
+interface dark-mode {
+  variant dark-mode-error {
+    failed(string),
+    other(string),
+  }
+
+  get: func() -> option<bool>;
+  start-set: func(enabled: bool) -> result<request-id, start-error>;
+  take: func(request: request-id) -> option<result<_, dark-mode-error>>;
+}
+```
+
+The SDK wraps `start-set` and `take` into async functions, so your gadget uses
+these three:
+
+| Function | Description |
+|---|---|
+| `dark_mode::get()` | Whether dark mode is on. `None` when Torchsnap cannot read it on this computer. |
+| `dark_mode::set(enabled).await` | Turn dark mode on with `true` or off with `false`, and wait until the system has done it. |
+| `dark_mode::toggle().await` | Switch to the other mode. Where `get` returns `None`, it fails and changes nothing. |
+
+Call `set` and `toggle` in a
+[task](/development/interfaces/exports/#work-that-takes-time), as the system may
+ask the user for consent first. While a change runs, a second one from your
+gadget fails.
+
+`get` asks the system each time. Read the mode once when you need it, not on
+every key press in a search.
+
+<Aside type="note" title="When dark mode reads as off on KDE Plasma">
+KDE Plasma has one theme for light and one for dark, which the user picks in
+its settings. `get` answers `Some(true)` only while the picked dark theme is in
+use, not for another dark theme.
+</Aside>
+
+### Example
+
+This turns dark mode on inside a task and keeps the reason when that fails:
+
+```rust check=stmts
+let darken = async {
+    match dark_mode::set(true).await {
         Ok(()) => None,
         Err(error) => Some(error.to_string()),
     }

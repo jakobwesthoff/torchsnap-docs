@@ -354,7 +354,6 @@ through [`system-actions`](/development/interfaces/imports/#system-actions). The
 | `restart` | Restart the computer. |
 | `shut-down` | Shut the computer down. |
 | `log-out` | Log the user out. |
-| `toggle-dark-mode` | Switch between dark and light mode. |
 | `empty-trash` | Empty the trash. |
 | `start-screen-saver` | Start the screen saver. |
 | `eject-disc` | Eject a disc. |
@@ -366,6 +365,20 @@ with a name it does not know. A gadget that locks the screen declares:
 [permissions]
 system-actions = ["lock-screen"]
 ```
+
+### Dark mode
+
+A gadget can read whether the computer is in dark mode and turn it on or off,
+through [`dark-mode`](/development/interfaces/imports/#dark-mode). The
+`dark-mode` key allows both:
+
+```toml title="manifest.toml"
+[permissions]
+dark-mode = true
+```
+
+The install review shows one line for it. With this permission your gadget may
+change dark mode at any time, also while nobody uses it.
 
 ### Opener
 
