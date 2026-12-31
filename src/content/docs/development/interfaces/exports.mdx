@@ -56,7 +56,7 @@ needed.
 | `start` | yes | Builds the gadget when Torchsnap turns it on. |
 | `stop` | no | Runs when Torchsnap turns the gadget off. |
 | `update` | no | Handles every event that is not a query. |
-| `subscriptions` | no | Lists the [timers](#timers) the gadget wants. |
+| `subscriptions` | no | Lists the [timers](#timers) the gadget wants, and [the clipboard](#the-users-copies). |
 | `query` | no | Answers a keystroke. |
 | `stats` | no | Answers a `stats` item of the settings page. |
 | `catalog` | no | Lists the gadget's always-on entries. |
@@ -93,6 +93,7 @@ Four of the items have their own sections:
 | `Msg(msg)` | The user ran an action on a row or an inline view, a task finished, or a timer fired. |
 | `SettingsAction(id)` | An `action` item of the settings page ran. `id` is the item's `id`. |
 | `SettingChanged { key, value }` | A setting of the gadget changed. `key` is relative to the gadget's namespace, and `value` is the JSON Torchsnap holds. |
+| `ClipboardChanged` | The user copied something, with `Sub::clipboard()` among the subscriptions. See [Clipboard watch](/development/interfaces/imports/#clipboard-watch). |
 | `Shortcut(id)` | The user pressed a global shortcut of the manifest's [`[shortcuts]`](/development/manifest/#shortcuts). |
 
 `GadgetEvent` is `#[non_exhaustive]`, so a `match` on it ends in a `_` arm.
@@ -229,6 +230,7 @@ interface gadget-events {
     shortcut(string),
     completed(u64),
     tick(string),
+    clipboard-changed,
     extension(extension),
   }
 
@@ -264,7 +266,7 @@ What Torchsnap honours depends on where the call came from:
 | An action on a row or an inline view (`GadgetEvent::Msg`) | `dismiss`, `open_view`, `open_settings`, `show_message`, `rerun_query`, `report_problem`, `clear_problem` |
 | A global shortcut | `open_view`, `open_settings`, `rerun_query`, `report_problem`, `clear_problem` |
 | A settings page action | `show_message` (the action's failure), `rerun_query`, `report_problem`, `clear_problem`; `open_settings` does nothing |
-| `start`, a setting change, a timer | `rerun_query`, `report_problem`, `clear_problem` |
+| `start`, a setting change, a timer, a copy | `rerun_query`, `report_problem`, `clear_problem` |
 | The message of a task | `rerun_query`, `report_problem`, `clear_problem`, and `dismiss` and `show_message` while the user action the task descends from is recent |
 | A view's call | See [What a view's calls may ask for](/development/gadget-ui/views/#what-a-views-calls-may-ask-for). |
 | `query` | none |
@@ -609,6 +611,19 @@ setting `key` changes. A view lists them beside its timers in the same list.
 At gadget scope both are dropped with a warning. A gadget gets every change of
 its own settings as `GadgetEvent::SettingChanged` without a subscription.
 
+## The user's copies
+
+`Sub::clipboard()` asks for an event each time the user copies something. The
+gadget gets `GadgetEvent::ClipboardChanged` and then
+[takes the copy](/development/interfaces/imports/#watching-and-taking-copies).
+
+It needs `clipboard-watch = true` under `[permissions]`. Without the
+permission, a gadget that takes copies does not start. In a view the entry has
+no effect, and Torchsnap writes a warning.
+
+The event is no user action. So the `Cmd` that `update` returns for it may only
+use `rerun_query`, `report_problem` and `clear_problem`, as for a timer.
+
 ## query
 
 ```wit
@@ -676,9 +691,9 @@ and the gadget [crashes](#crashes):
 - **Time.** `query.answer` and every call of the `ui` export get 60 seconds.
   `enable`, `update` and `stats` get 120 seconds, and so does instantiating
   the component. Actions, settings actions, shortcuts, setting changes,
-  timer ticks and finished requests run in `update`, so each of them gets 120
-  seconds. `stop`, and a view's `close` when the gadget is turned off, get 10
-  seconds. That is the time a gadget has to save and clean up when the user
+  timer ticks, copies and finished requests run in `update`, so each of them
+  gets 120 seconds. `stop`, and a view's `close` when the gadget is turned
+  off, get 10 seconds. That is the time a gadget has to save and clean up when the user
   turns it off, uninstalls it, updates it or quits.
 - **Wall time.** The time counts from the start of the call. A sleep, a wait
   for the system's opener and a SQL statement all count against it. A

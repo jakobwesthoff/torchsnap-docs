@@ -312,9 +312,10 @@ let helper = path_resolver::resolve("${gadget-archive}/bin/helper")
 
 ## Clipboard
 
-Write-only access to the system clipboard, such as for a row's copy action.
-Read access is not exposed: a gadget that could read the clipboard could read
-what the user copied in other apps.
+Write to the system clipboard, such as for a row's copy action. Your gadget
+cannot read what the clipboard holds. If it needs what the user copies,
+[Clipboard watch](#clipboard-watch) gives it each new copy, with a permission
+of its own.
 
 Requires permission [`clipboard = true`](/development/manifest/#boolean-flags) in the manifest.
 
@@ -441,12 +442,112 @@ clipboard::write(
 ```
 
 - `concealed` marks the content as secret. Torchsnap's
-  [clipboard history](/start/gadgets/clipboard-manager/) leaves it out, and so
-  do other clipboard managers that respect the mark.
-- `own_write` keeps the copy out of Torchsnap's clipboard history only. Use it
-  for content that is not secret but would clutter the history.
+  [clipboard history](/start/gadgets/clipboard-manager/) leaves it out, gadgets
+  that [watch the clipboard](#clipboard-watch) never get it, and other
+  clipboard managers that respect the mark leave it out too.
+- `own_write` keeps the copy out of Torchsnap's clipboard history and away from
+  gadgets that watch the clipboard. Other clipboard managers still record it.
+  Use it for content that is not secret but would clutter a history.
 
 `WriteMarks::default()` sets no mark.
+
+## Clipboard watch
+
+Learn of each copy the user makes, in any app, and read it. A clipboard history
+is built this way. Your gadget hears of copies while it is on, also while the
+launcher is closed.
+
+Requires permission [`clipboard-watch = true`](/development/manifest/#boolean-flags)
+in the manifest.
+
+<Aside type="caution" title="Copies can include passwords">
+Password managers can mark what they copy as secret, and such a copy never
+reaches your gadget. A password without that mark arrives like any other
+text.
+</Aside>
+
+### WIT contract
+
+```wit
+interface clipboard-types {
+  record clip-item {
+    format: clip-format,
+    content: blob,
+  }
+}
+
+interface clipboard-watch {
+  use clipboard-types.{clip-item};
+
+  record clipboard-change {
+    contents: list<clip-item>,
+    transient: bool,
+    auto-generated: bool,
+    source-app: option<string>,
+  }
+
+  take-change: func() -> option<clipboard-change>;
+}
+```
+
+A change holds one copy in the formats the other app offered, such as text and
+HTML, each as a [blob](#blobs). A format that Torchsnap does not know or could
+not read is missing.
+
+On macOS, the app that made the copy can say more about it. `transient` marks
+content that is short-lived and not meant for a history. `auto-generated` marks
+content the user did not copy. `source-app` is the app's bundle identifier. On
+Linux the marks are always `false` and `source-app` is `none`.
+
+### Watching and taking copies
+
+Your gadget asks for copies by listing `Sub::clipboard()` among its
+[subscriptions](/development/interfaces/exports/#the-users-copies). Each copy then
+reaches `update` as `GadgetEvent::ClipboardChanged`, and
+`clipboard_watch::waiting_changes()` gives you the copies that wait:
+
+```rust check=impl
+fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
+    if let GadgetEvent::ClipboardChanged = event {
+        for change in clipboard_watch::waiting_changes() {
+            for item in &change.contents {
+                if item.format() == clipboard::ClipFormat::Text {
+                    match item.read_text(64 * 1024) {
+                        Ok(text) => self.remember(text),
+                        Err(error) => warn!("a copy was not read: {error}"),
+                    }
+                }
+            }
+        }
+    }
+    Cmd::none()
+}
+
+fn subscriptions(&self) -> Vec<Sub<Command>> {
+    vec![Sub::clipboard()]
+}
+```
+
+Take the copies in the `update` that gets the event, as they are gone when it
+returns. A [task](/development/interfaces/exports/#work-that-takes-time) can
+keep a change that `update` took, but a task that asks later finds none.
+
+When several copies arrive while your gadget is busy, the first event can find
+all of them, and a later event then finds none.
+
+A copy can be large, and a gadget that holds more than 1 GiB in blobs
+[crashes](/development/interfaces/exports/#crashes). Read what you need and
+drop one change before you take the next.
+
+<Aside type="note" title="Copies your gadget may never see">
+Torchsnap keeps at most 512 MiB of one copy and leaves out the formats that no
+longer fit. All copies that wait for gadgets share another 512 MiB. When they
+need more, the oldest goes, so your gadget can miss a copy when it or another
+gadget is slow.
+
+A list of files over 8 MiB is left out of its copy. A copy that held nothing
+else does not arrive.
+</Aside>
 
 ## App commands
 

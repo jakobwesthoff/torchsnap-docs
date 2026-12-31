@@ -339,6 +339,7 @@ Torchsnap does:
 | `catalog` | Return the entries `catalog` declares. |
 | `stats` | Call `stats` for one item of the settings page. |
 | `tick` | Fire a timer by its key. |
+| `copy`, `copies` | The user copies something, once or several times before the gadget's turn. |
 | `with_gadget` | Read or change the gadget's value. |
 | `pending` | List the requests a task waits on. |
 | `answer_http`, `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode`, `answer_launchables` | Answer one of them. |
@@ -354,6 +355,8 @@ The drivers fail the test where Torchsnap would refuse the call:
 - A message does not encode to JSON and decode again to the same value.
 - A query answer holds rows or an inline view that Torchsnap would refuse, or
   an inline view the manifest does not grant with `inline-view = true`.
+- The gadget or a view lists `Sub::clipboard()` where Torchsnap drops it: a
+  gadget without `clipboard-watch = true`, or any view.
 - The gadget keeps waking itself. After 100 calls in a row, the driver fails
   with "the gadget keeps waking itself".
 
@@ -453,6 +456,8 @@ These methods set what Torchsnap answers:
 - `fail_app_commands(true)`: app commands that fail.
 - `fail_clipboard(true)` and `fail_opener(true)`: a clipboard or opener that
   fails. `launchables::open` fails with the opener.
+- `fail_clipboard_watch(true)`: the watch of the clipboard cannot start, so no
+  copy reaches the gadget.
 - `refuse_next_start(kind, error)`: Torchsnap refuses the next request of a
   kind.
 - `advance_clock(duration)` and `set_log_level(level)`: the monotonic clock

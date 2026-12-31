@@ -190,6 +190,10 @@ grid it is in. Both are `None` when nothing is selected. It comes once the
 selection has rested for 50 ms, and also when a new tree removed the selected
 item.
 
+A view does not hear of the user's copies. The gadget does, with
+[`Sub::clipboard()`](/development/interfaces/exports/#the-users-copies), and tells
+its views with [`notify`](#talking-to-the-gadget-and-to-other-sessions).
+
 ## What a view's calls may ask for
 
 `open` and `update` return a `Cmd` with effects such as `show_message` or

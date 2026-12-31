@@ -52,11 +52,17 @@ what it touches:
 | **Network** | Connect to the listed websites, or to any website. Fetch website titles and icons. A website on your computer or your local network is marked, for example "http://localhost:9993 on this Mac", or "on this computer" on Linux. |
 | **Files** | Read the listed files, open any file and start any app, or show files in the file manager. |
 | **Opens links** | Open links of the listed kinds, such as `https:` links in your browser. |
-| **Clipboard** | Put text, files or images on the clipboard. |
+| **Clipboard** | Put text, files or images on the clipboard, and read everything you copy, in any app, also while the launcher is closed. |
 | **Own data** | Keep its own database, use the app icon cache, and look up standard folder locations. |
 | **Shows content in the launcher** | Show an answer above the results, without you asking for the gadget. |
 | **Controls Torchsnap** | Run commands of Torchsnap itself, such as quitting it or opening its settings. |
 | **Controls your computer** | Lock, restart or shut down the computer, put it to sleep, log you out, empty the trash, start the screen saver, eject a disc, change dark mode, or see your applications and the pages of the system settings and open them. |
+
+<Aside type="caution" title="Before you let a gadget read your copies">
+Password managers can mark what they copy as secret, and Torchsnap never gives
+such a copy to a gadget. A password without that mark reaches the gadget like
+any other text.
+</Aside>
 
 Torchsnap enforces this list while the gadget runs. If a gadget tries
 something in these groups that it didn't ask for, the attempt is blocked.
@@ -66,10 +72,11 @@ Each program the gadget may run also shows its limits in one line, such as
 program without a tighter limit than Torchsnap's own has no such line.
 
 The groups that reach furthest carry a **Broad access** label: running
-programs, opening any file and starting any app, and connecting to any website,
-to your own computer or to your local network. These permissions aren't wrong
-in themselves, since a gadget that keeps your computer awake has to run a
-program to do it, but they are the ones worth a second look.
+programs, opening any file and starting any app, reading everything you copy,
+and connecting to any website, to your own computer or to your local network.
+These permissions aren't wrong in themselves, since a gadget that keeps your
+computer awake has to run a program to do it, but they are the ones worth a
+second look.
 
 Gadgets often list file paths for every operating system they support. Paths
 that can't exist on your system are collapsed behind a **+N for other

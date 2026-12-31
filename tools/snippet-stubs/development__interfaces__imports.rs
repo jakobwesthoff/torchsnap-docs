@@ -7,6 +7,10 @@ pub use torchsnap_gadget_sdk::system_actions::SystemAction;
 
 pub struct ThisGadget;
 
+impl ThisGadget {
+    pub fn remember(&mut self, text: String) {}
+}
+
 #[derive(Clone)]
 pub enum Command {
     Settled(String),

@@ -49,6 +49,7 @@ world gadget {
   import torchsnap:host/logging@0.19.0;
   import torchsnap:host/blobs@0.19.0;
   import torchsnap:host/clipboard@0.19.0;
+  import torchsnap:host/clipboard-watch@0.19.0;
   import torchsnap:host/sql-storage@0.19.0;
   // ... and the other interfaces of torchsnap:host
 
@@ -77,7 +78,7 @@ An `interface` groups related functions and types. Functions are declared with
 
 ```wit
 interface clipboard {
-  write: func(contents: list<clip-content>, marks: write-marks) -> result<_, clipboard-error>;
+  write: func(contents: list<write-item>, marks: write-marks) -> result<_, clipboard-error>;
 }
 ```
 

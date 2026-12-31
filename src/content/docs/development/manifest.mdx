@@ -260,6 +260,7 @@ shows the groups from the user's side.
 
   - any [command rule](#command-execution),
   - [`open-path`](#opener),
+  - [`clipboard-watch`](#boolean-flags),
   - the HTTP origin [`"*"`](#http),
   - an HTTP origin that names `localhost` or a
     [private address](#private-addresses), and every `local-network` entry.
@@ -303,7 +304,8 @@ doesn't, with no further scoping. All default to `false`.
 
 | Key | Capability |
 |---|---|
-| `clipboard` | Write text, files and images to the system clipboard via [`clipboard`](/development/interfaces/imports/#clipboard). Read access is intentionally not exposed. |
+| `clipboard` | Write text, files and images to the system clipboard via [`clipboard`](/development/interfaces/imports/#clipboard). |
+| `clipboard-watch` | Learn of each copy the user makes and read it, via [`clipboard-watch`](/development/interfaces/imports/#clipboard-watch). The install review warns that the gadget reads everything you copy. |
 | `website-metadata` | Look up website titles and favicons via [`website-metadata`](/development/interfaces/imports/#website-metadata). The cache is shared across all gadgets. Without this flag, a row with a `Favicon` [icon](/development/search/#icons) shows the default icon. |
 | `path-resolver` | Resolve substitution variables via [`path-resolver`](/development/interfaces/imports/#path-resolver). |
 | `app-icons` | Show the icon of an installed application with the [`App` icon](/development/search/#the-icon-of-an-installed-application). Without this flag, a row with it shows the default icon. |

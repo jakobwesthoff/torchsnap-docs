@@ -5,6 +5,8 @@ sidebar:
   order: 6
 ---
 
+import { Aside } from '@astrojs/starlight/components';
+
 When something goes wrong, Torchsnap leaves traces you can read and attach to a
 bug report. This page says where they are, what they hold and what the notices
 of Torchsnap mean.
@@ -137,6 +139,23 @@ crashes](/start/gadgets/installing/#when-a-gadget-crashes) have the details.
 To find the cause, look for an error record of the gadget in
 [the log file](#the-log-file). The developer console shows the same record with
 the records around it.
+
+## A gadget gets no copies
+
+A gadget that works with what you copy, such as a clipboard history, needs
+Torchsnap to watch the system's clipboard. When Torchsnap cannot do that, the
+launcher shows "*Name* cannot watch the clipboard". The gadget's page in
+Settings gives the reason.
+
+Turn the gadget off and on again, and Torchsnap tries once more. If there is no
+notice and only some copies are missing, [the log file](#the-log-file) names
+what Torchsnap left out.
+
+<Aside type="note" title="Large copies on GNOME">
+Torchsnap reads the clipboard of some desktops, such as GNOME, through
+Xwayland. There, content that takes longer than 12 seconds to transfer is left
+out, so a very large copy may not reach your gadget.
+</Aside>
 
 ## Damaged settings
 
