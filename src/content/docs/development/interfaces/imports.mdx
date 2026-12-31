@@ -1251,8 +1251,9 @@ INSERT INTO notes (notes, rank) VALUES ('secure-delete', 1);
   The zeros do not reach every copy at once:
 
   - SQLite writes a change to a second file first, the write-ahead log, and
-    copies it into the database file at its next checkpoint. Until then both
-    files can hold what you deleted.
+    copies it into the database file at its next checkpoint. Until then the
+    database file still holds what you deleted. The log can hold it longer,
+    until later changes write over it, `db.vacuum()` runs or your gadget stops.
   - SQLite can leave a copy behind when it reorganises a page of the file. That
     copy can stay until the page is rewritten or `db.vacuum()` runs.
   - Torchsnap does not overwrite temporary tables.

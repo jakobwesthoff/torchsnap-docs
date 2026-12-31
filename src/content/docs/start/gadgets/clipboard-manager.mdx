@@ -109,10 +109,11 @@ To delete everything, click **Clear** next to **Clear history** in the gadget's
 
 <Aside type="note" title="If you deleted a secret">
 The history is a SQLite database. SQLite writes each change to a second file
-beside the database first and copies it into the database later. Until then,
-both files can still hold a removed entry. Rarely, a piece of the entry's text
-also stays in the database after that. It goes when Torchsnap cleans up the
-database, which it does after you change **Keep entries for**.
+beside the database first and copies it into the database later. Both files can
+still hold a removed entry until newer changes overwrite it or you quit
+Torchsnap. Rarely, a piece of the entry's text also stays in the database. It
+goes when Torchsnap cleans up the database, which it does after you change
+**Keep entries for**.
 </Aside>
 
 ## How long entries stay
