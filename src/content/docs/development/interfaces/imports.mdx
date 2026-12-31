@@ -1194,6 +1194,65 @@ GadgetEvent::Msg(Command::Refresh) => {
 }
 ```
 
+## Blobs
+
+A blob is a handle to content that Torchsnap keeps for your gadget. You ask it
+for its length and then for the parts you need, so your gadget never has to
+hold the whole content in its own memory. You make one from bytes you already
+have, and then read it like a file.
+
+<Aside type="tip">Always available. No manifest permission required.</Aside>
+
+### WIT contract
+
+```wit
+interface blobs {
+  variant blob-error {
+    gone,
+    too-large(u64),
+    other(string),
+  }
+
+  resource blob {
+    constructor(bytes: list<u8>);
+    size-bytes: func() -> u64;
+    read-at: func(offset: u64, max-bytes: u32) -> result<list<u8>, blob-error>;
+  }
+}
+```
+
+### SDK type
+
+The SDK wraps the resource in `blobs::Blob`:
+
+- `Blob::from_bytes(bytes)` makes a blob from bytes your gadget has.
+- `size_bytes()` is the length of the content.
+- `read_at(offset, max_bytes)` returns up to `max_bytes` bytes. It returns
+  fewer only at the end of the content, and nothing at or past it. A
+  `max_bytes` over 16 MiB fails with `BlobError::TooLarge`.
+- `reader()` gives you the content as a `Read` and `Seek`, for code that
+  expects a file. A failed read is an `io::Error` that holds the `BlobError`.
+
+Dropping a blob frees what Torchsnap kept for it.
+
+<Aside type="caution" title="When your content is large">
+  A blob made with `from_bytes` is meant for small content. Its bytes count
+  against your gadget's [memory limit](/development/interfaces/exports/#limits)
+  until you drop it, and Torchsnap stops a gadget that goes past the limit.
+</Aside>
+
+### Example
+
+This reads the first line of a blob through its reader:
+
+```rust check=stmts
+use std::io::{BufRead, BufReader};
+
+let notes = blobs::Blob::from_bytes(b"buy oat milk\ncall Sam\n");
+let mut first_line = String::new();
+BufReader::new(notes.reader()).read_line(&mut first_line)?;
+```
+
 ## Filesystem
 
 Read-only access to the host files the manifest's allowlist covers, and to the

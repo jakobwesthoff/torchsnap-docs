@@ -689,7 +689,8 @@ and the gadget [crashes](#crashes):
   60 s." The call goes on, and the note goes when the call ends, the gadget is
   turned off or it crashes. A 10-second call has no slow note.
 - **Memory.** All memories and tables of a gadget together are limited to
-  256 MiB.
+  256 MiB. The [blobs](/development/interfaces/imports/#blobs) your gadget
+  makes count against it until you drop them.
 - **Component.** A gadget's component may declare at most 128 instances,
   16 memories and 16 tables. A Rust gadget built with the SDK stays far below.
 - **Data handed over.** What a gadget hands Torchsnap in one call, or returns
