@@ -957,9 +957,9 @@ If the host refuses a statement in a migration, your gadget fails to enable.
 Migrations run under bounds of their own:
 
 - All migrations of one start together may run for 5 minutes. A migration that
-  runs longer fails the start. Turning the gadget off or quitting while they
-  run stops them, and the start ends with "the gadget was turned off while it
-  started".
+  runs longer fails the start. While they run, the gadget's switch in Settings
+  stays locked, and only quitting Torchsnap stops them. The start then ends with
+  "Torchsnap quit while the gadget started".
 - A migration file runs statement by statement, and a statement may compile to
   at most 32 768 instructions. A larger one fails the start with "the migration
   statement compiles to more than 32 768 instructions or needs more memory than

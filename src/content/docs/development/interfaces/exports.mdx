@@ -153,9 +153,8 @@ A call that has already run for more than 2 seconds is cut at once, a query
 included. A gadget whose call had to be cut gets no `stop`, and a call that
 ends after the turn-off has no effect.
 
-A switch that goes off while the gadget starts cuts the start. The start ends
-with the error "the gadget was turned off while it started", and it does not
-run to its time limit.
+While the gadget starts, its switch in Settings is locked. The start runs to
+its end or to its [time limit](#limits), and only quitting Torchsnap cuts it.
 
 ### Quitting
 
