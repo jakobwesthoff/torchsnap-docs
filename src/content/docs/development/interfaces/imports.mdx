@@ -777,6 +777,8 @@ Requires a [`[storage.sql]`](/development/manifest/#sql-storage) section in the 
 
 ```wit
 interface sql-storage {
+  use blobs.{blob};
+
   variant sql-value {
     null,
     integer(s64),
@@ -801,12 +803,21 @@ interface sql-storage {
 
   enum begin-mode { deferred, immediate }
 
+  resource blob-writer {
+    append: func(bytes: list<u8>) -> result<_, sql-error>;
+    finish: func() -> result<_, sql-error>;
+  }
+
   resource transaction {
     commit: func() -> result<_, sql-error>;
     rollback: func() -> result<_, sql-error>;
+    put-blob: func(key: string, content: borrow<blob>) -> result<_, sql-error>;
+    create-blob: func(key: string) -> result<blob-writer, sql-error>;
+    delete-blob: func(key: string) -> result<bool, sql-error>;
   }
 
   resource sql-handle {
+    open-blob: func(key: string) -> result<option<blob>, sql-error>;
     execute: func(sql: string, params: list<sql-value>) -> result<u64, sql-error>;
     query: func(sql: string, params: list<sql-value>) -> result<list<list<sql-value>>, sql-error>;
     vacuum: func() -> result<_, sql-error>;
@@ -827,6 +838,7 @@ interface sql-storage {
 | `db.vacuum()` | Rebuild the database without the space deleted rows left, so the file shrinks. |
 | `db.execute_batch(sql, &rows)` | Run one INSERT, UPDATE, DELETE or REPLACE statement once for each row. Returns the number of rows it changed. |
 | `db.begin(mode)` | Start a `Transaction`. |
+| `db.open_blob(key)` | The [large content](#large-content) stored under `key`, as `Option<Blob>`. |
 
 The SDK's `connection()` never fails. When Torchsnap holds no open database for
 the gadget, every call on the handle fails with that error instead.
@@ -953,6 +965,84 @@ Writes that take longer than a call belong in a job, which commits each chunk
 in a transaction of its own and keeps a checkpoint with it. See
 [Long work in chunks](/development/interfaces/exports/#long-work-in-chunks).
 
+### Large content
+
+Your database can also keep content that is too large for your gadget's memory,
+such as a big file you read in parts. You store it under a key as a
+[blob](#blobs), and it commits together with your own rows. A key has 1 to
+128 bytes and holds one blob.
+
+This stores a blob your gadget already has, with a row that names it:
+
+```rust check=items
+use torchsnap_gadget_sdk::blobs::Blob;
+use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlError, SqlHandle, SqlValue};
+
+fn keep(db: &SqlHandle, name: &str, picture: &Blob) -> Result<(), SqlError> {
+    let tx = db.begin(BeginMode::Immediate)?;
+    tx.put_blob(name, picture)?;
+    tx.execute("INSERT INTO pictures (name) VALUES (?)", &[SqlValue::from(name)])?;
+    tx.commit()
+}
+```
+
+Torchsnap copies the bytes itself, so they never pass through your gadget.
+
+When the content arrives in pieces, `create_blob` gives you a writer. It is a
+`Write`, and `finish` ends the blob:
+
+```rust check=items
+use std::io::Write;
+use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlHandle};
+
+fn keep_report(db: &SqlHandle, pages: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let tx = db.begin(BeginMode::Immediate)?;
+    let mut writer = tx.create_blob("report")?;
+    for page in pages {
+        writer.write_all(page.as_bytes())?;
+    }
+    writer.finish()?;
+    tx.commit()?;
+    Ok(())
+}
+```
+
+One writer is open at a time. Finish or drop it before you commit. A writer you
+drop before `finish` removes what it wrote.
+
+To read the content again, open it by its key and take the parts you need:
+
+```rust check=items
+use torchsnap_gadget_sdk::sql_storage::SqlHandle;
+
+fn start_of_report(db: &SqlHandle) -> Result<Option<Vec<u8>>, Box<dyn std::error::Error>> {
+    let Some(report) = db.open_blob("report")? else {
+        return Ok(None);
+    };
+    Ok(Some(report.read_at(0, 1024)?))
+}
+```
+
+`tx.delete_blob(key)` removes a blob and returns whether there was one. A blob
+stays until you delete it this way. You cannot list your keys, so keep them in a
+table of your own.
+
+These calls fail with a `SqlError`, as a statement does. `Constraint` means that
+the key is taken, and `Full` that the database has no room for the blob. A write
+to the writer fails with an `io::Error` that holds the `SqlError`.
+
+<Aside type="tip" title="When the database is full">
+  Your transaction stays open when a blob does not fit. Delete old blobs and
+  try again. Torchsnap keeps a part of your
+  [`max-size`](/development/manifest/#sql-storage) free for that.
+</Aside>
+
+<Aside type="caution" title="When large content takes too long">
+  If the call's time runs out during `put_blob` or `open_blob`, your gadget
+  [crashes](/development/interfaces/exports/#crashes). Store large content from
+  `update` or a task, as a call of `query` has less time.
+</Aside>
+
 ### Time and memory limits
 
 A statement counts against the time of the call that runs it, and so does the
@@ -1077,10 +1167,10 @@ inside an open transaction too.
   Write to the index table itself, and SQLite keeps its internal tables up to
   date.
 - Names that start with `torchsnap_blob`, in any letter case, belong to
-  Torchsnap. It keeps two tables of its own in your database, `torchsnap_blob`
-  and `torchsnap_blob_chunk`, and you see them in `sqlite_schema`. A statement
-  or migration that creates or uses a table, index, view or trigger with such a
-  name fails.
+  Torchsnap. It keeps your [blobs](#large-content) in two tables of its own in
+  your database, `torchsnap_blob` and `torchsnap_blob_chunk`, and you see them in
+  `sqlite_schema`. A statement or migration that creates or uses a table, index,
+  view or trigger with such a name fails.
 
 <Aside type="caution" title="When you rename a table">
   Do not give a table a new name that starts with `torchsnap_blob`. The rename
@@ -1292,6 +1382,9 @@ such content itself and gives your gadget a blob, a handle to it. You ask the
 blob for its length and read the parts you need, like a file. It is not the
 `blob` value of a SQL column.
 
+Your gadget's database can keep such content. You store it under a key, and
+`open_blob` gives it back as a blob. [Large content](#large-content) shows how.
+
 <Aside type="tip">Always available. No manifest permission required.</Aside>
 
 ### WIT contract
@@ -1330,7 +1423,8 @@ The SDK wraps the resource in `blobs::Blob`:
 `read_at` fails with `BlobError::Gone` when the content can no longer be read,
 and with `BlobError::Other` for a failure that no other case names.
 
-Dropping a blob frees what Torchsnap kept for it.
+Dropping a blob frees the memory Torchsnap kept for it. Content you stored in
+your database stays there.
 
 <Aside type="caution" title="When your content is large">
   A blob made with `from_bytes` is meant for small content. Its bytes count

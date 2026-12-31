@@ -927,6 +927,10 @@ lowers `max-size` below the database's size keeps the data. The gadget starts
 and reads, and writes that need new pages fail. The console says so until the
 gadget deletes rows and calls `db.vacuum()`.
 
+[Large content](/development/interfaces/imports/#large-content) that you store
+under a key stops a little earlier. It leaves 1 % of `max-size` free, and at
+least 1 MiB, so your gadget can still delete.
+
 ### How migrations work
 
 Migration files are standard SQL scripts. The host runs the migrations the
