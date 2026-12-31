@@ -995,6 +995,12 @@ inside an open transaction too.
   full-text or R\*Tree index, such as `notes_data` for an index named `notes`.
   Write to the index table itself, and SQLite keeps its internal tables up to
   date.
+- Names that start with `torchsnap_blob`, in any letter case, are
+  Torchsnap's. It creates the tables `torchsnap_blob` and
+  `torchsnap_blob_chunk` in your database itself, so you never create them. A
+  statement or migration that creates or uses a table with such a name fails,
+  and so does one for an index, view or trigger. You see the two tables in
+  `sqlite_schema`.
 
 A gadget may set the pragmas `user_version`, `application_id`, `foreign_keys`,
 `defer_foreign_keys`, `query_only` and `recursive_triggers`, and set
