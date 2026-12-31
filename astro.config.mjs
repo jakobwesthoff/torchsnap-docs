@@ -127,7 +127,7 @@ export default defineConfig({
             "Torchsnap is a keyboard-driven application launcher for macOS, and in beta for Linux. Everything the launcher can do is provided by gadgets: sandboxed WebAssembly components that plug into the search pipeline. A set of built-in gadgets ships with Torchsnap (app launcher, clipboard manager, calculator, emoji picker, system commands, and others). Users can also install third-party gadgets or build their own.",
             "## Documentation structure",
             "This documentation is organized into three areas, each available as a separate subset file for targeted retrieval:",
-            "**User Guide** covers installation, configuration, keyboard shortcuts, and the built-in gadgets. Start here if you need to understand what Torchsnap does and how end users interact with it.",
+            "**User Guide** covers installation, configuration, keyboard shortcuts, and the bundled gadgets. Start here if you need to understand what Torchsnap does and how end users interact with it.",
             "**Gadget development** is split across multiple subsets. The **Gadget API** subset covers the core development workflow: a step-by-step tutorial for building a first gadget, the search pipeline (catalog mode for static entries, query mode for dynamic results, prefix routing), the manifest format (metadata, permissions, settings, storage, the settings page, keyboard shortcuts), and the WIT interface contract that defines the boundary between host and gadget. The **Gadget UI** subset covers views, inline views and settings pages, which a gadget builds in Rust as trees of layout primitives that the host draws, the UI kit's functions and primitives that build them, and the keyboard rules of views. The **Packaging** subset covers building `.torchsnap` archives for distribution. The **Devtools** subset covers the developer console, which lists the log records of Torchsnap and of every gadget, used for debugging gadgets during development.",
             "**Control API** covers driving Torchsnap programmatically from external programs via JSON-RPC over a Unix domain socket.",
             "## Technical context",
@@ -140,7 +140,7 @@ export default defineConfig({
           customSets: [
             {
               label: "User Guide",
-              description: "installation, configuration, keyboard shortcuts, and built-in gadgets",
+              description: "installation, configuration, keyboard shortcuts, and bundled gadgets",
               paths: ["start/**"],
             },
             {
