@@ -1202,10 +1202,11 @@ GadgetEvent::Msg(Command::Refresh) => {
 
 ## Blobs
 
-A blob is a handle to content that Torchsnap keeps for your gadget. You ask it
-for its length and then for the parts you need, so your gadget never has to
-hold the whole content in its own memory. You make one from bytes you already
-have, and then read it like a file.
+A blob is a handle to content that Torchsnap keeps for your gadget. It is the
+type for content that is too large for your gadget to hold. You ask it for its
+length and then for the parts you need, so your gadget never has to hold the
+whole content in its own memory. You make one from bytes you already have, and
+then read it like a file.
 
 <Aside type="tip">Always available. No manifest permission required.</Aside>
 
@@ -1231,13 +1232,19 @@ interface blobs {
 
 The SDK wraps the resource in `blobs::Blob`:
 
-- `Blob::from_bytes(bytes)` makes a blob from bytes your gadget has.
+- `Blob::from_bytes(bytes)` makes a blob from bytes your gadget has, at most
+  48 MiB, as for all
+  [data handed over](/development/interfaces/exports/#limits) in one call.
 - `size_bytes()` is the length of the content.
 - `read_at(offset, max_bytes)` returns up to `max_bytes` bytes. It returns
   fewer only at the end of the content, and nothing at or past it. A
   `max_bytes` over 16 MiB fails with `BlobError::TooLarge`.
 - `reader()` gives you the content as a `Read` and `Seek`, for code that
-  expects a file. A failed read is an `io::Error` that holds the `BlobError`.
+  expects a file. It is a `BufRead` too, and a failed read is an `io::Error`
+  that holds the `BlobError`.
+
+`read_at` fails with `BlobError::Gone` when the content can no longer be read,
+and with `BlobError::Other` for a failure that no other case names.
 
 Dropping a blob frees what Torchsnap kept for it.
 
@@ -1252,11 +1259,11 @@ Dropping a blob frees what Torchsnap kept for it.
 This reads the first line of a blob through its reader:
 
 ```rust check=stmts
-use std::io::{BufRead, BufReader};
+use std::io::BufRead;
 
 let notes = blobs::Blob::from_bytes(b"buy oat milk\ncall Sam\n");
 let mut first_line = String::new();
-BufReader::new(notes.reader()).read_line(&mut first_line)?;
+notes.reader().read_line(&mut first_line)?;
 ```
 
 ## Filesystem
