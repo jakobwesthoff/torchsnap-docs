@@ -190,10 +190,11 @@ they happened.
 
 ### Crashes
 
-A gadget crashes when its code panics, when a call runs past one of its
-[limits](#limits), and when a call fails with a trap of the runtime. Torchsnap
-then drops the instance and starts the gadget again with a fresh one, so a
-fault that happens once costs the user little.
+A gadget crashes when its code panics or when a call runs past one of its
+[limits](#limits). It also crashes on any other error that WebAssembly cannot go
+on from, which is called a trap. Torchsnap then drops the instance and starts
+the gadget again with a fresh one, so a fault that happens once costs the user
+little.
 
 The new instance begins with `start`, and what the old one held in memory is
 gone. Torchsnap does not call `stop` on a crashed instance.
@@ -596,8 +597,8 @@ fn subscriptions(&self) -> Vec<Sub<Command>> {
 ```
 
 `.exactly()` and `.soon_after_start()` change only the timer they are called
-on, and change nothing on `Sub::selection()` or `Sub::setting(key)`. The order
-of the list counts for the limits: the 16-timer limit drops the timers at the
+on, and change nothing on a subscription that is no timer, such as
+`Sub::clipboard()`. The order of the list counts for the limits: the 16-timer limit drops the timers at the
 end of the list, and of two timers with the same key the earlier one wins.
 
 ### Sub::selection and Sub::setting
@@ -710,7 +711,9 @@ and the gadget [crashes](#crashes):
   turned off or it crashes. A 10-second call has no slow note.
 - **Memory.** All memories and tables of a gadget together are limited to
   256 MiB. The [blobs](/development/interfaces/imports/#blobs) your gadget
-  makes count against it until you drop them.
+  makes count against it until you drop them. The copies it took from the
+  clipboard have a limit of their own, 1 GiB together. A blob you opened from
+  your database counts against neither.
 - **Component.** A gadget's component may declare at most 128 instances,
   16 memories and 16 tables. A Rust gadget built with the SDK stays far below.
 - **Data handed over.** What a gadget hands Torchsnap in one call, or returns

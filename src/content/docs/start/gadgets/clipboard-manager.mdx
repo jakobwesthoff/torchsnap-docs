@@ -168,10 +168,11 @@ The Clipboard gadget has its own page in [Settings](/start/settings/#gadget-page
 | **Clear history** | Delete every entry. The **Clear** button asks "Delete all clipboard entries?" before it deletes. |
 
 <Aside type="note" title='When Settings shows "Cleaning up the database"'>
-After you change **Keep entries for** or clear the history, Torchsnap deletes
-the entries and gives their space back to your disk. Until that is done,
-"Cleaning up the database" stands in place of the statistics. The larger the
-history, the longer it takes.
+After you clear the history, Torchsnap deletes every entry. After you change
+**Keep entries for**, it deletes only the entries that are older than the new
+time. Then it gives their space back to your disk. Until that is done, "Cleaning
+up the database" stands in place of the statistics. The larger the history, the
+longer it takes.
 
 When you clear a large history, it empties step by step. If you quit Torchsnap
 before the history is empty, it goes on emptying at the next start. If you turn
