@@ -206,18 +206,18 @@ gone. Torchsnap does not call `stop` on a crashed instance.
 The user sees little of a single crash. An open view of the gadget closes, and
 the line at the bottom of the launcher says "`<gadget>` stopped working".
 
-At the fourth crash within an hour, Torchsnap turns the gadget off. The switch
-goes off and stays off when Torchsnap starts again. Users see this in two
-places:
+At the fourth crash within an hour, the gadget stays off until the user clicks
+**Retry** or Torchsnap starts again. Its switch stays as the user set it. Users
+see this in two places:
 
-- The launcher shows "`<gadget>` crashed and was turned off" above the
-  results. Each such gadget has a line of its own.
-- Settings show "`<gadget>` crashed and was turned off. Details in the log
-  file." under the gadget's switch and on its own page. The cause is in the
+- The launcher shows "`<gadget>` crashed" above the results. Each such gadget
+  has a line of its own.
+- Settings show "`<gadget>` crashed. Details in the log file." with a **Retry**
+  button, under the gadget's switch and on its own page. The cause is in the
   [developer console](/development/devtools/) and in the log file.
 
-Turning the switch on starts the gadget, and Torchsnap counts its crashes from
-zero. An `Err` that a gadget returns on purpose is not a crash.
+**Retry** starts the gadget, and Torchsnap counts its crashes from zero. An
+`Err` that a gadget returns on purpose is not a crash.
 
 ## gadget-events
 

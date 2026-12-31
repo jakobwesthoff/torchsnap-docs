@@ -164,8 +164,7 @@ A gadget that asks for nothing reads "No permissions".
 | **Switch** | Turn a gadget on or off. |
 | **Choose file...** | Pick a `.torchsnap` file to install. You can also drop the file onto the drop zone. Every install shows a review first. |
 | **Uninstall** | Remove a gadget you installed. Bundled gadgets ship with Torchsnap and cannot be removed. |
-| **Retry** | Start a gadget again that failed to start. |
-| **Restart** | Start a gadget again that is always on and crashed. |
+| **Retry** | Start a gadget again that failed to start or crashed too often. |
 
 Installs, updates and uninstalls take effect after a restart. Until then the
 gadget's row says what will happen: "Installs on restart", "Updates to
@@ -185,12 +184,11 @@ runs, and shows the new reason if it fails again. Turning the gadget off
 removes the box.
 
 When a running gadget crashes, Torchsnap starts it again by itself. If it
-crashes for the fourth time within an hour, Torchsnap turns it off. The box
-then reads "*Name* crashed and was turned off. Details in the log file." Turn
-the switch on to start the gadget again.
+crashes for the fourth time within an hour, the gadget stays off, and the box
+reads "*Name* crashed. Details in the log file." The switch stays on.
 
-For a gadget that is always on, the box reads "*Name* crashed. Details in the
-log file." Click **Restart** to start it again.
+Click **Retry** to start the gadget again. Torchsnap also tries the gadget
+again the next time it starts. Turning the gadget off removes the box.
 
 A gadget can also report a problem while it runs. The box then reads "The
 gadget reported a problem:" followed by the gadget's text.

@@ -154,15 +154,15 @@ you can go on using it. If one of its views was open in the launcher, the view
 closes and the line at the bottom says "`<Gadget>` stopped working". Open the
 view again to continue.
 
-A gadget may keep crashing. At its fourth crash within an hour, Torchsnap turns
-it off. The launcher then shows "`<Gadget>` crashed and was turned off" above
-the results, one notice for each such gadget. **Gadget settings** opens the
-Gadgets page, and **Dismiss** hides the notice.
+A gadget may keep crashing. At its fourth crash within an hour, Torchsnap stops
+starting it and leaves it off. The launcher then shows "`<Gadget>` crashed"
+above the results, one notice for each such gadget. **Gadget settings** opens
+the Gadgets page, and **Dismiss** hides the notice.
 
-In Settings → Gadgets, the gadget's switch is off and the gadget's page says
-"`<Gadget>` crashed and was turned off. Details in the log file." Turn the
-switch on to start the gadget again. The note stays until you do that or
-restart Torchsnap, and after a restart the gadget is still off.
+The gadget's switch stays on, because you didn't turn it off. In Settings →
+Gadgets, a red box says "`<Gadget>` crashed. Details in the log file." Click
+**Retry** in it to start the gadget again, or turn the gadget off to remove the
+box. Torchsnap also tries the gadget again the next time it starts.
 [Troubleshooting](/start/troubleshooting/) says where to look for the cause.
 
 ## Uninstall a gadget
