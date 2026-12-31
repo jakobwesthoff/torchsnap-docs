@@ -185,7 +185,7 @@ Torchsnap refuses a tree with a `div` that breaks one of these rules:
 - `scrolled_by_search_field` is set only on a `div` that scrolls vertically, on at most one `div` in the view and at most one in an overlay.
 - A length in points lies between 0 and 4,096, and a fraction between 0 and 1.
 - A `border_width` lies between 0 and 4 points.
-- An `aspect` lies between 0.25 and 4.
+- An `aspect` lies between 0.25 and 4. The Rust SDK has this range as `ui::ASPECT`. Use it to clamp a ratio you calculate, such as the one of a picture.
 - A grid has 1 to 24 tracks. A child's `span` is 1 to 24 and its `start` 1 to 25.
 
 [Limits](/development/gadget-ui/#limits) in Gadget UI lists the limits of a tree, such as the children of one container.

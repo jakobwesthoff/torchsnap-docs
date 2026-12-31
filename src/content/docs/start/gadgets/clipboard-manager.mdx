@@ -37,14 +37,13 @@ You can open the clipboard history from the launcher or with a shortcut:
 The clipboard is monitored continuously in the background. Every time you copy
 something, such as text, code, images or file paths, Torchsnap captures it and
 stores it locally. The history view lists every entry, newest first, with an
-icon for its kind and how long ago you copied it. Type to search the entries
-with full-text search. The list shows "No matches found" when nothing matches.
+icon for its kind and how long ago you copied it.
 
 The entry you select shows in the detail pane beside the list:
 
-- **Text** shows in full, wrapped.
+- **Text** shows with its long lines wrapped.
 - **Images** show across the pane's width.
-- **Files** show their count and each file's name and folder.
+- **Files** show their count, their names and their folders.
 
 Below that, the pane names the entry's type, when you copied it and, for an
 image, its size in pixels. A long entry scrolls inside the pane: press
@@ -58,8 +57,27 @@ included. The launcher closes, and you paste the entry where you need it.
 The history is available on Wayland and on X11. Some Wayland desktops, such as
 GNOME, do not let an app watch the clipboard in the background. There,
 Torchsnap reads it through Xwayland, the part of the desktop that runs X11
-apps. Without Xwayland, the Clipboard gadget cannot start on such a desktop.
+apps. Without Xwayland, Torchsnap cannot record what you copy on such a
+desktop. [A gadget gets no copies](/start/troubleshooting/#a-gadget-gets-no-copies)
+shows how you notice.
 </Aside>
+
+## Finding an entry
+
+To find something you copied earlier, open the history and type a part of it.
+The list then shows only the entries that contain what you typed, still newest
+first. Upper and lower case make no difference.
+
+- **Three or more characters** match anywhere in a word: `board` finds
+  "clipboard".
+- **One or two characters** match the start of a word: `cl` finds "clipboard",
+  `bo` does not.
+- **Several words** narrow the list to the entries that contain all of them, in
+  any order.
+
+You find copied files by their names and by the folders they are in. Formatted
+text, which apps copy as HTML or RTF, is found by its text. The list shows "No
+matches found" when nothing matches.
 
 ## Passwords and other secrets
 
@@ -75,8 +93,48 @@ clipboard manager for XFCE, puts it back after your password manager has
 cleared the clipboard. GNOME does so when the password manager crashes while
 the password is still copied. Torchsnap then records it.
 
-To delete a password from the history, select the entry and use **Remove**,
-which the next section lists.
+When a password did land in the history, delete its entry as the next section
+describes.
+
+## Deleting entries
+
+To delete a single entry, select it and press
+<kbd>Cmd</kbd>+<kbd>Backspace</kbd> on macOS or
+<kbd>Ctrl</kbd>+<kbd>Backspace</kbd> on Linux. This is the **Remove** action.
+The entry leaves the list at once, and Torchsnap overwrites its content in the
+file that holds the history.
+
+To delete everything, click **Clear** next to **Clear history** in the gadget's
+[settings](#settings).
+
+<Aside type="note" title="If you deleted a secret">
+The history is a SQLite database. SQLite writes each change to a second file
+beside the database first and copies it into the database later. Until then,
+both files can still hold a removed entry. Rarely, a piece of the entry's text
+also stays in the database after that. It goes when Torchsnap cleans up the
+database, which it does after you change **Keep entries for**.
+</Aside>
+
+## How long entries stay
+
+You don't have to tidy up the history yourself. Torchsnap deletes an entry 30
+days after you copied it. **Keep entries for** in the [settings](#settings)
+changes that time.
+
+The time starts again when you copy the same thing once more. Its entry moves
+to the top of the list and counts as copied just now. The same happens when you
+press <kbd>Enter</kbd> on an entry in the history, as long as **Bring to front
+on paste** is on. An entry you keep using therefore stays.
+
+The history holds up to 4 GiB, images included. When a new copy no longer
+fits, Torchsnap deletes the oldest entries to make room for it.
+
+<Aside type="note" title="What stays of an expired entry">
+When Torchsnap deletes an entry by itself, its words can stay in the search
+index, the part of the database that makes searching fast, for a while. You no
+longer find the entry. If something should not stay in the file, delete it with
+**Remove** before it expires.
+</Aside>
 
 ## Actions
 
@@ -96,5 +154,13 @@ The Clipboard gadget has its own page in [Settings](/start/settings/#gadget-page
 | **Open Clipboard History** | On macOS, the global shortcut for direct access (default: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>). On Linux, the command that a shortcut of your desktop runs to open the history. **Copy command** copies it. |
 | **Bring to front on paste** | Move a pasted entry to the top of the history list (default: on). |
 | **Keep entries for** | How long entries are kept before automatic cleanup, from 1 day to 1 year (default: 30 days). |
-| **Statistics** | The total number of entries, the number per format from the most to the least used, and the storage they use. A button loads the figures again. |
+| **Statistics** | The total number of entries, the number per format from the most to the least used, and the storage they use. |
 | **Clear history** | Delete every entry. The **Clear** button asks "Delete all clipboard entries?" before it deletes. |
+
+<Aside type="note" title='When Settings shows "Cleaning up the database"'>
+After you change **Keep entries for** or clear the history, Torchsnap gives the
+space of the deleted entries back to your disk. Until that is done, "Cleaning up
+the database" stands in place of the statistics. The larger the history that
+remains, the longer it takes. During that time the history does not open. Try
+again when the statistics are back.
+</Aside>

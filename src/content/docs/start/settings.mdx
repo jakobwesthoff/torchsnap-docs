@@ -139,12 +139,12 @@ example `Build: v0.17.0 (abc1234)`. The emblem links to torchsnap.app.
 
 ## Gadgets
 
-<Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section with the drop zone and the list of built-in and bundled gadgets, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="880px" />
+<Screenshot dark={settingsGadgetsDark} light={settingsGadgetsLight} alt="Gadgets section with the drop zone and the list of bundled gadgets, and ZeroTier's permissions expanded into Network, Files, Clipboard and Own data" maxWidth="880px" />
 
 The Gadgets page has a drop zone for `.torchsnap` files at the top and lists
 every installed gadget below it, under **Installed gadgets**. Each row shows the gadget's
-icon, its name with its version, a description and a switch. Built-in and
-bundled gadgets show the badge **Built-in** or **Bundled**. A gadget you
+icon, its name with its version, a description and a switch. A gadget
+that ships with Torchsnap shows the badge **Bundled**. A gadget you
 installed shows an **Uninstall** button instead. In a development build,
 gadgets from the repository show the badge **Dev**.
 
@@ -157,15 +157,13 @@ the network or files. Click it to see every permission. The line ends with
 "broad access" when the gadget runs programs, opens any file and starts any
 app, reads everything you copy, or connects to any website, to your own
 computer or to your local network.
-A gadget that asks for nothing reads "No permissions". Built-in gadgets are
-native code. Their line reads "Permissions aren't listed for gadgets built into
-Torchsnap".
+A gadget that asks for nothing reads "No permissions".
 
 | Action | Description |
 |---|---|
 | **Switch** | Turn a gadget on or off. |
 | **Choose file...** | Pick a `.torchsnap` file to install. You can also drop the file onto the drop zone. Every install shows a review first. |
-| **Uninstall** | Remove a gadget you installed. Built-in and bundled gadgets ship with Torchsnap and cannot be removed. |
+| **Uninstall** | Remove a gadget you installed. Bundled gadgets ship with Torchsnap and cannot be removed. |
 | **Retry** | Start a gadget again that failed to start. |
 | **Restart** | Start a gadget again that is always on and crashed. |
 
