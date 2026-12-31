@@ -366,7 +366,10 @@ impl Gadget for BangsGadget {
                 Ok(()) => Cmd::dismiss(),
                 Err(e) => Cmd::show_message(format!("open URL: {e}")),
             },
-            GadgetEvent::Msg(Command::CopyUrl(url)) => match clipboard::write_text(&url) {
+            GadgetEvent::Msg(Command::CopyUrl(url)) => match clipboard::write(
+                &[clipboard::ClipItem::text(&url)],
+                clipboard::WriteMarks::default(),
+            ) {
                 Ok(()) => Cmd::dismiss(),
                 Err(e) => Cmd::show_message(format!("copy URL to clipboard: {e}")),
             },

@@ -321,18 +321,28 @@ Requires permission [`clipboard = true`](/development/manifest/#boolean-flags) i
 ### WIT contract
 
 ```wit
+interface clipboard-types {
+  enum clip-format {
+    text,
+    files,
+    html,
+    rtf,
+    image,
+  }
+}
+
 interface clipboard {
+  use blobs.{blob};
+  use clipboard-types.{clip-format};
+
   variant clipboard-error {
     denied(string),
     other(string),
   }
 
-  variant clip-content {
-    text(string),
-    html(string),
-    rtf(string),
-    files(list<string>),
-    image(list<u8>),
+  record write-item {
+    format: clip-format,
+    content: borrow<blob>,
   }
 
   record write-marks {
@@ -340,7 +350,7 @@ interface clipboard {
     concealed: bool,
   }
 
-  write: func(contents: list<clip-content>, marks: write-marks) -> result<_, clipboard-error>;
+  write: func(contents: list<write-item>, marks: write-marks) -> result<_, clipboard-error>;
 }
 ```
 
@@ -353,40 +363,67 @@ shows what counts as one.
 
 ### Example
 
+To copy a text, pass `clipboard::write` one `ClipItem` with it. The second
+argument is for [marks](#marks), which tell clipboard histories to leave a copy
+out:
+
 ```rust check=arm
-GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
+GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write(
+    &[clipboard::ClipItem::text(&text)],
+    clipboard::WriteMarks::default(),
+) {
     Ok(()) => Cmd::dismiss(),
     Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
 },
 ```
 
-`write_text` covers most copy actions: it puts one plain text on the clipboard.
-
 ### Several formats
 
 A link can paste as a clickable title into a text document and as its address
 into a terminal. For that, one copy holds the same content in several formats,
-and the app the user pastes into takes the one it understands.
-`clipboard::write` takes these formats as a list:
+and the app the user pastes into takes the one it understands. Pass one
+`ClipItem` for each format:
 
 ```rust check=stmts
-use torchsnap_gadget_sdk::clipboard::{ClipContent, WriteMarks};
+use torchsnap_gadget_sdk::clipboard::{ClipItem, WriteMarks};
 
 clipboard::write(
-    vec![
-        ClipContent::Html(r#"<a href="https://example.com">Example</a>"#.to_owned()),
-        ClipContent::Text("https://example.com".to_owned()),
+    &[
+        ClipItem::html(r#"<a href="https://example.com">Example</a>"#),
+        ClipItem::text("https://example.com"),
     ],
     WriteMarks::default(),
 )
 .map_err(|e| format!("copy the link: {e}"))?;
 ```
 
-The formats are `Text`, `Html`, `Rtf`, `Files` and `Image`. Three rules apply:
+`ClipItem` has a constructor for each format: `text`, `html`, `rtf`, `files` and
+`image`. Torchsnap refuses a write that breaks one of these rules:
 
-- Give each format at most once.
-- `Files` takes absolute paths. Torchsnap refuses a relative one.
-- `Image` takes the bytes of a PNG. Torchsnap refuses any other image.
+- A copy has at least one format, and each format at most once.
+- Text, HTML and RTF are UTF-8.
+- Files are absolute paths.
+- A list of files holds at most 8 MiB, all paths together.
+- An image is a PNG.
+- All formats together hold at most 512 MiB.
+
+### Content from a blob
+
+Your gadget may hold the content as a [blob](#blobs), such as an image that is
+too large for its memory. Give the blob to `ClipItem::new` with its format, and
+your gadget does not have to read it:
+
+```rust check=items
+use torchsnap_gadget_sdk::blobs::Blob;
+use torchsnap_gadget_sdk::clipboard::{ClipFormat, ClipItem, ClipboardError, WriteMarks};
+
+fn copy_image(png: Blob) -> Result<(), ClipboardError> {
+    clipboard::write(&[ClipItem::new(ClipFormat::Image, png)], WriteMarks::default())
+}
+```
+
+The other constructors, such as `ClipItem::image`, make a blob from what you
+pass them. The limits of [`Blob::from_bytes`](#sdk-type) apply to them.
 
 ### Marks
 
@@ -394,10 +431,10 @@ A copy may hold something that should not stay in a clipboard history, such as
 a password. The second argument of `clipboard::write` marks it:
 
 ```rust check=stmts
-use torchsnap_gadget_sdk::clipboard::{ClipContent, WriteMarks};
+use torchsnap_gadget_sdk::clipboard::{ClipItem, WriteMarks};
 
 clipboard::write(
-    vec![ClipContent::Text("correct horse battery staple".to_owned())],
+    &[ClipItem::text("correct horse battery staple")],
     WriteMarks { concealed: true, ..WriteMarks::default() },
 )
 .map_err(|e| format!("copy the password: {e}"))?;

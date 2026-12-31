@@ -246,7 +246,10 @@ for results the gadget computes on every keystroke.
 ```rust check=impl
 fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
     match event {
-        GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write_text(&text) {
+        GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write(
+            &[clipboard::ClipItem::text(&text)],
+            clipboard::WriteMarks::default(),
+        ) {
             Ok(()) => Cmd::dismiss(),
             Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
         },
@@ -256,8 +259,13 @@ fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
 ```
 
 `update` receives everything the gadget reacts to that is not a query. The
-message of an action arrives as `GadgetEvent::Msg`. The gadget copies the text
-with the [`clipboard`](/development/interfaces/imports/#clipboard) import.
+message of an action arrives as `GadgetEvent::Msg`.
+
+The gadget copies the quote with the
+[`clipboard`](/development/interfaces/imports/#clipboard) import. A `ClipItem`
+holds what to copy, here a plain text. With `WriteMarks` a gadget can keep a
+secret out of clipboard histories. A quote needs no mark, so the default is
+enough.
 
 `Cmd::dismiss()` closes the launcher after a successful copy. When the copy
 fails, `Cmd::show_message` keeps the launcher open and shows the failure in its
