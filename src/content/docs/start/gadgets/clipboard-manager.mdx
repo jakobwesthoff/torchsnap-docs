@@ -42,13 +42,26 @@ icon for its kind and how long ago you copied it.
 The entry you select shows in the detail pane beside the list:
 
 - **Text** shows with its long lines wrapped.
-- **Images** show across the pane's width.
+- **Images** show a preview across the pane's width. It appears a moment after
+  the copy.
 - **Files** show their count, their names and their folders.
 
 Below that, the pane names the entry's type, when you copied it and, for an
-image, its size in pixels. A long entry scrolls inside the pane: press
+image that Torchsnap can read, its size in pixels. A long entry scrolls inside
+the pane: press
 <kbd>Ctrl</kbd>+<kbd>D</kbd> and <kbd>Ctrl</kbd>+<kbd>U</kbd> to scroll it
 down and up without leaving the search field.
+
+<Aside type="note" title="When an image has no preview">
+Torchsnap makes previews of the common formats, such as PNG, JPEG and WebP. An
+image in another format, such as HEIC, shows "No preview", and its title names
+the format, such as "Image (HEIC)". A very large image, such as one of more than
+64 megapixels, has no preview either, as making one would take too much memory.
+Pasting still gives you the image as you copied it.
+
+If you quit Torchsnap right after a copy, the preview can be missing. Copy the
+image again, and Torchsnap makes it.
+</Aside>
 
 <Aside type="note" title="When a copy adds no entry">
 Copy formatted text and then the same words as plain text, and your history
@@ -60,7 +73,8 @@ entry.
 </Aside>
 
 Press <kbd>Enter</kbd> to copy the entry to the clipboard again, formatting
-included. The launcher closes, and you paste the entry where you need it.
+included. An image keeps the format the other app copied it in, such as JPEG or
+WebP. The launcher closes, and you paste the entry where you need it.
 
 <Aside type="note" title="On Linux">
 The history is available on Wayland and on X11. Some Wayland desktops, such as

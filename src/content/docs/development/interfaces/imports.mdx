@@ -322,13 +322,27 @@ Requires permission [`clipboard = true`](/development/manifest/#boolean-flags) i
 ### WIT contract
 
 ```wit
+interface image-types {
+  variant image-format {
+    png,
+    jpeg,
+    webp,
+    gif,
+    tiff,
+    bmp,
+    other(string),
+  }
+}
+
 interface clipboard-types {
-  enum clip-format {
+  use image-types.{image-format};
+
+  variant clip-format {
     text,
     files,
     html,
     rtf,
-    image,
+    image(image-format),
   }
 }
 
@@ -398,28 +412,40 @@ clipboard::write(
 .map_err(|e| format!("copy the link: {e}"))?;
 ```
 
-`ClipItem` has a constructor for each format: `text`, `html`, `rtf`, `files` and
-`image`. Torchsnap refuses a write that breaks one of these rules:
+`ClipItem` has a constructor for each format, such as `text` or `files`. For a
+picture, `ClipItem::image(images::ImageFormat::Png, bytes)` takes the format of
+the bytes too. Torchsnap does not look into them, so the app the user pastes
+into gets them unchanged under the format you name.
+
+Torchsnap refuses a write that breaks one of these rules:
 
 - A copy has at least one format, and each format at most once.
 - Text, HTML and RTF are UTF-8.
 - Files are absolute paths.
 - A list of files holds at most 8 MiB, all paths together.
-- An image is a PNG.
+- A copy holds at most one picture, whatever its format.
+- A picture is not empty.
+- For a picture in a format without a case of its own,
+  `ImageFormat::Other(name)` takes the name the system has for it, with at most
+  255 bytes. On Linux such a name starts with `image/`, as in `image/heic`. On
+  macOS it is a uniform type that conforms to `public.image`, as in
+  `public.heic`.
 - All formats together hold at most 512 MiB.
 
 ### Content from a blob
 
-Your gadget may hold the content as a [blob](#blobs), such as an image that is
+Your gadget may hold the content as a [blob](#blobs), such as a picture that is
 too large for its memory. Give the blob to `ClipItem::new` with its format, and
 your gadget does not have to read it:
 
 ```rust check=items
 use torchsnap_gadget_sdk::blobs::Blob;
 use torchsnap_gadget_sdk::clipboard::{ClipFormat, ClipItem, ClipboardError, WriteMarks};
+use torchsnap_gadget_sdk::images::ImageFormat;
 
-fn copy_image(png: Blob) -> Result<(), ClipboardError> {
-    clipboard::write(&[ClipItem::new(ClipFormat::Image, png)], WriteMarks::default())
+fn copy_picture(png: Blob) -> Result<(), ClipboardError> {
+    let item = ClipItem::new(ClipFormat::Image(ImageFormat::Png), png);
+    clipboard::write(&[item], WriteMarks::default())
 }
 ```
 
@@ -494,6 +520,17 @@ A change holds one copy in the formats the other app offered, such as text and
 HTML, each as a [blob](#blobs). A format that Torchsnap does not know or could
 not read is missing.
 
+A picture arrives in the format its app wrote, with its bytes unchanged, and
+`ClipFormat::Image` names that format. When an app offers the same picture in
+several formats, your gadget gets the first of these that the app offers:
+
+- PNG, WebP, JPEG, GIF, TIFF and BMP, in this order.
+- Another picture type, as `ImageFormat::Other` with the name the system gives
+  it, such as `image/heic` on Linux or `public.heic` on macOS.
+
+To learn a picture's size or to make a preview of it, pass its blob to
+[Images](#images).
+
 On macOS, the app that made the copy can say more about it. `transient` marks
 content that is short-lived and not meant for a history. `auto-generated` marks
 content the user did not copy. `source-app` is the app's bundle identifier. On
@@ -511,7 +548,7 @@ fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
     if let GadgetEvent::ClipboardChanged = event {
         for change in clipboard_watch::waiting_changes() {
             for item in &change.contents {
-                if item.format() == clipboard::ClipFormat::Text {
+                if item.format() == &clipboard::ClipFormat::Text {
                     match item.read_text(64 * 1024) {
                         Ok(text) => self.remember(text),
                         Err(error) => warn!("a copy was not read: {error}"),
@@ -1179,7 +1216,8 @@ fn start_of_report(db: &SqlHandle) -> Result<Option<Vec<u8>>, Box<dyn std::error
 To show a stored picture in a view, you do not need to read it. The view names
 its key, as
 [A picture you stored](/development/gadget-ui/views/#a-picture-you-stored)
-shows.
+shows. For a large picture, store
+[a small preview](#show-a-small-preview-of-a-large-picture) and show that.
 
 `tx.delete_blob(key)` removes a blob and returns whether there was one. A blob
 stays until you delete it this way, also when you delete the row that names it.
@@ -1649,6 +1687,280 @@ let notes = blobs::Blob::from_bytes(b"buy oat milk\ncall Sam\n");
 let mut first_line = String::new();
 notes.reader().read_line(&mut first_line)?;
 ```
+
+## Images
+
+A picture can be too large to show, or in a format that another app does not
+take. With `images`, Torchsnap makes a smaller copy of it, writes it in another
+format, or tells you its size and format. You pass the picture as a
+[blob](#blobs), a handle to content that Torchsnap keeps, so your gadget does
+not have to read its bytes.
+
+You get such a blob from [a copy the user made](#clipboard-watch) or from
+[your database](#large-content). When you have the bytes of a picture, such as
+the body of an HTTP response or a file you read, make a blob of them with
+[`Blob::from_bytes`](#sdk-type).
+
+Torchsnap reads PNG, JPEG, WebP, GIF, TIFF and BMP. It tells the format from
+the bytes, so you do not have to name it.
+
+<Aside type="tip">Always available. No manifest permission required.</Aside>
+
+### WIT contract
+
+```wit
+interface image-types {
+  record image-size {
+    width: u32,
+    height: u32,
+  }
+}
+
+interface images {
+  use blobs.{blob};
+  use requests.{request-id, start-error};
+  use image-types.{image-format, image-size};
+
+  record image-info {
+    format: image-format,
+    size: image-size,
+    has-alpha: bool,
+    bits-per-channel: u8,
+    animated: bool,
+  }
+
+  record rgb {
+    red: u8,
+    green: u8,
+    blue: u8,
+  }
+
+  record jpeg-options {
+    quality: u8,
+    background: rgb,
+  }
+
+  variant output-format {
+    png,
+    tiff,
+    webp-lossless,
+    webp-lossy(u8),
+    jpeg(jpeg-options),
+  }
+
+  record transformed-image {
+    content: blob,
+    size: image-size,
+  }
+
+  variant image-error {
+    unsupported-format,
+    too-large,
+    other(string),
+  }
+
+  info: func(image: borrow<blob>) -> result<image-info, image-error>;
+  start-transform: func(image: borrow<blob>, output: output-format, fit-within: option<image-size>) -> result<request-id, start-error>;
+  take-transform: func(request: request-id) -> option<result<transformed-image, image-error>>;
+}
+```
+
+### SDK helpers
+
+| Function | What it gives you |
+|---|---|
+| `images::info(&blob)` | An `ImageInfo`, what the file says about the picture. It answers at once, without a task. |
+| `images::transform(&blob, output, fit_within).await` | A `TransformedImage`: the new file as the blob `content`, and its `size`. You await it in a [task](/development/interfaces/exports/#work-that-takes-time). |
+
+### Show a small preview of a large picture
+
+A 48 megapixel photo holds far more pixels than a detail pane shows, and a view
+does not draw a JPEG of that size. So make a preview once, keep it in your
+[database](#large-content) and show that. The database needs a
+[`[storage.sql]`](/development/manifest/#sql-storage) section in the manifest.
+This task makes the preview, stores it and tells an open view about it:
+
+```rust check=items
+use torchsnap_gadget_sdk::blobs::Blob;
+use torchsnap_gadget_sdk::images::{self, ImageSize, OutputFormat};
+use torchsnap_gadget_sdk::notify;
+
+async fn store_preview(photo: Blob, key: String) -> Result<(), String> {
+    let bounds = ImageSize { width: 1200, height: 4096 };
+    let preview = images::transform(&photo, OutputFormat::WebpLossy(85), Some(bounds))
+        .await
+        .map_err(|e| format!("make the preview: {e}"))?;
+    sql_storage::connection()
+        .transaction(|tx| tx.put_blob(&key, &preview.content))
+        .map_err(|e| format!("store the preview: {e}"))?;
+    // An open view learns that the preview is there.
+    notify::<PhotoView>(&PhotoMsg::PreviewStored(key));
+    Ok(())
+}
+
+fn preview_task(photo: Blob, key: String) -> Cmd<Command> {
+    Cmd::run(format!("preview:{key}"), store_preview(photo, key))
+}
+```
+
+`fit_within` is the box the new picture fits into. Torchsnap keeps the
+proportions and never makes a picture larger than it is. A photo that its camera
+noted as turned comes out upright, and the box applies to the upright picture.
+The bounds above suit a picture drawn across a detail pane: 1200 pixels are
+enough for its width, and the height leaves room for a tall screenshot.
+
+`WebpLossy(85)` writes a small file and keeps transparency. The 85 is its
+quality, from 1 to 100.
+[Choose an output format](#choose-an-output-format) names the others.
+
+Return the `Cmd` of `preview_task` from `update`. A view then shows the preview
+by its key, as
+[A picture you stored](/development/gadget-ui/views/#a-picture-you-stored)
+describes.
+
+A view that is open while the task runs does not learn on its own that the
+preview is there. So the task ends with
+[`notify`](/development/gadget-ui/views/#talking-to-the-gadget-and-to-other-sessions),
+which sends a message to the view, here `PhotoView`. Have the view name the key
+only once the preview is stored, so that it builds its content anew with the
+picture when the message arrives.
+
+### Convert a picture to another format
+
+An app the user pastes into may not take the format your picture has. A row's
+action can then put it on the clipboard as a JPEG, which needs the
+[`clipboard`](#clipboard) permission:
+
+```rust check=items
+use torchsnap_gadget_sdk::blobs::Blob;
+use torchsnap_gadget_sdk::clipboard::{ClipFormat, ClipItem, WriteMarks};
+use torchsnap_gadget_sdk::images::{self, ImageFormat, JpegOptions, OutputFormat, Rgb};
+
+async fn copy_as_jpeg(picture: Blob) -> Result<(), String> {
+    let white = Rgb { red: 255, green: 255, blue: 255 };
+    let options = JpegOptions { quality: 90, background: white };
+    let jpeg = images::transform(&picture, OutputFormat::Jpeg(options), None)
+        .await
+        .map_err(|e| format!("write the picture as JPEG: {e}"))?;
+    let item = ClipItem::new(ClipFormat::Image(ImageFormat::Jpeg), jpeg.content);
+    clipboard::write(&[item], WriteMarks::default()).map_err(|e| format!("copy the JPEG: {e}"))
+}
+```
+
+Without `fit_within`, the new picture has the size of the source. JPEG has no
+transparency, so you name the colour that shows where the source is transparent.
+
+Start it with `Cmd::run` from the action the user ran. A task may write to the
+clipboard for
+[30 seconds after a user action](/development/interfaces/exports/#opening-and-copying-from-a-task),
+and the transformation takes its share of that time.
+
+### Find out what a picture is
+
+`images::info` reads the header of the file, its first part that describes the
+picture, and decodes no pixels. So it also tells you the size of a picture that
+is too large to transform. This function builds a title from it:
+
+```rust check=items
+use torchsnap_gadget_sdk::blobs::Blob;
+
+fn title(picture: &Blob) -> String {
+    match images::info(picture) {
+        Ok(info) => format!("Picture ({}×{})", info.size.width, info.size.height),
+        Err(_) => "Picture".to_owned(),
+    }
+}
+```
+
+An `ImageInfo` has these fields:
+
+- `format`: an `ImageFormat`, such as `ImageFormat::Jpeg`. The contract of
+  [Clipboard](#clipboard) lists its cases. `images::info` never answers `Other`.
+- `size`: the width and height as the picture is shown, after the turn its
+  camera noted.
+- `has_alpha`: the file can hold transparent pixels. All of them may still be
+  opaque.
+- `bits_per_channel`: the bits of each colour channel, 8 for most pictures.
+- `animated`: the file has more than one frame.
+
+### Choose an output format
+
+The format you write depends on what the new picture is for:
+
+| You want | `OutputFormat` |
+|---|---|
+| A preview, or a small photo that keeps its transparency | `WebpLossy(85)` |
+| A screenshot whose pixels must not change | `Png` or `WebpLossless` |
+| A photo for other apps | `Jpeg(options)` |
+| A file for an app that asks for TIFF | `Tiff` |
+
+A quality runs from 1 to 100, for lossy WebP and for JPEG.
+
+### What the new file leaves out
+
+The new file holds the pixels, with 8 bits a channel. It has no colour profile
+and no data from the camera, and of an animation it holds the first frame. A
+picture in a wide colour space can look paler without its profile. Keep the
+original if you need any of these.
+
+### When it fails
+
+`images::info` returns an `ImageError`. `images::transform` returns it inside
+`RequestError::Failed`:
+
+- `UnsupportedFormat`: the bytes are no picture that Torchsnap reads, such as a
+  HEIC, AVIF or SVG file. Keep the picture and show its name or an icon.
+- `TooLarge`: the picture is past a limit below. The same picture fails again,
+  so do not retry.
+- `Other(text)`: for example a damaged file, content that can no longer be read
+  or a transformation that took too long. Log the text.
+
+Torchsnap unpacks a picture in memory to transform it, so it limits what goes
+in and how long it takes:
+
+- A source has at most 16,384 pixels a side, 64 megapixels and 256 MiB of
+  decoded pixels. A JPEG file has at most 128 MiB.
+- A transformation ends after 60 seconds, the wait for its turn included.
+
+`RequestError::Rejected` means that Torchsnap did not start the transformation:
+
+- `StartError::InvalidArgument`: a quality outside 1 to 100, or a side of 0 in
+  `fit_within`.
+- `StartError::Busy`: most often, your gadget has 8 transformations already.
+  Start the next one when one of them ends.
+  [Work that takes time](/development/interfaces/exports/#work-that-takes-time)
+  lists the other limits and reasons.
+
+### Test it
+
+In a test, Torchsnap is not there to transform the picture. The task waits until
+your test answers it with a picture of its own. In the gadget of this test, the
+message `Command::Copy` starts `copy_as_jpeg`:
+
+```rust title="src/tests.rs" check=skip
+use super::*;
+use torchsnap_gadget_sdk::blobs::Blob;
+use torchsnap_gadget_sdk::images::{ImageSize, TransformedImage};
+use torchsnap_gadget_sdk::testing::{self, Fakes};
+
+#[test]
+fn copying_writes_the_new_jpeg_to_the_clipboard() {
+    let mut gadget = testing::start::<PhotoGadget>().expect("the gadget starts");
+    let _ = testing::update(&mut gadget, GadgetEvent::Msg(Command::Copy));
+    assert_eq!(testing::pending()[0].target, "jpeg");
+
+    let size = ImageSize { width: 800, height: 600 };
+    let jpeg = TransformedImage::new(Blob::from_bytes(b"new jpeg"), size);
+    let _ = testing::answer_transform(&mut gadget, "jpeg", Ok(jpeg));
+
+    assert_eq!(Fakes::current().clipboard_writes().len(), 1);
+}
+```
+
+[Testing](/development/your-first-gadget/#requests-sleeps-and-timers) shows how
+a test picks the request it answers, and
+[The fakes](/development/your-first-gadget/#the-fakes) how it sets what
+`images::info` says. Until it does, `images::info` answers `UnsupportedFormat`.
 
 ## Filesystem
 

@@ -342,7 +342,7 @@ Torchsnap does:
 | `copy`, `copies` | The user copies something, once or several times before the gadget's turn. |
 | `with_gadget` | Read or change the gadget's value. |
 | `pending` | List the requests a task waits on. |
-| `answer_http`, `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode`, `answer_launchables` | Answer one of them. |
+| `answer_http`, `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode`, `answer_launchables`, `answer_transform` | Answer one of them. |
 | `elapse` | Move the test's clock from sleep to sleep. |
 | `published` | Count how often the gadget published its catalog. |
 
@@ -364,15 +364,16 @@ The drivers fail the test where Torchsnap would refuse the call:
 
 A task that waits on Torchsnap, such as for an HTTP request, a command, a
 website lookup, a file panel, a system action, a change of dark mode, a list of
-launchables or a sleep, waits in a test until the test answers.
-`testing::pending()` lists what the gadget's own tasks wait on, oldest first,
+launchables, a transformation of a picture or a sleep, waits in a test until the
+test answers. `testing::pending()` lists what the gadget's own tasks wait on, oldest first,
 each with its kind and what it asks for, such as the URL or the binary. These
 drivers answer:
 
 - The drivers named `answer_` and a kind of request, such as `answer_http`,
   answer one request. They take it by its position among the pending requests
   of its kind, oldest first, or by what it asks for, such as its URL, `"on"` or
-  `"off"` for dark mode, or `"application"` for a list of applications. The
+  `"off"` for dark mode, `"application"` for a list of applications or
+  `"webp-lossy"` for a transformation. The
   task wakes, its message reaches `update`, and the driver returns the `Cmd`
   of that.
 - `elapse(duration)` moves the test's clock. Every sleep that runs out within
@@ -448,6 +449,9 @@ These methods set what Torchsnap answers:
   reads. Until a test sets it, the Unix epoch in UTC.
 - `set_website(domain, metadata)` and `set_frecency(enabled, items)`: the
   website metadata and the frecency records Torchsnap holds.
+- `set_image_info(bytes, answer)`: what
+  [`images::info`](/development/interfaces/imports/#images) says about a picture
+  with these bytes.
 - `fail_next_sql(error)`, `fail_sql_after(passes, error)` and
   `fail_connection(error)`: SQL that fails, such as a full disk.
 - `limit_sql_results(bytes)`: how much one query may return, so that a test of

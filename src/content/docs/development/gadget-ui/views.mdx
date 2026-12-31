@@ -706,6 +706,12 @@ fn stored_picture(key: &str) -> ui::Primitive<Msg> {
 A stored picture may have up to 64 MiB, and it does not count against the
 32 MiB of a session. The formats are the same as above.
 
+A TIFF or BMP keeps the placeholder, and so does a picture past the size limits
+of an [image](/development/ui-kit/icons-and-images/#image). Torchsnap can turn a
+TIFF, a BMP or a large photo into a picture that a view draws. Store
+[a small preview](/development/interfaces/imports/#show-a-small-preview-of-a-large-picture)
+and show that.
+
 Store a changed picture under a new key. As long as an open view names the old
 key, Torchsnap goes on showing the old picture.
 
@@ -729,7 +735,7 @@ Torchsnap would refuse fails the test. These methods drive the session:
 | `send(message)` | Delivers `message` as an action the user ran. |
 | `scroll_to(key_path, start, count)` | Asks the list or grid at `key_path` for `count` items from `start`, as a scroll does. |
 | `tick(key)`, `notify(&message)`, `setting(key, value)` | Fire a timer, deliver a `notify`, change a setting. |
-| `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode` and `answer_launchables` answer the other kinds. |
+| `answer_http(pick, outcome)` | Answers a pending HTTP request of the session's tasks. `answer_command`, `answer_metadata`, `answer_pick`, `answer_system_action`, `answer_dark_mode`, `answer_launchables` and `answer_transform` answer the other kinds. |
 | `elapse(duration)` | Lets time pass on the test's clock. |
 | `run_woken()` | Makes the call Torchsnap makes when another owner woke a task of the session. |
 | `close()` | Ends the session. |

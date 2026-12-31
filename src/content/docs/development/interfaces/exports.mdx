@@ -341,6 +341,7 @@ move the values in and return a message. A panic in a task is a
 | `command::run(binary)...output()` | A command's result | [`[[permissions.command]]`](/development/manifest/#command-execution) |
 | `website_metadata::lookup(domain)` | A site's title, description and favicon | `website-metadata = true` |
 | `launchables::list(kind)` | The applications or the pages of the system settings | [`[permissions] launchables`](/development/manifest/#launchables) |
+| [`images::transform(&blob, output, fit_within)`](/development/interfaces/imports/#images) | A smaller picture, or one in another format | nothing |
 | `time::sleep(duration)` | A timer | nothing |
 
 Each returns `Result<T, RequestError<E>>`. `RequestError::Rejected(why)` means
@@ -360,11 +361,14 @@ Torchsnap caps the requests of one gadget:
   50 ms and runs once.
 - An HTTP request without its own timeout gets 10 seconds, one with a timeout
   of its own at most 5 minutes, and a response is capped at 16 MiB.
-- Outcomes the gadget has not taken yet are capped at 32 MiB.
+- 8 transformations of pictures, running or not yet taken, counted over the
+  gadget and every open view together.
+- Outcomes the gadget has not taken yet are capped at 32 MiB. New pictures are
+  counted apart, up to 512 MiB.
 
 Reading a setting, an asset or a file, writing to the clipboard, running a SQL
-statement and opening a URL need no task. They are plain calls that return
-their result, and the time they take counts against the [time limit](#limits)
+statement, asking `images::info` about a picture and opening a URL need no
+task. They are plain calls that return their result, and the time they take counts against the [time limit](#limits)
 of the call they run in. Asking the user for a file with
 [`filesystem::pick_file`](/development/interfaces/imports/#asking-the-user-for-a-file)
 does need a task.
@@ -711,9 +715,11 @@ and the gadget [crashes](#crashes):
   turned off or it crashes. A 10-second call has no slow note.
 - **Memory.** All memories and tables of a gadget together are limited to
   256 MiB. The [blobs](/development/interfaces/imports/#blobs) your gadget
-  makes count against it until you drop them. The copies it took from the
-  clipboard have a limit of their own, 1 GiB together. A blob you opened from
-  your database counts against neither.
+  makes from its own bytes count against it until you drop them. The copies it
+  took from the clipboard and the pictures that
+  [`images::transform`](/development/interfaces/imports/#images) gave it have a
+  limit of their own, 1 GiB together. A blob you opened from your database
+  counts against neither.
 - **Component.** A gadget's component may declare at most 128 instances,
   16 memories and 16 tables. A Rust gadget built with the SDK stays far below.
 - **Data handed over.** What a gadget hands Torchsnap in one call, or returns

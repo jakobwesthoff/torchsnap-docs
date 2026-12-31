@@ -62,6 +62,8 @@ Imports are capabilities the host provides to the gadget:
 | [`assets`](/development/interfaces/imports/#assets) | Read files bundled inside the gadget archive. |
 | [`platform`](/development/interfaces/imports/#platform) | Detect the host OS and CPU architecture. |
 | [`path-resolver`](/development/interfaces/imports/#path-resolver) | Resolve substitution variables to host paths. |
+| [`blobs`](/development/interfaces/imports/#blobs) | Read content that is too large for the gadget's memory. |
+| [`images`](/development/interfaces/imports/#images) | Read a picture's size and format, make it smaller or convert it. |
 | [`clipboard`](/development/interfaces/imports/#clipboard) | Write text, files and images to the system clipboard. |
 | [`clipboard-watch`](/development/interfaces/imports/#clipboard-watch) | Learn of each copy the user makes, and read it. |
 | [`app-commands`](/development/interfaces/imports/#app-commands) | Run a command of Torchsnap, such as opening its settings. |
@@ -77,8 +79,9 @@ Imports are capabilities the host provides to the gadget:
 | [`website-metadata`](/development/interfaces/imports/#website-metadata) | Look up website titles and favicons. |
 | `requests` | Sleep, and cancel the requests a task waits on. |
 
-`logging`, `platform`, `assets`, `requests`, `settings` and `frecency` need no
-permission. Every other import requires an explicit grant in the gadget's
+`logging`, `platform`, `assets`, `requests`, `settings`, `frecency`, `blobs` and
+`images` need no permission. Every other import requires an explicit grant in
+the gadget's
 [manifest](/development/manifest/), and Torchsnap does not start a gadget that
 imports a service its manifest does not grant. Some grants are scoped further.
 HTTP requests are restricted to declared origins, filesystem reads to declared
