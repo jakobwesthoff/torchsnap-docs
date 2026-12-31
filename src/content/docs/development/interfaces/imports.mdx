@@ -919,6 +919,7 @@ interface sql-storage {
 
   resource sql-handle {
     open-blob: func(key: string) -> result<option<blob>, sql-error>;
+    blob-keys: func(after: option<string>) -> result<list<string>, sql-error>;
     execute: func(sql: string, params: list<sql-value>) -> result<u64, sql-error>;
     query: func(sql: string, params: list<sql-value>) -> result<list<list<sql-value>>, sql-error>;
     vacuum: func() -> result<_, sql-error>;
@@ -938,8 +939,10 @@ interface sql-storage {
 | `db.query_one(sql, params)` | The first row of a SELECT, as `Option<Row>`. |
 | `db.vacuum()` | Rebuild the database without the space deleted rows left, so the file shrinks. |
 | `db.execute_batch(sql, &rows)` | Run one INSERT, UPDATE, DELETE or REPLACE statement once for each row. Returns the number of rows it changed. |
-| `db.begin(mode)` | Start a `Transaction`. |
+| `db.transaction(closure)` | Run the closure in a [transaction](#transactions) and return its value. |
+| `db.begin(mode)` | Start a `Transaction` that you end yourself. |
 | `db.open_blob(key)` | The [large content](#large-content) stored under `key`, as `Option<Blob>`. |
+| `db.blob_keys(after)` | The keys of your stored content, one page at a time. |
 
 The SDK's `connection()` never fails. When Torchsnap holds no open database for
 the gadget, every call on the handle fails with that error instead.
@@ -970,8 +973,26 @@ the column does not exist or holds another storage class:
 | `row.is_null(idx)` | `bool`, also `true` for a column that does not exist |
 
 `SqlValue::from` converts `&str`, `String`, `i64`, `f64` and `Vec<u8>`, so you
-can write `SqlValue::from("text")` or `SqlValue::from(42_i64)`. The WIT value
-has no list: build an `IN (?, ?, ?)` clause with one `?` per element.
+can write `SqlValue::from("text")` or `SqlValue::from(42_i64)`.
+
+To look for any number of values, pass them as one parameter with
+`SqlValue::list`. It takes integers or texts, and your statement reads them
+with SQLite's `json_each`, which gives one row for each:
+
+```rust check=stmts
+use torchsnap_gadget_sdk::sql_storage::SqlValue;
+
+let rows = db
+    .query(
+        "SELECT term FROM words WHERE id IN (SELECT value FROM json_each(?1))",
+        &[SqlValue::list(ids.iter().copied())],
+    )
+    .map_err(|e| format!("read the words: {e}"))?;
+```
+
+Use this instead of one `?` for each value, as a long list of those makes a
+statement too large to run. Give the values the type of the column, because
+integers find nothing in a `TEXT` column.
 
 ### Example
 
@@ -1035,10 +1056,34 @@ it, so it stays one batch that succeeds or fails as a whole.
 
 ### Transactions
 
-`db.begin(BeginMode::Immediate)`, or `Deferred`, returns a `Transaction` with
-`commit` and `rollback`. It dereferences to the handle, so you run `execute`,
-`query`, `query_one` and `execute_batch` on it, and a function that takes
-`&SqlHandle` works inside a transaction as well:
+To make several statements succeed or fail together, run them in
+`db.transaction`. Your closure gets a `Transaction`. An `Ok` commits what you
+did, and an error rolls it back, also one that `?` returns:
+
+```rust check=items
+use torchsnap_gadget_sdk::sql_storage::{SqlError, SqlHandle, SqlValue};
+
+fn replace(db: &SqlHandle, rows: &[Vec<SqlValue>]) -> Result<(), SqlError> {
+    db.transaction(|tx| -> Result<(), SqlError> {
+        tx.execute("DELETE FROM words", &[])?;
+        tx.execute_batch("INSERT INTO words (term, translation) VALUES (?, ?)", rows)
+            .map_err(|failure| failure.error)?;
+        Ok(())
+    })
+}
+```
+
+Write out the return type of the closure, as above. Its error can be any type
+that takes a `SqlError`, and Rust often cannot tell which one you mean.
+
+The `Transaction` dereferences to the handle. So you run `execute`, `query`,
+`query_one` and `execute_batch` on it, and a function that takes `&SqlHandle`
+works inside a transaction as well.
+
+`db.transaction` takes the database's write lock at its start. Call
+`db.begin(mode)` instead when you want a `Deferred` transaction, keep one
+across an `.await`, or roll back without an error. You end that one with
+`commit` or `rollback`:
 
 ```rust check=items
 use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlError, SqlHandle, SqlValue};
@@ -1077,13 +1122,14 @@ This stores a blob your gadget already has, with a row that names it:
 
 ```rust check=items
 use torchsnap_gadget_sdk::blobs::Blob;
-use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlError, SqlHandle, SqlValue};
+use torchsnap_gadget_sdk::sql_storage::{SqlError, SqlHandle, SqlValue};
 
 fn keep(db: &SqlHandle, name: &str, picture: &Blob) -> Result<(), SqlError> {
-    let tx = db.begin(BeginMode::Immediate)?;
-    tx.put_blob(name, picture)?;
-    tx.execute("INSERT INTO pictures (name) VALUES (?)", &[SqlValue::from(name)])?;
-    tx.commit()
+    db.transaction(|tx| {
+        tx.put_blob(name, picture)?;
+        tx.execute("INSERT INTO pictures (name) VALUES (?)", &[SqlValue::from(name)])?;
+        Ok(())
+    })
 }
 ```
 
@@ -1094,22 +1140,28 @@ When the content arrives in pieces, `create_blob` gives you a writer. It is a
 
 ```rust check=items
 use std::io::Write;
-use torchsnap_gadget_sdk::sql_storage::{BeginMode, SqlHandle};
+use torchsnap_gadget_sdk::sql_storage::SqlHandle;
 
 fn keep_report(db: &SqlHandle, pages: &[String]) -> Result<(), Box<dyn std::error::Error>> {
-    let tx = db.begin(BeginMode::Immediate)?;
-    let mut writer = tx.create_blob("report")?;
-    for page in pages {
-        writer.write_all(page.as_bytes())?;
-    }
-    writer.finish()?;
-    tx.commit()?;
-    Ok(())
+    db.transaction(|tx| {
+        let mut writer = tx.create_blob("report")?;
+        for page in pages {
+            writer.write_all(page.as_bytes())?;
+        }
+        writer.finish()?;
+        Ok(())
+    })
 }
 ```
 
-One writer is open at a time. Finish or drop it before you commit. A writer you
-drop before `finish` removes what it wrote.
+You can write into it in pieces of any size, also token by token from a
+serializer. The writer collects small pieces and hands them to Torchsnap up to
+a mebibyte at a time. So an error of the database can come at a later write, at
+`flush` or at `finish`.
+
+One writer is open at a time. A writer you drop before `finish` removes what it
+wrote. So finish it before your closure returns, or before you commit a
+transaction from `db.begin`.
 
 To read the content again, open it by its key and take the parts you need:
 
@@ -1130,8 +1182,33 @@ its key, as
 shows.
 
 `tx.delete_blob(key)` removes a blob and returns whether there was one. A blob
-stays until you delete it this way. You cannot list your keys, so keep them in a
-table of your own.
+stays until you delete it this way, also when you delete the row that names it.
+
+To find such blobs, list your keys with `db.blob_keys`. It returns up to 1,000
+keys in byte order, and an empty list when there are no more. You get the next
+page by passing the last key of this one, which also works while you delete.
+In this example `used` holds the keys that your rows name, and the function
+deletes every other blob:
+
+```rust check=items
+use std::collections::HashSet;
+use torchsnap_gadget_sdk::sql_storage::{SqlError, SqlHandle};
+
+fn delete_unused(db: &SqlHandle, used: &HashSet<String>) -> Result<(), SqlError> {
+    let mut after: Option<String> = None;
+    loop {
+        let keys = db.blob_keys(after.as_deref())?;
+        let Some(last) = keys.last() else { return Ok(()) };
+        db.transaction(|tx| -> Result<(), SqlError> {
+            for key in keys.iter().filter(|key| !used.contains(*key)) {
+                tx.delete_blob(key)?;
+            }
+            Ok(())
+        })?;
+        after = Some(last.clone());
+    }
+}
+```
 
 These calls fail with a `SqlError`, as a statement does. `Constraint` means that
 the key is taken, and `Full` that the database has no room for the blob. A write

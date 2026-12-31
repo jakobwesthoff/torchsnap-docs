@@ -6,6 +6,7 @@ let expression = "1 + 1";
 let result = "2";
 let timestamp = 0_i64;
 let entries: Vec<Entry> = Vec::new();
+let ids: Vec<i64> = Vec::new();
 let path = "/tmp/file";
 let domain = "example.com";
 let db = sql_storage::connection();
