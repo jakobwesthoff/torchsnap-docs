@@ -185,9 +185,10 @@ When a gadget that is turned on fails to start, a red box below its row says
 runs, and shows the new reason if it fails again. Turning the gadget off
 removes the box.
 
-When a running gadget crashes, Torchsnap turns it off. The box reads "*Name*
-crashed and was turned off. Details in the log file." Turn the switch on to
-start the gadget again.
+When a running gadget crashes, Torchsnap starts it again by itself. If it
+crashes for the fourth time within an hour, Torchsnap turns it off. The box
+then reads "*Name* crashed and was turned off. Details in the log file." Turn
+the switch on to start the gadget again.
 
 For a gadget that is always on, the box reads "*Name* crashed. Details in the
 log file." Click **Restart** to start it again.
@@ -205,8 +206,8 @@ gadget reported a problem:" followed by the gadget's text.
 <Aside type="note" title="A gadget that is slow to answer">
   When a gadget takes too long to answer, a note appears below its row, for
   example "Its search has run for more than 2 s. Searches skip the gadget until
-  the call ends, and Torchsnap turns the gadget off if the call runs longer than
-  60 s." The note goes away when the call ends.
+  the call ends, and Torchsnap stops the call if it runs longer than 60 s." The
+  note goes away when the call ends.
 </Aside>
 
 ## Gadget pages

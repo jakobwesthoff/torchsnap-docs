@@ -190,21 +190,29 @@ they happened.
 
 ### Crashes
 
-A panic in the gadget turns the gadget off. So does a call that runs past one
-of its [limits](#limits), and any call that fails with a trap of the runtime.
-The switch goes off and stays off after a restart.
+A gadget crashes when its code panics, when a call runs past one of its
+[limits](#limits), and when a call fails with a trap of the runtime. Torchsnap
+then drops the instance and starts the gadget again with a fresh one, so a
+fault that happens once costs the user little.
 
-Users see the crash in two places:
+The new instance begins with `start`, and what the old one held in memory is
+gone. Torchsnap does not call `stop` on a crashed instance. So store what must
+survive when it changes, not in `stop`. An open view of the gadget closes with
+"`<gadget>` stopped working" at the bottom of the launcher.
+
+At the fourth crash within an hour, Torchsnap turns the gadget off. The switch
+goes off and stays off when Torchsnap starts again. Users see this in two
+places:
 
 - The launcher shows "`<gadget>` crashed and was turned off" above the
-  results. Each crashed gadget has a line of its own.
+  results. Each such gadget has a line of its own.
 - Settings show "`<gadget>` crashed and was turned off. Details in the log
   file." under the gadget's switch and on its own page. The cause is in the
   [developer console](/development/devtools/) and in the log file.
 
-There is no Retry button. Turning the switch on starts the gadget with a fresh
-instance, and Torchsnap does not call `stop` on a crashed instance. An `Err`
-that a gadget returns on purpose is not a crash.
+There is no Retry button. Turning the switch on starts the gadget, and
+Torchsnap counts its crashes from zero. An `Err` that a gadget returns on
+purpose is not a crash.
 
 ## gadget-events
 
@@ -659,7 +667,7 @@ Besides the services of `torchsnap:host`, a gadget imports four interfaces of
 ## Limits
 
 Torchsnap bounds what a gadget may use. A call that runs past a bound stops,
-and the gadget is turned off like one that [crashed](#crashes):
+and the gadget [crashes](#crashes):
 
 - **Time.** `query.answer` and every call of the `ui` export get 60 seconds.
   `enable`, `update` and `stats` get 120 seconds, and so does instantiating
@@ -677,9 +685,9 @@ and the gadget is turned off like one that [crashed](#crashes):
   and one of the 120-second class that has run for 10 seconds, shows a note on
   the gadget's card in Settings and in its console. The note reads, for
   example: "Its search has run for more than 2 s. Searches skip the gadget
-  until the call ends, and Torchsnap turns the gadget off if the call runs
-  longer than 60 s." The call goes on, and the note goes when the call ends,
-  the gadget is turned off or it crashes. A 10-second call has no slow note.
+  until the call ends, and Torchsnap stops the call if it runs longer than
+  60 s." The call goes on, and the note goes when the call ends, the gadget is
+  turned off or it crashes. A 10-second call has no slow note.
 - **Memory.** All memories and tables of a gadget together are limited to
   256 MiB.
 - **Component.** A gadget's component may declare at most 128 instances,

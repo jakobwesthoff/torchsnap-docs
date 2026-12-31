@@ -927,18 +927,21 @@ Torchsnap waits up to 5 seconds for such a lock, within the call's time. It
 does the waiting itself, so `PRAGMA busy_timeout` reads 0 on your gadget's
 connection.
 
-<Aside type="caution" title="A statement that runs on turns the gadget off">
+<Aside type="caution" title="A statement that runs on crashes the gadget">
   A statement that still runs 250 ms after the call's time limit is given up.
-  Torchsnap ends the call and turns the gadget off. Until the statement ends,
+  Torchsnap ends the call, which counts as a
+  [crash](/development/interfaces/exports/#crashes). Until the statement ends,
   the gadget's card in Settings says that it is still running, and the gadget
-  does not start again.
+  does not start again. A restart that fails for this reason is not repeated,
+  so the user has to click **Retry**.
 </Aside>
 
-<Aside type="caution" title="A statement that needs too much memory turns the gadget off">
+<Aside type="caution" title="A statement that needs too much memory crashes the gadget">
   SQLite may hold up to 128 MiB of memory for your gadget's database, its
   cache, sorts and temporary tables included. A statement that needs more
-  fails, and Torchsnap turns the gadget off. The log file says the statement
-  "needed more than the 128 MiB of memory its database may use".
+  fails, and the call ends in a
+  [crash](/development/interfaces/exports/#crashes). The log file says the
+  statement "needed more than the 128 MiB of memory its database may use".
 </Aside>
 
 SQLite's own limits keep each statement finite:
@@ -1396,9 +1399,10 @@ the call that opens it.
 
 The wait counts against the call's
 [time limit](/development/interfaces/exports/#limits). A call that still waits
-at the limit is stopped, and the gadget is turned off. What the system has
-already started, such as an app that is launching, goes on. An opener call that
-failed on its own, such as for a missing file, returns its error to the gadget.
+at the limit is stopped, and the gadget
+[crashes](/development/interfaces/exports/#crashes). What the system has already
+started, such as an app that is launching, goes on. An opener call that failed
+on its own, such as for a missing file, returns its error to the gadget.
 
 On Linux, `reveal_path` asks the file manager to select the file. When no file
 manager can do that, it opens the folder that holds the file.
