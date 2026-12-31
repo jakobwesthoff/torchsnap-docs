@@ -1496,10 +1496,19 @@ interface http {
 ### SDK helpers
 
 `http::fetch(request).await` sends a `http::Request` and waits for the
-response. `Request::get(url)`, `Request::post(url)` and
-`Request::new(method, url)` build one, and `.header(name, value)`,
-`.body(bytes)`, `.timeout(duration)`, `.max_body_bytes(bytes)` and
-`.insecure_tls(true)` add to it.
+response. The common methods have a constructor each, such as `Request::get(url)`
+or `Request::delete(url)`, and `Request::new(method, url)` takes any other.
+`.header(name, value)`, `.body(bytes)`, `.timeout(duration)`,
+`.max_body_bytes(bytes)` and `.insecure_tls(true)` add to the request.
+
+To send a value as JSON, use `.json(&value)`. It sets the body and
+`Content-Type: application/json`, and returns an error when the value has no JSON
+form. To send another content type, name it with `.header` before `.json`, as a
+header given twice is sent twice.
+
+The body of a response is bytes. `response.json()` reads it as JSON.
+`response.text()` reads it as UTF-8 text and consumes the response. Both return
+an error when the body is something else, and neither looks at the status.
 
 An HTTP status of `4xx` or `5xx` is a normal `HttpResponse` with that
 `status`, not an error. The outcomes that are errors:
@@ -1538,26 +1547,37 @@ the gadget reaches.
 
 ```rust check=skip
 use std::time::Duration;
-use torchsnap_gadget_sdk::http::Request;
+use serde::{Deserialize, Serialize};
+use torchsnap_gadget_sdk::http::{self, Request};
 
-async fn fetch_quotes() -> Result<String, String> {
-    let response = http::fetch(
-        Request::get("https://api.example.com/v1/quotes")
-            .header("Accept", "application/json")
-            .timeout(Duration::from_secs(5)),
-    )
-    .await
-    .map_err(|e| format!("fetch the quotes: {e}"))?;
+#[derive(Serialize)]
+struct Search<'a> {
+    author: &'a str,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Quote {
+    text: String,
+}
+
+async fn quotes_by(author: &str) -> Result<Vec<Quote>, String> {
+    let request = Request::post("https://api.example.com/v1/quotes/search")
+        .timeout(Duration::from_secs(5))
+        .json(&Search { author })
+        .map_err(|e| format!("encode the search: {e}"))?;
+    let response = http::fetch(request)
+        .await
+        .map_err(|e| format!("fetch the quotes: {e}"))?;
     if response.status != 200 {
         return Err(format!("the quote service answered {}", response.status));
     }
-    String::from_utf8(response.body).map_err(|e| format!("read the quotes: {e}"))
+    response.json().map_err(|e| format!("read the quotes: {e}"))
 }
 
 // In `update`:
-GadgetEvent::Msg(Command::Refresh) => {
-    Cmd::task("refresh", async { Command::Fetched(fetch_quotes().await) })
-}
+GadgetEvent::Msg(Command::Refresh) => Cmd::task("refresh", async {
+    Command::Fetched(quotes_by("Ada Lovelace").await)
+}),
 ```
 
 ## Blobs
