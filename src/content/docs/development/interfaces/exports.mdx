@@ -681,8 +681,10 @@ and the gadget [crashes](#crashes):
   seconds. That is the time a gadget has to save and clean up when the user
   turns it off, uninstalls it, updates it or quits.
 - **Wall time.** The time counts from the start of the call. A sleep, a wait
-  for the system's opener and a SQL statement all count against it. There is
-  no separate clock for compute and no ceiling above the limit. Only the
+  for the system's opener and a SQL statement all count against it. A
+  `db.vacuum()` is the exception, as
+  [Shrinking the database](/development/interfaces/imports/#shrinking-the-database)
+  describes. There is no separate clock for compute and no ceiling above the limit. Only the
   limit stops a call. A request that a task starts runs outside the call and
   costs it nothing.
 - **Slow calls.** A call of the 60-second class that has run for 2 seconds,

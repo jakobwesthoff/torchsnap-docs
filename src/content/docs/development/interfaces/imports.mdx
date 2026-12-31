@@ -921,7 +921,8 @@ in a transaction of its own and keeps a checkpoint with it. See
 A statement counts against the time of the call that runs it, and so does the
 wait for a lock that another connection holds. When the call's time is used
 up, Torchsnap interrupts the statement and it fails. The connection keeps
-working.
+working. `db.vacuum()` is the exception, as
+[Shrinking the database](#shrinking-the-database) describes.
 
 Torchsnap waits up to 5 seconds for such a lock, within the call's time. It
 does the waiting itself, so `PRAGMA busy_timeout` reads 0 on your gadget's
@@ -955,11 +956,9 @@ SQLite's own limits keep each statement finite:
 | Triggers and foreign key actions firing each other | 16 deep |
 | What one query returns, and the longest value a statement builds | 16 MiB |
 
-An FTS5 `'rebuild'` and `db.vacuum()` run under the call's time limit too.
-Rebuild a large index in a [migration](/development/manifest/#how-migrations-work),
-which may run for up to 5 minutes. `db.vacuum()` takes time and temporary disk
-space in proportion to the database, and it fails inside an open transaction.
-Call it from `update` or a task, not from `query`.
+An FTS5 `'rebuild'` runs under the call's time limit too. Rebuild a large index
+in a [migration](/development/manifest/#how-migrations-work), which may run for
+up to 5 minutes.
 
 ### Database size
 
@@ -979,6 +978,51 @@ past it fails with `Full`.
   `db.begin`, call `rollback()`. For a transaction you began with `BEGIN`, run
   `ROLLBACK`. A commit ends it as well, but fails with "nothing was
   committed".
+</Aside>
+
+### Shrinking the database
+
+The file does not shrink when you delete rows. To shrink it, call
+`db.vacuum()`, for example after a cleanup that deleted many rows.
+
+A vacuum takes time and temporary disk space in proportion to the database. So
+it has no time limit, and its time does not count against the call's limit. It
+shows no note for a [slow call](/development/interfaces/exports/#limits)
+either. Afterwards your call goes on with the time it had left.
+
+Your gadget answers nothing while the vacuum runs, so call it from `update` or a
+task, not from `query`. It fails inside an open transaction. Turning the gadget
+off ends the vacuum.
+
+<Aside type="caution" title="When you vacuum while the gadget stops">
+  `stop` gets 10 seconds, as the user waits for it when they turn the gadget off
+  or quit. A `db.vacuum()` there counts against that time like a statement, so
+  vacuum a large database in `update` or a task.
+</Aside>
+
+### Deleted content
+
+A deleted row normally stays readable in a SQLite file until the space is used
+again. In your gadget's database, Torchsnap writes zeros over what you delete,
+such as an entry the user removes. You switch nothing on for this.
+
+A full-text index keeps the words of a deleted row until it merges them away.
+If they have to go at once, switch on FTS5's `secure-delete` for that index.
+This does it for an index named `notes`:
+
+```sql
+INSERT INTO notes (notes, rank) VALUES ('secure-delete', 1);
+```
+
+<Aside type="note" title="When deleted content can still be read">
+  The zeros do not reach every copy at once:
+
+  - SQLite writes a change to a second file first, the write-ahead log, and
+    copies it into the database file at its next checkpoint. Until then both
+    files can hold what you deleted.
+  - SQLite can leave a copy behind when it reorganises a page of the file. That
+    copy can stay until the page is rewritten or `db.vacuum()` runs.
+  - Torchsnap does not overwrite temporary tables.
 </Aside>
 
 ### What your SQL can reach

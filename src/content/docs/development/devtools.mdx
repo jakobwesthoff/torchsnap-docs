@@ -236,7 +236,7 @@ Type the target into the text filter to find them:
 | `gadget.effect` | Warn | An effect was dropped because its entry point does not honour it, with `effect`. |
 | `gadget.catalog` | Debug or Warn | The gadget published its catalog, or Torchsnap refused it. |
 | `gadget.search` | Error or Warn | A search failed, or Torchsnap dropped an icon of a search answer. |
-| `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), a picture hangs while it decodes, or a SQL statement still runs past its time limit. An Info record says that it ended. |
+| `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), a picture hangs while it decodes, or a SQL statement Torchsnap gave up is still running. An Info record says that it ended. |
 | `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
 | `gadget.cap.<name>` | Warn | A call of a service the gadget imports failed, for example `read_file failed: not found` under `gadget.cap.filesystem`. |
 | `gadget.cap.sql` | Info or Warn | Opening the gadget's database ran migrations, or still runs them and then opened or failed. |
