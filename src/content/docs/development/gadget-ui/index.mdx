@@ -110,10 +110,9 @@ full page of result rows (448 points), and the launcher's card follows its
 height. A list, a grid or a scroll area that holds more stops at the area and
 scrolls the rest. Other content is clipped at the area's bottom. A column with
 `grow` 1 has no free height to grow into, so a spacer in it pushes nothing. A
-view that wants the whole area sets its root `div`'s `sizing.min.height` to
-`ui::Size::Fraction(1.0)`, as [A spacer in a
-column](/development/ui-kit/layout/#a-spacer-in-a-column) shows. Torchsnap
-reads it on the root `div` only. A view also gets the whole area while a dialog
+view that wants the whole area puts its content into `ui::whole_view_area`,
+as [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column)
+shows. A view also gets the whole area while a dialog
 is open over it. Before the view's first tree, the launcher shows one
 placeholder row in its place.
 

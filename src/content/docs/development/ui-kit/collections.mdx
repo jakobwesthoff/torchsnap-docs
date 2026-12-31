@@ -119,15 +119,11 @@ fn clipboard_history(clips: &[Clip], selected: &Clip) -> ui::Primitive<Msg> {
         ..ui::Code::new("text", ui::Block::sanitized(&selected.text))
     });
     let detail = ui::scroll_area("detail", vec![text]).scrolled_by_search_field();
-    let mut view = ui::list_with_detail(ui::ListWithDetail::new(list, Some(detail)));
-    if let ui::Primitive::Div(root) = &mut view {
-        root.sizing.min.height = ui::Size::Fraction(1.0);
-    }
-    view
+    ui::whole_view_area(ui::list_with_detail(ui::ListWithDetail::new(list, Some(detail))))
 }
 ```
 
-The root's least height of 100 % gives the history the launcher's whole view area, however few clips it lists. Without it, the view is as tall as its content. [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column) has the rule.
+`ui::whole_view_area` gives the history the launcher's whole view area, however few clips it lists. Without it, the view is as tall as its content. [A spacer in a column](/development/ui-kit/layout/#a-spacer-in-a-column) has the rule.
 
 `ui::ListWithDetail::new(list, detail)` takes these fields:
 
