@@ -1250,14 +1250,15 @@ interface filesystem {
 | Function | Description |
 |---|---|
 | `filesystem::read(path)` | The whole file, as bytes. |
-| `filesystem::exists(path)` | `true` when the file exists and the allowlist covers it; `false` for every other reason, so you can walk a list of candidates. |
+| `filesystem::exists(path)` | `true` when the file exists and your gadget may read it; `false` for every other reason, so you can walk a list of candidates. |
 | `filesystem::metadata(path)` | `size_bytes`, `modified_unix_ms` (an `i64` of Unix milliseconds) and `is_symlink`, which is read before the symlink is resolved. |
 | `filesystem::open_read(path)` | A `FileReader` for reading the file in parts. |
 | `filesystem::pick_file(extensions)` | Asks the user for a file. Resolves to a `PickedFile { name, size, reader }`, or `None` when the user cancels. Needs `pick = true`. |
 
 Paths must be absolute. A path that is empty, relative or has a `..`, `.` or
 `//` segment or a NUL byte fails with `FsError::InvalidPath`, and one outside
-the allowlist with `FsError::Denied`. `read` reads regular files of
+the allowlist or in [Torchsnap's own folders](/development/manifest/#filesystem)
+with `FsError::Denied`. `read` reads regular files of
 up to 16 MiB: a longer file is `FsError::TooLarge(limit)`, and a directory, a
 FIFO or a device is `FsError::NotAFile`. A file that iCloud holds and that is
 not on this Mac is `FsError::NotDownloaded` in a call a view makes; any other
