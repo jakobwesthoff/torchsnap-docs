@@ -599,13 +599,14 @@ At call time, the host checks the path before allowing a read:
    the manifest patterns. A symlink inside an allowed directory that points
    outside the allow set is rejected because the resolved real path no longer
    matches.
-4. **Torchsnap's own files**: rejects a path in Torchsnap's data, settings,
+4. **Torchsnap's own folders**: rejects a path in Torchsnap's data, settings,
    cache or log folder, even when a pattern such as `${home}/**` covers it.
-   The files there belong to the app and to other gadgets.
-   [Files your gadget can write](#files-your-gadget-can-write) lists the
-   folders. Your gadget's own `${gadget-data}` and `${gadget-archive}` stay
-   readable when a pattern covers them. To read any other file there, ask the
-   user for it with `pick`.
+
+The files in those folders belong to the app and to other gadgets.
+[Files your gadget can write](#files-your-gadget-can-write) lists the folders.
+Two of them stay readable when a pattern covers them: your gadget's own
+`${gadget-data}` and `${gadget-archive}`. To read any other file there, ask the
+user for it with `pick`.
 
 ### Command execution
 
