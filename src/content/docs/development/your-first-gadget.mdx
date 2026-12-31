@@ -450,6 +450,9 @@ These methods set what Torchsnap answers:
   website metadata and the frecency records Torchsnap holds.
 - `fail_next_sql(error)`, `fail_sql_after(passes, error)` and
   `fail_connection(error)`: SQL that fails, such as a full disk.
+- `limit_sql_results(bytes)`: how much one query may return, so that a test of
+  a result that is too large needs few rows. Until a test sets it, the limit is
+  Torchsnap's own.
 - `set_dark_mode(enabled)` and `set_system_actions(actions)`: what
   `dark_mode::get` answers and which actions the computer offers. Until a test
   sets them, dark mode is off and every action is there.

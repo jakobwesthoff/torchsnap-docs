@@ -122,7 +122,7 @@ beside the database first and copies it into the database later. Both files can
 still hold a removed entry until newer changes overwrite it or you quit
 Torchsnap. Rarely, a piece of the entry's text also stays in the database. It
 goes when Torchsnap cleans up the database, which it does after you change
-**Keep entries for**.
+**Keep entries for** or clear the history.
 </Aside>
 
 ## How long entries stay
@@ -168,9 +168,14 @@ The Clipboard gadget has its own page in [Settings](/start/settings/#gadget-page
 | **Clear history** | Delete every entry. The **Clear** button asks "Delete all clipboard entries?" before it deletes. |
 
 <Aside type="note" title='When Settings shows "Cleaning up the database"'>
-After you change **Keep entries for** or clear the history, Torchsnap gives the
-space of the deleted entries back to your disk. Until that is done, "Cleaning up
-the database" stands in place of the statistics. The larger the history that
-remains, the longer it takes. During that time the history does not open. Try
-again when the statistics are back.
+After you change **Keep entries for** or clear the history, Torchsnap deletes
+the entries and gives their space back to your disk. Until that is done,
+"Cleaning up the database" stands in place of the statistics. The larger the
+history, the longer it takes.
+
+When you clear a large history, it empties step by step. If you quit Torchsnap
+before the history is empty, it goes on emptying at the next start. If you turn
+the gadget off before that, the remaining entries stay on your disk until you
+turn it on again. If the history does not open, try again when the statistics
+are back.
 </Aside>
