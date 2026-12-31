@@ -38,7 +38,7 @@ Four pages cover the primitives that no group above has. `text`, `markdown` and 
 | `time` | A point in time that Torchsnap keeps current. | [Time](/development/ui-kit/text/#time) |
 | `markdown` | Markdown with links. | [Markdown](/development/ui-kit/text/#markdown) |
 | `icon` | A Heroicons icon, an emoji, a picture or an application's icon. | [Icon](/development/ui-kit/icons-and-images/#icon) |
-| `image` | A picture from the gadget's package or from bytes the view gives. | [Image](/development/ui-kit/icons-and-images/#image) |
+| `image` | A picture from the gadget's package, from its database or from bytes the view gives. | [Image](/development/ui-kit/icons-and-images/#image) |
 | `actionable` | One entry that can be selected and clicked. | [Actionable](/development/ui-kit/interaction/#actionable) |
 | `tabgroup` | Actionables in one stop of <kbd>Tab</kbd>. | [Tab group](/development/ui-kit/interaction/#tab-group) |
 | `overlay` | A modal dialog over the view. | [Overlay](/development/ui-kit/interaction/#overlay) |
@@ -61,7 +61,7 @@ from the rows of a `StatsReply`.
 | Column, group, card, dividers, spacer, a `div` that does not scroll | yes | yes | no | yes |
 | Text, time, markdown, icon, wrapped code, badge, status line, progress, spinner, placeholders, empty state without actions, `animate` | yes | yes | no | yes |
 | Facts | yes | yes | yes | yes |
-| Image | yes | files of the package only | no | not loaded |
+| Image | yes | package files and stored pictures only | no | not loaded |
 | Button, empty state with actions, `actionable`, `tabgroup` | yes | no | no | yes |
 | List, list with detail, grid, long text, unwrapped code, `virtual_list`, `virtual_grid` | yes | no | no | no |
 | Scroll area, a `div` that scrolls | yes | no | no | no |

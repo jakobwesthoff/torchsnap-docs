@@ -84,7 +84,7 @@ Related: [Animate](/development/ui-kit/interaction/#animate) for a spinning icon
 
 ## Image
 
-An `image` draws a picture from a file of the gadget's package or from bytes the view gives. It fills the box its parent gives it, so you size it with the `div` around it. You turn its props, `ui::primitives::ImageProps`, into a node with `ui::Primitive::from`.
+An `image` draws a picture from a file of the gadget's package, from bytes the view gives or from the gadget's database. It fills the box its parent gives it, so you size it with the `div` around it. You turn its props, `ui::primitives::ImageProps`, into a node with `ui::Primitive::from`.
 
 <Screenshot
   dark={imageDark}
@@ -133,13 +133,13 @@ A view that has no bytes for a key answers `None`, and the image shows its place
 
 `ImageProps` takes these fields:
 
-- `source`: `ImageSource::Asset(path)` is a file of the gadget's package, by its path inside the package. `ImageSource::Key(key)` is the bytes the view gives under a key of its choice.
+- `source`: `ImageSource::Asset(path)` is a file of the gadget's package, by its path inside the package. `ImageSource::Key(key)` is the bytes the view gives under a key of its choice. `ImageSource::Blob(key)` is a picture your gadget [stored in its database](/development/gadget-ui/views/#a-picture-you-stored) under a key.
 - `alt`: `Alt::Text(line)` is what a screen reader says. `Alt::Decorative` is for a picture that adds nothing the text around it does not say.
 - `fit`: `ImageFit::Contain` (the default) shows the whole picture inside the box. `ImageFit::Cover` fills the box and crops the picture around its middle.
 
 The two squares in the picture show both fits of one square picture in a wide box. The third box is a picture that waits for its turn, and the fourth is a picture that does not come.
 
-While a picture is on its way, the box shows the placeholder fill, which pulses after 150 ms. A picture that does not come keeps the fill, still. A picture does not come when its bytes never arrive or when it does not decode.
+While a picture is on its way, the box shows the placeholder fill, which pulses after 150 ms. A picture that does not come keeps the fill, still. A picture does not come when its bytes never arrive, when it is too large, when no stored picture has its key or when it does not decode.
 
 The Heroicon `photo` then shows in the middle of the box in the muted text colour. It is two fifths of the box's height and 48 points at most, and it shows only in a box at least 48 points wide and high.
 
@@ -149,7 +149,7 @@ A gadget's pictures have these limits:
 
 | Limit | Value |
 |---|---|
-| One image's bytes | 8 MiB. A larger one is never sent and shows the placeholder. |
+| One image's bytes | 64 MiB for a picture from the gadget's database, 8 MiB for any other. A larger one shows the placeholder. |
 | A raster picture's size | 4 096 pixels a side and 64 MiB to decode. A PNG shown as an image may have 16 384 pixels a side and take 256 MiB to decode. |
 | Decoded pictures per gadget | 64 MiB, together with the bytes of their keys. |
 | Decoding per gadget | 32 million pixels a second. A picture past that waits for the next second. |

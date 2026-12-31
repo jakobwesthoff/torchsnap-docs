@@ -1023,6 +1023,11 @@ fn start_of_report(db: &SqlHandle) -> Result<Option<Vec<u8>>, Box<dyn std::error
 }
 ```
 
+To show a stored picture in a view, you do not need to read it. The view names
+its key, as
+[A picture you stored](/development/gadget-ui/views/#a-picture-you-stored)
+shows.
+
 `tx.delete_blob(key)` removes a blob and returns whether there was one. A blob
 stays until you delete it this way. You cannot list your keys, so keep them in a
 table of your own.

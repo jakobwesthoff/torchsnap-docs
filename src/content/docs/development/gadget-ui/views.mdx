@@ -103,7 +103,7 @@ holds whatever the view shows. The trait has these items:
 | `open` | yes | Builds the model. |
 | `update` | yes | Reacts to one event. |
 | `view` | yes | Builds the whole screen as a tree of primitives. |
-| `image` | no | Returns the bytes of a picture the tree names, as [Images](#images) describes. |
+| `image` | no | Returns the bytes of a picture the tree names with `ImageSource::Key`, as [Images](#images) describes. |
 | `subscriptions` | no | Lists what the session listens to. |
 | `close` | no | Runs when the session ends while the gadget still runs. |
 
@@ -680,6 +680,34 @@ make room.
 [Image](/development/ui-kit/icons-and-images/#image) in the UI Kit shows the
 `image` method, how to size an image and what it shows while its bytes are on
 their way.
+
+### A picture you stored
+
+Your gadget may keep pictures in its database, such as screenshots it
+collected. You store each one under a key as a blob, as
+[Large content](/development/interfaces/imports/#large-content) shows. A view
+then shows the picture by that key, with `ImageSource::Blob(key)`. Your gadget
+does not read the picture, and you write no `image` method for it:
+
+```rust check=items
+fn stored_picture(key: &str) -> ui::Primitive<Msg> {
+    ui::Primitive::from(ui::primitives::ImageProps {
+        source: ui::primitives::ImageSource::Blob(key.into()),
+        alt: ui::primitives::Alt::Text("A screenshot".into()),
+        fit: ui::tokens::ImageFit::Contain,
+    })
+}
+```
+
+A stored picture may have up to 64 MiB, and it does not count against the
+32 MiB of a session. The formats are the same as above.
+
+Store a changed picture under a new key. As long as an open view names the old
+key, Torchsnap goes on showing the old picture.
+
+When no blob has the key, the image shows its placeholder. Your gadget's
+console then has a warning with the key. In a test, you find the same warning
+in `Fakes::current().take_logs()`.
 
 ## Testing a view
 

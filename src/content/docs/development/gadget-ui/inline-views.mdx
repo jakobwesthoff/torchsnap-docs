@@ -86,8 +86,10 @@ on a [rerun](/development/search/#running-the-query-again) too. A gadget that
 wants to keep its view sends it again with every answer.
 
 <Aside type="note" title="Pictures and links in an inline view">
-  An inline view has no session, so only `ImageSource::Asset(..)` pictures,
-  files of the gadget's package, reach it. A picture given by key shows the
+  An inline view has no session, so its pictures are files of the gadget's
+  package, `ImageSource::Asset(..)`, or
+  [pictures the gadget stored](/development/gadget-ui/views/#a-picture-you-stored),
+  `ImageSource::Blob(..)`. A picture given with `ImageSource::Key(..)` shows the
   placeholder, and the SDK writes a warning when a query answer names one.
   Markdown links in an inline view show as text and open nothing.
 </Aside>
