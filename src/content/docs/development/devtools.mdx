@@ -243,6 +243,11 @@ Type the target into the text filter to find them:
 | `gadget.cap.sql` | Info or Warn | Opening the gadget's database ran migrations, or still runs them and then opened. A Warn record says that the gadget left a transaction open or that the database is past its size limit. |
 | `gadget.database` | Debug or Error | The open of the gadget's database ended, with its duration, or failed with its cause. |
 
+A `show_message` can come too late for the user to see it, for example when
+the launcher is hidden by then. A Warn record then says why nobody saw the
+message and quotes its text. When one call lost several messages, the record
+has their number and the first text.
+
 [Gadget UI](/development/gadget-ui/#the-host-checks-every-tree) describes the
 refusals, and [Effects](/development/interfaces/exports/#effects) which effects
 each entry point honours.
