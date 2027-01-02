@@ -13,7 +13,8 @@ of Torchsnap mean.
 
 ## The log file
 
-A release build of Torchsnap writes warnings and errors to a log file:
+A release build of Torchsnap keeps a log file. Each start writes the line
+`Started Torchsnap <version>`, and warnings and errors follow:
 
 | Platform | Path |
 |---|---|
@@ -21,9 +22,8 @@ A release build of Torchsnap writes warnings and errors to a log file:
 | Linux | `~/.local/state/app.torchsnap/torchsnap.log` |
 
 To open the folder, go to **Settings → Developer** and click **Show in
-Finder**. The page also shows the path. Torchsnap creates the file when it
-writes the first record, so a run without problems leaves no file. A
-development build writes no file and logs to stderr.
+Finder**. The page also shows the path. A development build writes no file and
+logs to stderr.
 
 ### What the file holds
 
@@ -51,9 +51,9 @@ with the developer console off.
 
 The **Log level** on the Developer page decides which records Torchsnap writes:
 `trace`, `debug`, `info`, `warn`, `error` or `off`. The default is `warn`, so
-the file holds warnings and errors and nothing below. Dependencies stay at
-warnings and errors at most, whatever you choose. `off` writes nothing and
-keeps an existing file.
+the file holds the line of each start, warnings and errors. Dependencies stay
+at warnings and errors at most, whatever you choose. With `off`, Torchsnap
+writes nothing and keeps an existing file.
 
 A more verbose level fills the file faster. Raise it when a bug report asks for
 more detail, and set it back afterwards.
@@ -66,11 +66,20 @@ The file rotates at 5 MiB. Torchsnap keeps ten files: `torchsnap.log`, then
 
 ### What the file leaves out
 
-Torchsnap does not hide anything in a record. A search text, a command or a
-URL that a record mentions stays in the line. For text that a gadget can
-influence, Torchsnap escapes control characters so the record stays one line,
-and cuts a very long text in the middle. Read the file before you attach it to
-a report.
+The file leaves out little, so read it before you attach it to a report. A
+search text, a command with its arguments and the lines a gadget writes itself
+stay as they are.
+
+Two things stay out of Torchsnap's own records:
+
+- What you copied. The records about the clipboard name formats, sizes and the
+  application you copied from.
+- The secrets a URL often holds. In the records about an HTTP request, an entry
+  you ran or a link that did not open, a URL ends before its `?` or `#` and
+  has no user name or password.
+
+For text that a gadget can influence, Torchsnap escapes control characters so
+the record stays one line, and cuts a very long text in the middle.
 
 The log file stays on your computer. Torchsnap does not send it anywhere.
 

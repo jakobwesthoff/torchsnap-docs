@@ -228,7 +228,7 @@ impl Gadget for QuotesGadget {
     type Msg = Command;
 
     fn start(_ctx: StartContext) -> Result<(Self, Cmd<Command>), String> {
-        info!(quotes = QUOTES.len(); "Quotes gadget enabled");
+        info!(quotes = QUOTES.len(); "Loaded {} quotes", QUOTES.len());
         Ok((QuotesGadget, Cmd::none()))
     }
 

@@ -187,7 +187,7 @@ inside this `impl`.
 
 ```rust check=impl
 fn start(_ctx: StartContext) -> Result<(Self, Cmd<Command>), String> {
-    info!(quotes = QUOTES.len(); "Quotes gadget enabled");
+    info!(quotes = QUOTES.len(); "Loaded {} quotes", QUOTES.len());
     Ok((QuotesGadget, Cmd::none()))
 }
 ```

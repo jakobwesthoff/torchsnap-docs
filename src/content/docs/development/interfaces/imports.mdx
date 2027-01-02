@@ -119,14 +119,32 @@ A record's message is cut to 4 KiB, a field key to 64 bytes and a text value to
 ### Example
 
 ```rust check=stmts
-info!("Enabled with {} petnames", names.len());
-warn!(url = url, status = 503; "Fetch failed, keeping the cached list");
+info!(names = names.len(); "Read {} petnames", names.len());
+warn!(url = url, status = 503; "Could not fetch {url}, so the cached list stays");
 info!(query = query, results = rows.len(); "Searched the notes");
 
 let names = logging::op("Generated petnames")
     .field("count", 50_000)
     .run(|| Ok::<_, String>(generate_petnames(50_000)))?;
 ```
+
+### How a message reads
+
+A user who reports a bug sends you the log file, so write each message for
+somebody who has only that line:
+
+- Say what came of something: `Imported 1200 entries`, not `Import called`.
+- Start with a verb in the past tense and a capital letter. A failure starts
+  with `Could not` and gives the reason.
+- Put names, ids, counts and reasons into fields as well as into the text, so
+  the console can filter by them.
+- Leave your gadget's name out. The record already shows its id.
+- Log one failure once.
+- Leave out what the user typed or copied, secrets, and the part of a URL
+  after `?`.
+
+Torchsnap records when your gadget is turned on or off, so you don't need a
+line of your own for that.
 
 ## Settings
 
@@ -2374,7 +2392,7 @@ let title = match website_metadata::lookup(&domain).await {
     Ok(website_metadata::Metadata::Found(entry)) => entry.title,
     Ok(_) => None,
     Err(e) => {
-        warn!(domain = domain; "website lookup failed: {e}");
+        warn!(domain = domain; "Could not look up {domain}: {e}");
         None
     }
 };

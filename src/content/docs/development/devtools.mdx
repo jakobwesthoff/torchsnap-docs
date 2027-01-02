@@ -35,7 +35,7 @@ or use the menu bar icon on macOS. While the switch is off, neither the launcher
 entry nor the menu item is there.
 
 A release build writes warnings and errors to `torchsnap.log` whether the
-console is on or not. [Troubleshooting](/start/troubleshooting/#the-log-file)
+console is on or not, unless the log level is `off`. [Troubleshooting](/start/troubleshooting/#the-log-file)
 describes the file.
 
 ## The record list
@@ -135,7 +135,7 @@ copied record is one line, in the local time zone:
 For example:
 
 ```text
-2026-11-15 23:10:04.123 INFO app-torchsnap-calculator host gadget.enable Enabled app-torchsnap-calculator (3.2 ms) op=42
+2026-11-15 23:10:04.123 INFO app-torchsnap-calculator host gadget.enable Enabled the gadget (3.2 ms) op=42
 ```
 
 A record with a detail such as a stack copies as its line, then each detail by
@@ -205,7 +205,7 @@ the console was off has no operation. The dropped effects of a search that
 succeeded have none.
 
 Opening your gadget's database is the operation `gadget.database`. It ends
-with a Debug record and its duration, and the notes about slow migrations
+with one record and its duration, Debug or Error, and the notes about slow migrations
 share its operation. The warnings about one view that the lane writes, such as
 the limit of 16 timers or a footer line held back, are in the thread
 `session:<n>` of that view.
@@ -232,14 +232,15 @@ Type the target into the text filter to find them:
 | `gadget.shortcut` | Error | A global [shortcut](/development/manifest/#shortcuts) of the gadget failed. |
 | `gadget.setting` | Error | A setting change could not reach the gadget, or Torchsnap's own code failed while it delivered one. |
 | `gadget.ui` | Warn | Torchsnap refused a rows tree, a view or an inline view, naming the rule and, for a row, its path. Also a view's image key that came with other bytes than the picture Torchsnap holds under it, which replaces the picture with the new bytes (once per key and session). Also a picture that shows its placeholder because its file or its stored content could not be used. The warnings about a view are in the thread `session:<n>` of that view. An inline view has no session and no thread. |
-| `gadget.effect` | Warn | Torchsnap did not act on an effect the gadget returned. The message says after which call, and why. Effects of one kind share a record, with `effect` and `count`. |
+| `gadget.effect` | Warn or Debug | Torchsnap did not act on an effect the gadget returned. The message says after which call, and why. Effects of one kind share a record, with `effect` and `count`. |
 | `gadget.catalog` | Debug or Warn | The gadget published its catalog, or Torchsnap refused it. |
-| `gadget.search` | Error or Warn | A search failed, or Torchsnap dropped an icon or could not show a picture of a search answer. |
+| `gadget.search` | Error, Warn or Debug | A search failed, or Torchsnap dropped an icon or could not show a picture of a search answer. A Debug record says that a refresh was dropped. |
+| `gadget.execute` | Debug, Warn or Error | The user ran an entry or an action of the gadget: `Ran the entry <title>`, or the view's name for an item of a view. A record also says why nothing ran. |
 | `gadget.host` | Warn or Info | A call ran past its slow time (2 s for a search or a view call, 10 s for the others), a picture hangs while it decodes, or a SQL statement Torchsnap gave up is still running. An Info record says that it ended. |
-| `gadget.lane` | Warn | A background call failed and nobody reads its error, or a view's footer line was held back. |
-| `gadget.cap.<name>` | Warn | A call of a service the gadget imports failed, for example `read_file failed: not found` under `gadget.cap.filesystem`. |
-| `gadget.cap.sql` | Info or Warn | Opening the gadget's database ran migrations, or still runs them and then opened or failed. |
-| `gadget.database` | Debug | The open of the gadget's database ended, with its duration. |
+| `gadget.lane` | Warn or Trace | A background call failed and nobody reads its error, or a view's footer line was held back. A Trace record says that a `notify` found no open view. |
+| `gadget.cap.<name>` | Warn, Debug or Trace | A call of a service the gadget imports failed, for example `Could not complete filesystem read_file: not found` under `gadget.cap.filesystem`. A Debug record under `gadget.cap.http` says what a request came back with, and a Trace record under `gadget.cap.command` that a command ran. |
+| `gadget.cap.sql` | Info or Warn | Opening the gadget's database ran migrations, or still runs them and then opened. A Warn record says that the gadget left a transaction open or that the database is past its size limit. |
+| `gadget.database` | Debug or Error | The open of the gadget's database ended, with its duration, or failed with its cause. |
 
 [Gadget UI](/development/gadget-ui/#the-host-checks-every-tree) describes the
 refusals, and [Effects](/development/interfaces/exports/#effects) which effects
