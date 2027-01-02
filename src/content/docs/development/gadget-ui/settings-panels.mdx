@@ -79,7 +79,9 @@ Each item type is one control on the page:
 - `button` is the caption of an action's button, "Run" when left out. `style`
   is `normal` or `destructive`, and `confirm` is a question the page asks
   before the action runs.
-- `link = { label, url }` of a note takes an `http` or `https` URL.
+- `link = { label, url }` of a note takes an `http` or `https` URL. The host
+  has to be readable in only one way: no user name in front of it, letters
+  outside ASCII as punycode, and an IP address as four decimal numbers.
 
 A slider or number whose default is a TOML integer stores integers. The
 Calculator's retention slider counts days and names a whole year:
