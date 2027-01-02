@@ -1341,7 +1341,8 @@ past it fails with `Full`.
 
 <Aside type="caution" title="End a transaction that SQLite rolled back">
   After such a rollback, every call fails with `InvalidStatement`, a query
-  included, until you end the transaction. For a `Transaction` from
+  included, until you end the transaction. Reading a stored blob you opened
+  before fails too, with `BlobError::Other`. For a `Transaction` from
   `db.begin`, call `rollback()`. For a transaction you began with `BEGIN`, run
   `ROLLBACK`. A commit ends it as well, but fails with "nothing was
   committed".
