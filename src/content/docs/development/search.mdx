@@ -444,7 +444,8 @@ result row and on a view's stop, the launcher asks before it runs the action
 while the user has "Confirm destructive actions" on in Settings (off by
 default): a dialog over the launcher asks `<label>: <title>?`, with Cancel and
 a button that runs the action. With the setting off, the action runs at once.
-An inline view never asks: its actions run at once, `.destructive()` or not.
+An inline view never asks: its actions run at once, `.destructive()` or not. The
+developer console then shows a warning that names the actions.
 
 ### What an action answers
 
@@ -504,7 +505,8 @@ takes it back. You don't need it for the catalog, as Torchsnap matches a new
 list by itself. A gadget reruns at most once per 250 ms; an ask inside that
 window runs at its end. When a rerun changes the selected row or the selected
 inline view, an <kbd>Enter</kbd> or slot key within 400 ms is dropped and the
-footer says "Changed, press again".
+footer says "Changed, press again". Once the user types or moves the selection,
+nothing is dropped any more.
 
 The pattern for work that takes time is a task, a message and a rerun: the
 task does the work and returns a message, `update` stores what the message
