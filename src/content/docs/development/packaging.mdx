@@ -250,10 +250,10 @@ Only user-installed gadgets can be uninstalled. Gadgets bundled with the app
 cannot. Torchsnap deletes the archive at once. The gadget keeps running until
 the next start and shows **Removed on restart** until then, and the user cannot
 take the uninstall back. When Torchsnap starts again, it deletes the gadget's
-entire data directory with its database, the gadget's compile cache, its usage
-history and all settings keys in the gadget's namespace, before any gadget
-loads. Installing the gadget again starts it with empty data and default
-settings.
+entire data directory with its database, the gadget's compile cache and cached
+icons, its usage history and all settings keys in the gadget's namespace,
+before any gadget loads. Installing the gadget again starts it with empty data
+and default settings.
 
 <Aside type="caution">
   The app must be restarted after uninstalling a gadget. Hot unloading is
