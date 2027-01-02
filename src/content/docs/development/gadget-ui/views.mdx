@@ -56,9 +56,9 @@ page.
 A gadget has at most 8 sessions at a time, whichever views they show. A session
 counts from its open until the gadget has run its close call. A session the
 user just left still counts while that call waits for its turn. A view that
-would open beyond the limit does not open. The launcher's footer then says
-"`<Gadget>`: the view could not open", and a view item on the settings page
-says "The gadget has too many views open."
+would open beyond the limit does not open. The launcher's footer and a view
+item on the settings page then say "Could not open the view: the gadget has 8
+views open, the most it may have".
 
 ## The View trait
 
@@ -158,7 +158,7 @@ Cmd::open_view(ViewRequest::new::<NoteView>().argument(id))
   gadget's [settings page](/development/gadget-ui/settings-panels/#views).
 
 A view that is not listed in `define_gadget!` does not open, and the footer
-says "`<Gadget>`: this view is not available".
+says "`<Gadget>`: Could not open the view: the gadget has no view `<name>`".
 
 Where <kbd>Escape</kbd> leads depends on how the view opened. A view an action
 opened goes back to the result list, with its query and the row the action ran

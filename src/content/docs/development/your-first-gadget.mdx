@@ -251,7 +251,7 @@ fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
             clipboard::WriteMarks::default(),
         ) {
             Ok(()) => Cmd::dismiss(),
-            Err(e) => Cmd::fail(format!("copy the quote: {e}")),
+            Err(e) => Cmd::fail(format!("Could not copy the quote: {e}")),
         },
         _ => Cmd::none(),
     }
@@ -269,7 +269,9 @@ enough.
 
 `Cmd::dismiss()` closes the launcher after a successful copy. When the copy
 fails, `Cmd::fail` keeps the launcher open and shows the failure in its
-footer. `GadgetEvent` can grow, so the `match` ends in a `_` arm.
+footer, behind the quote's title.
+[Wording a failure](/development/interfaces/exports/#wording-a-failure) says
+how to write its text. `GadgetEvent` can grow, so the `match` ends in a `_` arm.
 
 ## Testing
 
@@ -394,7 +396,7 @@ fn a_refresh_without_an_answer_says_so() {
 
     let cmd = testing::answer_http(&mut gadget, 0, Err(http::HttpError::TimedOut));
 
-    assert_eq!(cmd.effects(), [Effect::Fail("the request timed out".into())]);
+    assert_eq!(cmd.effects(), [Effect::Fail("Could not fetch the weather: the request timed out".into())]);
 }
 ```
 
@@ -541,7 +543,7 @@ fn a_heartbeat_that_cannot_write_logs_an_error() {
     let _ = testing::tick(&mut gadget, "heartbeat");
 
     let logs = Fakes::current().take_logs();
-    assert!(logs.iter().any(|record| record.message.contains("could not record its row")));
+    assert!(logs.iter().any(|record| record.message.contains("Could not record a heartbeat")));
 }
 ```
 

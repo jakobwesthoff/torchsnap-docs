@@ -63,11 +63,12 @@ Below the results, the footer shows the keys that apply to the selected result.
 
 These lines replace the hints for a moment:
 
-- **Something failed.** The footer shows an error line with the reason, for
-  example "*Result* failed:" followed by what went wrong. The launcher stays
+- **Something failed.** The footer shows an error line that starts with the
+  title of the result and says what went wrong, for example "*Result*: Could
+  not change the network: no ZeroTier token is configured". The launcher stays
   open.
-- **A view did not open.** The footer shows "*Gadget*: this view is not
-  available" or "*Gadget*: the view could not open".
+- **A view did not open.** The footer shows "*Gadget*: Could not open the
+  view:" followed by the reason.
 - **The results changed under the selection.** When a row changes just as you
   press <kbd>Enter</kbd>, Torchsnap ignores that press. The footer shows the
   amber line "Changed, press again". Press <kbd>Enter</kbd> once more. The

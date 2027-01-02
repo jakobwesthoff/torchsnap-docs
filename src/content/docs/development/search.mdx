@@ -364,14 +364,14 @@ impl Gadget for BangsGadget {
         match event {
             GadgetEvent::Msg(Command::OpenUrl(url)) => match opener::open_url(&url) {
                 Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::fail(format!("open URL: {e}")),
+                Err(e) => Cmd::fail(format!("Could not open the page: {e}")),
             },
             GadgetEvent::Msg(Command::CopyUrl(url)) => match clipboard::write(
                 &[clipboard::ClipItem::text(&url)],
                 clipboard::WriteMarks::default(),
             ) {
                 Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::fail(format!("copy URL to clipboard: {e}")),
+                Err(e) => Cmd::fail(format!("Could not copy the URL: {e}")),
             },
             _ => Cmd::none(),
         }
@@ -457,11 +457,13 @@ does next:
   this gadget's section, or on the Gadgets page when the gadget has no section
   of its own.
 - `Cmd::fail(text)` is the action's failure. The launcher stays open
-  and shows `<entry title> failed: <text>` in its footer until the user's next
-  key press, action, query or selection change. Return the message alone: the
-  test drivers fail an action that returns it beside another effect. The
-  launcher shows only the first message, and none when the same answer closes
-  the launcher or opens a view.
+  and shows `<entry title>: <text>` in its footer until the user's next key
+  press, action, query or selection change.
+  [Wording a failure](/development/interfaces/exports/#wording-a-failure) says
+  how to write the text. Return the message alone: the test drivers fail an
+  action that returns it beside another effect. The launcher shows only the
+  first message, and none when the same answer closes the launcher or opens a
+  view.
 - `Cmd::open_view(..)` opens a [view](/development/gadget-ui/views/#opening-a-view)
   of the gadget in the result list's place. <kbd>Escape</kbd> on an empty field
   brings the result list back with its query and the row the action ran on.
@@ -477,8 +479,8 @@ An action that has work to wait for answers at once, usually with
 `Cmd::dismiss()`, and starts that work as a
 [task](/development/interfaces/exports/#work-that-takes-time) in the same
 `Cmd`. The launcher waits at most 3 seconds for the call to start and then 12
-seconds for its answer. An action that does not start in time fails with "the
-gadget did not answer in time", one that does not answer in time with "the
+seconds for its answer. An action that does not start in time fails with "The
+gadget did not answer in time", one that does not answer in time with "The
 gadget is still working on it".
 
 <Aside type="note" title="An answer that comes too late">

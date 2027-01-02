@@ -252,7 +252,7 @@ impl Gadget for QuotesGadget {
                 clipboard::WriteMarks::default(),
             ) {
                 Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::fail(format!("copy the quote: {e}")),
+                Err(e) => Cmd::fail(format!("Could not copy the quote: {e}")),
             },
             _ => Cmd::none(),
         }

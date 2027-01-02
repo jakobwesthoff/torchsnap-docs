@@ -93,7 +93,7 @@ fn copy(text: &str) -> Cmd<QuotesMsg> {
         clipboard::WriteMarks::default(),
     ) {
         Ok(()) => Cmd::dismiss(),
-        Err(e) => Cmd::fail(format!("copy the quote: {e}")),
+        Err(e) => Cmd::fail(format!("Could not copy the quote: {e}")),
     }
 }
 
@@ -474,7 +474,7 @@ fn copy(text: &str) -> Cmd<QuotesMsg> {
         clipboard::WriteMarks::default(),
     ) {
         Ok(()) => Cmd::dismiss(),
-        Err(e) => Cmd::fail(format!("copy the quote: {e}")),
+        Err(e) => Cmd::fail(format!("Could not copy the quote: {e}")),
     }
 }
 

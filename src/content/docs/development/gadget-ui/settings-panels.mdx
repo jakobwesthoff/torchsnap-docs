@@ -211,15 +211,17 @@ item sets `confirm`, the page asks the question first.
 GadgetEvent::SettingsAction(action) => match action.as_str() {
     "clear-history" => match clear_history() {
         Ok(()) => Cmd::none(),
-        Err(failure) => Cmd::fail(failure),
+        Err(failure) => Cmd::fail(format!("Could not clear the history: {failure}")),
     },
-    other => Cmd::fail(format!("unknown settings action: {other}")),
+    other => Cmd::fail(format!("Could not run the action: the gadget declares no action {other}")),
 },
 ```
 
 An action that worked returns `Cmd::none()`. An action that failed returns
 `Cmd::fail(text)`, and the page shows the text as a red error under the
 item until the action runs again. The page has no place for a success text.
+[Wording a failure](/development/interfaces/exports/#wording-a-failure) says
+how to write the text.
 
 A settings action may also answer with `rerun_query`, `report_problem` and
 `clear_problem`.

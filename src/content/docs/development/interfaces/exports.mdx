@@ -204,7 +204,8 @@ gone. Torchsnap does not call `stop` on a crashed instance.
 </Aside>
 
 The user sees little of a single crash. An open view of the gadget closes, and
-the line at the bottom of the launcher says "`<gadget>` stopped working".
+the line at the bottom of the launcher says "`<gadget>`: The gadget stopped
+working".
 
 At the fourth crash within an hour, the gadget stays off until the user clicks
 **Retry** or Torchsnap starts again. Its switch stays as the user set it. Users
@@ -287,6 +288,28 @@ Settings, and `open_view` shows the launcher on the view. Of several
 `open_view` the first counts. `fail` is the shortcut's failure. No
 window shows its text, so Torchsnap writes it to the developer console and the
 log file.
+
+### Wording a failure
+
+The text of `Cmd::fail(text)` is for somebody who does not know how your gadget
+works. In the launcher it stands behind the title of the result the user ran,
+or behind the gadget's name when a view or a task failed. On the settings page
+it stands alone under its item. So write a sentence that says what did not work
+and why:
+
+```rust check=skip
+Cmd::fail(format!("Could not copy the quote: {e}"))
+```
+
+- Start with `Could not` and what the user wanted, and put the reason behind a
+  colon. Where that reads wrong, write a plain sentence, such as `No account is
+  set up`.
+- Leave out the full stop and the names of your functions.
+- Word the text of `Cmd::report_problem(text)` the same way.
+
+The `Err(text)` of a view's `open` and of `stats` is different: Torchsnap writes
+the start of the sentence, such as "Could not open the view:". Return the reason
+alone.
 
 ### Reporting a problem
 

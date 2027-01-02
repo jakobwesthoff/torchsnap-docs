@@ -406,7 +406,7 @@ GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write(
     clipboard::WriteMarks::default(),
 ) {
     Ok(()) => Cmd::dismiss(),
-    Err(e) => Cmd::fail(format!("copy the quote: {e}")),
+    Err(e) => Cmd::fail(format!("Could not copy the quote: {e}")),
 },
 ```
 
@@ -569,7 +569,7 @@ fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
                 if item.format() == &clipboard::ClipFormat::Text {
                     match item.read_text(64 * 1024) {
                         Ok(text) => self.remember(text),
-                        Err(error) => warn!("a copy was not read: {error}"),
+                        Err(error) => warn!("Could not read a copy: {error}"),
                     }
                 }
             }
@@ -642,7 +642,7 @@ Torchsnap refuses:
 
 ```rust check=stmts
 if let Err(error) = app_commands::open_settings() {
-    warn!("open the settings: {error}");
+    warn!("Could not open the settings: {error}");
 }
 ```
 
