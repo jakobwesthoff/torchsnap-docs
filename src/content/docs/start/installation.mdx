@@ -124,13 +124,15 @@ notes can have headings, lists, emphasis, code and links. A link opens in
 your browser when it starts with `http` or `https`. **Copy release notes**
 copies the notes.
 
-<Screenshot dark={updateAvailableDark} light={updateAvailableLight} alt="Software Update window announcing that a newer Torchsnap version is available and naming the installed one, with the release notes and the buttons Skip This Version, Later and Install and Restart" maxWidth="560px" />
+<Screenshot dark={updateAvailableDark} light={updateAvailableLight} alt="Software Update window announcing that a newer Torchsnap version is available and naming the installed one, with the release notes, the buttons Skip This Version and Later on the left and Download in Browser and Install and Restart on the right" maxWidth="640px" />
 
-The window has three buttons:
+The window has these buttons:
 
 - **Install and Restart** downloads the update, replaces the installed
   Torchsnap and restarts it. Before installing, Torchsnap checks that the
   update is signed by the Torchsnap project.
+- **Download in Browser** opens your browser on the `Torchsnap.dmg` of the new
+  version, for when you want to install it yourself. The window stays open.
 - **Later** closes the window. Until you install or skip the update, the menu
   item reads **Update to *version*...** and opens the window again. After a
   restart, it reads **Check for Updates...** until the next check finds the
@@ -157,7 +159,7 @@ during both steps.
 The window names the step that failed and shows the reason below the title.
 The release notes stay in the window.
 
-<Screenshot dark={updateFailedDark} light={updateFailedLight} alt="Software Update window headed 'The download did not work', showing the reason, a Copy details link, the release notes and the buttons Close and Try Again" maxWidth="560px" />
+<Screenshot dark={updateFailedDark} light={updateFailedLight} alt="Software Update window headed 'The download did not work', showing the reason, a Copy details link, the release notes and the buttons Close, Download in Browser and Try Again" maxWidth="640px" />
 
 The title says which step failed:
 
@@ -174,7 +176,8 @@ the last title, the new version is already in place. Start Torchsnap yourself.
 **Copy details** copies the reason with its technical cause, which is useful
 in a bug report. **Try Again** installs the update again after a failed
 download, verification, unpacking or installation. After a failed check, it
-checks again.
+checks again. When the failure is one of those four, you can also get the new
+version yourself with **Download in Browser**.
 
 #### A newer macOS is needed
 
@@ -196,8 +199,8 @@ on, the first check runs a minute later.
 #### When Torchsnap cannot update itself
 
 Torchsnap installs an update by replacing the app in one step. Some places do
-not allow that. The window then shows the reason and offers **Download**
-instead of **Install and Restart**.
+not allow that. The window then shows the reason and offers **Download in
+Browser** without **Install and Restart**.
 
 - Torchsnap runs from the mounted DMG. Move it to the Applications folder, or
   download the new version.
@@ -211,7 +214,8 @@ instead of **Install and Restart**.
 - The disk cannot replace an app in one step. A disk formatted as HFS+ or
   exFAT is an example. Download the new version.
 
-To use the download, replace Torchsnap with the downloaded app in Finder. Finder
+To use the download, open the disk image and replace Torchsnap with the app in
+it. Finder
 asks for the administrator password itself. A copy on an external or second
 internal drive updates itself.
 

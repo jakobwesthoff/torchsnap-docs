@@ -77,12 +77,13 @@ fn export_buttons() -> ui::Primitive<Msg> {
 - `key`: names the button among its siblings.
 - `label`: the text on the button, which a screen reader reads.
 - `actions`: what the button runs. The primary action runs on a click or <kbd>Enter</kbd>.
-- `kind`: `Quiet` (no fill until the pointer is on it), `Outline` (a border, the default) or `Filled(scale)`.
+- `kind`: `Quiet` (no fill until the pointer is on it), `Outline` (a border, the default), `Filled(scale)` or `Tinted(scale)`.
 - `size`: `Regular` (32 points high, the default) or `Small` (24 points).
 - `icon`: an optional `Icon` before the label.
 - `disabled`: the button cannot run its action.
 
 `Filled(Scale::Accent)` is the one action a view suggests. `Filled(Scale::Danger)` is an action that cannot be undone.
+`Tinted(Scale::Accent)` is a second action beside the suggested one, in a pale fill with a border.
 
 Related: [Dialog](#dialog), [Keyboard and focus](/development/gadget-ui/keyboard/).
 
