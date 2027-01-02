@@ -826,7 +826,9 @@ them out of every command:
   and paths in fixed values may not contain `..`.
 - The install review refuses a gadget, and loading fails, when a rule's
   resolved `cwd`, `path-under` roots or fixed absolute paths lie in
-  Torchsnap's data, settings, cache or log folder.
+  Torchsnap's data, settings, cache or log folder. A fixed path through a
+  symbolic link whose target is missing is refused too, as nobody can tell
+  where it leads.
 - A call fails with `denied` when the folder it runs in, or a
   path it passes for a `path-under` argument or variable, lies in or
   contains one of those folders.
