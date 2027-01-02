@@ -68,7 +68,9 @@ The file rotates at 5 MiB. Torchsnap keeps ten files: `torchsnap.log`, then
 
 The file leaves out little, so read it before you attach it to a report. A
 search text, a command with its arguments and the lines a gadget writes itself
-stay as they are.
+stay as they are. So does what Torchsnap tells a gadget: a setting you changed,
+which can be a token, or an action you ran with its whole URL. Torchsnap writes
+that at `debug`, and at `error` when the gadget fails on it.
 
 Two things stay out of Torchsnap's own records:
 
