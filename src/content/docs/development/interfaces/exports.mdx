@@ -308,7 +308,7 @@ fn settle(query: &str) -> Cmd<Command> {
     let query = query.to_owned();
     Cmd::task("settle", async move {
         if let Err(refusal) = time::sleep(SETTLE_DELAY).await {
-            warn!("the settle timer did not run: {refusal:?}");
+            warn!("the settle timer did not run: {refusal}");
         }
         Command::Settled(query)
     })
