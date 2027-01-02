@@ -183,7 +183,7 @@ pictures do not load.
 lists the blocks by place. A tree Torchsnap refuses, or an error the view
 returns, shows under the item in red, and the last good tree stays.
 
-Of a call's effects, Torchsnap runs `show_message`, which the page shows under
+Of a call's effects, Torchsnap runs `fail`, which the page shows under
 the item, and `rerun_query`, `report_problem` and `clear_problem`. It drops
 every other effect and names it in the console. The view is not told where its
 selection rests, so `Event::Selected` does not arrive.
@@ -211,14 +211,14 @@ item sets `confirm`, the page asks the question first.
 GadgetEvent::SettingsAction(action) => match action.as_str() {
     "clear-history" => match clear_history() {
         Ok(()) => Cmd::none(),
-        Err(failure) => Cmd::show_message(failure),
+        Err(failure) => Cmd::fail(failure),
     },
-    other => Cmd::show_message(format!("unknown settings action: {other}")),
+    other => Cmd::fail(format!("unknown settings action: {other}")),
 },
 ```
 
 An action that worked returns `Cmd::none()`. An action that failed returns
-`Cmd::show_message(text)`, and the page shows the text as a red error under the
+`Cmd::fail(text)`, and the page shows the text as a red error under the
 item until the action runs again. The page has no place for a success text.
 
 A settings action may also answer with `rerun_query`, `report_problem` and

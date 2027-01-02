@@ -252,7 +252,7 @@ impl Gadget for QuotesGadget {
                 clipboard::WriteMarks::default(),
             ) {
                 Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+                Err(e) => Cmd::fail(format!("copy the quote: {e}")),
             },
             _ => Cmd::none(),
         }
@@ -294,7 +294,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.19"
+api = "0.20"
 
 [permissions]
 clipboard = true

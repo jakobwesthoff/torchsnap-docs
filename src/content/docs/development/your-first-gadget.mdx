@@ -115,7 +115,7 @@ description = "Famous quotes to copy"
 version = "0.1.0"
 wasm = "quotes_gadget.wasm"
 icon = "heroicons:chat-bubble-left-right"
-api = "0.19"
+api = "0.20"
 
 [permissions]
 clipboard = true
@@ -251,7 +251,7 @@ fn update(&mut self, event: GadgetEvent<Command>) -> Cmd<Command> {
             clipboard::WriteMarks::default(),
         ) {
             Ok(()) => Cmd::dismiss(),
-            Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+            Err(e) => Cmd::fail(format!("copy the quote: {e}")),
         },
         _ => Cmd::none(),
     }
@@ -268,7 +268,7 @@ secret out of clipboard histories. A quote needs no mark, so the default is
 enough.
 
 `Cmd::dismiss()` closes the launcher after a successful copy. When the copy
-fails, `Cmd::show_message` keeps the launcher open and shows the failure in its
+fails, `Cmd::fail` keeps the launcher open and shows the failure in its
 footer. `GadgetEvent` can grow, so the `match` ends in a `_` arm.
 
 ## Testing
@@ -382,30 +382,30 @@ drivers answer:
   for fails the test and lists the timers it has.
 
 As an example, take a weather gadget whose `Msg::Refresh` starts a task that
-fetches the temperature. The task answers `Msg::Show(text)`, which `update`
-turns into `Cmd::show_message(text)`:
+fetches the temperature. When the service does not answer, the task sends
+`Msg::Failed(text)`, which `update` turns into `Cmd::fail(text)`:
 
 ```rust title="src/tests.rs" check=skip
 #[test]
-fn refreshing_shows_the_temperature() {
+fn a_refresh_without_an_answer_says_so() {
     let mut gadget = testing::start::<WeatherGadget>().expect("the gadget starts");
     let _ = testing::update(&mut gadget, GadgetEvent::Msg(Msg::Refresh));
     assert_eq!(testing::pending()[0].target, "https://weather.example/now");
 
-    let cmd = testing::answer_http(&mut gadget, 0, testing::http_ok("21 °C"));
+    let cmd = testing::answer_http(&mut gadget, 0, Err(http::HttpError::TimedOut));
 
-    assert_eq!(cmd.effects(), [Effect::ShowMessage("21 °C".into())]);
+    assert_eq!(cmd.effects(), [Effect::Fail("the request timed out".into())]);
 }
 ```
 
-A task's message may show a line or dismiss the launcher only while it belongs
-to a user action. The answer to an HTTP request, for example, counts as part of
-the user action that started the task. A sleep, a timer, a file panel or a list
-of launchables breaks that chain, as
+A task's message may show a failure or dismiss the launcher only while it
+belongs to a user action. The answer to an HTTP request, for example, counts as
+part of the user action that started the task. A sleep, a timer, a file panel or
+a list of launchables breaks that chain, as
 [Effects of a task's message](/development/interfaces/exports/#effects-of-a-tasks-message)
-describes. If the weather gadget's task slept before it answered `Msg::Show`,
-`elapse` would fail the test with "the gadget asked for the `show-message`
-effect at the task message without a stamp entry point".
+describes. If the weather gadget's task slept before it sent `Msg::Failed`,
+`elapse` would fail the test with "the gadget asked for the `fail` effect at the
+task message without a stamp entry point".
 
 <Aside type="caution" title="When `start` or a timer began the request">
 A driver such as `answer_http` always takes the request as started by a user

@@ -196,16 +196,19 @@ its views with [`notify`](#talking-to-the-gadget-and-to-other-sessions).
 
 ## What a view's calls may ask for
 
-`open` and `update` return a `Cmd` with effects such as `show_message` or
+`open` and `update` return a `Cmd` with effects such as `fail` or
 `close_view`. Which effects Torchsnap runs depends on what caused the call:
 
 - **The user typed, ran an action or moved the selection.** `dismiss`,
-  `close_view`, `open_view`, `show_message`, `set_query` and `select` work.
+  `close_view`, `open_view`, `fail`, `set_query` and `select` work.
   `open_settings` works only when the call answers what the user typed or ran.
-- **A timer fired, a `notify` came or a setting changed.** `show_message` and
+- **A timer fired, a `notify` came or a setting changed.** `fail` and
   `close_view` work.
 - **The launcher went back to the view, or the view opened without a user
-  event.** Only `show_message` works.
+  event.** Only `fail` works.
+
+`fail` shows its text as an error in the footer. The view shows
+what worked in its own tree.
 
 `rerun_query`, `report_problem` and `clear_problem` work in every call. The
 view's own `update` can return them, and so can the gadget's `update` after a
@@ -217,7 +220,7 @@ Torchsnap refuses the tree of a call, it also drops the call's `set_query` and
 `select`, as they point into a tree the launcher never shows.
 
 The footer shows at most one line of a session every 2 seconds. A
-`show_message` within that time is dropped, and the developer console counts
+`fail` within that time is dropped, and the developer console counts
 the lines it held back.
 
 A view runs tasks as the gadget does. `Cmd::task(key, future)` and

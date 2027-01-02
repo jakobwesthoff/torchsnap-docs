@@ -406,7 +406,7 @@ GadgetEvent::Msg(Command::Copy(text)) => match clipboard::write(
     clipboard::WriteMarks::default(),
 ) {
     Ok(()) => Cmd::dismiss(),
-    Err(e) => Cmd::show_message(format!("copy the quote: {e}")),
+    Err(e) => Cmd::fail(format!("copy the quote: {e}")),
 },
 ```
 

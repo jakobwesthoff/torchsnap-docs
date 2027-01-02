@@ -254,20 +254,25 @@ not start. A gadget written with the SDK has every export.
 
 An effect is something a gadget asks Torchsnap to do. The effect constructors
 on `Cmd` are `dismiss`, `close_view`, `open_view`, `open_settings`,
-`show_message`, `set_query`, `select`, `rerun_query`, `report_problem`,
+`fail`, `set_query`, `select`, `rerun_query`, `report_problem`,
 `clear_problem` and `extension`. `task`, `run` and `cancel` start and stop
 [tasks](#work-that-takes-time), and `Cmd::batch` puts several commands
 together.
+
+`fail` says that what the call was for did not work, and why. Torchsnap shows its
+text as an error, in the launcher's footer or under the item of a settings
+page. A call that worked returns `Cmd::none()` or another effect, such as
+`dismiss`.
 
 What Torchsnap honours depends on where the call came from:
 
 | Entry point | Effects Torchsnap honours |
 |---|---|
-| An action on a row or an inline view (`GadgetEvent::Msg`) | `dismiss`, `open_view`, `open_settings`, `show_message`, `rerun_query`, `report_problem`, `clear_problem` |
-| A global shortcut | `open_view`, `open_settings`, `show_message`, `rerun_query`, `report_problem`, `clear_problem` |
-| A settings page action | `show_message` (the action's failure), `rerun_query`, `report_problem`, `clear_problem`; `open_settings` does nothing |
+| An action on a row or an inline view (`GadgetEvent::Msg`) | `dismiss`, `open_view`, `open_settings`, `fail`, `rerun_query`, `report_problem`, `clear_problem` |
+| A global shortcut | `open_view`, `open_settings`, `fail`, `rerun_query`, `report_problem`, `clear_problem` |
+| A settings page action | `fail` (the action's failure), `rerun_query`, `report_problem`, `clear_problem`; `open_settings` does nothing |
 | `start`, a setting change, a timer, a copy | `rerun_query`, `report_problem`, `clear_problem` |
-| The message of a task | `rerun_query`, `report_problem`, `clear_problem`, and `dismiss` and `show_message` while the user action the task descends from is recent |
+| The message of a task | `rerun_query`, `report_problem`, `clear_problem`, and `dismiss` and `fail` while the user action the task descends from is recent |
 | A view's call | See [What a view's calls may ask for](/development/gadget-ui/views/#what-a-views-calls-may-ask-for). |
 | `query` | none |
 
@@ -279,7 +284,7 @@ dropped effect.
 
 A shortcut has no open launcher: `open_settings` opens the gadget's section in
 Settings, and `open_view` shows the launcher on the view. Of several
-`open_view` the first counts. `show_message` is the shortcut's failure. No
+`open_view` the first counts. `fail` is the shortcut's failure. No
 window shows its text, so Torchsnap writes it to the developer console and the
 log file.
 
@@ -380,11 +385,11 @@ does need a task.
 
 A task that descends from a user action, such as a row action or a shortcut,
 inherits that key press. Until 30 minutes after the key press, its message may
-also `dismiss` the launcher or `show_message` a line, which the launcher shows
+also `dismiss` the launcher or `fail` with a text, which the launcher shows
 in its footer headed by the gadget's name. The launcher acts on them only while
 it is shown and the user has done nothing in it since. A sleep, a timer, a file
 panel, a list of launchables or a setting change breaks that chain: a task
-after one of them can no longer dismiss or show a line.
+after one of them can no longer dismiss the launcher or show a failure.
 
 ### Opening and copying from a task
 

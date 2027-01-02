@@ -364,14 +364,14 @@ impl Gadget for BangsGadget {
         match event {
             GadgetEvent::Msg(Command::OpenUrl(url)) => match opener::open_url(&url) {
                 Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::show_message(format!("open URL: {e}")),
+                Err(e) => Cmd::fail(format!("open URL: {e}")),
             },
             GadgetEvent::Msg(Command::CopyUrl(url)) => match clipboard::write(
                 &[clipboard::ClipItem::text(&url)],
                 clipboard::WriteMarks::default(),
             ) {
                 Ok(()) => Cmd::dismiss(),
-                Err(e) => Cmd::show_message(format!("copy URL to clipboard: {e}")),
+                Err(e) => Cmd::fail(format!("copy URL to clipboard: {e}")),
             },
             _ => Cmd::none(),
         }
@@ -456,7 +456,7 @@ does next:
 - `Cmd::open_settings()` closes the launcher and opens the Settings window on
   this gadget's section, or on the Gadgets page when the gadget has no section
   of its own.
-- `Cmd::show_message(text)` is the action's failure. The launcher stays open
+- `Cmd::fail(text)` is the action's failure. The launcher stays open
   and shows `<entry title> failed: <text>` in its footer until the user's next
   key press, action, query or selection change. Return the message alone: the
   test drivers fail an action that returns it beside another effect. The
@@ -485,7 +485,7 @@ gadget is still working on it".
   The action keeps running after the launcher stops waiting. If it answers
   later:
 
-  - `Cmd::dismiss()` and `Cmd::show_message(text)` still work, as long as the
+  - `Cmd::dismiss()` and `Cmd::fail(text)` still work, as long as the
     launcher is open and the user has done nothing in it since.
   - `Cmd::open_view(..)` and `Cmd::open_settings()` are ignored.
 
