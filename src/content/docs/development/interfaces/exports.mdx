@@ -518,7 +518,7 @@ runs, so the slice is the time the job adds to a keystroke.
 | Function | What it does |
 |---|---|
 | `jobs::start::<J, Msg>(checkpoint, options)` | Starts the job from the gadget's `start` or `update`, and runs the first chunk in that call. It undoes what an earlier run of the job left first, so it also replaces a job that goes on. Start a job from the gadget, not from a view: a view's tasks end with its session. |
-| `jobs::cancel::<J, Msg>()` | Asks the job to stop. It reads the request before its next chunk, at most one pause later, and runs `clean_up` to its end. `Cmd::cancel(J::KEY)` drops the task without a clean-up. |
+| `jobs::cancel::<J, Msg>()` | Asks the job to stop. It reads the request before its next chunk, at most one pause later, and runs `clean_up` to its end. A start that waits for the clean-up of the run it replaces is dropped. `Cmd::cancel(J::KEY)` drops the task without a clean-up. |
 | `jobs::resume::<J, Msg>(Resume::retry_once(), options)` | Goes in the gadget's `start`. It continues a job that a stop of the gadget cut, from the last committed chunk. The same checkpoint interrupted more often than `Resume::retries(n)` allows cleans the job up as `EndReason::Interrupted`. |
 | `jobs::status::<J>()` | Reads the job's phase, progress, attempts and times for a view. |
 | `jobs::progress_card(&status, Msg::Retry)` | Builds a card from the progress bar, a line with the detail and, for a failed or interrupted job, the reason and a Retry button that sends your message. |
