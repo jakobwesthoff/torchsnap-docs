@@ -264,7 +264,7 @@ What Torchsnap honours depends on where the call came from:
 | Entry point | Effects Torchsnap honours |
 |---|---|
 | An action on a row or an inline view (`GadgetEvent::Msg`) | `dismiss`, `open_view`, `open_settings`, `show_message`, `rerun_query`, `report_problem`, `clear_problem` |
-| A global shortcut | `open_view`, `open_settings`, `rerun_query`, `report_problem`, `clear_problem` |
+| A global shortcut | `open_view`, `open_settings`, `show_message`, `rerun_query`, `report_problem`, `clear_problem` |
 | A settings page action | `show_message` (the action's failure), `rerun_query`, `report_problem`, `clear_problem`; `open_settings` does nothing |
 | `start`, a setting change, a timer, a copy | `rerun_query`, `report_problem`, `clear_problem` |
 | The message of a task | `rerun_query`, `report_problem`, `clear_problem`, and `dismiss` and `show_message` while the user action the task descends from is recent |
@@ -278,7 +278,10 @@ the effect and the entry point. The test harness fails a test that asks for a
 dropped effect.
 
 A shortcut has no open launcher: `open_settings` opens the gadget's section in
-Settings, and `open_view` shows the launcher on the view.
+Settings, and `open_view` shows the launcher on the view. Of several
+`open_view` the first counts. `show_message` is the shortcut's failure. No
+window shows its text, so Torchsnap writes it to the developer console and the
+log file.
 
 ### Reporting a problem
 
