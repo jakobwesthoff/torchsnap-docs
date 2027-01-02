@@ -503,10 +503,10 @@ last keystroke. Its rows replace the ones the gadget sent before, and its
 inline view replaces the gadget's earlier one or, when the answer has none,
 takes it back. You don't need it for the catalog, as Torchsnap matches a new
 list by itself. A gadget reruns at most once per 250 ms; an ask inside that
-window runs at its end. When a rerun changes the selected row or the selected
-inline view, an <kbd>Enter</kbd> or slot key within 400 ms is dropped and the
-footer says "Changed, press again". Once the user types or moves the selection,
-nothing is dropped any more.
+window runs at its end. When a rerun changes the selected row, or changes the
+selected inline view or takes it back, an <kbd>Enter</kbd> or slot key within
+400 ms is dropped and the footer says "Changed, press again". Once the user
+types or moves the selection, nothing is dropped any more.
 
 The pattern for work that takes time is a task, a message and a rerun: the
 task does the work and returns a message, `update` stores what the message
