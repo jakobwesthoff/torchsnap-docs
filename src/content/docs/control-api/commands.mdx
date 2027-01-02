@@ -110,6 +110,124 @@ launcher is ready (message `the launcher is not ready yet`). A successful
 answer means the launcher took the text; [`snapshot`](#snapshot) shows whether
 the search has run on it.
 
+## `key`
+
+Press a key in the launcher, as if you had pressed it on the keyboard. The
+launcher treats it like any other key, so arrows move the selection, Escape
+goes back and a gadget's view gets what you type.
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes | The key, with its modifiers in front of it: `enter`, `down`, `cmd-enter` or `shift-tab`. |
+
+The modifiers are `cmd`, `ctrl`, `alt`, `shift` and `secondary`. `secondary`
+is Cmd on macOS and Ctrl on Linux, the modifier of most action keys. With it
+one script works on both systems. Keys without a character of their own go by
+name, such as `enter`, `escape`, `tab`, `space`, `backspace`, `up` or
+`pagedown`.
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"key","params":{"key":"secondary-enter"}}' \
+  | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"ok": true}}
+```
+
+The answer says that the key was pressed, not what it did. When an entry has
+just changed, for example, the launcher ignores an action key for a moment and
+shows "Changed, press again". To run an action and learn what became of it, use
+[`run`](#run).
+
+`key` returns error code `-1` while the launcher is closed, and for a key it
+does not know, such as `Could not press 'entr': no key has this name`.
+
+## `select`
+
+Select an entry of the result list, or the inline view above it. You name the
+entry with the fields that [`snapshot`](#snapshot) reports for it, so a script
+can copy them over.
+
+**Parameters** for an entry of the list:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `source` | string | yes | The gadget the entry comes from. |
+| `id` | string | yes | The entry's id. |
+
+**Parameters** for the inline view:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `gadget_id` | string | yes | The gadget that shows the view. |
+| `view` | string | yes | The view's key. |
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"select","params":{"source":"app-torchsnap-builtin-commands","id":"settings"}}' \
+  | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"ok": true}}
+```
+
+`select` takes what the launcher lists right now. After a `query`, first wait
+until `snapshot` reports your text as `query` and `searching` as `false`.
+
+It returns error code `-1` when the launcher does not list the entry or is
+closed, while a gadget's view is open, and while the question before a
+destructive action waits for its answer. The message says which it was.
+
+## `run`
+
+Run an action of an entry or of the inline view, and get back what became of
+it. The entry does not have to be selected.
+
+**Parameters:** the entry or the inline view, named as for
+[`select`](#select), and the action:
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `slot` | string | yes | The action's slot, one of the names in the entry's `actions`: `primary`, `secondary`, `copy`, `reveal`, `delete` or `open_settings`. |
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"run","params":{"source":"app-torchsnap-builtin-commands","id":"settings","slot":"primary"}}' \
+  | socat - UNIX-CONNECT:"$SOCK"
+```
+
+```json title="Response"
+{"jsonrpc": "2.0", "id": 1, "result": {"outcome": "dismissed"}}
+```
+
+The answer comes when the action has ended. Its `outcome` is one of these:
+
+| Outcome | Meaning |
+|---|---|
+| `kept_open` | The action ran, and the launcher stays open. |
+| `dismissed` | The action ran and asked to close the launcher. |
+| `open_view` | The action ran and asked to open the gadget's view in the field `view`. `snapshot` reports it as `gadget_view` once it is open. |
+| `failed` | The action failed. The field `message` holds the sentence that the launcher shows, such as `Could not change the network: no ZeroTier token is configured`. |
+| `waits_for_confirmation` | Nothing ran yet, as the launcher asks first. |
+
+The last one comes for a destructive action of a list entry while **Confirm
+destructive actions** is on in Settings. The launcher then shows its question.
+Send [`key`](#key) with `enter` to confirm it or with `escape` to cancel. The
+actions of the inline view run without a question.
+
+Error code `-1` means that the action did not run. `run` returns it in the same
+cases as `select`, and also when the entry has no action in that slot.
+
+<Aside type="caution" title="When an action takes too long">
+  Torchsnap stops waiting for a slow action after about 15 seconds. The
+  outcome is then `failed` with the message `The gadget is still working on
+  it`. When the launcher itself does not answer within 20 seconds, `run`
+  returns error code `-4`. In both cases the action can still take effect.
+  Check that before you send the same `run` again, as it could run twice.
+</Aside>
+
 ## `status`
 
 Report the current launcher state.
@@ -120,7 +238,7 @@ Report the current launcher state.
 |---|---|---|
 | `visible` | boolean | Whether the launcher window is currently visible. |
 | `focused` | boolean | Whether the launcher window is visible and the active window. |
-| `ready` | boolean | Whether the launcher window is registered. Until then `show` is queued, and `hide`, `toggle`, `dismiss`, `query` and `snapshot` return error code `-1`. |
+| `ready` | boolean | Whether the launcher window is registered. Until then `show` is queued, and the other methods that drive or read the launcher, such as `query` and `snapshot`, return error code `-1`. |
 | `shown_count` | number | How often the launcher was shown since Torchsnap started. A script that waits for a show reads it before the command and waits for a higher value. |
 
 A script that starts Torchsnap can wait until `ready` is `true` before it
@@ -553,7 +671,7 @@ Returned by individual command handlers.
 |---|---|
 | `-1` | Invalid state: a precondition is not met (for example, the launcher is not ready yet), a setting the call needs is off (View trace for `view.trace`, the developer console for opening `devtools`), or a required parameter is missing or invalid. |
 | `-3` | Internal error: an unexpected failure in the handler, such as Torchsnap shutting down. |
-| `-4` | Unanswered: Torchsnap's main thread did not answer within two seconds (message `the launcher did not answer in time`). A retry can succeed. |
+| `-4` | Unanswered: Torchsnap's main thread did not answer within two seconds (message `the launcher did not answer in time`). A retry can succeed. After [`run`](#run), which waits up to 20 seconds, it means that the outcome of the action is unknown. |
 
 ## Scripting examples
 
@@ -568,6 +686,31 @@ Returned by individual command handlers.
   echo '{"jsonrpc":"2.0","id":3,"method":"dismiss"}'
 } | socat - UNIX-CONNECT:"$SOCK"
 ```
+
+### Run an entry and check the outcome
+
+The script opens Torchsnap's own settings through the launcher. It waits for
+the search before it runs the entry, and the sentence of a failed action or of
+an error ends up on the terminal.
+
+```bash
+call() { echo "$1" | socat -t 25 - UNIX-CONNECT:"$SOCK"; }
+
+call '{"jsonrpc":"2.0","id":1,"method":"show"}' > /dev/null
+call '{"jsonrpc":"2.0","id":2,"method":"query","params":{"text":"settings"}}' > /dev/null
+
+until call '{"jsonrpc":"2.0","id":3,"method":"snapshot"}' \
+  | jq -e '.result | .query == "settings" and (.searching | not)' > /dev/null
+do
+  sleep 0.1
+done
+
+call '{"jsonrpc":"2.0","id":4,"method":"run","params":{"source":"app-torchsnap-builtin-commands","id":"settings","slot":"primary"}}' \
+  | jq -r '.error.message // .result.message // .result.outcome'
+```
+
+`socat` closes the connection half a second after its input ends. `-t 25`
+gives `run` the time to answer.
 
 ### Check if the launcher is visible
 

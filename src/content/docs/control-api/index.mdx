@@ -11,9 +11,9 @@ import settingsDark from '../../../assets/screenshots/settings-control-api-dark.
 import settingsLight from '../../../assets/screenshots/settings-control-api-light.png';
 
 The Control API lets external programs drive Torchsnap over a local Unix
-domain socket. You can show and hide the launcher, set the search query, open
-windows and check what the launcher shows. Shell scripts, automation tools and
-custom integrations can all use it.
+domain socket. You can show and hide the launcher, set the search query, run
+what it finds, open windows and check what the launcher shows. Shell scripts,
+automation tools and custom integrations can all use it.
 
 <Aside type="note" title="Built for testing, open for scripting">
   The Control API was built to test and debug Torchsnap. The project's
@@ -40,6 +40,9 @@ page.
 Once enabled, Torchsnap opens a Unix domain socket that accepts connections
 immediately. Turning the switch off closes the socket and disconnects all
 active clients.
+
+While the socket is open, every program you run can trigger the actions of the
+launcher's entries, as if you had run them yourself.
 
 ## Socket path
 
